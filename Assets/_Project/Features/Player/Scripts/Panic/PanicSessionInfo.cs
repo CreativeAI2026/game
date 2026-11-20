@@ -50,6 +50,11 @@ namespace CreativeAI.Gameplay
                 text.AppendLine($"  {pair.Key}: {pair.Value:F0} 秒");
             }
 
+            foreach (KeyValuePair<string, string> note in PanicSessionNotes.All)
+            {
+                text.AppendLine($"{note.Key}: {note.Value}");
+            }
+
             try
             {
                 File.WriteAllText(path, text.ToString(), new UTF8Encoding(true));
