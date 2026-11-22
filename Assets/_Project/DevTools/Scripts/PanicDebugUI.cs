@@ -44,7 +44,7 @@ namespace CreativeAI.DevTools
         private TextMeshProUGUI _lastSignalText;
 
         [Tooltip(
-            "各指標の名前テキスト。並びは PanicDetector.Signals の順（逃避・スパム・ジッター・空間喪失・意思崩壊・回避失敗・硬直・武器切替）。\n"
+            "各指標の名前テキスト。並びは PanicDetector.Signals の順（逃避・スパム・ジッター・空間喪失・意思崩壊・回避失敗・武器切替・回復連打）。\n"
                 + "未設定の行はシーン側の文字のまま"
         )]
         [SerializeField]

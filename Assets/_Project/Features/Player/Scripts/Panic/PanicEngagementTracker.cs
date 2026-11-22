@@ -7,6 +7,7 @@ namespace CreativeAI.Gameplay
     /// 焦り度の計測対象となる「交戦相手」を決めて保持する。
     /// 最寄りの敵（PlayerTargetManager の索敵半径内）を毎フレーム選び直すだけだと、半径の外へ逃げた瞬間に
     /// 交戦相手がいなくなり逃避を測れないため、一度交戦した敵は交戦半径の外へ離れるか警戒を解くまで持ち続ける。
+    /// イベントの強制戦闘の敵（<see cref="ForcedBattleEnemyRegistry"/> に登録された敵）は、距離に関係なく交戦相手にする。
     /// </summary>
     [Serializable]
     public class PanicEngagementTracker
@@ -34,6 +35,14 @@ namespace CreativeAI.Gameplay
             if (IsEngageable(nearest))
             {
                 EngagedEnemy = nearest;
+                return;
+            }
+
+            // イベントの強制戦闘の敵（クラゲなど）は、近くにいなくても常に交戦相手にする
+            EnemyBaseController forced = ForcedBattleEnemyRegistry.FindAlive();
+            if (forced != null)
+            {
+                EngagedEnemy = forced;
                 return;
             }
 

@@ -19,8 +19,8 @@ namespace CreativeAI.Gameplay
     ///   4. 空間喪失 <see cref="TrapSignal"/>
     ///   5. 意思崩壊 <see cref="AimCancelSignal"/>
     ///   6. 回避失敗 <see cref="HitChainSignal"/>
-    ///   7. 硬直     <see cref="FreezeSignal"/>
-    ///   8. 武器空回し <see cref="WeaponThrashSignal"/>
+    ///   7. 武器空回し <see cref="WeaponThrashSignal"/>
+    ///   8. 回復連打 <see cref="HealMashSignal"/>
     ///
     /// 回避失敗以外の指標は、交戦中の敵がいる間（<see cref="IsInCombat"/>）だけ計測する。
     /// 気付かれていない隠密行動中に背を向けて移動したり、構えて解いたりするのは焦りではないため。
@@ -72,13 +72,13 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private HitChainSignal _hitChain = new HitChainSignal();
 
-        [Header("硬直")]
-        [SerializeField]
-        private FreezeSignal _freeze = new FreezeSignal();
-
         [Header("武器空回し")]
         [SerializeField]
         private WeaponThrashSignal _weaponThrash = new WeaponThrashSignal();
+
+        [Header("回復連打")]
+        [SerializeField]
+        private HealMashSignal _healMash = new HealMashSignal();
 
         [Header("総合焦り度")]
         [SerializeField]
@@ -129,8 +129,8 @@ namespace CreativeAI.Gameplay
         public TrapSignal Trap => _trap;
         public AimCancelSignal AimCancel => _aimCancel;
         public HitChainSignal HitChain => _hitChain;
-        public FreezeSignal Freeze => _freeze;
         public WeaponThrashSignal WeaponThrash => _weaponThrash;
+        public HealMashSignal HealMash => _healMash;
 
         /// <summary>最後に検知されたシグナル名</summary>
         public string LastDetectedSignal { get; private set; } = "なし";
@@ -161,15 +161,15 @@ namespace CreativeAI.Gameplay
                 _trap,
                 _aimCancel,
                 _hitChain,
-                _freeze,
                 _weaponThrash,
+                _healMash,
             };
         }
 
         private void OnEnable()
         {
             _inputHandler.OnSubActionPressed += OnDefenseButtonPressed;
-            _inputHandler.OnAttackPressed += OnAttackPressed;
+            _inputHandler.QuickFoodPressed += OnQuickFoodPressed;
             // HPの増減ではなく被弾そのものを購読する(最大HP低下によるHPの切り詰めを被弾と誤認しないため)
             _playerStatus.Damaged += OnPlayerDamaged;
             _bowController.OnAimCancelled += OnAimCancelled;
@@ -183,7 +183,7 @@ namespace CreativeAI.Gameplay
         private void OnDisable()
         {
             _inputHandler.OnSubActionPressed -= OnDefenseButtonPressed;
-            _inputHandler.OnAttackPressed -= OnAttackPressed;
+            _inputHandler.QuickFoodPressed -= OnQuickFoodPressed;
             _playerStatus.Damaged -= OnPlayerDamaged;
             _bowController.OnAimCancelled -= OnAimCancelled;
             _weaponManager.OnWeaponSwitchedByInput -= OnWeaponSwitchedByInput;
@@ -283,14 +283,12 @@ namespace CreativeAI.Gameplay
 
         /// <summary>
         /// 防御ボタン（サブアクション）が新たに押されたときに PlayerInputHandler から呼ばれる。
-        /// どの武器でも「敵の攻撃に反応した」とみなし、剣を持っているときのみスパムとしてもカウントする。
+        /// 剣を持っているときだけ、スパムとして数える。
         /// </summary>
         private void OnDefenseButtonPressed()
         {
             if (!_context.IsInCombat)
                 return;
-
-            _freeze.RecordPlayerAction();
 
             // subAction は武器ごとに意味が違う(剣=防御 / 弓=構え / 鎌=投擲)。
             // 「防御の連打」を測る指標なので、剣を装備しているときだけ数える
@@ -301,10 +299,16 @@ namespace CreativeAI.Gameplay
             _guardSpam.RecordPress(_context);
         }
 
-        /// <summary>攻撃ボタンが押されたときに PlayerInputHandler から呼ばれる（敵の攻撃に反応したかの判定用）。</summary>
-        private void OnAttackPressed()
+        /// <summary>
+        /// 回復の食べ物のキー（1/2/3）が押されたときに PlayerInputHandler から呼ばれる。
+        /// 食べられたかどうか（満タン・在庫切れ）に関係なく、押したこと自体を数える。
+        /// </summary>
+        private void OnQuickFoodPressed(int slot)
         {
-            _freeze.RecordPlayerAction();
+            if (!_context.IsInCombat)
+                return;
+
+            _healMash.RecordPress();
         }
 
         /// <summary>プレイヤーの入力で武器が切り替わったときに WeaponManager から呼ばれる。</summary>

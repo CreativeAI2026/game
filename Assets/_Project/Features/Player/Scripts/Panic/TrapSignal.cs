@@ -15,7 +15,8 @@ namespace CreativeAI.Gameplay
     /// 壁際で斬られて怯むたびに値が消えると、いちばん追い詰められた場面ほど溜まらなくなるため（2026-10-23 の再現で確認）。
     ///
     /// 除外するもの:
-    ///   - 交戦中の敵が遠い時（探索中に壁へ引っかかるのは焦りではない）
+    ///   - 交戦中の敵が遠く、攻撃もしていない時（探索中に壁へ引っかかるのは焦りではない）。
+    ///     敵が遠くても攻撃中なら数える（ステージの外から攻撃してくるクラゲの触手などに追い詰められる場面があるため）
     ///   - 敵の体へ向かって押しているだけの時（敵へ踏み込んでいるのは追い詰められているのではない）
     /// </summary>
     [Serializable]
@@ -42,7 +43,7 @@ namespace CreativeAI.Gameplay
         private float _stuckProgressRatio = 0.4f;
 
         [Tooltip(
-            "交戦中の敵がこの水平距離（m）以内にいる時だけ数える。ボスの様子見の間合い（最大9m）より広く、触手の射程程度にする"
+            "交戦中の敵がこの水平距離（m）以内にいる時は数える（それより遠くても、敵の攻撃中は数える）。ボスの様子見の間合い（最大9m）より広く、触手の射程程度にする"
         )]
         [SerializeField]
         private float _threatDistance = 15f;
@@ -96,7 +97,7 @@ namespace CreativeAI.Gameplay
             if (!context.IsInCombat || context.DesiredSpeed <= 0f)
                 return false;
 
-            if (context.EnemyDistance > _threatDistance)
+            if (context.EnemyDistance > _threatDistance && !context.IsEnemyAttacking)
                 return false;
 
             bool isPushingTowardEnemy =

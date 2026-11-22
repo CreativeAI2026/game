@@ -5,7 +5,7 @@ using UnityEngine;
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// 指標8: 武器の空回し
+    /// 指標7: 武器の空回し
     /// 交戦中、短い時間に何度も武器を切り替えた回数を数える。どの武器で戦うか決めきれない迷いの表れとみなす。
     /// 切替そのものは PanicDetector が <see cref="RecordSwitch"/> で記録する（入力による切替だけ）。
     /// </summary>

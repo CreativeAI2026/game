@@ -23,7 +23,6 @@ namespace CreativeAI.Gameplay
 
         // 各系統の初期値の考え方は設計（段階3）に合わせる:
         //   逃げ腰   … 逃げる相手を触手で引き戻し、突っ込み、見失ってもしつこく追う
-        //   硬直     … 固まった相手に出の速い通常攻撃を間を置かず畳みかける
         //   防御崩れ … 連打・押しっぱなしのタイミングを、防げない触手とためのある鎌で外す
         //   迷い     … 弓を構えられても下がらず内側まで詰め、迷う時間を与えない
         [Header("焦り（系統ごとの追い込み）")]
@@ -59,18 +58,6 @@ namespace CreativeAI.Gameplay
             normalWeightScale: 1.5f,
             normal2WeightScale: 1f,
             specialWeightScale: 1f,
-            closesIn: true,
-            lostSightDurationScale: 1f
-        );
-
-        [Tooltip("硬直（攻撃が来ても何もできない）の相手への追い込み方")]
-        [SerializeField]
-        private TBossPressureProfile _freeze = new TBossPressureProfile(
-            attackIntervalScale: 0.4f,
-            directAssaultChance: 0.8f,
-            normalWeightScale: 2f,
-            normal2WeightScale: 0.7f,
-            specialWeightScale: 0.7f,
             closesIn: true,
             lostSightDurationScale: 1f
         );
@@ -119,7 +106,6 @@ namespace CreativeAI.Gameplay
                 PanicCategory.Avoidance => _avoidance,
                 PanicCategory.DefenseBreakdown => _defenseBreakdown,
                 PanicCategory.Indecision => _indecision,
-                PanicCategory.Freeze => _freeze,
                 _ => throw new ArgumentOutOfRangeException(nameof(category), category, null),
             };
     }

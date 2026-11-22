@@ -131,6 +131,28 @@ namespace CreativeAI.Tests.EditMode
             Assert.That(flight.Timer, Is.EqualTo(2f).Within(0.01f));
         }
 
+        [Test]
+        public void 逃避_敵の攻撃中と攻撃の直後に離れるのは数えない()
+        {
+            var flight = new FlightSignal();
+            PanicContext context = CombatContext();
+            context.HorizontalVelocity = Vector3.back * WalkSpeed;
+            context.CameraForwardXZ = Vector3.back;
+
+            _enemy.Attacking = true;
+            TickFor(flight, context, 3f);
+            Assert.That(flight.Score, Is.EqualTo(0f));
+
+            // 攻撃が終わってすぐ（猶予 1.5 秒の間）は数えない
+            _enemy.Attacking = false;
+            TickFor(flight, context, 1f);
+            Assert.That(flight.Score, Is.EqualTo(0f));
+
+            // 猶予が過ぎてからは数える
+            TickFor(flight, context, 2f);
+            Assert.That(flight.Score, Is.GreaterThan(0f));
+        }
+
         // --- スパム ---
 
         [Test]
@@ -315,6 +337,19 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void 空間喪失_敵が遠くても攻撃中なら数える()
+        {
+            var trap = new TrapSignal();
+            PanicContext context = PushingIntoLeftWallContext();
+            context.EnemyDistance = 30f;
+            _enemy.Attacking = true;
+
+            TickFor(trap, context, 3f);
+
+            Assert.That(trap.Score, Is.EqualTo(1f).Within(0.01f));
+        }
+
+        [Test]
         public void 空間喪失_スティックを少し倒してゆっくり歩いているだけなら数えない()
         {
             var trap = new TrapSignal();
@@ -326,82 +361,6 @@ namespace CreativeAI.Tests.EditMode
             TickFor(trap, context, 3f);
 
             Assert.That(trap.Score, Is.EqualTo(0f));
-        }
-
-        // --- 硬直 ---
-
-        /// <summary>敵の攻撃を1回分（始まり→続く→終わり）流す。攻撃の途中で duringAttack を1回呼ぶ。</summary>
-        private void PlayEnemyAttack(
-            FreezeSignal freeze,
-            PanicContext context,
-            System.Action duringAttack = null
-        )
-        {
-            _enemy.Attacking = true;
-            for (int i = 0; i < 5; i++)
-            {
-                freeze.Tick(context, Step);
-                if (i == 2)
-                {
-                    duringAttack?.Invoke();
-                }
-            }
-            _enemy.Attacking = false;
-            freeze.Tick(context, Step);
-        }
-
-        [Test]
-        public void 硬直_近くで攻撃されて何もしなければ1回と数える()
-        {
-            var freeze = new FreezeSignal();
-            PanicContext context = CombatContext();
-            context.MoveInput = Vector2.zero;
-
-            PlayEnemyAttack(freeze, context);
-
-            Assert.That(freeze.Count, Is.EqualTo(1));
-            Assert.That(freeze.Score, Is.EqualTo(0.5f).Within(0.001f));
-        }
-
-        [Test]
-        public void 硬直_攻撃中にボタンを押して反応していれば数えない()
-        {
-            var freeze = new FreezeSignal();
-            PanicContext context = CombatContext();
-            context.MoveInput = Vector2.zero;
-
-            PlayEnemyAttack(freeze, context, freeze.RecordPlayerAction);
-
-            Assert.That(freeze.Count, Is.EqualTo(0));
-        }
-
-        [Test]
-        public void 硬直_移動入力や自分の攻撃モーション中なら数えない()
-        {
-            var freeze = new FreezeSignal();
-            PanicContext context = CombatContext();
-
-            // 移動入力あり（CombatContext の既定）
-            PlayEnemyAttack(freeze, context);
-
-            context.MoveInput = Vector2.zero;
-            context.IsBusyWithOwnAction = true;
-            PlayEnemyAttack(freeze, context);
-
-            Assert.That(freeze.Count, Is.EqualTo(0));
-        }
-
-        [Test]
-        public void 硬直_遠くの攻撃に反応しないのは数えない()
-        {
-            var freeze = new FreezeSignal();
-            PanicContext context = CombatContext();
-            context.MoveInput = Vector2.zero;
-            context.EnemyDistance = 30f;
-
-            PlayEnemyAttack(freeze, context);
-
-            Assert.That(freeze.Count, Is.EqualTo(0));
         }
 
         // --- 武器空回し ---
@@ -420,6 +379,24 @@ namespace CreativeAI.Tests.EditMode
 
             thrash.RecordSwitch();
             Assert.That(thrash.Score, Is.EqualTo(1f));
+        }
+
+        // --- 回復連打 ---
+
+        [Test]
+        public void 回復連打_1回は数えず2回で3分の1_4回で満点()
+        {
+            var healMash = new HealMashSignal();
+
+            healMash.RecordPress();
+            Assert.That(healMash.Score, Is.EqualTo(0f));
+
+            healMash.RecordPress();
+            Assert.That(healMash.Score, Is.EqualTo(1f / 3f).Within(0.001f));
+
+            healMash.RecordPress();
+            healMash.RecordPress();
+            Assert.That(healMash.Score, Is.EqualTo(1f));
         }
 
         // --- 回避失敗 ---

@@ -264,6 +264,10 @@ namespace CreativeAI.Gameplay
             Halo.Caught += OnHaloCaught;
             Restraint.Escaped += OnRestraintEscaped;
             Restraint.Released += OnRestraintReleased;
+
+            // イベントの強制戦闘なので、プレイヤーに気付いていない段階は無く、出てきた時から常に戦闘中
+            IsAlerted = true;
+            ForcedBattleEnemyRegistry.Register(this);
         }
 
         protected override void OnDisable()
@@ -272,6 +276,7 @@ namespace CreativeAI.Gameplay
             Halo.Caught -= OnHaloCaught;
             Restraint.Escaped -= OnRestraintEscaped;
             Restraint.Released -= OnRestraintReleased;
+            ForcedBattleEnemyRegistry.Unregister(this);
         }
 
         protected override void Start()

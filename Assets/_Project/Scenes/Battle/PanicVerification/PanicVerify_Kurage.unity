@@ -3566,7 +3566,7 @@ MonoBehaviour:
   m_OverrideVoxelSize: 0
   m_VoxelSize: 0.16666667
   m_MinRegionArea: 2
-  m_NavMeshData: {fileID: 23800000, guid: be78d1b4ee2b88448a9314f82540afb2, type: 2}
+  m_NavMeshData: {fileID: 0}
   m_BuildHeightMesh: 0
 --- !u!4 &812245157
 Transform:
@@ -4047,6 +4047,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 3690125520141346660, guid: e1d8b2882044a534f93379d455eec1ff, type: 3}
+      propertyPath: _quickFoodCount
+      value: 10
+      objectReference: {fileID: 0}
     - target: {fileID: 4547082558084293554, guid: e1d8b2882044a534f93379d455eec1ff, type: 3}
       propertyPath: _destinations.Array.data[0].sceneName
       value: PanicVerify_TBoss
@@ -9373,10 +9377,17 @@ MonoBehaviour:
   _markerKeys: 1500000060000000
   _markWithMouseSideButtons: 1
   _markWithGamepadSelect: 1
-  _recordInEditor: 0
   _showIndicator: 1
-  _reviewOnQuit: 1
-  _maxReviewMoments: 8
+  _reviewAfterFight: 1
+  _reviewMomentsPerFight: 6
+  _recording:
+    _enabled: 1
+    _framesPerSecond: 10
+    _size: {x: 640, y: 360}
+    _jpegQuality: 70
+    _slowFrameMilliseconds: 22
+    _slowSecondsBeforeStepDown: 3
+    _maxPendingFrames: 20
 --- !u!4 &1876017357
 Transform:
   m_ObjectHideFlags: 0
