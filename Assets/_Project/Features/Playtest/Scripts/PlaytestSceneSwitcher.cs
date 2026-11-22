@@ -63,7 +63,8 @@ namespace CreativeAI.Playtest
         private void Update()
         {
             var keyboard = Keyboard.current;
-            if (keyboard == null)
+            // 焦り度の振り返りを開いている間は、ゲームが止まっているので受け付けない
+            if (keyboard == null || PanicReviewGate.IsReviewing)
                 return;
 
             if (keyboard[_retryKey].wasPressedThisFrame)
@@ -106,7 +107,11 @@ namespace CreativeAI.Playtest
             return _playerStatus != null && _playerStatus.IsDead;
         }
 
-        private void Load(string sceneName)
+        // 読み直すと焦り度の記録が閉じるので、答えていない振り返りがあれば先に出してから読む
+        private void Load(string sceneName) =>
+            PanicReviewGate.RunBeforeLeaving(() => LoadNow(sceneName));
+
+        private void LoadNow(string sceneName)
         {
             if (SceneController.CanLoad(sceneName))
             {

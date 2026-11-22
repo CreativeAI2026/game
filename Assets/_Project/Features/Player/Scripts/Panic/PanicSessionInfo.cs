@@ -16,6 +16,7 @@ namespace CreativeAI.Gameplay
         private readonly Dictionary<string, float> _secondsPerControlScheme =
             new Dictionary<string, float>();
         private float _recordedSeconds;
+        private readonly Dictionary<string, string> _notes = new Dictionary<string, string>();
 
         /// <summary>今フレームの操作機器と経過時間を足し込む。</summary>
         public void Tick(string controlScheme, float deltaTime)
@@ -50,7 +51,13 @@ namespace CreativeAI.Gameplay
                 text.AppendLine($"  {pair.Key}: {pair.Value:F0} 秒");
             }
 
+            // シーンを離れる時は、書いた側（ステージ・録画）が先に消えて項目を消すことがあるので、
+            // 一度書いた項目は手元に残し、最後の書き直しでも落とさない
             foreach (KeyValuePair<string, string> note in PanicSessionNotes.All)
+            {
+                _notes[note.Key] = note.Value;
+            }
+            foreach (KeyValuePair<string, string> note in _notes)
             {
                 text.AppendLine($"{note.Key}: {note.Value}");
             }

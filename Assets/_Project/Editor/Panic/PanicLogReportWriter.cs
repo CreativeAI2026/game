@@ -97,35 +97,46 @@ namespace CreativeAI.EditorTools
             text.AppendLine();
         }
 
-        // 振り返りの答えで、判定が当たっていた割合を見る（印の押し忘れに左右されない、誤検知の目安）
+        // 振り返りの答えで、指標ごとに「検知した場面」と「その指標が出ていない基準の場面」の、焦っていた割合を比べる
         private static void AppendReviewAnswers(StringBuilder text, PanicLogAnalysis analysis)
         {
-            text.AppendLine("■ 終了時の振り返り（「焦り」と判定した場面に、本人が答えたもの）");
-            List<PanicLogReviewAnswer> answers = analysis.ReviewAnswers;
+            text.AppendLine("■ 振り返り（場面の前後の録画を見て、本人が答えたもの）");
+            List<PanicLogReviewAnswer> answers = analysis
+                .ReviewAnswers.Where(a => a.Question == PanicLogReviewAnswer.QuestionPanicked)
+                .ToList();
             if (answers.Count == 0)
             {
                 text.AppendLine("  答えなし");
                 text.AppendLine();
+                AppendBestMoments(text, analysis);
                 return;
             }
 
-            AppendAnswerLine(text, "全体", answers);
-            foreach (
-                IGrouping<string, PanicLogReviewAnswer> group in answers.GroupBy(a => a.Category)
-            )
+            List<PanicLogReviewAnswer> detected = answers.Where(a => a.Kind == "検知").ToList();
+            List<PanicLogReviewAnswer> control = answers.Where(a => a.Kind == "基準").ToList();
+            AppendAnswerLine(text, "検知の場面（全体）", detected);
+            AppendAnswerLine(text, "基準の場面（全体）", control);
+            foreach (string signal in detected.Select(a => a.Signal).Distinct())
             {
-                AppendAnswerLine(text, $"系統「{group.Key}」", group.ToList());
-            }
-            foreach (
-                IGrouping<string, PanicLogReviewAnswer> group in answers.GroupBy(a => a.MainSignal)
-            )
-            {
-                AppendAnswerLine(text, $"中心の指標「{group.Key}」", group.ToList());
+                AppendAnswerLine(
+                    text,
+                    $"「{signal}」を検知した場面",
+                    detected.Where(a => a.Signal == signal).ToList()
+                );
+                AppendAnswerLine(
+                    text,
+                    $"　比べる相手：「{signal}」が出ていない基準の場面",
+                    control.Where(a => !a.ActiveSignals.Contains(signal)).ToList()
+                );
             }
             text.AppendLine(
-                "  ※ 当たっていた割合は「焦っていた」÷（「焦っていた」＋「焦っていなかった」）。覚えていない・未回答は除く"
+                "  ※ 焦っていた割合は「焦っていた」÷（「焦っていた」＋「焦っていなかった」）。覚えていない・未回答は除く"
+            );
+            text.AppendLine(
+                "  ※ 検知した場面の割合が、比べる相手より高いほど、その指標は焦りを拾えている"
             );
             text.AppendLine();
+            AppendBestMoments(text, analysis);
         }
 
         private static void AppendAnswerLine(
@@ -138,8 +149,41 @@ namespace CreativeAI.EditorTools
             int no = answers.Count(a => a.Answer == "焦っていなかった");
             int unknown = answers.Count - yes - no;
             text.AppendLine(
-                $"  {label}: 焦っていた {yes} / 焦っていなかった {no} / 覚えていない・未回答 {unknown} → 当たっていた割合 {Rate(yes, yes + no)}"
+                $"  {label}: 焦っていた {yes} / 焦っていなかった {no} / 覚えていない・未回答 {unknown} → 焦っていた割合 {Rate(yes, yes + no)}"
             );
+        }
+
+        // 一番焦った場面に、検知の場面が選ばれたか（基準の場面や「この中にはない」が多いほど、検知の見逃しが多い）
+        private static void AppendBestMoments(StringBuilder text, PanicLogAnalysis analysis)
+        {
+            List<PanicLogReviewAnswer> best = analysis
+                .ReviewAnswers.Where(a => a.Question == PanicLogReviewAnswer.QuestionBest)
+                .ToList();
+            if (best.Count == 0)
+                return;
+
+            List<PanicLogReviewAnswer> chosen = best.Where(a => a.Answer == "選んだ").ToList();
+            text.AppendLine("■ 一番焦った場面（1戦ごと）");
+            text.AppendLine($"  答えた戦闘: {best.Count}");
+            text.AppendLine($"  検知の場面を選んだ: {chosen.Count(a => a.Kind == "検知")}");
+            foreach (
+                IGrouping<string, PanicLogReviewAnswer> group in chosen
+                    .Where(a => a.Kind == "検知")
+                    .GroupBy(a => a.Signal)
+            )
+            {
+                text.AppendLine($"    「{group.Key}」: {group.Count()}");
+            }
+            text.AppendLine($"  基準の場面を選んだ: {chosen.Count(a => a.Kind == "基準")}");
+            text.AppendLine($"  この中にはない: {best.Count(a => a.Answer == "この中にはない")}");
+            text.AppendLine(
+                $"  焦った場面はなかった: {best.Count(a => a.Answer == "焦った場面はなかった")}"
+            );
+            text.AppendLine($"  未回答: {best.Count(a => a.Answer == "未回答")}");
+            text.AppendLine(
+                "  ※ 基準の場面や「この中にはない」が選ばれた戦闘は、一番焦った時を検知が拾えていなかった可能性がある"
+            );
+            text.AppendLine();
         }
 
         // 指標ごとに、印のある場面とない場面での最大スコアの平均を比べる。差が大きいほど焦りを見分けられている

@@ -58,15 +58,33 @@ namespace CreativeAI.EditorTools
         public bool HasMarker;
     }
 
-    /// <summary>終了時の振り返りで、テストする人が場面1つに答えた結果。</summary>
+    /// <summary>振り返りで、テストする人が質問1つに答えた結果。</summary>
     public sealed class PanicLogReviewAnswer
     {
-        public string FileName;
-        public string Category;
-        public string MainSignal;
-        public string RecentEvent;
+        /// <summary>場面ごとの質問（<see cref="PanicLogReviewAnswer.Question"/> の値）。</summary>
+        public const string QuestionPanicked = "焦っていたか";
 
-        /// <summary>「焦っていた」「焦っていなかった」「覚えていない」「未回答」のどれか。</summary>
+        /// <summary>1戦の最後の「一番焦った場面」の質問。</summary>
+        public const string QuestionBest = "一番焦った場面";
+
+        public string FileName;
+
+        /// <summary><see cref="QuestionPanicked"/> か <see cref="QuestionBest"/>。</summary>
+        public string Question;
+
+        /// <summary>場面の種類（「検知」か「基準」）。一番焦った場面で見せた場面から選ばなかった時は空。</summary>
+        public string Kind;
+
+        /// <summary>検知した指標の名前。基準の場面では空。</summary>
+        public string Signal;
+
+        /// <summary>その瞬間にスコアが出ていた指標。</summary>
+        public string[] ActiveSignals = System.Array.Empty<string>();
+
+        /// <summary>
+        /// 場面ごとの質問なら「焦っていた」「焦っていなかった」「覚えていない」「未回答」。
+        /// 一番焦った場面なら「選んだ」「この中にはない」「焦った場面はなかった」「未回答」。
+        /// </summary>
         public string Answer;
     }
 

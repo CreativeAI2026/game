@@ -7,52 +7,99 @@ using NUnit.Framework;
 namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
-    /// 終了時の振り返りで見せる場面の選び方と、答えの集計の検証。
-    /// 場面は数を絞り、系統が偏らないように選び、起きた順に並べる。
+    /// 1戦ごとの振り返りで見せる場面の選び方と、答えの集計の検証。
+    /// 検知の場面と基準の場面を半々にし、指標が偏らないよう選び、録画が重ならないよう間を空け、起きた順に並べる。
     /// </summary>
     public class PanicReviewTests
     {
-        private static PanicMoment Moment(int index, PanicCategory category, float score) =>
+        private const float Spacing = 5f;
+
+        private static PanicMoment Detected(int index, float time, string signal) =>
             new PanicMoment
             {
                 Index = index,
-                Category = category,
-                PanicScore = score,
-                MainSignal = "逃避",
-                Description = PanicMomentWording.Describe("逃避"),
+                Time = time,
+                Kind = PanicMomentKind.Detected,
+                Signal = signal,
             };
 
+        private static PanicMoment Control(int index, float time) =>
+            new PanicMoment
+            {
+                Index = index,
+                Time = time,
+                Kind = PanicMomentKind.Control,
+            };
+
+        private static List<PanicMoment> Select(List<PanicMoment> moments, int count) =>
+            PanicReviewSelection.Select(moments, count, Spacing, new System.Random(1));
+
         [Test]
-        public void 見せる場面は上限までに絞られる()
+        public void 検知の場面と基準の場面が半々になる()
         {
-            var moments = Enumerable
-                .Range(1, 12)
-                .Select(i => Moment(i, PanicCategory.Avoidance, i))
-                .ToList();
+            var moments = new List<PanicMoment>();
+            for (int i = 0; i < 10; i++)
+            {
+                moments.Add(Detected(moments.Count + 1, i * 20f, "逃避"));
+                moments.Add(Control(moments.Count + 1, i * 20f + 10f));
+            }
 
-            List<PanicMoment> selected = PanicReviewSelection.Select(moments, 8);
+            List<PanicMoment> selected = Select(moments, 6);
 
-            Assert.That(selected.Count, Is.EqualTo(8));
+            Assert.That(selected.Count, Is.EqualTo(6));
+            Assert.That(selected.Count(m => m.Kind == PanicMomentKind.Detected), Is.EqualTo(3));
+            Assert.That(selected.Count(m => m.Kind == PanicMomentKind.Control), Is.EqualTo(3));
         }
 
         [Test]
-        public void 焦り度が高い系統に偏らず系統ごとに選ばれる()
+        public void 片方が足りなければもう片方で埋める()
         {
             var moments = new List<PanicMoment>
             {
-                Moment(1, PanicCategory.Avoidance, 90),
-                Moment(2, PanicCategory.Avoidance, 85),
-                Moment(3, PanicCategory.Avoidance, 80),
-                Moment(4, PanicCategory.Freeze, 62),
-                Moment(5, PanicCategory.Indecision, 61),
+                Detected(1, 0f, "逃避"),
+                Control(2, 10f),
+                Control(3, 20f),
+                Control(4, 30f),
+                Control(5, 40f),
+                Control(6, 50f),
             };
 
-            List<PanicMoment> selected = PanicReviewSelection.Select(moments, 3);
+            List<PanicMoment> selected = Select(moments, 6);
+
+            Assert.That(selected.Count, Is.EqualTo(6));
+        }
+
+        [Test]
+        public void 検知の場面は指標が偏らない()
+        {
+            var moments = new List<PanicMoment>();
+            for (int i = 0; i < 8; i++)
+                moments.Add(Detected(moments.Count + 1, i * 10f, "逃避"));
+            moments.Add(Detected(moments.Count + 1, 100f, "空間喪失"));
+            moments.Add(Detected(moments.Count + 1, 120f, "ジッター"));
+
+            List<PanicMoment> selected = Select(moments, 3);
 
             CollectionAssert.AreEquivalent(
-                new[] { PanicCategory.Avoidance, PanicCategory.Freeze, PanicCategory.Indecision },
-                selected.Select(m => m.Category).ToArray()
+                new[] { "逃避", "空間喪失", "ジッター" },
+                selected.Select(m => m.Signal).ToArray()
             );
+        }
+
+        [Test]
+        public void 選んだ場面どうしは録画が重ならないよう間を空ける()
+        {
+            var moments = new List<PanicMoment>();
+            for (int i = 0; i < 20; i++)
+                moments.Add(Detected(moments.Count + 1, i * 1f, "逃避"));
+
+            List<PanicMoment> selected = Select(moments, 6);
+
+            for (int i = 1; i < selected.Count; i++)
+                Assert.That(
+                    selected[i].Time - selected[i - 1].Time,
+                    Is.GreaterThanOrEqualTo(Spacing)
+                );
         }
 
         [Test]
@@ -60,38 +107,32 @@ namespace CreativeAI.Tests.EditMode
         {
             var moments = new List<PanicMoment>
             {
-                Moment(1, PanicCategory.Freeze, 61),
-                Moment(2, PanicCategory.Avoidance, 95),
-                Moment(3, PanicCategory.Indecision, 70),
+                Control(1, 40f),
+                Detected(2, 10f, "逃避"),
+                Control(3, 70f),
+                Detected(4, 100f, "ジッター"),
             };
 
-            List<PanicMoment> selected = PanicReviewSelection.Select(moments, 8);
+            List<PanicMoment> selected = Select(moments, 4);
 
-            CollectionAssert.AreEqual(new[] { 1, 2, 3 }, selected.Select(m => m.Index).ToArray());
-        }
-
-        [Test]
-        public void 場面の説明に直前の出来事が添えられる()
-        {
-            PanicMoment moment = Moment(1, PanicCategory.Avoidance, 70);
-            moment.RecentEvent = "ボスの鎌の攻撃の直後";
-
-            Assert.That(
-                moment.ReviewText,
-                Is.EqualTo("背を向けてボスから離れていたとき（ボスの鎌の攻撃の直後）")
+            CollectionAssert.AreEqual(
+                new[] { 10f, 40f, 70f, 100f },
+                selected.Select(m => m.Time).ToArray()
             );
         }
 
         [Test]
-        public void 振り返りの答えが当たっていた割合として集計される()
+        public void 指標ごとに検知の場面と出ていない基準の場面を比べて集計される()
         {
             var lines = new List<string>
             {
-                "moment,time,category,main_signal,description,recent_event,panic_score,image,answer",
-                "1,10,逃げ腰,逃避,背を向けて,,70,,焦っていた",
-                "2,30,逃げ腰,逃避,背を向けて,,70,,焦っていなかった",
-                "3,50,硬直,硬直,動けなかった,,66,,焦っていた",
-                "4,70,硬直,硬直,動けなかった,,66,,覚えていない",
+                "moment,time,kind,signal,active_signals,panic_score,question,answer",
+                "1,10,検知,逃避,逃避,40,焦っていたか,焦っていた",
+                "2,20,検知,逃避,逃避,40,焦っていたか,焦っていなかった",
+                "3,30,基準,,逃避,30,焦っていたか,焦っていた",
+                "4,40,基準,,,0,焦っていたか,焦っていなかった",
+                "5,50,基準,,,0,焦っていたか,覚えていない",
+                "1,10,検知,逃避,逃避,40,一番焦った場面,選んだ",
             };
             var analysis = new PanicLogAnalysis();
 
@@ -101,15 +142,37 @@ namespace CreativeAI.Tests.EditMode
             );
             string report = PanicLogReportWriter.BuildReport(analysis);
 
-            Assert.That(analysis.ReviewAnswers.Count, Is.EqualTo(4));
             StringAssert.Contains(
-                "全体: 焦っていた 2 / 焦っていなかった 1 / 覚えていない・未回答 1 → 当たっていた割合 2 / 3（67%）",
+                "「逃避」を検知した場面: 焦っていた 1 / 焦っていなかった 1 / 覚えていない・未回答 0 → 焦っていた割合 1 / 2（50%）",
                 report
             );
+            // 基準の場面のうち、逃避が出ていた3番は比べる相手から外れる
             StringAssert.Contains(
-                "系統「硬直」: 焦っていた 1 / 焦っていなかった 0 / 覚えていない・未回答 1 → 当たっていた割合 1 / 1（100%）",
+                "比べる相手：「逃避」が出ていない基準の場面: 焦っていた 0 / 焦っていなかった 1 / 覚えていない・未回答 1 → 焦っていた割合 0 / 1（0%）",
                 report
             );
+            StringAssert.Contains("検知の場面を選んだ: 1", report);
+        }
+
+        [Test]
+        public void 以前の形式の答えは検知の場面として読む()
+        {
+            var lines = new List<string>
+            {
+                "moment,time,category,main_signal,description,recent_event,panic_score,image,answer",
+                "1,10,逃げ腰,逃避,背を向けて,,70,,焦っていた",
+            };
+            var analysis = new PanicLogAnalysis();
+
+            PanicLogAnalyzer.AddReviewAnswers(
+                analysis,
+                new[] { PanicLogCsv.Parse("old_review.csv", lines) }
+            );
+
+            PanicLogReviewAnswer answer = analysis.ReviewAnswers.Single();
+            Assert.That(answer.Kind, Is.EqualTo("検知"));
+            Assert.That(answer.Signal, Is.EqualTo("逃避"));
+            Assert.That(answer.Question, Is.EqualTo(PanicLogReviewAnswer.QuestionPanicked));
         }
     }
 }
