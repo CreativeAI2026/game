@@ -143,6 +143,35 @@ namespace CreativeAI.Gameplay
         Branch,
         Jump,
         SetFlag,
+
+        /// <summary>持ち物から1つ選んで使わせ、正解なら進む。やめる・間違えて終了ではイベントを打ち切る。</summary>
+        UseItem,
+    }
+
+    /// <summary>useItem ステップの正解候補1つ(アイテムのキー + 必要な個数)。</summary>
+    [Serializable]
+    public sealed class UseItemCandidate
+    {
+        [SerializeField]
+        private string _itemKey;
+
+        [SerializeField]
+        private int _count;
+
+        /// <summary>正解候補を作る。</summary>
+        /// <param name="itemKey">正解のアイテムのキー(ItemData.key)。</param>
+        /// <param name="count">正解に必要な個数(1以上)。</param>
+        public UseItemCandidate(string itemKey, int count)
+        {
+            _itemKey = itemKey;
+            _count = count;
+        }
+
+        /// <summary>正解のアイテムのキー(ItemData.key)。</summary>
+        public string ItemKey => _itemKey;
+
+        /// <summary>正解に必要な個数(1以上)。</summary>
+        public int Count => _count;
     }
 
     [Serializable]
@@ -239,6 +268,25 @@ namespace CreativeAI.Gameplay
 
         [SerializeField]
         private int _joinTarget;
+
+        [SerializeField]
+        private UseItemCandidate[] _accept = Array.Empty<UseItemCandidate>(); // useItem
+
+        [SerializeField]
+        private bool _consume; // useItem: 正解のとき消費するか
+
+        [SerializeField]
+        private string _prompt; // useItem: ピッカーの案内文(省略可)
+
+        [SerializeField]
+        private bool _endOnWrong; // useItem: 間違えたらイベントを打ち切るか(false なら選び直し)
+
+        [SerializeField]
+        private string _usedText; // useItem: 正解で使ったあとのセリフ(省略可)
+
+        [SerializeField]
+        private string _cancelText; // useItem: やめたときのセリフ(省略可)
+
         public IReadOnlyList<EventBranchCase> Cases => _cases;
         public int JoinTarget => _joinTarget;
 
@@ -259,6 +307,34 @@ namespace CreativeAI.Gameplay
                 _thenTarget = thenTarget,
                 _elseTarget = elseTarget,
                 _joinTarget = join,
+            };
+
+        /// <summary>
+        /// 持ち物から1つ選んで使わせるステップ。間違いのセリフは line と同じ speaker / portrait / text で持つ。
+        /// </summary>
+        public static EventStep UseItem(
+            UseItemCandidate[] accept,
+            bool consume,
+            string wrongText,
+            string speaker = null,
+            string portrait = null,
+            string prompt = null,
+            bool endOnWrong = false,
+            string usedText = null,
+            string cancelText = null
+        ) =>
+            new()
+            {
+                _kind = StepKind.UseItem,
+                _accept = accept ?? Array.Empty<UseItemCandidate>(),
+                _consume = consume,
+                _text = wrongText,
+                _speaker = speaker,
+                _portrait = portrait,
+                _prompt = prompt,
+                _endOnWrong = endOnWrong,
+                _usedText = usedText,
+                _cancelText = cancelText,
             };
 
         public static EventStep Jump(int target) =>
@@ -364,6 +440,24 @@ namespace CreativeAI.Gameplay
 
         /// <summary>command ステップの引数(不要なら null)。</summary>
         public string Arg => _arg;
+
+        /// <summary>useItem ステップの正解候補(どれか1つを満たせば正解)。</summary>
+        public IReadOnlyList<UseItemCandidate> Accept => _accept;
+
+        /// <summary>useItem ステップで、正解のとき選んだ候補の個数を消費するか。</summary>
+        public bool Consume => _consume;
+
+        /// <summary>useItem ステップのピッカーの案内文(省略時は null / 空)。</summary>
+        public string Prompt => _prompt;
+
+        /// <summary>useItem ステップで、間違えたらイベントを打ち切るか(false なら選び直し)。</summary>
+        public bool EndOnWrong => _endOnWrong;
+
+        /// <summary>useItem: 正解で使ったあとに出すセリフ(省略可)。speaker / portrait は間違いのセリフと同じ。</summary>
+        public string UsedText => _usedText;
+
+        /// <summary>useItem: 「やめる」を選んだときに出すセリフ(省略可)。speaker / portrait は間違いのセリフと同じ。</summary>
+        public string CancelText => _cancelText;
     }
 
     public enum ConditionType
@@ -385,7 +479,16 @@ namespace CreativeAI.Gameplay
         private ConditionType _type;
 
         [SerializeField]
-        private int _progressValue; // type == Progress: 進行度がこの値にちょうど一致で成立
+        private int _progressValue; // type == Progress(範囲でないとき): 進行度がこの値にちょうど一致で成立
+
+        [SerializeField]
+        private bool _isRange; // type == Progress: true なら _min 以上 _max 以下で成立(_progressValue は使わない)
+
+        [SerializeField]
+        private int _min = int.MinValue; // 範囲の下限(含む)。書かなければ下限なし
+
+        [SerializeField]
+        private int _max = int.MaxValue; // 範囲の上限(含む)。書かなければ上限なし
 
         [SerializeField]
         private string _flagKey; // type == Flag: 対象フラグのキー
@@ -409,6 +512,20 @@ namespace CreativeAI.Gameplay
                 _negate = not,
             };
 
+        /// <summary>
+        /// 進行度が <paramref name="min"/> 以上 <paramref name="max"/> 以下で成立する条件(events.json の <c>"min"</c> / <c>"max"</c>)。
+        /// 片方を null にすると、その側は無制限(min だけなら「以上」、max だけなら「以下」)。
+        /// </summary>
+        public static EventCondition ProgressRange(int? min, int? max, bool not = false) =>
+            new()
+            {
+                _type = ConditionType.Progress,
+                _isRange = true,
+                _min = min ?? int.MinValue,
+                _max = max ?? int.MaxValue,
+                _negate = not,
+            };
+
         public static EventCondition Flag(string key, string value, bool not = false) =>
             new()
             {
@@ -427,7 +544,19 @@ namespace CreativeAI.Gameplay
             };
 
         public ConditionType Type => _type;
+
+        /// <summary>progress 条件が「ちょうど一致」のときの進行度。範囲(<see cref="IsRange"/>)のときは使わない。</summary>
         public int ProgressValue => _progressValue;
+
+        /// <summary>progress 条件が範囲(min / max)で書かれているか。false なら「ちょうど一致」。</summary>
+        public bool IsRange => _isRange;
+
+        /// <summary>範囲の下限(含む)。下限なしなら <see cref="int.MinValue"/>。</summary>
+        public int Min => _min;
+
+        /// <summary>範囲の上限(含む)。上限なしなら <see cref="int.MaxValue"/>。</summary>
+        public int Max => _max;
+
         public string FlagKey => _flagKey;
         public string FlagValue => _flagValue;
         public string ItemKey => _itemKey;
@@ -453,7 +582,9 @@ namespace CreativeAI.Gameplay
         ) =>
             _type switch
             {
-                ConditionType.Progress => progress == _progressValue,
+                ConditionType.Progress => _isRange
+                    ? progress >= _min && progress <= _max
+                    : progress == _progressValue,
                 ConditionType.Flag => string.Equals(
                     getFlag?.Invoke(_flagKey),
                     _flagValue,
