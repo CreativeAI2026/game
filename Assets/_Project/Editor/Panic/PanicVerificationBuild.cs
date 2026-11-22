@@ -7,7 +7,9 @@ namespace CreativeAI.EditorTools
 {
     /// <summary>
     /// 焦り度の検証用ステージ（TBoss・クラゲ）だけを入れた「焦り度検証用ビルド」を書き出す。メンバー内で遊んでもらう用。
-    /// 焦り度の CSV は開発ビルドでしか記録しない（PanicSessionLogger）ので、開発ビルドにする。
+    /// 焦り度の記録・録画・振り返りは、このビルドにだけ付ける PANIC_VERIFICATION_BUILD で動く（PanicSessionLogger）。
+    /// エディターや他のビルドでは検証しない（環境が実際と違いすぎ、ログも溜まるため）。
+    /// 開発ビルドにはしない（動きが遅くなり、遊んだ感触や重さの記録が実際と変わるため）。
     /// シーン一覧はここで持ち、共有の Build Settings には触れない。
     /// </summary>
     public static class PanicVerificationBuild
@@ -21,6 +23,9 @@ namespace CreativeAI.EditorTools
 
         private const string DefaultOutputFolder = "Build_Windows/PanicVerification";
         private const string ExecutableName = "PanicVerification.exe";
+
+        // 焦り度の記録を動かす印。このビルドの時だけ付ける（共有の Player Settings には足さない）
+        private const string VerificationDefine = "PANIC_VERIFICATION_BUILD";
 
         [MenuItem("Tools/CreativeAI/Build/焦り度検証用ビルドを書き出す")]
         private static void BuildFromMenu()
@@ -53,7 +58,8 @@ namespace CreativeAI.EditorTools
                 locationPathName = executablePath,
                 target = BuildTarget.StandaloneWindows64,
                 targetGroup = BuildTargetGroup.Standalone,
-                options = BuildOptions.Development,
+                options = BuildOptions.None,
+                extraScriptingDefines = new[] { VerificationDefine },
             };
 
             BuildSummary summary = BuildPipeline.BuildPlayer(options).summary;

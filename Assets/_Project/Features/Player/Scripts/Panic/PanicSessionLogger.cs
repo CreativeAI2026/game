@@ -10,9 +10,9 @@ namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// 焦り度のしきい値・重みを実プレイから調整するため、各指標の値を一定間隔でCSVに記録する開発用コンポーネント。
-    /// データは他の人に渡したビルドで取るものなので、エディターでは初期状態で記録しない
-    /// （動作確認のたびにファイルが増えないように。記録したい時だけ「エディターでも記録する」をオンにする）。
-    /// Development Build では常に記録する。
+    /// 記録・録画・振り返りは「焦り度検証用ビルド」（PanicVerificationBuild が PANIC_VERIFICATION_BUILD を付けて書き出す）
+    /// でだけ動かす。エディターは遊ぶ環境（重さ・画面）が実際と違いすぎて検証にならず、ログも溜まるので、決して記録しない。
+    /// 他のビルド（ボス体験用・製品版）でも記録しない。
     ///
     /// 保存先は <see cref="PanicLogLocation"/> が決める（ビルドでは実行ファイルと同じフォルダの PanicLogs）。
     /// 1回の起動ごとに CSV と情報ファイル（<see cref="PanicSessionInfo"/>）を1組。Excel で文字化けしないよう BOM 付き UTF-8 で書く。
@@ -72,23 +72,13 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private bool _markWithGamepadSelect = true;
 
-#pragma warning disable CS0414 // エディタ専用(#if UNITY_EDITOR)でのみ読む。プレイヤービルドでは未使用になる
-        [Tooltip(
-            "エディターでの再生中も記録するか。ふだんはオフ（動作確認のたびにログが増えないように）。\n"
-                + "記録・振り返りの仕組みそのものを確かめる時だけオンにする"
-        )]
-        [SerializeField]
-        private bool _recordInEditor = false;
-#pragma warning restore CS0414
-
         [Tooltip("記録中であることと保存先を、画面の右上に表示するか")]
         [SerializeField]
         private bool _showIndicator = true;
 
         [Tooltip(
             "1戦ごとに（倒れた時・ボスを倒した時・やり直す時・終了する時）、場面の前後の録画を見せて\n"
-                + "「焦っていたか」と「一番焦った場面」を答えてもらうか。\n"
-                + "エディターでは、このコンポーネントの右クリックメニューから確認用に開ける"
+                + "「焦っていたか」と「一番焦った場面」を答えてもらうか"
         )]
         [SerializeField]
         private bool _reviewAfterFight = true;
@@ -120,14 +110,12 @@ namespace CreativeAI.Gameplay
         /// <summary>記録中のファイルの絶対パス。記録していなければ null。</summary>
         public string FilePath { get; private set; }
 
-        /// <summary>この起動で記録するか。</summary>
-        private bool ShouldRecord
+        /// <summary>この起動で記録するか。焦り度検証用ビルドでだけ true（エディターでは決して記録しない）。</summary>
+        private static bool ShouldRecord
         {
             get
             {
-#if UNITY_EDITOR
-                return _recordInEditor;
-#elif DEVELOPMENT_BUILD
+#if PANIC_VERIFICATION_BUILD && !UNITY_EDITOR
                 return true;
 #else
                 return false;
@@ -139,7 +127,7 @@ namespace CreativeAI.Gameplay
         {
             if (!ShouldRecord)
             {
-                // 製品版ではファイルを作らない
+                // 焦り度検証用ビルド以外（エディター・他のビルド）ではファイルを作らない
                 enabled = false;
                 return;
             }
@@ -420,22 +408,6 @@ namespace CreativeAI.Gameplay
                 _reviewMomentsPerFight,
                 reviewOnQuit: true
             );
-        }
-
-        [ContextMenu("振り返りを表示（確認用・再生中のみ）")]
-        private void OpenReviewForCheck()
-        {
-            if (!Application.isPlaying || _fightReview == null)
-            {
-                Debug.LogWarning($"{name}: 振り返りの確認は、記録中の再生中に行ってください");
-                return;
-            }
-            if (_momentRecorder.Moments.Count == 0)
-            {
-                Debug.LogWarning($"{name}: まだ振り返る場面がありません（交戦すると記録されます）");
-                return;
-            }
-            _fightReview.Open(null);
         }
 
         private string BuildHeader()
