@@ -1,4 +1,3 @@
-using System;
 using CreativeAI.Gameplay;
 using UnityEngine;
 
@@ -12,11 +11,8 @@ namespace CreativeAI.UI
 
         protected virtual SlotIconView IconView => null;
         protected virtual SlotCountBadgeView CountBadgeView => null;
-        protected virtual SlotHoverView HoverView => null;
+        protected virtual HoverScaleOnPointer Hover => null;
         protected virtual SlotFrameView FrameView => null;
-
-        public ItemData Item => _item;
-        public int Count => _count;
 
         protected virtual void Awake()
         {
@@ -67,8 +63,8 @@ namespace CreativeAI.UI
             if (FrameView != null)
                 FrameView.SetSelected(true);
             RefreshSelectionVisuals();
-            if (HoverView != null)
-                HoverView.AcquireLock();
+            if (Hover != null)
+                Hover.AcquireLock();
         }
 
         public virtual void Deselect()
@@ -77,47 +73,11 @@ namespace CreativeAI.UI
             if (FrameView != null)
                 FrameView.SetSelected(false);
             RefreshSelectionVisuals();
-            if (HoverView != null)
-                HoverView.ReleaseLock();
+            if (Hover != null && Hover.IsLocked())
+                Hover.ReleaseLock();
         }
 
         protected virtual void RefreshSelectionVisuals() { }
-
-        private const float ItemTransitionDuration = 0.2f;
-
-        public void SetItemAnimated(ItemData item, int count = 1)
-        {
-            SetItem(item, count);
-            if (IconView != null)
-                IconView.PlayAppear(ItemTransitionDuration);
-            if (CountBadgeView != null)
-                CountBadgeView.AnimateAppear(ItemTransitionDuration);
-        }
-
-        public void ClearAnimated(Action onComplete = null)
-        {
-            KillItemTransition();
-            _item = null;
-            _count = 0;
-
-            if (CountBadgeView != null)
-                CountBadgeView.PlayHide(ItemTransitionDuration);
-            if (
-                IconView == null
-                || !IconView.PlayHide(
-                    ItemTransitionDuration,
-                    () =>
-                    {
-                        Clear();
-                        onComplete?.Invoke();
-                    }
-                )
-            )
-            {
-                Clear();
-                onComplete?.Invoke();
-            }
-        }
 
         private void KillItemTransition()
         {

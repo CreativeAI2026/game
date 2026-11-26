@@ -29,9 +29,6 @@ namespace CreativeAI.UI
         }
 
         [SerializeField]
-        private string _id;
-
-        [SerializeField]
         private string _displayName;
 
         [SerializeField]
@@ -50,18 +47,12 @@ namespace CreativeAI.UI
         [SerializeField]
         private Expression[] _expressions = Array.Empty<Expression>();
 
-        public string Id => _id;
         public string DisplayName => _displayName;
         public DialoguePortraitSide Side => _side;
         public Color ThemeColor => _themeColor;
         public Vector2 PortraitOffset => _portraitOffset;
         public AudioClip TypingSound => _typingSound;
         public IReadOnlyList<Expression> Expressions => _expressions;
-
-        public bool TryResolvePortrait(string portraitKey, out Sprite sprite)
-        {
-            return TryResolveVisual(portraitKey, out sprite, out _);
-        }
 
         public bool TryResolveVisual(string portraitKey, out Sprite sprite, out Sprite icon)
         {

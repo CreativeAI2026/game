@@ -1,4 +1,3 @@
-using System.Linq;
 using CreativeAI.Gameplay;
 using CreativeAI.UI;
 using NUnit.Framework;
@@ -97,7 +96,7 @@ namespace CreativeAI.Tests.EditMode
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
                 "Assets/_Project/Features/UI/Crafting/Prefabs/CraftPanel.prefab"
             );
-            var layout = new SerializedObject(prefab.GetComponent<CraftUiLayout>());
+            var layout = new SerializedObject(prefab.GetComponent<CraftUILayout>());
             foreach (
                 string name in new[]
                 {

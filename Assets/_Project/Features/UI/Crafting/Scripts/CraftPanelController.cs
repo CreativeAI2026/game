@@ -3,10 +3,8 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using CreativeAI.Gameplay;
-using DG.Tweening;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace CreativeAI.UI
@@ -17,16 +15,6 @@ namespace CreativeAI.UI
     public class CraftPanelController : MonoBehaviour
     {
         public const int MaterialSlotCount = 2;
-
-        private const float GearRotationSpeed = 180f;
-        private const float WarningShakeDistance = 12f;
-        private const float WarningShakeDuration = 0.6f;
-        private const float WarningShakeFrequency = 5f;
-        private const float WarningFadeDelay = 0.8f;
-        private const float WarningFadeDuration = 0.6f;
-        private const float ResultFadeDuration = 0.16f;
-        private const float ResultAnimationDuration = 0.22f;
-        private const float ResultHiddenScale = 0.9f;
 
         /// <summary>素材を受け付けない理由。警告トーストの文言に対応する。</summary>
         private enum CraftWarning
@@ -45,7 +33,7 @@ namespace CreativeAI.UI
 
         [Header("Materials")]
         [SerializeField]
-        private InventoryView _inventory;
+        private ItemListView _inventory;
 
         [SerializeField]
         private MaterialSlot[] _materialSlots = new MaterialSlot[MaterialSlotCount];
@@ -91,20 +79,17 @@ namespace CreativeAI.UI
         private InventoryManager _subscribedInventoryManager;
         private int _selectedMaterialSlotIndex = -1;
         private bool _isSubscribed;
-        private bool _isCrafting;
-        private bool _isCraftFlowRunning;
+        private bool _isCrafting; // 調合ボタンを押してから結果を閉じるまで
         private bool _craftedPending; // 合成したが、まだ合成画面を閉じていない
         private Coroutine _craftRoutine;
         private Coroutine _initialSelectionRoutine;
         private ItemData _previewedCraftedItem;
         private ItemCategory _materialCategory = ItemCategory.Food;
-        private Action _resultClosedAction;
-        private Sequence _resultSequence;
-        private Coroutine _warningRoutine;
-        private Vector2 _warningBasePosition;
-        private bool _hasWarningBasePosition;
+        private CraftResultPresenter _result;
+        private CraftWarningToast _warning;
 
-        public bool IsCraftFlowRunning => _isCraftFlowRunning;
+        /// <summary>調合ボタンを押してから結果を閉じるまでの間か。この間は素材やタブを操作できない。</summary>
+        public bool IsCrafting => _isCrafting;
         public ItemData PreviewedCraftedItem => _previewedCraftedItem;
         public ItemCategory MaterialCategory => _materialCategory;
         public ItemStack FirstMaterial => _materials[0];
@@ -115,8 +100,7 @@ namespace CreativeAI.UI
         public void SelectMaterialCategory(ItemCategory category)
         {
             if (
-                IsCraftInteractionLocked
-                || (category != ItemCategory.Food && category != ItemCategory.Equipment)
+                _isCrafting || (category != ItemCategory.Food && category != ItemCategory.Equipment)
             )
                 return;
             _materialCategory = category;
@@ -124,9 +108,21 @@ namespace CreativeAI.UI
             SelectFirstSlotIfNeeded();
         }
 
-        private bool IsCraftInteractionLocked => _isCrafting || _isCraftFlowRunning;
+        // テストは参照を後から差し込むので、使う直前に作る。
+        private CraftResultPresenter Result =>
+            _result ??= new CraftResultPresenter(
+                _loadingRoot,
+                _loadingGear,
+                _resultCanvasGroup,
+                _resultCloseOnClick,
+                _resultItemImage,
+                _resultItemName,
+                _resultItemParameters,
+                HideResult
+            );
 
-        private GameObject ResultRoot => _resultCanvasGroup.gameObject;
+        private CraftWarningToast Warning =>
+            _warning ??= new CraftWarningToast(this, _warningText, _warningCanvasGroup);
 
 #if UNITY_EDITOR
         private void Reset() => AutoAssignReferences();
@@ -135,14 +131,15 @@ namespace CreativeAI.UI
         private void AutoAssignReferences()
         {
             if (_inventory == null)
-                _inventory = GetComponentInChildren<InventoryView>(true);
+                _inventory = GetComponentInChildren<ItemListView>(true);
             if (_materialSlots.Any(slot => slot == null))
                 _materialSlots = GetComponentsInChildren<MaterialSlot>(true)
                     .OrderBy(slot => slot.transform.GetSiblingIndex())
                     .Take(MaterialSlotCount)
                     .ToArray();
             if (_craftButton == null)
-                _craftButton = UIChildFinder.FindButton(transform, "CraftButton");
+                _craftButton = GetComponentsInChildren<Button>(true)
+                    .FirstOrDefault(button => button.name == "CraftButton");
         }
 #endif
 
@@ -164,8 +161,7 @@ namespace CreativeAI.UI
             ResetSlots(resetInventoryView: true);
             SelectFirstSlotIfNeeded();
             RestartInitialSelectionRoutine();
-            StopCraftRoutine();
-            CancelCraftFlow();
+            CancelCraft();
             HideWarning();
             UpdateCraftButton();
         }
@@ -173,10 +169,9 @@ namespace CreativeAI.UI
         private void OnDisable()
         {
             Unsubscribe();
-            StopCraftRoutine();
+            CancelCraft();
             StopInitialSelectionRoutine();
             ResetMaterialAssignments(resetSelection: true);
-            CancelCraftFlow();
             HideWarning();
             MarkCraftedIfPending();
         }
@@ -194,18 +189,13 @@ namespace CreativeAI.UI
 
         private void OnDestroy()
         {
-            _resultSequence?.Kill();
-            _resultSequence = null;
+            _result?.Dispose();
             Unsubscribe();
-            if (_resultCloseOnClick != null)
-                _resultCloseOnClick.ClearClickAction(HideResult);
-            _resultClosedAction = null;
         }
 
         private void Update()
         {
-            if (_loadingGear != null && _loadingGear.gameObject.activeInHierarchy)
-                _loadingGear.Rotate(0f, 0f, -GearRotationSpeed * Time.unscaledDeltaTime);
+            Result.Tick();
             UpdateMaterialSlotKeyboardNavigation();
         }
 
@@ -230,21 +220,12 @@ namespace CreativeAI.UI
                 return false;
             }
 
-            UIButtonHoverScaleUtility.ApplyTo(_closeButton);
             _closeButton.onClick.RemoveListener(HideResult);
             _closeButton.onClick.AddListener(HideResult);
-
-            if (!_hasWarningBasePosition)
-            {
-                _warningBasePosition = _warningText.rectTransform.anchoredPosition;
-                _hasWarningBasePosition = true;
-            }
 
             if (_craftedItemSlot.TryGetComponent(out SlotFrameView craftedFrame))
                 craftedFrame.SetRole(SlotFrameRole.ItemSet);
             _inventory.SetSelectFirstSlotOnRefresh(false);
-            _inventory.SetReleaseSelectionOnOutsideClick(false);
-            UIButtonHoverScaleUtility.ApplyTo(_craftButton);
             _craftButton.onClick.RemoveListener(StartCraft);
             _craftButton.onClick.AddListener(StartCraft);
             return true;
@@ -265,7 +246,7 @@ namespace CreativeAI.UI
                 slot.DoubleClicked += OnMaterialSlotDoubleClicked;
                 slot.NormalizeVisualState();
             }
-            SetCraftInteractionEnabled(!_isCraftFlowRunning);
+            SetCraftInteractionEnabled(!_isCrafting);
             _subscribedInventoryManager = InventoryManager.Instance;
             if (_subscribedInventoryManager != null)
                 _subscribedInventoryManager.InventoryChanged += OnInventoryChanged;
@@ -310,7 +291,7 @@ namespace CreativeAI.UI
         private void OnInventoryDisplayRefreshRequested(
             TabDefinition definition,
             int tabIndex,
-            InventoryView.ScrollRefreshMode scrollMode
+            ItemListView.ScrollRefreshMode scrollMode
         )
         {
             // The authored quick-item / equipment buttons own category selection.
@@ -340,7 +321,7 @@ namespace CreativeAI.UI
 
         private void OnInventoryItemsRequested(
             ItemCategory category,
-            InventoryView.ScrollRefreshMode scrollMode
+            ItemListView.ScrollRefreshMode scrollMode
         )
         {
             var inventory = InventoryManager.Instance;
@@ -426,7 +407,7 @@ namespace CreativeAI.UI
         private void OnMaterialSlotClicked(MaterialSlot slot)
         {
             int index = Array.IndexOf(_materialSlots, slot);
-            if (IsCraftInteractionLocked)
+            if (_isCrafting)
                 return;
 
             SlotKeyboardFocus.Claim(this);
@@ -436,7 +417,7 @@ namespace CreativeAI.UI
         private void OnMaterialSlotDoubleClicked(MaterialSlot slot)
         {
             int index = Array.IndexOf(_materialSlots, slot);
-            if (IsCraftInteractionLocked || index < 0)
+            if (_isCrafting || index < 0)
                 return;
 
             SlotKeyboardFocus.Claim(this);
@@ -471,7 +452,7 @@ namespace CreativeAI.UI
 
         private void OnInventorySlotDoubleClicked(ItemStack stack)
         {
-            if (IsCraftInteractionLocked || _selectedMaterialSlotIndex < 0 || !IsValidStack(stack))
+            if (_isCrafting || _selectedMaterialSlotIndex < 0 || !IsValidStack(stack))
                 return;
 
             if (ShowWarningIfUnusable(stack))
@@ -497,7 +478,7 @@ namespace CreativeAI.UI
 
         private void OnInventorySlotSubmitted(ItemStack stack)
         {
-            if (IsCraftInteractionLocked || !IsValidStack(stack))
+            if (_isCrafting || !IsValidStack(stack))
                 return;
 
             int assignedIndex = FindAssignedIndex(stack.Data);
@@ -633,9 +614,9 @@ namespace CreativeAI.UI
             RefreshCraftedItemSlot(recipe);
 
             if (_craftButton != null)
-                _craftButton.interactable = !IsCraftInteractionLocked && canCraft;
+                _craftButton.interactable = !_isCrafting && canCraft;
 
-            if (IsCraftInteractionLocked || canCraft)
+            if (_isCrafting || canCraft)
                 HideWarning();
             else if (HasEquippedMaterial())
                 ShowWarning(CraftWarning.EquippedMaterial);
@@ -662,7 +643,7 @@ namespace CreativeAI.UI
 
         private void StartCraft()
         {
-            if (IsCraftInteractionLocked)
+            if (_isCrafting)
                 return;
 
             var recipe = FindAssignedRecipe();
@@ -676,39 +657,46 @@ namespace CreativeAI.UI
                 return;
             }
 
-            StopCraftRoutine();
-            _craftRoutine = StartCoroutine(CraftRoutine(recipe, _materials[0], _materials[1]));
+            if (!HasCraftFlowReferences())
+                return;
+
+            var first = _materials[0];
+            var second = _materials[1];
+            _craftRoutine = StartCoroutine(CraftRoutine(() => Craft(recipe, first, second)));
         }
 
-        private IEnumerator CraftRoutine(
-            CraftRecipe recipe,
-            ItemStack firstMaterial,
-            ItemStack secondMaterial
-        )
+        // ローディング → 調合 → 結果パネル → 閉じるまでを1本で進める。craft は作られた1個分を返し、失敗なら null。
+        private IEnumerator CraftRoutine(Func<ItemStack> craft)
         {
-            _isCrafting = true;
-            ItemStack crafted = null;
-            try
-            {
-                UpdateCraftButton();
-                yield return RunCraftFlow(
-                    () => crafted = Craft(recipe, firstMaterial, secondMaterial),
-                    OnResultClosed
-                );
+            if (_isCrafting)
+                yield break;
 
-                if (crafted != null)
-                {
-                    yield return null;
-                    ResetMaterialAssignments(resetSelection: false);
-                    _inventory.RefreshCurrentTab();
-                }
-            }
-            finally
+            SetCrafting(true);
+            HideWarning();
+            Result.HideImmediately();
+            Result.ShowLoading();
+            yield return new WaitForSecondsRealtime(Mathf.Max(0f, _craftFlowDurationSeconds));
+
+            ItemStack crafted = craft();
+            Result.HideLoading();
+            if (crafted == null)
             {
-                _craftRoutine = null;
-                _isCrafting = false;
-                UpdateCraftButton();
+                Result.HideImmediately();
+                FinishCraft();
+                yield break;
             }
+
+            bool closed = false;
+            ShowResult(crafted, () => closed = true);
+            yield return null;
+            ResetMaterialAssignments(resetSelection: false);
+            if (_inventory != null)
+                _inventory.RefreshCurrentTab();
+
+            while (!closed)
+                yield return null;
+            OnResultClosed();
+            FinishCraft();
         }
 
         private static ItemStack Craft(
@@ -732,28 +720,37 @@ namespace CreativeAI.UI
             SelectFirstSlotIfNeeded();
         }
 
-        private void StopCraftRoutine()
+        // 調合を途中でやめる(画面を閉じたとき)。結果パネルも隠す。
+        private void CancelCraft()
         {
             if (_craftRoutine != null)
-            {
                 StopCoroutine(_craftRoutine);
-                _craftRoutine = null;
-            }
+            Result.HideLoading();
+            Result.HideImmediately();
+            FinishCraft();
+        }
 
-            _isCrafting = false;
+        private void FinishCraft()
+        {
+            _craftRoutine = null;
+            SetCrafting(false);
+        }
+
+        private void SetCrafting(bool crafting)
+        {
+            if (_isCrafting == crafting)
+                return;
+            _isCrafting = crafting;
+            SetCraftInteractionEnabled(!crafting);
         }
 
         private void UpdateMaterialSlotKeyboardNavigation()
         {
-            if (
-                _resultCanvasGroup != null
-                && ResultRoot.activeSelf
-                && _resultCanvasGroup.interactable
-            )
+            if (Result.IsWaitingForClose)
             {
                 if (
-                    UiInputActionMap.WasSubmitPressedThisFrame()
-                    || UiInputActionMap.WasCancelPressedThisFrame()
+                    UIInputActionMap.WasSubmitPressedThisFrame()
+                    || UIInputActionMap.WasCancelPressedThisFrame()
                 )
                 {
                     HideResult();
@@ -761,12 +758,12 @@ namespace CreativeAI.UI
                 return;
             }
 
-            if (IsCraftInteractionLocked)
+            if (_isCrafting)
                 return;
 
             if (
-                UiInputActionMap.WasPressedThisFrame(UiInputActionMap.TabPrev)
-                || UiInputActionMap.WasPressedThisFrame(UiInputActionMap.TabNext)
+                UIInputActionMap.WasPressedThisFrame(UIInputActionMap.TabPrev)
+                || UIInputActionMap.WasPressedThisFrame(UIInputActionMap.TabNext)
             )
             {
                 SelectMaterialCategory(
@@ -777,13 +774,13 @@ namespace CreativeAI.UI
                 return;
             }
 
-            if (UiInputActionMap.WasPressedThisFrame(UiInputActionMap.CraftExecute))
+            if (UIInputActionMap.WasPressedThisFrame(UIInputActionMap.CraftExecute))
             {
                 StartCraft();
                 return;
             }
 
-            if (UiInputActionMap.WasPressedThisFrame(UiInputActionMap.AuxAction))
+            if (UIInputActionMap.WasPressedThisFrame(UIInputActionMap.AuxAction))
             {
                 if (SlotKeyboardFocus.IsFocused(this))
                 {
@@ -802,7 +799,7 @@ namespace CreativeAI.UI
             if (_selectedMaterialSlotIndex < 0 || !SlotKeyboardFocus.IsFocused(this))
                 return;
 
-            if (UiInputActionMap.TryReadDiscreteMove(out Vector2Int step))
+            if (UIInputActionMap.TryReadDiscreteMove(out Vector2Int step))
             {
                 if (step.x != 0)
                 {
@@ -818,7 +815,7 @@ namespace CreativeAI.UI
                         _inventory.SelectFirstVisibleSlotAndClaimFocus();
                 }
             }
-            else if (UiInputActionMap.WasSubmitPressedThisFrame())
+            else if (UIInputActionMap.WasSubmitPressedThisFrame())
             {
                 if (_materials[_selectedMaterialSlotIndex] != null)
                     ClearSlotAnimated(_selectedMaterialSlotIndex);
@@ -834,97 +831,6 @@ namespace CreativeAI.UI
             UpdateCraftButton();
         }
 
-        // --- 実行フロー ---
-
-        /// <summary>
-        /// ローディング → 調合 → 結果パネルの流れ。craftAction は作られた1個分を返し、失敗なら null。
-        /// </summary>
-        public IEnumerator RunCraftFlow(Func<ItemStack> craftAction, Action onResultClosed)
-        {
-            if (craftAction == null || _isCraftFlowRunning || !HasCraftFlowReferences())
-                yield break;
-
-            bool awaitingResultClose = false;
-            try
-            {
-                SetCraftFlowRunning(true);
-                HideWarning();
-                HideResultImmediately();
-                ShowLoading();
-                yield return new WaitForSecondsRealtime(Mathf.Max(0f, _craftFlowDurationSeconds));
-
-                ItemStack crafted = craftAction();
-                HideLoading();
-                if (crafted == null)
-                {
-                    HideResultImmediately();
-                    yield break;
-                }
-
-                bool resultClosed = false;
-                void CompleteResult()
-                {
-                    if (resultClosed)
-                        return;
-
-                    resultClosed = true;
-                    try
-                    {
-                        onResultClosed?.Invoke();
-                    }
-                    finally
-                    {
-                        SetCraftFlowRunning(false);
-                    }
-                }
-
-                ShowResult(crafted, CompleteResult);
-                awaitingResultClose = true;
-            }
-            finally
-            {
-                HideLoading();
-                if (!awaitingResultClose)
-                    SetCraftFlowRunning(false);
-            }
-        }
-
-        public void CancelCraftFlow()
-        {
-            HideLoading();
-            HideResultImmediately();
-            SetCraftFlowRunning(false);
-        }
-
-        private void SetCraftFlowRunning(bool running)
-        {
-            if (_isCraftFlowRunning == running)
-                return;
-
-            _isCraftFlowRunning = running;
-            SetCraftInteractionEnabled(!running);
-        }
-
-        // --- ローディング ---
-
-        private void ShowLoading()
-        {
-            _loadingRoot.SetActive(true);
-            _loadingGear.localRotation = Quaternion.identity;
-            _loadingGear.gameObject.SetActive(true);
-        }
-
-        private void HideLoading()
-        {
-            if (_loadingGear != null)
-            {
-                _loadingGear.localRotation = Quaternion.identity;
-                _loadingGear.gameObject.SetActive(false);
-            }
-            if (_loadingRoot != null)
-                _loadingRoot.SetActive(false);
-        }
-
         // --- 結果パネル ---
 
         public void ShowResult(ItemStack crafted, Action closeAction)
@@ -933,71 +839,18 @@ namespace CreativeAI.UI
                 return;
 
             HideWarning();
-            _resultClosedAction = closeAction;
-            var item = crafted?.Data;
-            SetResultContent(
-                item != null ? item.icon : null,
-                item != null ? item.itemName : string.Empty,
-                ItemStatTextFormatter.BuildStatsText(crafted)
-            );
+            Result.Show(crafted, closeAction);
             ResultShown?.Invoke(crafted);
-            if (_resultCloseOnClick != null)
-                _resultCloseOnClick.SetClickAction(HideResult);
-            PlayResultIn();
         }
 
         // 閉じるボタン・結果パネルのクリックから呼ばれる。
         private void HideResult()
         {
             HideWarning();
-            if (_resultCanvasGroup == null)
-                return;
-
-            Action closedAction = _resultClosedAction;
-            _resultClosedAction = null;
-            if (_resultCloseOnClick != null)
-                _resultCloseOnClick.ClearClickAction(HideResult);
-            PlayResultOut(() =>
-            {
-                SetResultContent(null, string.Empty, string.Empty);
-                closedAction?.Invoke();
-            });
+            Result.Close();
         }
 
-        private void HideResultImmediately()
-        {
-            if (_resultCanvasGroup == null)
-                return;
-
-            _resultClosedAction = null;
-            if (_resultCloseOnClick != null)
-                _resultCloseOnClick.ClearClickAction(HideResult);
-            ResetResultPanel();
-            SetResultContent(null, string.Empty, string.Empty);
-        }
-
-        private void SetResultContent(Sprite icon, string itemName, string itemParameters)
-        {
-            if (_resultItemImage != null)
-            {
-                _resultItemImage.sprite = icon;
-                _resultItemImage.color = icon != null ? Color.white : Color.clear;
-                _resultItemImage.gameObject.SetActive(icon != null);
-            }
-
-            if (_resultItemName != null)
-                _resultItemName.text = itemName ?? string.Empty;
-
-            if (_resultItemParameters != null)
-            {
-                _resultItemParameters.text = itemParameters ?? string.Empty;
-                _resultItemParameters.gameObject.SetActive(
-                    !string.IsNullOrWhiteSpace(itemParameters)
-                );
-            }
-        }
-
-        // --- 警告トースト(横に揺れてからフェードアウト) ---
+        // --- 警告トースト ---
 
         private void ShowWarning(CraftWarning reason)
         {
@@ -1007,21 +860,10 @@ namespace CreativeAI.UI
             )
                 return;
 
-            StopWarningAnimation();
-            _warningText.text = GetWarningMessage(reason);
-            _warningText.gameObject.SetActive(true);
-            _warningCanvasGroup.alpha = 1f;
-            _warningRoutine = StartCoroutine(PlayWarningRoutine());
+            Warning.Show(GetWarningMessage(reason));
         }
 
-        private void HideWarning()
-        {
-            StopWarningAnimation();
-            if (_warningCanvasGroup != null)
-                _warningCanvasGroup.alpha = 0f;
-            if (_warningText != null)
-                _warningText.gameObject.SetActive(false);
-        }
+        private void HideWarning() => Warning.Hide();
 
         private static string GetWarningMessage(CraftWarning reason)
         {
@@ -1032,136 +874,6 @@ namespace CreativeAI.UI
                 CraftWarning.QuickFoodMaterial => "即時使用にセット中のアイテムは素材にできません",
                 _ => string.Empty,
             };
-        }
-
-        private IEnumerator PlayWarningRoutine()
-        {
-            var rect = _warningText.rectTransform;
-            float elapsed = 0f;
-            while (elapsed < WarningShakeDuration)
-            {
-                float damping = 1f - Mathf.Clamp01(elapsed / WarningShakeDuration);
-                float offsetX =
-                    Mathf.Sin(elapsed * Mathf.PI * 2f * WarningShakeFrequency)
-                    * WarningShakeDistance
-                    * damping;
-                rect.anchoredPosition = _warningBasePosition + new Vector2(offsetX, 0f);
-
-                elapsed += Time.unscaledDeltaTime;
-                yield return null;
-            }
-
-            rect.anchoredPosition = _warningBasePosition;
-            yield return new WaitForSecondsRealtime(WarningFadeDelay);
-
-            elapsed = 0f;
-            while (elapsed < WarningFadeDuration)
-            {
-                _warningCanvasGroup.alpha = 1f - Mathf.Clamp01(elapsed / WarningFadeDuration);
-                elapsed += Time.unscaledDeltaTime;
-                yield return null;
-            }
-
-            _warningRoutine = null;
-            HideWarning();
-        }
-
-        private void StopWarningAnimation()
-        {
-            if (_warningRoutine != null)
-            {
-                StopCoroutine(_warningRoutine);
-                _warningRoutine = null;
-            }
-
-            if (_warningText != null && _hasWarningBasePosition)
-                _warningText.rectTransform.anchoredPosition = _warningBasePosition;
-        }
-
-        // --- 結果パネルの出入りアニメーション ---
-
-        private void PlayResultIn()
-        {
-            var rect = ResultRoot.transform as RectTransform;
-            KillResultTweens(rect);
-
-            if (rect != null)
-                rect.localScale = Vector3.one * ResultHiddenScale;
-            _resultCanvasGroup.alpha = 0f;
-            _resultCanvasGroup.interactable = false;
-            _resultCanvasGroup.blocksRaycasts = true;
-
-            ResultRoot.SetActive(true);
-
-            var sequence = _resultSequence = DOTween
-                .Sequence()
-                .SetTarget(ResultRoot)
-                .SetUpdate(true);
-            if (rect != null)
-                sequence.Join(
-                    rect.DOScale(Vector3.one, ResultAnimationDuration).SetEase(Ease.OutBack)
-                );
-            sequence.Join(_resultCanvasGroup.DOFade(1f, ResultFadeDuration));
-            sequence.OnComplete(() =>
-            {
-                _resultCanvasGroup.interactable = true;
-                _resultCanvasGroup.blocksRaycasts = true;
-            });
-        }
-
-        private void PlayResultOut(Action onComplete)
-        {
-            if (!ResultRoot.activeSelf)
-            {
-                onComplete?.Invoke();
-                return;
-            }
-
-            var rect = ResultRoot.transform as RectTransform;
-            KillResultTweens(rect);
-            _resultCanvasGroup.interactable = false;
-            _resultCanvasGroup.blocksRaycasts = false;
-
-            var sequence = _resultSequence = DOTween
-                .Sequence()
-                .SetTarget(ResultRoot)
-                .SetUpdate(true);
-            if (rect != null)
-            {
-                sequence.Join(
-                    rect.DOScale(Vector3.one * ResultHiddenScale, ResultAnimationDuration)
-                        .SetEase(Ease.InBack)
-                );
-            }
-            sequence.Join(_resultCanvasGroup.DOFade(0f, ResultFadeDuration));
-            sequence.OnComplete(() =>
-            {
-                ResetResultPanel();
-                onComplete?.Invoke();
-            });
-        }
-
-        // アニメーションを止め、結果パネルを非表示の初期状態に戻す。
-        private void ResetResultPanel()
-        {
-            var rect = ResultRoot.transform as RectTransform;
-            KillResultTweens(rect);
-            if (rect != null)
-                rect.localScale = Vector3.one;
-            _resultCanvasGroup.alpha = 1f;
-            _resultCanvasGroup.interactable = true;
-            _resultCanvasGroup.blocksRaycasts = true;
-            ResultRoot.SetActive(false);
-        }
-
-        private void KillResultTweens(RectTransform rect)
-        {
-            _resultSequence?.Kill();
-            _resultSequence = null;
-            DOTween.Kill(ResultRoot);
-            if (rect != null)
-                rect.DOKill();
-            _resultCanvasGroup.DOKill();
         }
 
         // --- 参照チェック ---

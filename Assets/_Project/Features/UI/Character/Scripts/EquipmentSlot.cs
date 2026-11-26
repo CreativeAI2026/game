@@ -10,7 +10,6 @@ namespace CreativeAI.UI
     [RequireComponent(typeof(Button), typeof(Image))]
     public class EquipmentSlot : BaseItemSlot, IPointerDownHandler, IPointerClickHandler
     {
-        private const float SelectedIconScale = 1.08f;
         private const float EmptyIconAlpha = 0f;
 
         [SerializeField]
@@ -26,37 +25,27 @@ namespace CreativeAI.UI
         private SlotEmptyView _emptyView;
 
         [SerializeField]
-        private SlotHoverView _hoverView;
+        private HoverScaleOnPointer _hover;
 
         [SerializeField]
         private SlotFrameView _frameView;
 
-        private bool _inputLocked;
         private bool _acceptPointerClick;
         private ItemStack _stack;
         private readonly HashSet<string> _warnedMissingViews = new();
 
         protected override SlotIconView IconView => _iconView;
         protected override SlotCountBadgeView CountBadgeView => _countBadgeView;
-        protected override SlotHoverView HoverView => _hoverView;
+        protected override HoverScaleOnPointer Hover => _hover;
         protected override SlotFrameView FrameView => _frameView;
 
-        public Button Button { get; private set; }
         public event Action<EquipmentSlot> Clicked;
-        public event Action<EquipmentSlot> DoubleClicked;
-
-        public new ItemData Item
-        {
-            get => _stack?.Data;
-            set => SetItem(value, FindInventoryCount(value));
-        }
 
         public ItemStack Stack => _stack;
 
         public void Init()
         {
             ResolveViewReferences();
-            Button = GetComponent<Button>();
             if (_iconView != null)
                 _iconView.SetEmptyAlpha(EmptyIconAlpha);
             if (_countBadgeView != null)
@@ -67,7 +56,6 @@ namespace CreativeAI.UI
                         _iconView.FitRect != null ? _iconView.FitRect : _iconView.IconRect;
                 _countBadgeView.SetPositionReference(positionReference);
             }
-            ConfigureHover();
             Refresh();
         }
 
@@ -91,7 +79,6 @@ namespace CreativeAI.UI
             base.Refresh();
             if (_emptyView != null)
                 _emptyView.SetEmpty(_item == null || _item.icon == null);
-            ConfigureHover();
         }
 
         public override void Clear()
@@ -102,41 +89,14 @@ namespace CreativeAI.UI
                 _emptyView.SetEmpty(true);
         }
 
-        public new void ClearAnimated(Action onComplete = null)
-        {
-            _stack = null;
-            base.ClearAnimated(onComplete);
-        }
-
         public void UpdateCount()
         {
             SetCount(_stack?.Count ?? FindInventoryCount(_item));
         }
 
-        public void EquipAnimated(ItemData item)
-        {
-            SetItemAnimated(item, FindInventoryCount(item));
-        }
-
-        public void EquipAnimated(ItemStack stack)
-        {
-            SetItemAnimated(stack?.Data, stack?.Count ?? 0);
-            _stack = stack;
-        }
-
-        public void SetSelected(bool selected)
-        {
-            ResolveViewReferences();
-            if (selected)
-                Select();
-            else
-                Deselect();
-        }
-
         public void OnPointerDown(PointerEventData eventData)
         {
-            _acceptPointerClick =
-                !_inputLocked && eventData.button == PointerEventData.InputButton.Left;
+            _acceptPointerClick = eventData.button == PointerEventData.InputButton.Left;
         }
 
         public void OnPointerClick(PointerEventData eventData)
@@ -148,16 +108,9 @@ namespace CreativeAI.UI
                 return;
 
             if (eventData.clickCount >= 2)
-                DoubleClicked?.Invoke(this);
-            else
-                Clicked?.Invoke(this);
-        }
+                return;
 
-        public void SetInputLocked(bool locked)
-        {
-            _inputLocked = locked;
-            if (Button != null)
-                Button.interactable = !locked;
+            Clicked?.Invoke(this);
         }
 
         private static int FindInventoryCount(ItemData item)
@@ -171,19 +124,6 @@ namespace CreativeAI.UI
             return stack?.Count ?? 1;
         }
 
-        private void ConfigureHover()
-        {
-            ResolveViewReferences(false);
-            if (_hoverView == null)
-                return;
-
-            _hoverView.Bind();
-            _hoverView.SetGroup("equipment-slots");
-            _hoverView.SetHoverScale(SelectedIconScale);
-            _hoverView.SetBounceHeight(0f);
-            _hoverView.SetReleaseLockOnOutsideClick(false);
-        }
-
         private void ResolveViewReferences(bool warn = true)
         {
             if (!warn)
@@ -193,7 +133,7 @@ namespace CreativeAI.UI
             WarnIfMissing(_iconView, nameof(SlotIconView));
             WarnIfMissing(_countBadgeView, nameof(SlotCountBadgeView));
             WarnIfMissing(_emptyView, nameof(SlotEmptyView));
-            WarnIfMissing(_hoverView, nameof(SlotHoverView));
+            WarnIfMissing(_hover, nameof(HoverScaleOnPointer));
             WarnIfMissing(_frameView, nameof(SlotFrameView));
         }
 
@@ -211,8 +151,8 @@ namespace CreativeAI.UI
                 _countBadgeView = GetComponentInChildren<SlotCountBadgeView>(true);
             if (_emptyView == null)
                 _emptyView = GetComponentInChildren<SlotEmptyView>(true);
-            if (_hoverView == null)
-                _hoverView = GetComponentInChildren<SlotHoverView>(true);
+            if (_hover == null)
+                _hover = GetComponentInChildren<HoverScaleOnPointer>(true);
             if (_frameView == null)
                 _frameView = GetComponentInChildren<SlotFrameView>(true);
         }

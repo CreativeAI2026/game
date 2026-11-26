@@ -70,7 +70,6 @@ namespace CreativeAI.UI
         private bool _hasWarnedMissingReferences;
         private bool _layoutRefreshPending;
 
-        public bool HasRequiredReferences => ResolveReferences();
         public bool IsVisible => _container != null && _container.gameObject.activeSelf;
 
         public static bool ShouldShowCount(ItemData item, int count) =>
@@ -193,32 +192,6 @@ namespace CreativeAI.UI
             _layoutRefreshPending = false;
         }
 
-        public void AnimateAppear(float duration)
-        {
-            if (!ResolveReferences() || !IsVisible)
-                return;
-
-            _countText.rectTransform.DOKill();
-            _countTextCanvasGroup.DOKill();
-            _countText.rectTransform.localScale = Vector3.one * 0.7f;
-            _countTextCanvasGroup.alpha = 1f;
-            _countText
-                .rectTransform.DOScale(Vector3.one, duration)
-                .SetEase(Ease.OutBack)
-                .SetUpdate(true);
-        }
-
-        public void PlayHide(float duration)
-        {
-            if (!ResolveReferences() || !IsVisible)
-                return;
-
-            _countText.rectTransform.DOKill();
-            _countTextCanvasGroup.DOKill();
-            _countText.rectTransform.DOScale(Vector3.one * 0.35f, duration).SetUpdate(true);
-            _countTextCanvasGroup.DOFade(0f, duration).SetUpdate(true);
-        }
-
         public void KillTween()
         {
             if (_countText != null)
@@ -263,28 +236,9 @@ namespace CreativeAI.UI
             return valid;
         }
 
-        private bool ResolveFrameRect()
-        {
-            if (_frameRect != null)
-                return true;
-
-            _frameRect = FindFrameRectInChildren();
-            return _frameRect != null;
-        }
-
-        private RectTransform FindFrameRectInChildren()
-        {
-            var frameView = GetComponentInChildren<SlotFrameView>(true);
-            return frameView != null ? frameView.FrameRect : null;
-        }
-
-        private RectTransform ResolvePositionRect()
-        {
-            if (_positionRect != null)
-                return _positionRect;
-
-            return ResolveFrameRect() ? _frameRect : null;
-        }
+        // 位置合わせの基準。個別に指定がなければ枠に合わせる
+        private RectTransform ResolvePositionRect() =>
+            _positionRect != null ? _positionRect : _frameRect;
 
 #if UNITY_EDITOR
         private void Reset() => AutoAssignReferences();
@@ -309,7 +263,10 @@ namespace CreativeAI.UI
                     _countTextCanvasGroup = _countText.GetComponent<CanvasGroup>();
 
             if (_frameRect == null)
-                _frameRect = FindFrameRectInChildren();
+            {
+                var frameView = GetComponentInChildren<SlotFrameView>(true);
+                _frameRect = frameView != null ? frameView.FrameRect : null;
+            }
         }
 
         private RectTransform FindContainer()
