@@ -38,6 +38,7 @@ namespace CreativeAI.Gameplay
             new Dictionary<string, float>();
 
         private PanicDetector _detector;
+        private PlayerStatus _playerStatus;
         private PanicFrameRecorder _frameRecorder;
         private string _listPath;
         private float _nextControlTime = float.NegativeInfinity;
@@ -51,6 +52,7 @@ namespace CreativeAI.Gameplay
         public void Begin(PanicDetector detector, PanicFrameRecorder frameRecorder, string listPath)
         {
             _detector = detector;
+            _playerStatus = detector.GetComponent<PlayerStatus>();
             _frameRecorder = frameRecorder;
             _listPath = listPath;
             _detector.OnPanicSignalDetected += OnSignalDetected;
@@ -70,7 +72,7 @@ namespace CreativeAI.Gameplay
 
         private void Update()
         {
-            if (!_detector.IsInCombat || PanicReviewGate.IsReviewing)
+            if (!IsRecordingNow)
                 return;
 
             // 交戦に入った最初のフレームで間隔を決める（交戦前の時間を数えないため）
@@ -91,13 +93,17 @@ namespace CreativeAI.Gameplay
             }
         }
 
+        // 交戦中で、倒れておらず、振り返りを開いていない間だけ記録する（倒れた後の場面は振り返っても意味が無いため）
+        private bool IsRecordingNow =>
+            _detector.IsInCombat && !_playerStatus.IsDead && !PanicReviewGate.IsReviewing;
+
         private void ScheduleNextControl() =>
             _nextControlTime =
                 Time.time + UnityEngine.Random.Range(ControlIntervalMin, ControlIntervalMax);
 
         private void OnSignalDetected(string signalName)
         {
-            if (!_detector.IsInCombat || _detectedCount >= MaxMomentsPerKind)
+            if (!IsRecordingNow || _detectedCount >= MaxMomentsPerKind)
                 return;
             if (
                 _lastDetectedTime.TryGetValue(signalName, out float last)

@@ -9,12 +9,13 @@ namespace CreativeAI.Gameplay
     /// 焦り度ログ（PanicSessionLogger）の保存先を決める。
     ///
     /// エディター … プロジェクト直下の Logs/Panic（git 管理外）
-    /// ビルド     … 実行ファイルと同じフォルダの PanicLogs。テストする人がフォルダごと圧縮して送れるようにするため。
-    ///              書き込めない場所（Program Files など）に置かれた時だけ persistentDataPath/PanicLogs に切り替える。
+    /// ビルド     … 実行ファイルと同じフォルダの PlayLogs。テストする人がフォルダごと送れるようにするため。
+    ///              書き込めない場所（Program Files など）に置かれた時だけ persistentDataPath/PlayLogs に切り替える。
+    /// フォルダ名・ファイル名・説明文は遊ぶ人が目にするので、何を測っているかが分かる言葉（焦り度など）を使わない。
     /// </summary>
     public static class PanicLogLocation
     {
-        private const string BuildFolderName = "PanicLogs";
+        private const string BuildFolderName = "PlayLogs";
         private const string GuideFileName = "ログの送り方.txt";
 
         /// <summary>保存先のフォルダを決めて作る。どこにも書き込めなければ null。</summary>
@@ -47,15 +48,14 @@ namespace CreativeAI.Gameplay
                 return;
 
             const string guide =
-                "焦り度ログの送り方\r\n"
+                "プレイ記録の送り方\r\n"
                 + "\r\n"
                 + "1. ゲームを終了してください（終了すると最後まで書き込まれます）。\r\n"
-                + "2. このフォルダ（PanicLogs）を丸ごと圧縮（zip）してください。\r\n"
-                + "3. 圧縮したファイルを開発者に送ってください。\r\n"
+                + "2. このフォルダ（PlayLogs）を丸ごと、案内された共有ドライブの自分用のフォルダへアップロードしてください。\r\n"
                 + "\r\n"
                 + "中身:\r\n"
-                + "  panic_日付_時刻.csv      … 遊んでいる間の記録（1秒に10回）\r\n"
-                + "  panic_日付_時刻_info.txt … 記録した日時・操作機器などの情報\r\n";
+                + "  play_日付_時刻.csv など … 遊んでいる間の記録\r\n"
+                + "  play_日付_時刻_frames   … 戦闘中の画面（小さな画像の連番）\r\n";
 
             try
             {

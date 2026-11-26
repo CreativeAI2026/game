@@ -402,18 +402,45 @@ namespace CreativeAI.Tests.EditMode
         // --- 回避失敗 ---
 
         [Test]
-        public void 回避失敗_1回目は数えず2回で半分3回で満点()
+        public void 回避失敗_失ったHPが1回分までは数えず満点の割合で1になる()
         {
             var hitChain = new HitChainSignal();
 
-            hitChain.RecordHit();
+            // 1回の被弾（20%）までは数えない
+            hitChain.RecordHit(0.2f);
             Assert.That(hitChain.Score, Is.EqualTo(0f));
 
-            hitChain.RecordHit();
+            // 合計 32.5%: 数えない 20% と満点 45% のちょうど半分
+            hitChain.RecordHit(0.125f);
             Assert.That(hitChain.Score, Is.EqualTo(0.5f).Within(0.001f));
 
-            hitChain.RecordHit();
+            hitChain.RecordHit(0.2f);
             Assert.That(hitChain.Score, Is.EqualTo(1f));
+            Assert.That(hitChain.LostRatio, Is.EqualTo(0.525f).Within(0.001f));
+        }
+
+        [Test]
+        public void 回避失敗_数え始めた時に1回だけ検知を知らせる()
+        {
+            var hitChain = new HitChainSignal();
+            int detected = 0;
+            hitChain.Detected += _ => detected++;
+
+            hitChain.RecordHit(0.2f);
+            hitChain.RecordHit(0.2f);
+            hitChain.RecordHit(0.2f);
+
+            Assert.That(detected, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void 回避失敗_HPが減っていない被弾は数えない()
+        {
+            var hitChain = new HitChainSignal();
+
+            hitChain.RecordHit(0f);
+
+            Assert.That(hitChain.LostRatio, Is.EqualTo(0f));
         }
     }
 }

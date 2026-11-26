@@ -14,14 +14,13 @@ namespace CreativeAI.Gameplay
     /// でだけ動かす。エディターは遊ぶ環境（重さ・画面）が実際と違いすぎて検証にならず、ログも溜まるので、決して記録しない。
     /// 他のビルド（ボス体験用・製品版）でも記録しない。
     ///
-    /// 保存先は <see cref="PanicLogLocation"/> が決める（ビルドでは実行ファイルと同じフォルダの PanicLogs）。
+    /// 保存先は <see cref="PanicLogLocation"/> が決める（ビルドでは実行ファイルと同じフォルダの PlayLogs）。
     /// 1回の起動ごとに CSV と情報ファイル（<see cref="PanicSessionInfo"/>）を1組。Excel で文字化けしないよう BOM 付き UTF-8 で書く。
-    /// 記録中は画面の隅に <see cref="PanicLogIndicator"/> で知らせる。
+    /// 記録中であることは画面に出さない（何を測っているかを遊ぶ人に伝えないため。表示しても遊ぶ人の役に立たない）。
     ///
     /// 行の種類（row_type 列）:
     ///   sample … 一定間隔の記録
     ///   signal … 指標が焦りの兆候を検知した瞬間（detail 列に指標名）
-    ///   marker … プレイヤーが「今焦った」と印を付けた瞬間（detail 列に通し番号）
     ///   level  … 焦りの段階が切り替わった瞬間（detail 列に新しい段階）
     ///   pressure … ボスの追い込みが始まった・終わった瞬間（detail 列に「開始:系統」または「終了:次の状態」）
     /// ボス（TutorialBossController）がいれば、焦りへのボスの反応（追い込みの状態・次の攻撃までの時間など）も列に記録する。
@@ -52,29 +51,10 @@ namespace CreativeAI.Gameplay
         private float _samplesPerSecond = 10f;
 
         [Tooltip(
-            "交戦中だけ sample 行を記録するか。false なら探索中も記録する（signal・marker 行は常に記録）"
+            "交戦中だけ sample 行を記録するか。false なら探索中も記録する（signal 行などは常に記録）"
         )]
         [SerializeField]
         private bool _recordOnlyInCombat = false;
-
-        [Tooltip(
-            "「今焦った」の印を付けるキー。ゲームで使っていないキーにする。\n"
-                + "G は WASD に手を置いたまま押せる。F3 はノートPCだと Fn との同時押しが要ることがあるので予備"
-        )]
-        [SerializeField]
-        private Key[] _markerKeys = { Key.G, Key.F3 };
-
-        [Tooltip("マウスの側面ボタン（戻る・進む）でも印を付けられるようにするか。親指で押せる")]
-        [SerializeField]
-        private bool _markWithMouseSideButtons = true;
-
-        [Tooltip("パッドのセレクト（ビュー）ボタンでも印を付けられるようにするか")]
-        [SerializeField]
-        private bool _markWithGamepadSelect = true;
-
-        [Tooltip("記録中であることと保存先を、画面の右上に表示するか")]
-        [SerializeField]
-        private bool _showIndicator = true;
 
         [Tooltip(
             "1戦ごとに（倒れた時・ボスを倒した時・やり直す時・終了する時）、場面の前後の録画を見せて\n"
@@ -99,13 +79,11 @@ namespace CreativeAI.Gameplay
         private PanicFrameRecorder _frameRecorder;
         private PanicFightReview _fightReview;
         private PlayerInput _playerInput;
-        private PanicLogIndicator _indicator;
         private PanicSessionInfo _info;
         private string _infoPath;
         private StreamWriter _writer;
         private float _nextSampleTime;
         private float _nextFlushTime;
-        private int _markerCount;
 
         /// <summary>記録中のファイルの絶対パス。記録していなければ null。</summary>
         public string FilePath { get; private set; }
@@ -202,7 +180,7 @@ namespace CreativeAI.Gameplay
             if (_info == null)
                 return;
 
-            _info.Write(_infoPath, Path.GetFileName(FilePath), _markerCount, isFinished: true);
+            _info.Write(_infoPath, Path.GetFileName(FilePath), isFinished: true);
         }
 
         private string CurrentControlScheme =>
@@ -231,17 +209,6 @@ namespace CreativeAI.Gameplay
             if (_writer == null)
                 return;
 
-            if (WasMarkerPressedThisFrame())
-            {
-                _markerCount++;
-                WriteRow("marker", _markerCount.ToString(CultureInfo.InvariantCulture));
-                Debug.Log($"[焦り度ログ] 印 #{_markerCount} を記録しました（{Time.time:F1}秒）");
-                if (_indicator != null)
-                {
-                    _indicator.NotifyMarker();
-                }
-            }
-
             _info.Tick(CurrentControlScheme, Time.unscaledDeltaTime);
 
             if (Time.time >= _nextSampleTime)
@@ -258,54 +225,6 @@ namespace CreativeAI.Gameplay
             {
                 _nextFlushTime = Time.unscaledTime + FlushInterval;
                 _writer.Flush();
-            }
-        }
-
-        /// <summary>印のキー・マウスの側面ボタン・パッドのセレクトボタンのどれかが、このフレームに押されたか。</summary>
-        private bool WasMarkerPressedThisFrame()
-        {
-            var keyboard = Keyboard.current;
-            if (keyboard != null)
-            {
-                foreach (Key key in _markerKeys)
-                {
-                    if (keyboard[key].wasPressedThisFrame)
-                        return true;
-                }
-            }
-
-            var mouse = Mouse.current;
-            if (
-                _markWithMouseSideButtons
-                && mouse != null
-                && (mouse.backButton.wasPressedThisFrame || mouse.forwardButton.wasPressedThisFrame)
-            )
-            {
-                return true;
-            }
-
-            var gamepad = Gamepad.current;
-            return _markWithGamepadSelect
-                && gamepad != null
-                && gamepad.selectButton.wasPressedThisFrame;
-        }
-
-        /// <summary>記録中の表示に出す、印の付け方の説明。</summary>
-        private string MarkerInputLabel
-        {
-            get
-            {
-                var parts = new List<string>();
-                if (_markerKeys.Length > 0)
-                    parts.Add(
-                        string.Join(" か ", Array.ConvertAll(_markerKeys, k => k.ToString()))
-                            + " キー"
-                    );
-                if (_markWithMouseSideButtons)
-                    parts.Add("マウスの側面ボタン");
-                if (_markWithGamepadSelect)
-                    parts.Add("パッドのセレクトボタン");
-                return string.Join("・", parts);
             }
         }
 
@@ -335,7 +254,8 @@ namespace CreativeAI.Gameplay
                 return;
             }
 
-            string baseName = $"panic_{DateTime.Now:yyyyMMdd_HHmmss}";
+            // 遊ぶ人が送る時に目にするので、何を測っているかが分かる名前にしない
+            string baseName = $"play_{DateTime.Now:yyyyMMdd_HHmmss}";
             string path = Path.Combine(directory, baseName + ".csv");
 
             try
@@ -353,22 +273,14 @@ namespace CreativeAI.Gameplay
 
             FilePath = path;
             _writer.WriteLine(BuildHeader());
-            Debug.Log(
-                $"[焦り度ログ] 記録を開始しました: {path}（{MarkerInputLabel}で「今焦った」の印）"
-            );
+            Debug.Log($"[焦り度ログ] 記録を開始しました: {path}");
 
             PanicLogLocation.WriteGuide(directory);
+            PanicSessionNotes.Set("参加者ID", PanicParticipantId.GetOrCreate(directory));
             _info = new PanicSessionInfo();
             _infoPath = Path.Combine(directory, baseName + "_info.txt");
             // 強制終了で終了時の書き込みが失われても、開始時の情報は残るよう先に一度書く
-            _info.Write(_infoPath, Path.GetFileName(path), _markerCount, isFinished: false);
-
-            if (_showIndicator)
-            {
-                _indicator = gameObject.AddComponent<PanicLogIndicator>();
-                _indicator.hideFlags = HideFlags.DontSave;
-                _indicator.Show(directory, MarkerInputLabel);
-            }
+            _info.Write(_infoPath, Path.GetFileName(path), isFinished: false);
 
             StartRecorders(directory, baseName);
         }

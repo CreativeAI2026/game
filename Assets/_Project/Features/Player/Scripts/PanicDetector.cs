@@ -94,6 +94,8 @@ namespace CreativeAI.Gameplay
         private readonly PanicContext _context = new PanicContext();
         private PanicSignal[] _signals;
         private float _lastEnemyContactTime = float.NegativeInfinity;
+        private float _lastHp;
+        private float _lastHpLossRatio;
 
         /// <summary>総合焦り度スコア（0〜100）</summary>
         public float PanicScore => _scoreCalculator.Score;
@@ -172,6 +174,8 @@ namespace CreativeAI.Gameplay
             _inputHandler.QuickFoodPressed += OnQuickFoodPressed;
             // HPの増減ではなく被弾そのものを購読する(最大HP低下によるHPの切り詰めを被弾と誤認しないため)
             _playerStatus.Damaged += OnPlayerDamaged;
+            _playerStatus.OnHpChanged += OnHpChanged;
+            _lastHp = _playerStatus.CurrentHp;
             _bowController.OnAimCancelled += OnAimCancelled;
             _weaponManager.OnWeaponSwitchedByInput += OnWeaponSwitchedByInput;
             foreach (PanicSignal signal in _signals)
@@ -185,6 +189,7 @@ namespace CreativeAI.Gameplay
             _inputHandler.OnSubActionPressed -= OnDefenseButtonPressed;
             _inputHandler.QuickFoodPressed -= OnQuickFoodPressed;
             _playerStatus.Damaged -= OnPlayerDamaged;
+            _playerStatus.OnHpChanged -= OnHpChanged;
             _bowController.OnAimCancelled -= OnAimCancelled;
             _weaponManager.OnWeaponSwitchedByInput -= OnWeaponSwitchedByInput;
             foreach (PanicSignal signal in _signals)
@@ -347,13 +352,23 @@ namespace CreativeAI.Gameplay
         /// <summary>
         /// プレイヤーが被弾したときに PlayerStatus から呼ばれる。
         /// </summary>
-        private void OnPlayerDamaged()
+        private void OnPlayerDamaged(bool isDamageOverTime)
         {
-            // 掴まれている間の電撃は一定間隔の継続ダメージで、避ける余地がないため回避失敗に数えない
-            if (_playerController.IsGrabbed)
+            // 毒・掴みの電撃・拘束の締め付けは一定間隔の継続ダメージで、避ける余地がないため回避失敗に数えない
+            if (isDamageOverTime)
                 return;
 
-            _hitChain.RecordHit();
+            _hitChain.RecordHit(_lastHpLossRatio);
+        }
+
+        // 被弾の通知(Damaged)には減った量が無いため、直前の HP の変化から、最大 HP に対する減った割合を覚えておく。
+        // PlayerStatus は HP を減らした後、Damaged より先にこれを呼ぶ
+        private void OnHpChanged(float currentHp, float maxHp)
+        {
+            // 最大 HP が下がって HP が通知なしに切り詰められた分は、被弾ではないので差し引かない
+            float previousHp = Mathf.Min(_lastHp, maxHp);
+            _lastHpLossRatio = maxHp > 0f ? Mathf.Max(0f, previousHp - currentHp) / maxHp : 0f;
+            _lastHp = currentHp;
         }
 
         private void OnSignalDetected(PanicSignal signal)

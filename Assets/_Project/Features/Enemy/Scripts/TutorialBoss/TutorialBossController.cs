@@ -813,7 +813,7 @@ namespace CreativeAI.Gameplay
         /// プレイヤーが被弾した時に呼ばれる。このボスの攻撃・掴みによる被弾だけを、追い込みの歯止め（命中数）に数える。
         /// 掴み中の電撃は一定間隔の継続ダメージなので、掴み1回を1命中として数える。
         /// </summary>
-        private void OnPlayerDamaged()
+        private void OnPlayerDamaged(bool isDamageOverTime)
         {
             if (currentState is TBossCapturedState)
             {

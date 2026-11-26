@@ -14,15 +14,17 @@ namespace CreativeAI.EditorTools
     /// </summary>
     public static class PanicVerificationBuild
     {
-        // 先頭のシーンが起動時のシーンになる。
+        // 先頭のシーンが起動時のシーンになる。起動用のシーンで、どちらのボスから遊ぶかを無作為に決める。
         private static readonly string[] ScenePaths =
         {
+            "Assets/_Project/Scenes/Battle/PanicVerification/PanicVerify_Boot.unity",
             "Assets/_Project/Scenes/Battle/PanicVerification/PanicVerify_TBoss.unity",
             "Assets/_Project/Scenes/Battle/PanicVerification/PanicVerify_Kurage.unity",
         };
 
         private const string DefaultOutputFolder = "Build_Windows/PanicVerification";
-        private const string ExecutableName = "PanicVerification.exe";
+        // 遊ぶ人が目にする名前なので、何を測っているかが分かる言葉（焦り度など）を使わない
+        private const string ExecutableName = "PlayTest.exe";
 
         // 焦り度の記録を動かす印。このビルドの時だけ付ける（共有の Player Settings には足さない）
         private const string VerificationDefine = "PANIC_VERIFICATION_BUILD";

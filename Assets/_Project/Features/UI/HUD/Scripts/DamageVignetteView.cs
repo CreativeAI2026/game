@@ -78,7 +78,7 @@ namespace CreativeAI.UI
         /// 被弾ビネット演出を開始する。PlayerStatus.Damaged から呼ばれる。
         /// 連続被弾時は前のコルーチンをキャンセルして最初からやり直す。
         /// </summary>
-        private void TriggerVignette()
+        private void TriggerVignette(bool isDamageOverTime)
         {
             CancelVignette();
 

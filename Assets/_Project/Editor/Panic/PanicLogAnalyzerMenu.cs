@@ -10,11 +10,12 @@ namespace CreativeAI.EditorTools
     /// <summary>
     /// エディターのメニューから焦り度ログを集計する。
     /// テストする人から届いた PanicLogs フォルダ（いくつあってもよい）を入れたフォルダを選ぶと、
-    /// 中の panic_*.csv をすべて読み、同じフォルダに報告書（.txt）と場面ごとの表（.csv）を書き出す。
+    /// 中の panic_*.csv・play_*.csv をすべて読み、同じフォルダに報告書（.txt）と場面ごとの表（.csv）を書き出す。
     /// </summary>
     public static class PanicLogAnalyzerMenu
     {
-        private const string LogFilePattern = "panic_*.csv";
+        // 以前のログは panic_、焦り度検証用ビルドからは play_ で始まる（遊ぶ人に何を測っているか伝えない名前にしたため）
+        private static readonly string[] LogFilePatterns = { "panic_*.csv", "play_*.csv" };
         private const string MomentsSuffix = "_moments.csv";
         private const string ReviewSuffix = "_review.csv";
 
@@ -32,11 +33,11 @@ namespace CreativeAI.EditorTools
             if (string.IsNullOrEmpty(folder))
                 return;
 
-            string[] allFiles = Directory.GetFiles(
-                folder,
-                LogFilePattern,
-                SearchOption.AllDirectories
-            );
+            string[] allFiles = LogFilePatterns
+                .SelectMany(pattern =>
+                    Directory.GetFiles(folder, pattern, SearchOption.AllDirectories)
+                )
+                .ToArray();
             // 同じ名前で始まる場面の一覧（_moments.csv）と振り返りの答え（_review.csv）は、ログ本体とは分けて読む
             string[] files = allFiles
                 .Where(f => !f.EndsWith(MomentsSuffix) && !f.EndsWith(ReviewSuffix))
@@ -50,7 +51,7 @@ namespace CreativeAI.EditorTools
             {
                 EditorUtility.DisplayDialog(
                     "焦り度ログの集計",
-                    $"{folder} に panic_*.csv がありません。",
+                    $"{folder} に panic_*.csv・play_*.csv がありません。",
                     "OK"
                 );
                 return;

@@ -37,6 +37,7 @@ namespace CreativeAI.Gameplay
 
         private PanicRecordingSettings _settings;
         private PanicDetector _detector;
+        private PlayerStatus _playerStatus;
         private PanicRecordingLoadGuard _loadGuard;
         private PanicFrameWriter _writer;
         private StreamWriter _listWriter;
@@ -73,6 +74,7 @@ namespace CreativeAI.Gameplay
         {
             _settings = settings;
             _detector = detector;
+            _playerStatus = detector.GetComponent<PlayerStatus>();
             _loadGuard = new PanicRecordingLoadGuard(
                 settings.SlowFrameSeconds,
                 settings.SlowSecondsBeforeStepDown
@@ -154,11 +156,12 @@ namespace CreativeAI.Gameplay
                 Destroy(_smallTexture);
         }
 
-        // 交戦中・録画を止めていない・振り返りでゲームを止めていない時だけ撮る
+        // 交戦中・倒れていない・録画を止めていない・振り返りでゲームを止めていない時だけ撮る
         private bool IsCapturingNow() =>
             _writer != null
             && !_loadGuard.IsStopped
             && _detector.IsInCombat
+            && !_playerStatus.IsDead
             && !PanicReviewGate.IsReviewing
             && Time.timeScale > 0f;
 

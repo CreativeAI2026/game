@@ -360,7 +360,7 @@ namespace CreativeAI.Gameplay
         {
             if (_playerStatus == null)
                 return;
-            _playerStatus.TakeDamage(boss.GrabDamagePerTick, false);
+            _playerStatus.TakeDamage(boss.GrabDamagePerTick, false, isDamageOverTime: true);
             DevLog.Log($"[TutorialBoss] 電撃ダメージ {boss.GrabDamagePerTick} を付与");
         }
 

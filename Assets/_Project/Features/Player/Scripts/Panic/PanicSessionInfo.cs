@@ -27,7 +27,7 @@ namespace CreativeAI.Gameplay
         }
 
         /// <summary>情報を書き出す。記録の開始時と終了時に呼び、終了時の内容で上書きする。</summary>
-        public void Write(string path, string csvFileName, int markerCount, bool isFinished)
+        public void Write(string path, string csvFileName, bool isFinished)
         {
             var text = new StringBuilder();
             text.AppendLine($"記録ファイル: {csvFileName}");
@@ -38,7 +38,6 @@ namespace CreativeAI.Gameplay
                     : "記録終了: （記録中。ゲームを終了すると書き込まれる）"
             );
             text.AppendLine($"記録時間: {_recordedSeconds:F0} 秒");
-            text.AppendLine($"「焦った」の印の回数: {markerCount}");
             text.AppendLine($"ゲームの版: {Application.version}");
             text.AppendLine($"Unity: {Application.unityVersion}");
             text.AppendLine(

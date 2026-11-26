@@ -114,7 +114,8 @@ namespace CreativeAI.Gameplay
                 _playerStatus.TakeDamage(
                     _status.CurrentAttackPower * _damageMultiplier,
                     false,
-                    suppressFlinch: true
+                    suppressFlinch: true,
+                    isDamageOverTime: true
                 );
                 if (_playerStatus.IsDead)
                 {

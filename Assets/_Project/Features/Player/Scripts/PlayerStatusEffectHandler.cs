@@ -83,7 +83,12 @@ namespace CreativeAI.Gameplay
                 {
                     tickTimer = 0f;
                     // 毒ダメージはひるみを発生させない
-                    _playerStatus.TakeDamage(_currentDamagePerTick, false, suppressFlinch: true);
+                    _playerStatus.TakeDamage(
+                        _currentDamagePerTick,
+                        false,
+                        suppressFlinch: true,
+                        isDamageOverTime: true
+                    );
                     WorldSoundPlayer.Play(_poisonDamageSound, transform.position, this);
                 }
 
