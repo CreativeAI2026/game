@@ -22,6 +22,7 @@ namespace CreativeAI.EditorTools
         const char Landing = '='; // 折り返し階段の踊り場。上の階との中間の高さの台
 
         const float FloorSlabThickness = 0.4f;
+        const float FloorPatternSize = 6f; // 床の柄(絨毯のテクスチャ)1 枚が覆う実寸(u)。1 タイル 1u で 1 マスに 4×4 枚
 
         const string ScenePath = "Assets/_Project/Scenes/Field/Field_Area01.unity";
         const string EnvDir = "Assets/_Project/Art/Environment/Models";
@@ -1070,13 +1071,13 @@ namespace CreativeAI.EditorTools
                     )
                 )
                 foreach (var rect in MergeRects(mask, rows, cols))
-                    CreateBox(
+                    CreateFloorBox(
                         floorGroup,
                         "Floor",
                         rect,
-                        FloorSlabThickness,
                         -FloorSlabThickness * 0.5f,
-                        mat
+                        mat,
+                        wallMat
                     );
 
                 // 建物の外周にあたるマスは階ごとに作らない(全階を貫く1枚の外壁で置き換える)
@@ -1268,13 +1269,13 @@ namespace CreativeAI.EditorTools
                         baseHeight * 0.5f,
                         wallMat
                     );
-                    CreateBox(
+                    CreateFloorBox(
                         landingFloor,
                         "Landing",
                         rect,
-                        FloorSlabThickness,
                         height - FloorSlabThickness * 0.5f,
-                        floorMat
+                        floorMat,
+                        wallMat
                     );
                 }
 
@@ -2040,7 +2041,7 @@ namespace CreativeAI.EditorTools
                 : new Vector3(Cell, height, length);
         }
 
-        static void CreateBox(
+        static GameObject CreateBox(
             Transform parent,
             string name,
             RectInt rect,
@@ -2059,6 +2060,74 @@ namespace CreativeAI.EditorTools
             );
             go.transform.localScale = new Vector3(Cell * rect.width, height, Cell * rect.height);
             go.GetComponent<MeshRenderer>().sharedMaterial = mat;
+            return go;
+        }
+
+        /// <summary>
+        /// 床板。柄が板の大きさで伸び縮みせず隣の板とも途切れないよう、UV をワールド座標から付け直す。
+        /// 下から見上げる裏面には床の柄を付けず、<paramref name="undersideMat"/>(天井と同じ壁の材質)にする。
+        /// </summary>
+        static void CreateFloorBox(
+            Transform parent,
+            string name,
+            RectInt rect,
+            float centerY,
+            Material mat,
+            Material undersideMat
+        )
+        {
+            var go = CreateBox(parent, name, rect, FloorSlabThickness, centerY, mat);
+            var filter = go.GetComponent<MeshFilter>();
+            var mesh = Object.Instantiate(filter.sharedMesh);
+            mesh.name = go.name;
+            var vertices = mesh.vertices;
+            var normals = mesh.normals;
+            var uv = new Vector2[vertices.Length];
+            for (var i = 0; i < vertices.Length; i++)
+                uv[i] = WorldUV(
+                    go.transform.TransformPoint(vertices[i]),
+                    normals[i],
+                    FloorPatternSize
+                );
+            mesh.uv = uv;
+            mesh.RecalculateTangents(); // 法線マップの向きを新しい UV に合わせる
+            SplitUnderside(mesh);
+            filter.sharedMesh = mesh;
+            go.GetComponent<MeshRenderer>().sharedMaterials = new[] { mat, undersideMat };
+        }
+
+        /// <summary>
+        /// 下向きの面(裏面)の三角形だけを 2 つ目のサブメッシュへ分ける。
+        /// </summary>
+        static void SplitUnderside(Mesh mesh)
+        {
+            var normals = mesh.normals;
+            var triangles = mesh.triangles;
+            var faces = new List<int>();
+            var underside = new List<int>();
+            for (var i = 0; i < triangles.Length; i += 3)
+                (normals[triangles[i]].y < -0.5f ? underside : faces).AddRange(
+                    new[] { triangles[i], triangles[i + 1], triangles[i + 2] }
+                );
+            mesh.subMeshCount = 2;
+            mesh.SetTriangles(faces, 0);
+            mesh.SetTriangles(underside, 1);
+        }
+
+        /// <summary>
+        /// 面の向きに合わせてワールド座標を投影した UV(柄 1 枚が patternSize 四方)。
+        /// 上下の面は XZ、X 向きの面は ZY、Z 向きの面は XY を使う。
+        /// </summary>
+        public static Vector2 WorldUV(Vector3 position, Vector3 normal, float patternSize)
+        {
+            var x = Mathf.Abs(normal.x);
+            var y = Mathf.Abs(normal.y);
+            var z = Mathf.Abs(normal.z);
+            var uv =
+                y >= x && y >= z ? new Vector2(position.x, position.z)
+                : x >= z ? new Vector2(position.z, position.y)
+                : (Vector2)position;
+            return uv / patternSize;
         }
 
         /// <summary>
