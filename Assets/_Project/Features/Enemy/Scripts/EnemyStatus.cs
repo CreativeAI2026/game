@@ -22,6 +22,9 @@ namespace CreativeAI.Gameplay
         public event Action<float, float> HpChanged;
         public float MaxHp => _enemyData.baseMaxLife;
 
+        /// <summary>デバッグ用。true の間は、どの敵も一撃で倒れる。切り替えは DevTools の OneHitKillDebugToggle が行う。</summary>
+        public static bool OneHitKill { get; set; }
+
         /// <summary>HP が 0 になったか。死亡後は被ダメージを受け付けない(破棄までの間に当たっても怯み・警戒・死亡を再発火させない)。</summary>
         public bool IsDead { get; private set; }
 
@@ -54,6 +57,8 @@ namespace CreativeAI.Gameplay
                 return;
 
             float finalDamage = DamageFormula.ApplyDefense(damage, CurrentDefense);
+            if (OneHitKill)
+                finalDamage = Mathf.Max(finalDamage, _currentHp);
 
             _currentHp -= finalDamage;
 

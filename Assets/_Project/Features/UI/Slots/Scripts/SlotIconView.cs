@@ -8,6 +8,8 @@ using UnityEngine.UI;
 [assembly: InternalsVisibleTo("CreativeAI.Tests.EditMode")]
 // Editor の DialogueDebugSkipHotkey が、会話の全スキップの旗(DialogueDebugSkip)を立てるため。
 [assembly: InternalsVisibleTo("CreativeAI.EditorTools")]
+// DevTools の DialogueSkipDebugLabel が、同じ旗を読んで画面に表示するため。
+[assembly: InternalsVisibleTo("CreativeAI.DevTools")]
 
 namespace CreativeAI.UI
 {
