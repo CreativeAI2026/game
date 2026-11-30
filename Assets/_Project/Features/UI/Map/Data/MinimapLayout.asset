@@ -100,10 +100,10 @@ MonoBehaviour:
     Height: -12.8
     Bounds:
       serializedVersion: 2
-      x: -204
-      y: -12
-      width: 88
-      height: 124
+      x: -188
+      y: 4
+      width: 56
+      height: 108
     Field: {fileID: 2800000, guid: 963bbe4c5b9ca48d4a21a801875bb016, type: 3}
     Ids: {fileID: 2800000, guid: 62caab9a741794a4a89987372e61a933, type: 3}
     Stairs: []
