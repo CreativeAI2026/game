@@ -5,6 +5,17 @@ if ! printf '%s' "$input" | grep -qE '"command"[[:space:]]*:[[:space:]]*"[^"]*gi
   exit 0
 fi
 
+# コマンドが `cd <パス>` で別のリポジトリ(例: documents)に移ってから push するときは、このチェックの対象外。
+# リモートの URL が違うときだけ対象外にする(このリポジトリの別 worktree は、これまでどおりチェックする)。
+target_dir="$(printf '%s' "$input" | grep -oE '"command"[[:space:]]*:[[:space:]]*"cd[[:space:]]+[^ &;"\\]+' | head -1 | sed -E 's/.*"cd[[:space:]]+//')"
+if [[ -n "$target_dir" && -d "$target_dir" ]]; then
+  target_remote="$(git -C "$target_dir" remote get-url origin 2>/dev/null)"
+  project_remote="$(git -C "${CLAUDE_PROJECT_DIR:-.}" remote get-url origin 2>/dev/null)"
+  if [[ -n "$target_remote" && "$target_remote" != "$project_remote" ]]; then
+    exit 0
+  fi
+fi
+
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
 errors=()
 
