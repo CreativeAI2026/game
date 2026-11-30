@@ -807,6 +807,7 @@ namespace CreativeAI.UI
         {
             State = ConversationState.Exiting;
             _rewards.HideAll();
+            _portraits.HideImmediate();
             SetChoicesActive(false);
             if (_itemPicker != null)
                 _itemPicker.Dismiss();

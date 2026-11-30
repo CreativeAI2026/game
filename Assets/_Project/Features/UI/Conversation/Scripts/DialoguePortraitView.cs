@@ -206,7 +206,8 @@ namespace CreativeAI.UI
                 portrait.enabled = visible && portrait.sprite != null;
         }
 
-        private void HideImmediate()
+        /// <summary>立ち絵をその場で消し、まだ誰も出ていない状態に戻す。</summary>
+        public void HideImmediate()
         {
             if (_left != null)
             {
@@ -322,10 +323,8 @@ namespace CreativeAI.UI
                     );
                 yield return null;
             }
-            if (_left != null && _left.enabled)
-                _left.color = new Color(leftStart.r, leftStart.g, leftStart.b, 0f);
-            if (_right != null && _right.enabled)
-                _right.color = new Color(rightStart.r, rightStart.g, rightStart.b, 0f);
+            // 透明のまま有効にしておくと、次の会話で表示中とみなされて一瞬映るので、無効にする
+            HideImmediate();
         }
 
         private void EnsureSlots()
