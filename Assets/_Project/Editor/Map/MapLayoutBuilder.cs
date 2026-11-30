@@ -556,7 +556,10 @@ namespace CreativeAI.EditorTools
             public Dictionary<char, StairDir> StairDirs; // 本文で向きを指定した階段(上る向き)
         }
 
-        /// <summary>Field_Area01 を開いて Map ルートだけ作り直し、保存する(Map の外は触らない)。</summary>
+        /// <summary>
+        /// Field_Area01 を開いて Map ルートだけ作り直し、保存する(Map の外は触らない)。
+        /// 続けて同じ図から作るもの(オクルージョン・NavMesh・ミニマップ)を焼き直し、手置きのもののずれを調べる。
+        /// </summary>
         [MenuItem("Tools/CreativeAI/Map/Rebuild Field_Area01")]
         public static void RebuildArea01()
         {
@@ -583,6 +586,10 @@ namespace CreativeAI.EditorTools
             AreaOcclusionBaker.Bake(scene);
             // NavMesh も同じく古い壁のままだと敵が壁に向かって歩くので焼き直す
             AreaNavMeshBaker.Bake(scene);
+            // ミニマップも同じ図から作るので、作り直すたびに焼き直す(古い形のまま残らないように)
+            MinimapBaker.Bake();
+            // 手置きのもの(戦闘エリア・柱など)は動かさず、ずれていれば警告だけ出す
+            AreaPlacementValidator.Validate(scene);
         }
 
         /// <summary>開いているシーンからパスで探す(見つからなければ IsValid() == false)。</summary>
