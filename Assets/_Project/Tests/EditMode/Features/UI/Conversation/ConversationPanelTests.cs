@@ -246,6 +246,67 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void ShowLine_NarrationAfterClosedConversation_NeverShowsThePreviousPortrait()
+        {
+            SetPortraitCatalog(entries: new[] { ("hero_normal", MakeSprite()) });
+            Drive(_view.ShowLine("主人公", "hero_normal", "前の会話"));
+            Drive(_view.Close());
+
+            AssertPortraitStaysHidden(_view.ShowLine(null, null, "地の文から始まる会話"));
+        }
+
+        [Test]
+        public void ShowLine_NarrationAfterAbortedConversation_NeverShowsThePreviousPortrait()
+        {
+            SetPortraitCatalog(entries: new[] { ("hero_normal", MakeSprite()) });
+            Drive(_view.ShowLine("主人公", "hero_normal", "打ち切られる会話"));
+            _view.HideImmediate();
+
+            Assert.IsFalse(_portrait.enabled, "打ち切ったら立ち絵も消す");
+            AssertPortraitStaysHidden(_view.ShowLine(null, null, "地の文から始まる会話"));
+        }
+
+        [Test]
+        public void ShowLine_AfterClosedConversation_DoesNotBringBackTheOtherSide()
+        {
+            SetPortraitCatalog(DialoguePortraitSide.Left, ("protagonist", MakeSprite()));
+            var protagonist = TestReflection.GetField<DialogueCharacterDefinition[]>(
+                _portraits,
+                "_characters"
+            )[0];
+            SetPortraitCatalog(DialoguePortraitSide.Right, ("other", MakeSprite()));
+            var other = TestReflection.GetField<DialogueCharacterDefinition[]>(
+                _portraits,
+                "_characters"
+            )[0];
+            TestReflection.SetField(_portraits, "_characters", new[] { protagonist, other });
+            Drive(_view.ShowLine("主人公", "protagonist", "前の会話"));
+            Drive(_view.Close());
+
+            AssertPortraitStaysHidden(_view.ShowLine("相手", "other", "右だけが話す会話"));
+        }
+
+        // 左の立ち絵が、コルーチンの途中も含めて一度も見えないことを確かめる
+        private void AssertPortraitStaysHidden(IEnumerator routine)
+        {
+            var stack = new Stack<IEnumerator>();
+            stack.Push(routine);
+            for (int i = 0; i < 500 && stack.Count > 0; i++)
+            {
+                var top = stack.Peek();
+                if (!top.MoveNext())
+                    stack.Pop();
+                else if (top.Current is IEnumerator nested)
+                    stack.Push(nested);
+
+                Assert.IsFalse(
+                    _portrait.enabled && _portrait.color.a > 0f,
+                    $"{i} ステップ目で前の会話の立ち絵が見えた (alpha={_portrait.color.a})"
+                );
+            }
+        }
+
+        [Test]
         public void SetPortraitObscured_PersistsUntilReveal()
         {
             var sprite = MakeSprite();
