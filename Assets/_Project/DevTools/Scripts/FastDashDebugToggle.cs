@@ -77,7 +77,7 @@ namespace CreativeAI.DevTools
         private void OnGUI()
         {
             if (_enabled)
-                GUI.Label(new Rect(8f, 8f, 260f, 24f), $"FAST DASH ON ({ToggleKey})");
+                DebugStatusLabel.Draw(DebugStatusLabel.FastDashSlot, $"FAST DASH ON ({ToggleKey})");
         }
     }
 }
