@@ -129,7 +129,7 @@ namespace CreativeAI.EditorTools
         // 開口 2.55 × 5.40u になる(壁の高さ 7.6u の 3/4 ほど)。
         const float DoorScale = 2.5f;
 
-        // 扉の高さだけに掛ける倍率。図書室の扉は幅が1マスちょうどなので、全体の拡大率は上げられない。
+        // 扉の高さだけに掛ける倍率(幅は全体の拡大率のまま)。
         // 2.5 × 1.1 で `R` の外形の高さは 6.24u(壁の高さ 7.6u の 8 割ほど)になる
         const float DoorHeightScale = 1.1f;
 
@@ -142,11 +142,12 @@ namespace CreativeAI.EditorTools
         // 制御パネルは枠の外へ少しはみ出すが外形に含めない。含めると、パネルの無い高さで
         // 枠と周りのガラスの間に隙間が空く(パネルはガラスの面の手前に付くので重なっても見えない)。
         // モデルは元の *-V.glb の枠・扉板の左上の斜めの切り欠きを埋めて四角にしたもの。
+        // `C` `L` は `R` のモデルの扉板の文字だけを差し替えたもの(図書館は制御パネルの画面もアンバー)なので、外形は3つとも同じ。
         static readonly DoorDef[] Doors =
         {
             new DoorDef('R', "Structure/LabDoor_Square_V.glb", -0.620f, 0.620f, 2.270f),
-            new DoorDef('C', "Structure/ClassroomDoor_Square_V.glb", -0.740f, 0.740f, 2.320f),
-            new DoorDef('L', "Structure/LibraryDoor_Square_V.glb", -0.790f, 0.790f, 2.360f),
+            new DoorDef('C', "Structure/ClassroomDoor_Square_V.glb", -0.620f, 0.620f, 2.270f),
+            new DoorDef('L', "Structure/LibraryDoor_Square_V.glb", -0.620f, 0.620f, 2.270f),
         };
 
         readonly struct DoorDef
