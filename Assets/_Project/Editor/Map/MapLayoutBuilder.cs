@@ -261,6 +261,9 @@ namespace CreativeAI.EditorTools
             public float HandrailScale = 1f; // 手すりの太さの倍率(長さはマスに、高さは FenceHeight に合わせる)
             public StairsModel Stairs;
 
+            // 折り返し階段(`=` を挟んだ下半分・上半分の組)を丸ごと置き換える1体のモデル。null なら半分ずつ Stairs を置く
+            public FoldingStairsModel? FoldingStairs;
+
             // 透明なガラス `$`。旧階高ぴったり(9.6u)で作ってある。
             // GlassWall_V から方立・無目を間引き、格子を縦2・横2に広げたもの
             static readonly (char, string[], float) GlassPanel = (
@@ -287,6 +290,7 @@ namespace CreativeAI.EditorTools
                     steps: 24,
                     railTop: 0.95f
                 ),
+                FoldingStairs = new FoldingStairsModel("Structure/SteelStairs.glb"),
             };
 
             // 研究棟のモデルから切り出した部品。
@@ -348,6 +352,52 @@ namespace CreativeAI.EditorTools
                 Run = run;
                 Steps = steps;
                 RailTop = railTop;
+            }
+        }
+
+        /// <summary>
+        /// 折り返し階段を1体で表すモデル(下の段・踊り場・上の段・手すり・骨組み)の寸法。
+        /// 原点は足元の中央。+Z の端が下の段の上り口と上の段の上り切り、-Z の端が踊り場。
+        /// 2つの段は同じ形で、どちらも1段目の蹴上げから <see cref="Steps"/> 段で踊り場(上の段は上の階)の高さに着く。
+        /// 骨組みは四隅の柱と梁だけで、段と踊り場の下は吹き抜け(下の階から潜れる)。
+        /// 下の段が左右どちらにあるかは、置くときに子の <see cref="LowerFlightNode"/> の位置で確かめる。
+        /// </summary>
+        readonly struct FoldingStairsModel
+        {
+            public const string LowerFlightNode = "Stairs_Lower";
+
+            public readonly string Asset;
+            public const float Width = 3.36f; // 骨組みを含む横幅(X)
+            public const float Depth = 4.5f; // 奥行き(Z)
+            public const float Rise = 4f; // 上の段の上り切りの床の高さ
+            public const float LandingY = 2f; // 踊り場の床の高さ
+            public const float FlightStart = 2.07f; // 下の段の1段目の蹴上げの Z
+            public const float LandingEdge = -0.9f; // 踊り場の手前の縁の Z(上の段の1段目の蹴上げ)
+            public const float Tread = 0.27f; // 踏面の奥行き
+            public const int Steps = 12; // 1つの段の蹴上げの数(最後の1段は踊り場・上の階の床)
+            public const float FlightInner = 0.1f; // 段の内側の縁の |X|
+            public const float FlightOuter = 1.5f; // 段の外側の縁の |X|
+            public const float RailTop = 1f; // 段鼻から手すりの上端まで
+            public const float LandingThickness = 0.25f; // 踊り場の床板と、その下の梁までの厚み
+            public const float ColumnInner = 1.5f; // 四隅の柱の内側の |X|
+            public const float ColumnOuter = 1.68f; // 四隅の柱の外側の |X|(骨組みの横幅の半分)
+            public const float ColumnDepth = 0.18f; // 四隅の柱の奥行き(Z の端から)
+
+            public FoldingStairsModel(string asset) => Asset = asset;
+        }
+
+        /// <summary>折り返し階段の組(下半分・上半分)と、踊り場を含めた全体のマス(x = col, y = row)。</summary>
+        readonly struct FoldingPair
+        {
+            public readonly StairCells Lower,
+                Upper;
+            public readonly RectInt Cells;
+
+            public FoldingPair(StairCells lower, StairCells upper, RectInt cells)
+            {
+                Lower = lower;
+                Upper = upper;
+                Cells = cells;
             }
         }
 
@@ -1211,8 +1261,29 @@ namespace CreativeAI.EditorTools
                 }
             }
 
+            // 折り返し階段を1体のモデルで置く建物では、組になった下半分・上半分と踊り場をまとめて置き換える
+            var foldingPrefab = kit.FoldingStairs.HasValue
+                ? LoadModel(
+                    kit.FoldingStairs.Value.Asset,
+                    "折り返し階段は半分ずつの階段で作ります。"
+                )
+                : null;
+            var foldingPairs =
+                foldingPrefab != null
+                    ? FindFoldingPairs(stairCells, grids, b.Name)
+                    : new List<FoldingPair>();
+            foreach (var p in foldingPairs)
+                CreateFoldingStairs(
+                    NewGroup("Stairs", floorRoots[p.Lower.LowerFloor]),
+                    foldingPrefab,
+                    p,
+                    floors[p.Lower.UpperFloor].Origin.y - floors[p.Lower.LowerFloor].Origin.y
+                );
+            bool Folded(StairCells s) =>
+                foldingPairs.Any(p => p.Lower.Letter == s.Letter || p.Upper.Letter == s.Letter);
+
             if (stairs != null)
-                foreach (var s in stairCells)
+                foreach (var s in stairCells.Where(s => !Folded(s)))
                 {
                     var storey = floors[s.UpperFloor].Origin.y - floors[s.LowerFloor].Origin.y;
                     var group = NewGroup("Stairs", floorRoots[s.LowerFloor]);
@@ -1246,7 +1317,12 @@ namespace CreativeAI.EditorTools
                 var any = false;
                 for (var r = 0; r < rows; r++)
                 for (var c = 0; c < cols; c++)
-                    any |= mask[r, c] = grid[r, c] == Landing;
+                    any |= mask[r, c] =
+                        grid[r, c] == Landing
+                        // 1体のモデルで置いた折り返し階段の踊り場はモデルに含まれる
+                        && !foldingPairs.Any(p =>
+                            p.Lower.LowerFloor == f && p.Cells.Contains(new Vector2Int(c, r))
+                        );
                 if (!any)
                     continue;
                 var above = floors
@@ -3202,8 +3278,281 @@ namespace CreativeAI.EditorTools
             // モデルは見た目だけ。当たりは斜面の箱で別に作る
             foreach (var col in go.GetComponentsInChildren<Collider>())
                 Object.DestroyImmediate(col);
-            CreateStairsRamp(parent, model, s, basePos, heading, width, run, rise, yScale);
+            CreateStairsRamp(
+                parent,
+                $"{s.Letter}",
+                model.Steps,
+                model.RailTop * yScale,
+                basePos,
+                heading,
+                width,
+                run,
+                rise
+            );
         }
+
+        /// <summary>
+        /// 折り返し階段の組を探す。踊り場 `=` へ上る下半分と、そこから逆向きに上る上半分が横に並び、
+        /// 2本と踊り場でちょうど長方形を埋めているものだけを組にする(それ以外は半分ずつの階段のまま)。
+        /// </summary>
+        static List<FoldingPair> FindFoldingPairs(
+            List<StairCells> stairCells,
+            List<char[,]> grids,
+            string where
+        )
+        {
+            var pairs = new List<FoldingPair>();
+            foreach (
+                var lower in stairCells.Where(s => s.BaseFraction == 0f && s.RiseFraction < 1f)
+            )
+            {
+                var upper = stairCells.FirstOrDefault(u =>
+                    u.Letter != lower.Letter
+                    && u.LowerFloor == lower.LowerFloor
+                    && u.BaseFraction > 0f
+                    && (int)u.Dir == ((int)lower.Dir + 2) % 4
+                );
+                if (upper.Letter == default)
+                    continue;
+
+                var grid = grids[lower.LowerFloor];
+                bool Inside(int r, int c) =>
+                    r >= 0 && c >= 0 && r < grid.GetLength(0) && c < grid.GetLength(1);
+                bool All(RectInt rect, System.Func<char, bool> ok)
+                {
+                    for (var r = rect.yMin; r < rect.yMax; r++)
+                    for (var c = rect.xMin; c < rect.xMax; c++)
+                        if (!Inside(r, c) || !ok(grid[r, c]))
+                            return false;
+                    return true;
+                }
+
+                // 2本を囲む長方形を、下半分の上る先へ踊り場の列(行)が続くかぎり伸ばす
+                var stairs = Union(Cells(lower), Cells(upper));
+                var cells = stairs;
+                while (true)
+                {
+                    var edge = lower.Dir switch
+                    {
+                        StairDir.North => new RectInt(cells.xMin, cells.yMax, cells.width, 1),
+                        StairDir.South => new RectInt(cells.xMin, cells.yMin - 1, cells.width, 1),
+                        StairDir.East => new RectInt(cells.xMax, cells.yMin, 1, cells.height),
+                        _ => new RectInt(cells.xMin - 1, cells.yMin, 1, cells.height),
+                    };
+                    if (!All(edge, ch => ch == Landing))
+                        break;
+                    cells = Union(cells, edge);
+                }
+
+                if (
+                    cells.Equals(stairs)
+                    || !All(cells, ch => ch == lower.Letter || ch == upper.Letter || ch == Landing)
+                )
+                {
+                    Debug.LogWarning(
+                        $"[MapLayoutBuilder] {where}: 折り返し階段 '{lower.Letter}' / '{upper.Letter}' は"
+                            + "踊り場と合わせて長方形にならないので、半分ずつの階段で作ります。"
+                    );
+                    continue;
+                }
+                pairs.Add(new FoldingPair(lower, upper, cells));
+                Debug.Log(
+                    $"[MapLayoutBuilder] {where}: 折り返し階段 '{lower.Letter}' / '{upper.Letter}' を1体のモデルで置きます"
+                        + $"(col {cells.xMin}〜{cells.xMax - 1} / row {cells.yMin}〜{cells.yMax - 1})。"
+                );
+            }
+            return pairs;
+
+            static RectInt Cells(StairCells s) =>
+                new RectInt(s.Col0, s.Row0, s.Col1 - s.Col0 + 1, s.Row1 - s.Row0 + 1);
+            static RectInt Union(RectInt a, RectInt b)
+            {
+                var xMin = Mathf.Min(a.xMin, b.xMin);
+                var yMin = Mathf.Min(a.yMin, b.yMin);
+                return new RectInt(
+                    xMin,
+                    yMin,
+                    Mathf.Max(a.xMax, b.xMax) - xMin,
+                    Mathf.Max(a.yMax, b.yMax) - yMin
+                );
+            }
+        }
+
+        /// <summary>
+        /// 折り返し階段を1体のモデルで置き、当たりをモデルの段に合わせて作る。
+        /// モデルは踊り場を含めたマス全体へ伸縮し(高さは階高)、下の段が図の下半分の側に来なければ左右を反転する。
+        /// 当たりはモデルの形に合わせ、段ごとの斜面と手すりの壁(<see cref="CreateStairsRamp"/>。下は埋めない)・
+        /// 踊り場の床板と縁の壁・四隅の柱だけにする。段と踊り場の下は見た目どおり下の階から潜れる。
+        /// </summary>
+        static void CreateFoldingStairs(
+            Transform parent,
+            GameObject prefab,
+            FoldingPair p,
+            float storey
+        )
+        {
+            var lower = p.Lower;
+            var alongRows = lower.Dir == StairDir.North || lower.Dir == StairDir.South;
+            var runLength = Cell * (alongRows ? p.Cells.height : p.Cells.width);
+            var widthLength = Cell * (alongRows ? p.Cells.width : p.Cells.height);
+            var center = CellCenter(p.Cells);
+            var sx = widthLength / FoldingStairsModel.Width;
+            var sy = storey / FoldingStairsModel.Rise;
+            var sz = runLength / FoldingStairsModel.Depth;
+
+            // 以下は下の段を上る向きを +Z、それに直交する向きを +X とした向きで組む。
+            // モデルは +Z の端が上り口なので、さらに Y180 回す
+            var climb = Quaternion.Euler(0f, 90f * (int)lower.Dir, 0f);
+            var side = climb * Vector3.right;
+            var lowerSide = Mathf.Sign(
+                Vector3.Dot(
+                    CellCenter(
+                        new RectInt(
+                            lower.Col0,
+                            lower.Row0,
+                            lower.Col1 - lower.Col0 + 1,
+                            lower.Row1 - lower.Row0 + 1
+                        )
+                    ) - center,
+                    side
+                )
+            );
+
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+            go.name = $"Stairs_{lower.Letter}{p.Upper.Letter}";
+            go.transform.SetLocalPositionAndRotation(
+                center,
+                climb * Quaternion.Euler(0f, 180f, 0f)
+            );
+            go.transform.localScale = new Vector3(sx, sy, sz);
+            var lowerNode = go.GetComponentsInChildren<MeshFilter>(true)
+                .FirstOrDefault(m =>
+                    IsUnder(m.transform, t => t.name == FoldingStairsModel.LowerFlightNode)
+                );
+            if (lowerNode == null)
+                Debug.LogWarning(
+                    $"[MapLayoutBuilder] {prefab.name} に {FoldingStairsModel.LowerFlightNode} がありません。左右の向きを確かめずに置きます。"
+                );
+            else
+            {
+                var at = parent.InverseTransformPoint(
+                    lowerNode.transform.TransformPoint(lowerNode.sharedMesh.bounds.center)
+                );
+                if (Mathf.Sign(Vector3.Dot(at - center, side)) != lowerSide)
+                    go.transform.localScale = new Vector3(-sx, sy, sz);
+            }
+            // モデルは見た目だけ
+            foreach (var col in go.GetComponentsInChildren<Collider>())
+                Object.DestroyImmediate(col);
+
+            // モデルの Z(+Z が上り口)を、下の段を上る向きの距離に直す
+            float Along(float z) => -z * sz;
+            var tread = FoldingStairsModel.Tread * sz;
+            var run = tread * FoldingStairsModel.Steps;
+            var landingY = FoldingStairsModel.LandingY * sy;
+            var railHeight = FoldingStairsModel.RailTop * sy;
+            var flightWidth =
+                (FoldingStairsModel.FlightOuter - FoldingStairsModel.FlightInner) * sx;
+            var flightOffset =
+                (FoldingStairsModel.FlightOuter + FoldingStairsModel.FlightInner) * 0.5f * sx;
+            var forward = climb * Vector3.forward;
+
+            CreateStairsRamp(
+                parent,
+                $"{lower.Letter}",
+                FoldingStairsModel.Steps,
+                railHeight,
+                center
+                    + forward * Along(FoldingStairsModel.FlightStart)
+                    + side * (lowerSide * flightOffset),
+                climb,
+                flightWidth,
+                run,
+                landingY,
+                fillUnder: false
+            );
+            CreateStairsRamp(
+                parent,
+                $"{p.Upper.Letter}",
+                FoldingStairsModel.Steps,
+                railHeight,
+                center
+                    + forward * Along(FoldingStairsModel.LandingEdge)
+                    - side * (lowerSide * flightOffset)
+                    + Vector3.up * landingY,
+                Quaternion.Euler(0f, 90f * (int)p.Upper.Dir, 0f),
+                flightWidth,
+                run,
+                storey - landingY,
+                fillUnder: false
+            );
+
+            // 踊り場の床板と、縁の壁(手すりを擦り抜けないように)
+            var root = new GameObject($"StairsRamp_{lower.Letter}{p.Upper.Letter}_Landing");
+            root.transform.SetParent(parent, false);
+            root.transform.SetLocalPositionAndRotation(center, climb);
+            var landingNear = Along(FoldingStairsModel.LandingEdge);
+            var landingFar = Along(-FoldingStairsModel.Depth * 0.5f);
+            var landingLength = landingFar - landingNear;
+            var landingMid = (landingNear + landingFar) * 0.5f;
+            var outer = FoldingStairsModel.FlightOuter * sx;
+            void Box(Transform parent, string name, Vector3 c, Vector3 size)
+            {
+                var box = new GameObject(name);
+                box.transform.SetParent(parent, false);
+                var collider = box.AddComponent<BoxCollider>();
+                collider.center = c;
+                collider.size = size;
+            }
+            var landingThickness = FoldingStairsModel.LandingThickness * sy;
+            Box(
+                root.transform,
+                "Landing",
+                new Vector3(0f, landingY - landingThickness * 0.5f, landingMid),
+                new Vector3(outer * 2f, landingThickness, landingLength)
+            );
+            var railY = landingY + railHeight * 0.5f;
+            Box(
+                root.transform,
+                "RailEnd",
+                new Vector3(0f, railY, landingFar),
+                new Vector3(outer * 2f, railHeight, RampRailThickness)
+            );
+            foreach (var s in new[] { -1f, 1f })
+                Box(
+                    root.transform,
+                    s < 0f ? "RailL" : "RailR",
+                    new Vector3(s * outer, railY, landingMid),
+                    new Vector3(RampRailThickness, railHeight, landingLength)
+                );
+
+            // 四隅の柱(床ではないので StairsRamp_ の外に置き、Obstacle にする)
+            var frame = new GameObject($"StairsFrame_{lower.Letter}{p.Upper.Letter}");
+            frame.transform.SetParent(parent, false);
+            frame.transform.SetLocalPositionAndRotation(center, climb);
+            var columnWidth =
+                (FoldingStairsModel.ColumnOuter - FoldingStairsModel.ColumnInner) * sx;
+            var columnX =
+                (FoldingStairsModel.ColumnOuter + FoldingStairsModel.ColumnInner) * 0.5f * sx;
+            var columnDepth = FoldingStairsModel.ColumnDepth * sz;
+            var columnZ = runLength * 0.5f - columnDepth * 0.5f;
+            foreach (var x in new[] { -1f, 1f })
+            foreach (var z in new[] { -1f, 1f })
+                Box(
+                    frame.transform,
+                    "Column",
+                    new Vector3(x * columnX, storey * 0.5f, z * columnZ),
+                    new Vector3(columnWidth, storey, columnDepth)
+                );
+        }
+
+        /// <summary>マスの範囲(x = col, y = row)の中心(床の高さ)。</summary>
+        static Vector3 CellCenter(RectInt cells) =>
+            new Vector3(
+                Cell * (cells.xMin + (cells.width - 1) * 0.5f),
+                0f,
+                Cell * (cells.yMin + (cells.height - 1) * 0.5f)
+            );
 
         /// <summary>
         /// 階段の当たり。段形状だと蹴上げ(階高/段数)が CharacterController の StepOffset を超えて登れないので、
@@ -3212,22 +3561,23 @@ namespace CreativeAI.EditorTools
         /// </summary>
         static void CreateStairsRamp(
             Transform parent,
-            StairsModel model,
-            StairCells s,
+            string name,
+            int steps,
+            float railHeight,
             Vector3 basePos,
             Quaternion heading,
             float width,
             float run,
             float rise,
-            float yScale
+            bool fillUnder = true
         )
         {
             // 以下はローカルの +Z を上る向きとして組む
-            var root = new GameObject($"StairsRamp_{s.Letter}");
+            var root = new GameObject($"StairsRamp_{name}");
             root.transform.SetParent(parent, false);
             root.transform.SetLocalPositionAndRotation(basePos, heading);
 
-            var tread = run / model.Steps;
+            var tread = run / steps;
 
             // 段鼻は「1踏面ぶん手前で床面(Y=0)に届く直線」の上に並ぶ。その直線をそのまま斜面にする。
             // 上端は最上段の1つ手前の段鼻(= 上階の床面)で終わるので、最上段の踏面は下の Top で埋める
@@ -3246,7 +3596,6 @@ namespace CreativeAI.EditorTools
             // モデルの手すりを擦り抜けないように左右に壁を立てる。斜面に沿って傾けた箱だと端も傾き、
             // 手すりが高いほど上り口や踊り場へ斜めにはみ出すので、端が垂直な平行四辺形の柱にする。
             // 範囲はモデルの手すりの支柱と同じく、1段目の蹴上げから最上段の手前の段鼻まで
-            var railHeight = model.RailTop * yScale;
             float SlopeY(float z) => (z + tread) * rise / run + RampLift;
             var railEnd = run - tread;
             var railOutline = new[]
@@ -3263,7 +3612,7 @@ namespace CreativeAI.EditorTools
                 var x = side * width * 0.5f;
                 var collider = rail.AddComponent<MeshCollider>();
                 collider.sharedMesh = CreatePrismMesh(
-                    $"StairsRail_{s.Letter}_{rail.name}",
+                    $"StairsRail_{name}_{rail.name}",
                     railOutline,
                     x - RampRailThickness * 0.5f,
                     x + RampRailThickness * 0.5f
@@ -3280,12 +3629,14 @@ namespace CreativeAI.EditorTools
             landing.size = new Vector3(width, RampThickness, tread);
 
             // 斜面の下。モデルの側面は三角の板で塞がっているのに当たりが無いと、横から階段の下へ潜り込めるので埋める。
-            // 上面は斜面より少し下げて、歩く面は斜面の箱のままにする
+            // 上面は斜面より少し下げて、歩く面は斜面の箱のままにする(下が吹き抜けのモデルでは埋めない)
+            if (!fillUnder)
+                return;
             var under = new GameObject("Under");
             under.transform.SetParent(root.transform, false);
             var fill = under.AddComponent<MeshCollider>();
             fill.sharedMesh = CreateUnderStairsMesh(
-                $"StairsUnder_{s.Letter}",
+                $"StairsUnder_{name}",
                 width,
                 run,
                 tread * rise / run + RampLift - UnderStairsGap,
