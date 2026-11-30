@@ -3243,13 +3243,32 @@ namespace CreativeAI.EditorTools
             ramp.center = new Vector3(0f, -RampThickness * 0.5f, 0f);
             ramp.size = new Vector3(width, RampThickness, length);
 
-            // モデルの手すりを擦り抜けないように左右に壁を立てる
+            // モデルの手すりを擦り抜けないように左右に壁を立てる。斜面に沿って傾けた箱だと端も傾き、
+            // 手すりが高いほど上り口や踊り場へ斜めにはみ出すので、端が垂直な平行四辺形の柱にする。
+            // 範囲はモデルの手すりの支柱と同じく、1段目の蹴上げから最上段の手前の段鼻まで
             var railHeight = model.RailTop * yScale;
+            float SlopeY(float z) => (z + tread) * rise / run + RampLift;
+            var railEnd = run - tread;
+            var railOutline = new[]
+            {
+                new Vector2(0f, SlopeY(0f)),
+                new Vector2(railEnd, SlopeY(railEnd)),
+                new Vector2(railEnd, SlopeY(railEnd) + railHeight),
+                new Vector2(0f, SlopeY(0f) + railHeight),
+            };
             foreach (var side in new[] { -1f, 1f })
             {
-                var rail = slope.AddComponent<BoxCollider>();
-                rail.center = new Vector3(side * width * 0.5f, railHeight * 0.5f, 0f);
-                rail.size = new Vector3(RampRailThickness, railHeight, length);
+                var rail = new GameObject(side < 0f ? "RailL" : "RailR");
+                rail.transform.SetParent(root.transform, false);
+                var x = side * width * 0.5f;
+                var collider = rail.AddComponent<MeshCollider>();
+                collider.sharedMesh = CreatePrismMesh(
+                    $"StairsRail_{s.Letter}_{rail.name}",
+                    railOutline,
+                    x - RampRailThickness * 0.5f,
+                    x + RampRailThickness * 0.5f
+                );
+                collider.convex = true;
             }
 
             // 最上段の踏面。上階の床は吹き抜けで抜いてあるので、ここが無いと登りきった所で落ちる
@@ -3298,8 +3317,17 @@ namespace CreativeAI.EditorTools
                 new Vector2(slopeEnd, endTop),
                 new Vector2(0f, Mathf.Max(startTop, 0f)),
             };
+            return CreatePrismMesh(name, outline, -width * 0.5f, width * 0.5f);
+        }
+
+        /// <summary>
+        /// 横から見た輪郭(Z, Y。凸で順に並んだ頂点)を X の <paramref name="x0"/>〜<paramref name="x1"/> へ押し出した、
+        /// convex の MeshCollider 用の柱。
+        /// </summary>
+        static Mesh CreatePrismMesh(string name, Vector2[] outline, float x0, float x1)
+        {
             var vertices = new List<Vector3>();
-            foreach (var x in new[] { -width * 0.5f, width * 0.5f })
+            foreach (var x in new[] { x0, x1 })
             foreach (var p in outline)
                 vertices.Add(new Vector3(x, p.y, p.x));
             // convex の MeshCollider は頂点から凸包を作るので、面は頂点を使い切る最低限でよい
