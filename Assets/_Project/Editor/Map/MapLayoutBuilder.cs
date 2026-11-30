@@ -84,6 +84,16 @@ namespace CreativeAI.EditorTools
         // 外周に開ける出入口。隣の建物へつながる開口で、外周壁をこの階の床の高さから上だけ抜く。
         const char Exit = 'X';
 
+        // 外周に置く開かない自動ドア。`X` と同じく外周壁を開け、連続する `Y` ごとに1枚の自動ドアで塞ぐ。
+        // モデルの実寸(枠・袖のガラス込みの幅と高さ)。横は連なりの長さに合わせ、縦は開口の高さに合わせて置く。
+        // glb は元の 3.6 × 2.6 から扉・袖だけを縦に伸ばして(上の無目と検知センサー・扉のステッカーの大きさはそのまま)
+        // 3.6 × 3.7 にしてある。2マス(8u)の扉が 1階(8u)ほぼいっぱいの高さになる縦横比で、縦の倍率はほぼ横と同じに収まる
+        const char AutoDoor = 'Y';
+        const string AutoDoorAsset = "Structure/AutomaticDoor.glb";
+        const float AutoDoorWidth = 3.6f;
+        const float AutoDoorHeight = 3.7f;
+        const float AutoDoorHalfDepth = 0.075f; // 枠の奥行きの半分(検知センサーは枠より少し出る)
+
         // 手すりのモデルの実寸(glb をそのまま Scale 1 で置いたときの大きさ)。スケール計算に使う。
         const string HandrailAsset = "Structure/Handrail.glb";
         const float HandrailLength = 6.09f;
@@ -1036,6 +1046,7 @@ namespace CreativeAI.EditorTools
                     mainGrids,
                     mainOffsets,
                     perimeterMask,
+                    covered,
                     perimeterGlass,
                     worldRows,
                     worldCols,
@@ -1779,6 +1790,7 @@ namespace CreativeAI.EditorTools
         /// <summary>
         /// 外周は最下階の床から最上階の壁の上端までを1枚で作る(上端・下端がフラットになる)。
         /// 出入口 `X` のマスだけは、その階の床から壁の高さ(1階ぶん)までを開ける(隣の建物へ抜ける開口)。
+        /// 自動ドア `Y` のマスは、その階の床から扉の高さまでを開けて開かない自動ドアを置く(通れない)。
         /// </summary>
         static void CreatePerimeterWall(
             Transform root,
@@ -1787,6 +1799,7 @@ namespace CreativeAI.EditorTools
             List<char[,]> grids,
             int[] rowOffsets,
             bool[,] perimeter,
+            bool[,] covered, // どれかの階の図が覆うマス(外周の外側を見分ける)
             Dictionary<Vector2Int, PerimeterGlass> glassCells,
             int worldRows,
             int worldCols,
@@ -1807,24 +1820,76 @@ namespace CreativeAI.EditorTools
                 floors.Min(f => f.Origin.z)
             );
 
-            // 出入口のマス → その階の床の高さ
+            // 出入口・自動ドアのマス → その階の床の高さ
             var exits = new Dictionary<Vector2Int, float>();
+            var autoDoors = new Dictionary<int, bool[,]>(); // 階 → 自動ドアのマス(外周の座標)
             for (var f = 0; f < grids.Count; f++)
             for (var r = 0; r < grids[f].GetLength(0); r++)
             for (var c = 0; c < grids[f].GetLength(1); c++)
             {
-                if (grids[f][r, c] != Exit)
+                var ch = grids[f][r, c];
+                if (ch != Exit && ch != AutoDoor)
                     continue;
                 var cell = new Vector2Int(c, r + rowOffsets[f]);
                 if (!perimeter[cell.y, cell.x])
                 {
                     Debug.LogWarning(
                         $"[MapLayoutBuilder] {floors[f].Name} row {r} col {c}: "
-                            + "`X` が外周にありません(外周以外では普通の床として扱います)。"
+                            + $"`{ch}` が外周にありません(外周以外では普通の床として扱います)。"
                     );
                     continue;
                 }
                 exits[cell] = floors[f].Origin.y;
+                if (ch == AutoDoor)
+                {
+                    if (!autoDoors.TryGetValue(f, out var mask))
+                        autoDoors[f] = mask = new bool[worldRows, worldCols];
+                    mask[cell.y, cell.x] = true;
+                }
+            }
+
+            // 自動ドアは連続する `Y` ごとに1枚。扉の高さ(幅に合わせた倍率で決まる)を開口の上端にする。
+            // 外周のガラス面の途中にある扉は、ガラス面の一部として扱う(扉の上も同じガラスの格子が続き、
+            // 扉の両脇は方立、扉の上端は無目で受ける)。厚い外周壁の塊が扉の上に残ると、黒いガラス面の中で
+            // そこだけ柱が立ったように浮くため
+            glassCells = new Dictionary<Vector2Int, PerimeterGlass>(glassCells);
+            var glassDoorTops = new Dictionary<Vector2Int, float>(); // ガラス面の扉のマス → 扉の上端(外周壁のローカル)
+            var autoDoorTops = new Dictionary<Vector2Int, float>();
+            var autoDoorPrefab =
+                autoDoors.Count > 0
+                    ? LoadModel(AutoDoorAsset, "`Y` は当たりだけになります。")
+                    : null;
+            foreach (var (f, mask) in autoDoors)
+            foreach (var rect in MergeRects(mask, worldRows, worldCols))
+            {
+                var floorY = floors[f].Origin.y;
+                var glass = GlassBesideDoor(rect, glassCells, floorY);
+                var doorBottom = floorY - bottomY;
+                // 扉の高さ。ガラス面では1段目の無目の下端(扉の頭をガラスの格子にそろえる)、外周壁では1階ぶんの壁の高さ
+                var doorHeight = glass.HasValue
+                    ? GlassTierHeight(glass.Value, topY) - PerimeterFrameWidth * 0.5f
+                    : b.WallHeight;
+                CreateAutoDoor(
+                    go.transform,
+                    autoDoorPrefab,
+                    rect,
+                    perimeter,
+                    covered,
+                    doorBottom,
+                    glass.HasValue ? PerimeterFrameWidth : 0f,
+                    doorHeight
+                );
+                for (var r = rect.yMin; r < rect.yMax; r++)
+                for (var c = rect.xMin; c < rect.xMax; c++)
+                {
+                    var cell = new Vector2Int(c, r);
+                    autoDoorTops[cell] = doorHeight;
+                    if (!glass.HasValue)
+                        continue;
+                    glassCells[cell] = glass.Value;
+                    glassDoorTops[cell] = doorBottom + doorHeight;
+                    exits.Remove(cell); // 扉の上下はガラス面のほうで埋める
+                }
             }
 
             var full = (bool[,])perimeter.Clone();
@@ -1844,8 +1909,11 @@ namespace CreativeAI.EditorTools
                 if (below > 0.01f)
                     CreateBox(go.transform, "PerimeterBelowExit", rect, below, below * 0.5f, mat);
 
-                // 開口は1階ぶんの壁の高さまで。その上(外周壁を伸ばしたぶん)は塞ぐ
-                var openTop = floorY + b.WallHeight - bottomY;
+                // 開口は1階ぶんの壁の高さ(自動ドアは扉の高さ)まで。その上(外周壁を伸ばしたぶん)は塞ぐ
+                var openTop =
+                    floorY
+                    + (autoDoorTops.TryGetValue(cell, out var doorTop) ? doorTop : b.WallHeight)
+                    - bottomY;
                 var above = height - openTop;
                 if (above > 0.01f)
                     CreateBox(
@@ -1861,6 +1929,7 @@ namespace CreativeAI.EditorTools
             CreatePerimeterGlass(
                 go.transform,
                 glassCells,
+                glassDoorTops,
                 perimeter,
                 bottomY,
                 topY,
@@ -1889,6 +1958,41 @@ namespace CreativeAI.EditorTools
                 Bottom = bottom;
                 Top = top;
             }
+        }
+
+        /// <summary>
+        /// 自動ドア(<paramref name="door"/>、外周の座標)の連なりの両端の先に、同じ階の床から始まる外周のガラスがあれば
+        /// その高さの範囲を返す(扉をそのガラス面に組み込む)。無ければ null(従来どおり外周壁に開口を開ける)。
+        /// </summary>
+        static PerimeterGlass? GlassBesideDoor(
+            RectInt door,
+            Dictionary<Vector2Int, PerimeterGlass> glassCells,
+            float floorY
+        )
+        {
+            var ends =
+                door.width >= door.height
+                    ? new[]
+                    {
+                        new Vector2Int(door.xMin - 1, door.yMin),
+                        new Vector2Int(door.xMax, door.yMin),
+                    }
+                    : new[]
+                    {
+                        new Vector2Int(door.xMin, door.yMin - 1),
+                        new Vector2Int(door.xMin, door.yMax),
+                    };
+            foreach (var end in ends)
+                if (glassCells.TryGetValue(end, out var g) && Mathf.Abs(g.Bottom - floorY) < 0.01f)
+                    return g;
+            return null;
+        }
+
+        /// <summary>外周のガラス面の1段の高さ(<see cref="CreateGlassFacade"/> と同じ割り方)。</summary>
+        static float GlassTierHeight(PerimeterGlass g, float topY)
+        {
+            var height = Mathf.Min(g.Top, topY) - g.Bottom;
+            return height / Mathf.Max(1, Mathf.RoundToInt(height / PerimeterPaneSize));
         }
 
         // 外周のガラスのマス目の目安。階高と同じにして、横の枠が各階の床の高さに来るようにする。
@@ -1959,6 +2063,7 @@ namespace CreativeAI.EditorTools
         static void CreatePerimeterGlass(
             Transform parent,
             Dictionary<Vector2Int, PerimeterGlass> cells,
+            Dictionary<Vector2Int, float> doorTops, // ガラス面に組み込んだ自動ドアのマス → 扉の上端(親のローカル)
             bool[,] perimeter,
             float bottomY,
             float topY,
@@ -2017,6 +2122,24 @@ namespace CreativeAI.EditorTools
                 {
                     if (e < along.Count && along[e] == along[e - 1] + 1)
                         continue;
+
+                    // この面に組み込む自動ドア。連続する扉のマスごとに1つの開口
+                    var openings = new List<(float From, float To, float Top)>();
+                    for (var i = s; i < e; i++)
+                    {
+                        var cell = line.Key.eastWest
+                            ? new Vector2Int(along[i], line.Key.Line)
+                            : new Vector2Int(line.Key.Line, along[i]);
+                        if (!doorTops.TryGetValue(cell, out var doorTop))
+                            continue;
+                        var lo = Cell * along[i] - Cell * 0.5f;
+                        var hi = Cell * along[i] + Cell * 0.5f;
+                        if (openings.Count > 0 && Mathf.Abs(openings[^1].To - lo) < 0.01f)
+                            openings[^1] = (openings[^1].From, hi, openings[^1].Top);
+                        else
+                            openings.Add((lo, hi, doorTop));
+                    }
+
                     CreateGlassFacade(
                         parent,
                         line.Key.eastWest,
@@ -2025,6 +2148,7 @@ namespace CreativeAI.EditorTools
                         Cell * along[e - 1] + Cell * 0.5f,
                         line.Key.Bottom - bottomY,
                         line.Key.Top - bottomY,
+                        openings,
                         frameMat,
                         paneMat
                     );
@@ -2037,6 +2161,10 @@ namespace CreativeAI.EditorTools
         /// 外周のガラスの面1枚。枠(方立・無目)は奥行き1マス、ガラス板は表裏を <see cref="PerimeterPaneInset"/> ずつ
         /// 引っ込めた箱で組む。
         /// 位置は親(外周壁)のローカル。from/to は面の延びる向きの両端、bottom/top は高さの両端。
+        /// <paramref name="openings"/> は面に組み込む自動ドアの開口(延びる向きの範囲と扉の上端)。開口の両端に必ず
+        /// 方立が来るよう、縦の割り付けは開口の端で区切ってから区間ごとに <see cref="PerimeterPaneSize"/> 前後で割る
+        /// (面全体を等分すると方立が扉の枠と少しずれて二重線に見える)。開口は扉の上端に無目を渡し、その上は
+        /// ほかの列と同じガラス、その下は枠もガラスも置かない(扉のモデルが入る)。
         /// </summary>
         static void CreateGlassFacade(
             Transform parent,
@@ -2046,6 +2174,7 @@ namespace CreativeAI.EditorTools
             float to,
             float bottom,
             float top,
+            List<(float From, float To, float Top)> openings,
             Material frameMat,
             Material paneMat
         )
@@ -2060,6 +2189,8 @@ namespace CreativeAI.EditorTools
 
             void Box(string part, float a0, float a1, float y0, float y1, float depth, Material mat)
             {
+                if (a1 - a0 < 0.001f || y1 - y0 < 0.001f)
+                    return;
                 var center = new Vector3((a0 + a1) * 0.5f, (y0 + y1) * 0.5f, line);
                 var size = new Vector3(a1 - a0, y1 - y0, depth);
                 if (!eastWest)
@@ -2073,39 +2204,105 @@ namespace CreativeAI.EditorTools
                     Object.DestroyImmediate(go.GetComponent<Collider>());
             }
 
-            var columns = Mathf.Max(1, Mathf.RoundToInt(length / PerimeterPaneSize));
-            var tiers = Mathf.Max(1, Mathf.RoundToInt(height / PerimeterPaneSize));
-            var paneWidth = length / columns;
-            var paneHeight = height / tiers;
             var half = PerimeterFrameWidth * 0.5f;
 
+            // 縦の割り付け(方立の芯の位置)。開口はそれ自体で1列、そのほかの区間は 8u 前後で等分する
+            var edges = new List<float> { from };
+            var doorColumn = new List<float>(); // 列ごとの扉の上端(扉の無い列は bottom)
+            void Divide(float end)
+            {
+                var start = edges[^1];
+                var n = Mathf.Max(1, Mathf.RoundToInt((end - start) / PerimeterPaneSize));
+                for (var i = 1; i <= n; i++)
+                {
+                    edges.Add(i == n ? end : start + (end - start) * i / n);
+                    doorColumn.Add(bottom);
+                }
+            }
+            foreach (var o in openings.OrderBy(o => o.From))
+            {
+                if (o.From - edges[^1] > 0.01f)
+                    Divide(o.From);
+                edges.Add(o.To);
+                doorColumn.Add(o.Top);
+            }
+            if (to - edges[^1] > 0.01f)
+                Divide(to);
+            var columns = doorColumn.Count;
+
+            var tiers = Mathf.Max(1, Mathf.RoundToInt(height / PerimeterPaneSize));
+            var paneHeight = height / tiers;
+
             // 枠の芯の位置。両端の枠は面の内側に収める(外へ出すと隣の外周壁・床にめり込む)
-            float Mullion(float start, float pitch, int i, int count, float end) =>
-                i == 0 ? start + half
-                : i == count ? end - half
-                : start + pitch * i;
+            float Mullion(int i) =>
+                i == 0 ? from + half
+                : i == columns ? to - half
+                : edges[i];
+            float Transom(int j) =>
+                j == 0 ? bottom + half
+                : j == tiers ? top - half
+                : bottom + paneHeight * j;
 
             for (var i = 0; i <= columns; i++)
             {
-                var x = Mullion(from, paneWidth, i, columns, to);
+                var x = Mullion(i);
                 Box($"Mullion_{i}", x - half, x + half, bottom, top, Cell, frameMat);
             }
+
+            // 横の枠。扉の高さより下は開口の列を飛ばす(床の高さの無目が扉の足元を横切らないように)
             for (var j = 0; j <= tiers; j++)
             {
-                var y = Mullion(bottom, paneHeight, j, tiers, top);
-                Box($"Transom_{j}", from, to, y - half, y + half, Cell, frameMat);
+                var y = Transom(j);
+                for (int i = 0, run = 0; i <= columns; i++)
+                {
+                    if (i < columns && doorColumn[i] <= y - half + 0.01f)
+                        continue;
+                    if (i > run)
+                        Box(
+                            $"Transom_{j}_{run}",
+                            Mullion(run) - (run == 0 ? half : 0f),
+                            Mullion(i) + (i == columns ? half : 0f),
+                            y - half,
+                            y + half,
+                            Cell,
+                            frameMat
+                        );
+                    run = i + 1;
+                }
             }
+
+            // 開口の上端の無目。扉の頭に載せる(扉の枠と重ねない)。扉の頭が横の枠にそろっていればそれで受ける
+            bool OnTransom(float y) =>
+                Enumerable.Range(0, tiers + 1).Any(j => Mathf.Abs(Transom(j) - half - y) < 0.01f);
+            for (var i = 0; i < columns; i++)
+                if (doorColumn[i] > bottom && !OnTransom(doorColumn[i]))
+                    Box(
+                        $"DoorHead_{i}",
+                        Mullion(i) + half,
+                        Mullion(i + 1) - half,
+                        doorColumn[i],
+                        doorColumn[i] + PerimeterFrameWidth,
+                        Cell,
+                        frameMat
+                    );
+
             for (var i = 0; i < columns; i++)
             for (var j = 0; j < tiers; j++)
+            {
+                var y0 = Transom(j) + half;
+                var y1 = Transom(j + 1) - half;
+                if (doorColumn[i] > bottom)
+                    y0 = Mathf.Max(y0, doorColumn[i] + PerimeterFrameWidth);
                 Box(
                     $"Pane_{i}_{j}",
-                    Mullion(from, paneWidth, i, columns, to) + half,
-                    Mullion(from, paneWidth, i + 1, columns, to) - half,
-                    Mullion(bottom, paneHeight, j, tiers, top) + half,
-                    Mullion(bottom, paneHeight, j + 1, tiers, top) - half,
+                    Mullion(i) + half,
+                    Mullion(i + 1) - half,
+                    y0,
+                    y1,
                     Cell - PerimeterPaneInset * 2f,
                     paneMat
                 );
+            }
 
             var collider = new GameObject("Collider");
             collider.transform.SetParent(facade, false);
@@ -3167,6 +3364,89 @@ namespace CreativeAI.EditorTools
             box.size = horizontal
                 ? new Vector3(GlassColliderThickness, colliderHeight, span)
                 : new Vector3(span, colliderHeight, GlassColliderThickness);
+        }
+
+        /// <summary>
+        /// 外周の開かない自動ドア。連続する `Y`(<paramref name="cells"/>、外周の座標)の中心・外周壁の厚みの真ん中に、
+        /// 幅を連なりの長さに、高さを <paramref name="height"/> に合わせて置き、扉の面全体を当たりで塞ぐ。
+        /// <paramref name="inset"/> は両脇の方立のぶん幅から引く量(ガラス面に組み込むとき。方立は開口の端に芯が来るので、
+        /// 扉は方立の内側に収める)。
+        /// 奥行きは外周壁の厚み(1マス)の<b>外側の面</b>に枠の面をそろえる(厚みの真ん中だと、外から見て扉だけ
+        /// 2u 奥まって見える)。
+        /// </summary>
+        static void CreateAutoDoor(
+            Transform parent,
+            GameObject prefab,
+            RectInt cells,
+            bool[,] perimeter,
+            bool[,] covered,
+            float floorY,
+            float inset,
+            float height
+        )
+        {
+            // 連なりの向き。1マスだけのときは、外周が続く向き(上下に外周のマスがあれば南北)で決める
+            bool Ring(int r, int c) =>
+                r >= 0
+                && c >= 0
+                && r < perimeter.GetLength(0)
+                && c < perimeter.GetLength(1)
+                && perimeter[r, c];
+            var alongZ =
+                cells.height > cells.width
+                || (
+                    cells.height == cells.width
+                    && (Ring(cells.yMin - 1, cells.xMin) || Ring(cells.yMax, cells.xMin))
+                );
+            var length = Cell * Mathf.Max(cells.width, cells.height) - inset;
+            var scale = length / AutoDoorWidth;
+
+            // 外側の向き。連なりと直交する隣のうち、図の外・どの階も覆わないマスの側
+            bool Outside(int r, int c) =>
+                r < 0
+                || c < 0
+                || r >= covered.GetLength(0)
+                || c >= covered.GetLength(1)
+                || !covered[r, c];
+            var outward = alongZ
+                ? (
+                    Outside(cells.yMin, cells.xMax) ? Vector3.right
+                    : Outside(cells.yMin, cells.xMin - 1) ? Vector3.left
+                    : Vector3.zero
+                )
+                : (
+                    Outside(cells.yMax, cells.xMin) ? Vector3.forward
+                    : Outside(cells.yMin - 1, cells.xMin) ? Vector3.back
+                    : Vector3.zero
+                );
+            if (outward == Vector3.zero)
+                Debug.LogWarning(
+                    $"[MapLayoutBuilder] 自動ドア row {cells.yMin} col {cells.xMin}: 外側の向きが分からないので壁の厚みの真ん中に置きます。"
+                );
+
+            var root = new GameObject($"AutoDoor_{cells.yMin}_{cells.xMin}");
+            root.transform.SetParent(parent, false);
+            root.transform.SetLocalPositionAndRotation(
+                new Vector3(
+                    Cell * (cells.x + (cells.width - 1) * 0.5f),
+                    floorY,
+                    Cell * (cells.y + (cells.height - 1) * 0.5f)
+                )
+                    + outward * (Cell * 0.5f - AutoDoorHalfDepth * scale),
+                Quaternion.Euler(0f, alongZ ? 90f : 0f, 0f)
+            );
+            if (prefab != null)
+            {
+                var model = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root.transform);
+                model.transform.localScale = new Vector3(scale, height / AutoDoorHeight, scale);
+                foreach (var col in model.GetComponentsInChildren<Collider>())
+                    Object.DestroyImmediate(col);
+            }
+
+            // 開かないので、扉と袖のガラスをまとめて1枚の板で塞ぐ
+            var block = root.AddComponent<BoxCollider>();
+            block.center = new Vector3(0f, height * 0.5f, 0f);
+            block.size = new Vector3(length, height, DoorLeafColliderDepth);
         }
 
         /// <summary>
