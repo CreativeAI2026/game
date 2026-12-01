@@ -1536,7 +1536,7 @@
     },
 
     {
-     "id": "12nt_end",
+     "id": "12nt_battle_goldfish",
       "conditions": [
         { "type": "progress", "value": 12 },
         { "type": "flag", "key": "hero_choice", "value": "notsame" } 
@@ -1618,8 +1618,20 @@
         {"kind":"line","portrait":"gramophone_normal","text":"「…貴方がこの悪夢を最後まで足掻き抜けるか、ここで見届けさせていただきますよ。」"},
         {"kind":"line","portrait":"robot_normal","text":"「アオイ。 生き残りたければ、武器を構えてください。」"},
         {"kind":"line","portrait":"hero_anger","text":"「く、そ……っ…！」"},
-        { "kind": "battle", "arena": "goldfish_12nt" }, //金魚
-        {"kind":"line","text":"「――ォ……、……ァ、……あ…………。」"},
+        {"kind":"battle","arena":"goldfish_12nt"}, //金魚
+        {"kind":"line","text":"「――ォ……、……ァ、……あ…………。」"}
+      ],
+      "nextProgress": 13
+    },
+
+    {
+     "id": "13nt_end",
+      "conditions": [
+        { "type": "progress", "value": 13 },
+        { "type": "flag", "key": "hero_choice", "value": "notsame" } 
+        //ある場所に行ったら　
+      ],
+      "steps": [
         {"kind":"line","text":"アオイが振り抜いた刃が異形を深く貫くと、彼女は大きく一度だけ跳ね上がり―― そのままズルズルと床へ沈み込み、動かなくなった。"},
         {"kind":"line","text":"血濡れた真珠のネックレスが、静まり返った床にぽつんと転がっている。"},
         {"kind":"line","portrait":"hero_normal","text":"「ハァ……っ、ハァ……っ、……はぁ、……っ。」"},
@@ -1748,9 +1760,7 @@
         {"kind":"line","portrait":"gramophone_normal","text":"「私は、テセウスの船を――――。」"},
         {"kind":"line","portrait":"gramophone_normal","text":"「別の船だとは思えないのです。」"}
       ],
-      "nextProgress": 13
+      "nextProgress": 14
     }
-
   ]
 }
-
