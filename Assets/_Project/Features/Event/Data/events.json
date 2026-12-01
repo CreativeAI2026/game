@@ -13,7 +13,6 @@
               {"kind":"line","portrait":"hero_confused","text":"「…っ、う……。 い、てて……。」"},
               {"kind":"line","portrait":"hero_confused","text":"「…あれ。 俺、なんでこんな床で……？」"},
               {"kind":"line","text":"痛む頭を押さえながら、ゆっくりと上体を起こす。 周囲を見渡すが、そこは見覚えのない殺風景な部屋だった。"},
-              {"kind": "command", "command": "background.black.clear", "arg": "1.5" },
               {"kind":"line","text":"壁際には用途の分からない物品が並び、床には割れたガラスや書類が無造作に散乱している。"},
               {"kind":"line","portrait":"hero_question","text":"「なんだここ、倉庫…？ いや、なんかの研究施設って感じか。」"},
               {"kind":"line","portrait":"hero_confused","text":"「ここに来る前、何してたっけ…。」"},
@@ -28,6 +27,7 @@
               {"kind":"line","portrait":"hero_normal","text":"「………」"},
               {"kind":"line","portrait":"hero_normal","text":"「ま、ここで頭抱えて唸っててもしゃーないか… 考えて分かんねーもんは分かんねーし。」"},
               {"kind":"line","portrait":"hero_normal","text":"「誰か人がいりゃ、ここがどこなのかくらい教えてくれるだろ。とりあえず、出口でも探してみるか。」"},
+              {"kind": "command", "command": "background.black.clear", "arg": "1.5" }
 
             ],
             "nextProgress":1
@@ -68,13 +68,15 @@
               //ロッカーに隠れたとき
             ],
             "steps": [
-              
+
+              {"kind": "command", "command": "background.black.fill", "arg": "0.5" },
               {"kind":"line","text":"視線を切るようにして、机の陰に潜り込む。"},
               {"kind":"line","text":"扉の向こう側で、ドォンと重い肉体がぶつかる音が響き、やがてズルズルと遠ざかっていく気配がする。"},
               {"kind":"line","portrait":"hero_confused","text":"「あ、危ねぇ… 死ぬかと思った…。」"},
               {"kind":"line","portrait":"hero_anger","text":"「なんなんだよ、あの白いバケモノ…！ 顔見た瞬間、めちゃくちゃブチ切れて突っ込んできたじゃねーか！」"},
               {"kind":"line","portrait":"hero_confused","text":"「参ったな… あんなんにうろつかれてたら出口も探すに探せない。」"},
               {"kind":"line","portrait":"hero_normal","text":"「どうあってもアイツをなんとかしなきゃいけないってことか…。」"},
+              {"kind": "command", "command": "background.black.clear", "arg": "1.0" },
               {"kind":"line","portrait":"hero_question","text":"「素手はキツイ。 なんか武器になりそうなもんは…おっ？」"},
               {"kind":"giveWeapon","weaponKey":"sword","message":"「カッターの剣」を手に入れた。"},
               {"kind":"line","portrait":"hero_surprised","text":"「…カッターの剣？？ マジで何なんだこの施設。」"},
