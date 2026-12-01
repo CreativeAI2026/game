@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 858f11bf7ac04ef1a88f80026e740e0f, type: 3}
-  m_Name: 12nt_end
+  m_Name: 13nt_end
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventDefinition
-  _id: 12nt_end
+  _id: 13nt_end
   _conditions:
   - _type: 0
-    _progressValue: 12
+    _progressValue: 13
     _isRange: 0
     _min: -2147483648
     _max: 2147483647
@@ -35,1796 +35,6 @@ MonoBehaviour:
   _steps:
   - _kind: 0
     _speaker: 
-    _portrait: hero_normal
-    _text: "\u300C\u30CF\u30A1\u3001\u30CF\u30A1\u2026\u2026\u3063\u3002 \u3084\u3063\u3068\u304F\u305F\u3070\u3063\u305F\u304B\u2026\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: hero_normal
-    _text: "\u300C\u30CF\u30EA\u30DC\u30C6\u3001\u30B9\u30DF\u30EC\u306F\u7121\u4E8B\u304B\uFF1F\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: 
-    _text: "\u30A2\u30AA\u30A4\u306F\u606F\u3092\u6574\u3048\u306A\u304C\u3089\u3001\u30CF\u30EA\u30DC\u30C6\u304C\u9000\u907F\u3055\u305B\u305F\u67F1\u306E\u9670\u3078\u3068\u6B69\u307F\u5BC4\u308B\u3002"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: 
-    _text: "\u8840\u3060\u307E\u308A\u306E\u4E2D\u3067\u30B9\u30DF\u30EC\u304C\u5C0F\u3055\u304F\u3046\u305A\u304F\u307E\u308A\u3001\u81EA\u5206\u306E\u9854\u3068\u982D\u3092\u4E21\u624B\u3067\u5FC5\u6B7B\u306B\u62BC\u3055\u3048\u3064\u3051\u306A\u304C\u3089\u5C0F\u523B\u307F\u306B\u9707\u3048\u3066\u3044\u305F\u3002"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: hero_confused
-    _text: "\u300C\u843D\u3061\u7740\u3051\u30B9\u30DF\u30EC\u3001\u4ECA\u624B\u5F53\u3066\u2026\u3063\u3066\u3001\u3093\uFF1F\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: 
-    _text: "\u5207\u308A\u88C2\u304B\u308C\u305F\u9ED2\u3044\u30C9\u30EC\u30B9\u306E\u9699\u9593\u2015\u2015
-      \u305D\u3053\u306B\u3042\u308B\u306F\u305A\u306E\u6DF1\u3044\u50B7\u53E3\u306B\u8996\u7DDA\u3092\u843D\u3068\u3057\u3001\u30A2\u30AA\u30A4\u306F\u8DB3\u3092\u6B62\u3081\u305F\u3002"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: hero_surprised
-    _text: "\u300C\u30DE\u30B8\u304B\u3088\u3001\u3042\u306E\u6DF1\u624B\u304C\u3082\u3046\u585E\u304C\u3063\u3066\u3093\u306E\u304B\u2026\u2026\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: hero_smile
-    _text: "\u300C\u672C\u5F53\u306B\u52DD\u624B\u306B\u6CBB\u3063\u3061\u307E\u3063\u305F\u3001\u3059\u3052\u30FC\u306A\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: hero_normal
-    _text: "\u300C\u30B9\u30DF\u30EC\u3001\u3082\u3046\u5927\u4E08\u592B\u3060\u3002
-      \u52A9\u304B\u3063\u305F\u307F\u305F\u3044\u3060\u305E\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: girl_fear
-    _text: "\u300C\u2026\u2026\u3063\u3001\u3061\u3001\u304C\u2026\u2026\u3063\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: hero_confused
-    _text: "\u300C\u3093\uFF1F\u307E\u3060\u3069\u3063\u304B\u75DB\u3080\u306E\u304B\uFF1F\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: girl_fear
-    _text: "\u300C\u3042\u3001\u3042\u3064\u3001\u3044\u2026\u3093\u3067\u3059\u2026\u2026\u3063\u3002
-      \u4F53\u306E\u5965\u304C\u3001\u71C3\u3048\u308B\u307F\u305F\u3044\u306B\u3001\u71B1\u304F\u3066\u2026\u2026\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: girl_fear
-    _text: "\u300C\u50B7\u304C\u585E\u304C\u3063\u305F\u306E\u306B\u2026 \u6B62\u307E\u3089\u306A\u3044\u3093\u3067\u3059\u2026\u2026\u3063\u3002
-      \u982D\u306E\u4E2D\u3082\u9854\u3082\u3001\u5185\u5074\u304B\u3089\u3001\u3069\u3093\u3069\u3093\u6EA2\u308C\u3066\u304D\u3066\u2026\u3063\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: robot_normal
-    _text: "\u300C\u3075\u3080\u2026 \u3053\u306E\u5909\u8CEA\u306F\u2026\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: robot_normal
-    _text: "\u300C\u306A\u308B\u307B\u3069\u3002 \u305D\u3046\u3044\u3046\u3053\u3068\u3067\u3059\u304B\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: robot_normal
-    _text: "\u300C\u2026\u5F7C\u5973\u3082\u307E\u305F\u3001\u305D\u3046\u3044\u3046\u4ED5\u69D8\u3060\u3063\u305F\u3068\u3044\u3046\u308F\u3051\u3067\u3059\u306D\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: robot_normal
-    _text: "\u300C\u30A2\u30AA\u30A4\u3001\u5F7C\u5973\u304B\u3089\u96E2\u308C\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u306B\u30AD\u30DF\u304C\u624B\u3092\u8CB8\u305B\u308B\u6BB5\u968E\u306F\u904E\u304E\u307E\u3057\u305F\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: hero_surprised
-    _text: "\u300C\u306F\uFF1F \u4F55\u3092\u2026\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: robot_normal
-    _text: "\u300C\u81F4\u547D\u50B7\u3092\u8CA0\u3063\u305F\u3053\u3068\u3067\u3001\u3042\u306E\u5947\u5999\u306A\u6CBB\u7652\u304C\u66B4\u8D70\u3057\u59CB\u3081\u305F\u306E\u3067\u3059\u3088\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: robot_normal
-    _text: "\u300C\u2026\u3044\u3048\u3001\u305D\u3082\u305D\u3082\u3042\u308C\u306F\u6CBB\u7652\u3068\u547C\u3076\u3079\u304D\u30E2\u30CE\u3067\u306F\u306A\u304B\u3063\u305F\u306E\u3067\u3057\u3087\u3046\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: robot_normal
-    _text: "\u300C\u30D2\u30C8\u3068\u3057\u3066\u306E\u5F62\u3092\u878D\u304B\u3057\u3001\u3042\u3089\u304B\u3058\u3081\u8A2D\u8A08\u3055\u308C\u305F\u5225\u306E\u69CB\u9020\u3078\u3068\u4F5C\u308A\u5909\u3048\u308B\u30D7\u30ED\u30BB\u30B9\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: robot_normal
-    _text: "\u300C\u5F7C\u304C\u3053\u3053\u307E\u3067\u6211\u3005\u3092\u8A98\u5C0E\u3057\u305F\u7406\u7531\u3082\u3001\u3053\u308C\u3067\u5168\u3066\u5408\u70B9\u304C\u3044\u304D\u307E\u3057\u305F\u3088\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: hero_surprised
-    _text: "\u300C\u5225\u306E\u69CB\u9020\u3063\u3066\u2026\u306A\u3001\u4F55\u8A00\u3063\u3066\u3093\u3060\u3088\u304A\u524D\u3002
-      \u304A\u3044\u30B9\u30DF\u30EC\u3001\u3057\u3063\u304B\u308A\u3057\u308D\uFF01
-      \u3061\u3087\u3063\u3068\u9854\u898B\u305B\u3066\u307F\u308D\u3063\u3066\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: girl_fear
-    _text: "\u300C\u3044\u3001\u3084\u2026\u2026\u3063\u3001\u30C0\u30E1\u3001\u3067\u3059\u2026\u30A2\u30AA\u30A4\u3055\u3093\u2026\u2026\u3063\u3002
-      \u308F\u305F\u3057\u3001\u304C\u2026\u3063\u3001\u3042\u3050\u3001\u2026\u2026\u3063\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: 
-    _text: "\u30B9\u30DF\u30EC\u306F\u8352\u3044\u606F\u3092\u5410\u304D\u306A\u304C\u3089\u3001\u722A\u304C\u98DF\u3044\u8FBC\u3080\u307B\u3069\u5F37\u304F\u982D\u3092\u62B1\u3048\u8FBC\u307F\u3001\u82E6\u3057\u3052\u306B\u8EAB\u3092\u3088\u3058\u3063\u3066\u3044\u308B\u3002"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: hero_confused
-    _text: "\u300C\u304A\u3044\u3001\u30DE\u30B8\u3067\u3069\u3046\u3057\u305F\u3093\u3060\u3088\u2026\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: 
-    _text: "\u30A2\u30AA\u30A4\u306F\u5484\u55DF\u306B\u3001\u982D\u3092\u62B1\u3048\u308B\u30B9\u30DF\u30EC\u306E\u624B\u3078\u3068\u89E6\u308C\u305F\u3002"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: hero_surprised
-    _text: "\u300C\u3063\u3001\u3042\u3064\uFF01\uFF1F \u306A\u3001\u306A\u3093\u3060\u3088\u3053\u306E\u71B1\u2026
-      \u706B\u50B7\u3059\u308B\u304F\u3089\u3044\u71B1\u3044\u305E\uFF01\uFF1F\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: robot_normal
-    _text: "\u300C\u2026\u4EBA\u9593\u306E\u9650\u754C\u4F53\u6E29\u3092\u512A\u306B\u8D85\u3048\u3066\u3044\u307E\u3059\u306D\u3002
-      \u6025\u6FC0\u306A\u9020\u308A\u5909\u3048\u306B\u3088\u308A\u4F53\u5185\u3067\u7570\u5E38\u306A\u4EE3\u8B1D\u71B1\u304C\u767A\u751F\u3057\u3066\u3044\u308B\u306E\u3067\u3057\u3087\u3046\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: girl_fear
-    _text: "\u300C\u306F\u3041\u3001\u2026\u3063\u3001\u3042\u3001\u2026\u2026\u30A2\u30AA\u30A4\u3001\u3055\u3093\u2026\u2026\u3063\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: girl_fear
-    _text: "\u300C\u3066\u3001\u304C\u2026\u51B7\u305F\u304F\u3066\u2026\u697D\u3001\u3067\u3059\u2026\u2026\u3063\u3002
-      \u5C11\u3057\u305A\u3064\u2026\u2026\u71B1\u304C\u3001\u5F15\u3044\u3066\u3044\u304F\u307F\u305F\u3044\u3067\u2026\u2026\u3063\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: hero_surprised
-    _text: "\u300C\u306F\u2026\uFF1F \u4FFA\u306E\u624B\u3067\u71B1\u304C\u5F15\u3044\u3066\u308B\u2026\u2026\uFF1F\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: hero_normal
-    _text: "\u300C\u3088\u304F\u5206\u304B\u3093\u306D\u3047\u3051\u3069\u3001\u305D\u308C\u3067\u697D\u306B\u306A\u308B\u3093\u306A\u3089\u3044\u304F\u3089\u3067\u3082\u63E1\u3063\u3066\u3066\u3084\u308B\u3088\u3002
-      \u3060\u304B\u3089\u843D\u3061\u7740\u3051\u3001\u30B9\u30DF\u30EC\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: 
-    _text: "\u534A\u4FE1\u534A\u7591\u306B\u306A\u308A\u306A\u304C\u3089\u3082\u3001\u30A2\u30AA\u30A4\u306F\u5C0F\u523B\u307F\u306B\u9707\u3048\u308B\u30B9\u30DF\u30EC\u306E\u624B\u3092\u5F37\u304F\u63E1\u308A\u7DE0\u3081\u7D9A\u3051\u305F\u3002"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: 
-    _text: "\u71C3\u3048\u308B\u3088\u3046\u3060\u3063\u305F\u30B9\u30DF\u30EC\u306E\u4F53\u6E29\u304C\u3001\u6CE2\u304C\u5F15\u304F\u3088\u3046\u306B\u3059\u3063\u3068\u4E0B\u304C\u308A\u3001\u82E6\u3057\u3052\u306A\u9707\u3048\u3082\u6B21\u7B2C\u306B\u53CE\u307E\u3063\u3066\u3044\u3063\u305F\u3002"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: hero_surprised
-    _text: "\u300C\u2026\u304A\u3001\u304A\u3044\u3001\u672C\u5F53\u3060\u3002 \u30DE\u30B8\u3067\u843D\u3061\u7740\u3044\u305F\u305E\u2026\u2026\uFF01\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: hero_smile
-    _text: "\u300C\u307B\u3089\u898B\u308D\u30CF\u30EA\u30DC\u30C6\u3001\u3061\u3083\u3093\u3068\u53CE\u307E\u3063\u305F\u3058\u3083\u306D\u30FC\u304B\u3002
-      \u8105\u304B\u3057\u3084\u304C\u3063\u3066\u2026\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: robot_normal
-    _text: "\u300C\u2026\u2026\u2026\u2026\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: girl_smile
-    _text: "\u300C\u2026\u3042\u308A\u304C\u3068\u3046\u3001\u3054\u3056\u3044\u307E\u3059\u3002
-      \u30A2\u30AA\u30A4\u3055\u3093\u2026\u2026\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: girl_smile
-    _text: "\u300C\u304A\u304B\u3052\u3067\u3001\u3042\u306E\u82E6\u3057\u3044\u71B1\u304C\u3001\u3059\u3063\u304B\u308A\u6D88\u3048\u3066\u2026\u2026\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: hero_normal
-    _text: "\u300C\u6C17\u306B\u3059\u3093\u306A\u3002 \u3044\u3084\u307E\u3041\u3001\u4FFA\u306E\u304A\u304B\u3052\u306A\u306E\u304B\u306F\u5206\u304B\u3093\u306D\u3047\u3093\u3060\u3051\u3069\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: hero_normal
-    _text: "\u300C\u30DE\u30B8\u3067\u5927\u4E08\u592B\u306A\u306E\u304B\uFF1F\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: 
-    _text: "\u3046\u3064\u3080\u3044\u3066\u3044\u305F\u30B9\u30DF\u30EC\u304C\u3001\u3086\u3063\u304F\u308A\u3068\u9854\u3092\u4E0A\u3052\u308B\u3002"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: girl_smile
-    _text: "\u300C\u306F\u3044\u2026\uFF01 \u4ECA\u306F\u3080\u3057\u308D\u3001\u5BD2\u3044\u304F\u3089\u3044\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: girl_smile
-    _text: "\u300C\u3067\u3059\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: girl_smile
-    _text: "\u300C\u304B\u3089\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: hero_surprised
-    _text: "\u300C\u2026\u3093\u306A\u30C3\uFF1F\uFF01\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: 
-    _text: "\u9759\u304B\u306B\u77BC\u3092\u9589\u3058\u305F\u30B9\u30DF\u30EC\u306E\u9AEA\u306E\u9593\u304B\u3089\u3001\u5DE6\u76EE\u304B\u3089\u3001\u4F55\u672C\u3082\u306E\u9752\u767D\u3044\u6307\u304C\u690D\u7269\u306E\u82BD\u306E\u3088\u3046\u306B\u54B2\u304D\u3001\u3046\u306D\u3046\u306D\u3068\u8822\u304D\u51FA\u3059\u3002"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: 
-    _text: "\u305F\u3063\u305F\u4ECA\u8A00\u8449\u3092\u7D21\u3044\u3060\u306F\u305A\u306E\u53E3\u5143\u3084\u984E\u306F\u3001\u71B1\u3057\u305F\u874B\u7D30\u5DE5\u306E\u3088\u3046\u306B\u6EB6\u3051\u843D\u3061\u3066\u6D88\u3048\u5931\u305B\u3001\u7121\u6570\u306E\u6307\u304C\u8997\u3044\u3066\u3044\u308B\u3002"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: girl_fear
-    _text: "\u300C\u2026\u2026\u3041\u3001\u2026\u2026\u3063\u3001\u2026\u2026\u30A9\u3044\u3001\u2026\u2026\u3055\u2026\u2026\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: 
-    _text: "\u53E3\u3092\u5931\u3063\u305F\u30B9\u30DF\u30EC\u306E\u5589\u306E\u65AD\u9762\u304B\u3089\u3001\u7A7A\u6C17\u304C\u6F0F\u308C\u308B\u3088\u3046\u306A\u6E7F\u3063\u305F\u6469\u64E6\u97F3\u304C\u97FF\u304F\u3002"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: 
-    _text: "\u3084\u304C\u3066\u305D\u306E\u8EAB\u4F53\u304C\u5185\u5074\u304B\u3089\u5927\u304D\u304F\u8108\u6253\u3061\u3001\u9ED2\u304F\u5909\u8272\u3057\u306A\u304C\u3089\u97F3\u3092\u7ACB\u3066\u3066\u5DE8\u5927\u306A\u8089\u584A\u3078\u3068\u80A5\u5927\u5316\u3057\u3066\u3044\u304F\u3002"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: hero_surprised
-    _text: "\u300C\u5618\u3060\u308D\u2026 \u304A\u3044\u3001\u5F85\u3066\u3088\u30B9\u30DF\u30EC\u2026\u3063\uFF01
-      \u3055\u3063\u304D\u307E\u3067\u666E\u901A\u306B\u558B\u3063\u3066\u305F\u3058\u3083\u306D\u3047\u304B\u3088\u2026\uFF01\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: gramophone_normal
-    _text: "\u300C\u2026\u3048\u3048\u3001\u672C\u5F53\u306B\u3002 \u3042\u3093\u306A\u306B\u3082\u611B\u3089\u3057\u304F\u3001\u7121\u57A2\u306A\u304A\u5B22\u3055\u3093\u3067\u3057\u305F\u306E\u306B\u306D\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: hero_surprised
-    _text: "\u300C\u3063\uFF01\uFF1F \u304A\u524D\u307E\u3055\u304B\u2026\uFF01\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: robot_normal
-    _text: "\u300C\u2026\u6211\u3005\u3092\u3053\u3053\u3078\u8A98\u5C0E\u3057\u305F\u306E\u306F\u2026
-      \u5F7C\u5973\u306B\u81F4\u547D\u50B7\u3092\u8CA0\u308F\u305B\u3001\u3053\u306E\u77AC\u9593\u3092\u8FCE\u3048\u308B\u305F\u3081\u3067\u3057\u305F\u304B\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: robot_normal
-    _text: "\u300C\u60AA\u8DA3\u5473\u306A\u7B4B\u66F8\u304D\u3067\u3059\u306D\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: gramophone_normal
-    _text: "\u300C\u4EBA\u805E\u304D\u306E\u60AA\u3044\u3053\u3068\u3092\u4EF0\u3089\u306A\u3044\u3067\u3044\u305F\u3060\u304D\u305F\u3044\u3002
-      \u79C1\u306F\u305F\u3060\u3001\u5927\u5207\u306A\u4EF2\u9593\u306B\u624B\u3092\u5DEE\u3057\u4F38\u3079\u305F\u306B\u904E\u304E\u307E\u305B\u3093\u3088\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: gramophone_normal
-    _text: "\u300C\u3054\u89A7\u4E0B\u3055\u3044\u3002 \u5F7C\u5973\u3092\u82E6\u3057\u3081\u3066\u3044\u305F\u71B1\u304C\u3059\u3063\u304B\u308A\u5F15\u304D\u3001\u5F7C\u5973\u306F\u3088\u3046\u3084\u304F\u2026\u3053\u306E\u6ABB\u306B\u76F8\u5FDC\u3057\u3044\u300E\u672C\u6765\u306E\u59FF\u300F\u3078\u3068\u751F\u307E\u308C\u5909\u308F\u308B\u3053\u3068\u304C\u3067\u304D\u305F\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: gramophone_normal
-    _text: "\u300C\u79C1\u306F\u6700\u521D\u304B\u3089\u3001\u5F7C\u5973\u304C\u3053\u306E\u59FF\u3078\u8FBF\u308A\u7740\u3051\u308B\u3088\u3046\u5C0E\u304D\u3001\u7948\u3063\u3066\u3044\u305F\u3060\u3051\u3067\u3059\u3088\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: gramophone_normal
-    _text: "\u300C\u7948\u308A\u3068\u3044\u3046\u306E\u306F\u5F97\u3066\u3057\u3066\u5C4A\u304B\u306A\u3044\u3082\u306E\u3067\u3059\u304C\u2026
-      \u3069\u3046\u3084\u3089\u79C1\u306B\u3082\u3001\u3088\u3046\u3084\u304F\u30C4\u30AD\u304C\u56DE\u3063\u3066\u304D\u305F\u3088\u3046\u3067\u3059\u306D\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: 
-    _text: "\u608D\u307E\u3057\u3044\u6C34\u97F3\u306B\u547C\u5FDC\u3059\u308B\u3088\u3046\u306B\u8089\u304C\u5F3E\u3051\u308B\u3002\u5F7C\u5973\u306E\u30AB\u30BF\u30C1\u304C\u5909\u308F\u3063\u3066\u3044\u304F\u3002"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: gramophone_normal
-    _text: "\u300C\u305D\u308C\u306B\u2026\u3053\u306E\u5834\u306B\u304A\u3044\u3066\u4E00\u4F53\u8AB0\u304C\u672C\u5F53\u306E\u60AA\u306A\u306E\u304B\u3002
-      \u305D\u308C\u3092\u5B9A\u7FA9\u3059\u308B\u3053\u3068\u81EA\u4F53\u3001\u3044\u3055\u3055\u304B\u6ED1\u7A3D\u3060\u3068\u306F\u601D\u308F\u308C\u307E\u305B\u3093\u304B\uFF1F\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: gramophone_normal
-    _text: "\u300C\u79C1\u306F\u305F\u3060\u3001\u3059\u3067\u306B\u63CF\u304B\u308C\u3066\u3044\u305F\u8A2D\u8A08\u56F3\u306E\u30DA\u30FC\u30B8\u3092\u6700\u5F8C\u306E\u4E00\u679A\u307E\u3067\u6372\u3063\u3066\u5DEE\u3057\u4E0A\u3052\u305F\u3060\u3051\u306B\u904E\u304E\u307E\u305B\u3093\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: gramophone_normal
-    _text: "\u300C\u2026\u771F\u306E\u548E\u4EBA\u304C\u8AB0\u306A\u306E\u304B\u3001\u8CE2\u660E\u306A\u30CF\u30EA\u30DC\u30C6\u3055\u3093\u306A\u3089\u304A\u6C17\u3065\u304D\u3067\u3057\u3087\u3046\u306B\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: robot_normal
-    _text: "\u300C\u306F\u3041\u2026\u30C7\u30FC\u30BF\u306E\u7167\u5408\u306F\u6E08\u3093\u3067\u3044\u307E\u3059\u304C\u306D\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: robot_normal
-    _text: "\u300C\u30EF\u30BF\u30B7\u306F\u305F\u3060\u306E\u30CF\u30EA\u30DC\u30C6\u3067\u3059\u304B\u3089\u3001\u4EBA\u9593\u306E\u7F6A\u306E\u91CD\u3055\u306A\u3069\u6E2C\u308A\u304B\u306D\u307E\u3059\u3088\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: hero_anger
-    _text: "\u300C\u4F55\u3046\u3060\u3046\u3060\u558B\u3063\u3066\u3093\u3060\u3088\uFF01\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: hero_anger
-    _text: "\u300C\u304A\u524D\u2026\u3063\u3001\u3053\u3046\u306A\u308B\u3063\u3066\u77E5\u3063\u3066\u3066\u4FFA\u305F\u3061\u3092\u2026\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: 
-    _text: "\u300C\u2015\u2015\u30A9\u30A9\u2026\u2026\u30A2\u3001\u30A2\u30A1\u30A2\u30A2\u30A2\u30A2\u30A2\u30C3\uFF01\uFF01\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: gramophone_normal
-    _text: "\u300C\u304A\u3063\u3068\u3001\u304A\u8A71\u306F\u5F8C\u306B\u306A\u3055\u3063\u305F\u65B9\u304C\u3088\u308D\u3057\u3044\u304B\u3068\u3002
-      \u4ECA\u306E\u5F7C\u5973\u306F\u3001\u76EE\u306E\u524D\u306E\u3059\u3079\u3066\u3092\u55B0\u3089\u3044\u5C3D\u304F\u3059\u305F\u3060\u306E\u602A\u7570\u3067\u3059\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: gramophone_normal
-    _text: "\u300C\u3055\u3042\u3001\u5DEE\u3057\u4E0A\u3052\u305F\u6B66\u5668\u3092\u304A\u4F7F\u3044\u304F\u3060\u3055\u3044\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: gramophone_normal
-    _text: "\u300C\u2026\u8CB4\u65B9\u304C\u3053\u306E\u60AA\u5922\u3092\u6700\u5F8C\u307E\u3067\u8DB3\u63BB\u304D\u629C\u3051\u308B\u304B\u3001\u3053\u3053\u3067\u898B\u5C4A\u3051\u3055\u305B\u3066\u3044\u305F\u3060\u304D\u307E\u3059\u3088\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: robot_normal
-    _text: "\u300C\u30A2\u30AA\u30A4\u3002 \u751F\u304D\u6B8B\u308A\u305F\u3051\u308C\u3070\u3001\u6B66\u5668\u3092\u69CB\u3048\u3066\u304F\u3060\u3055\u3044\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: hero_anger
-    _text: "\u300C\u304F\u3001\u305D\u2026\u2026\u3063\u2026\uFF01\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 4
-    _speaker: 
-    _portrait: 
-    _text: 
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: goldfish_12nt
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: 
-    _text: "\u300C\u2015\u2015\u30A9\u2026\u2026\u3001\u2026\u2026\u30A1\u3001\u2026\u2026\u3042\u2026\u2026\u2026\u2026\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _arenaId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
     _portrait: 
     _text: "\u30A2\u30AA\u30A4\u304C\u632F\u308A\u629C\u3044\u305F\u5203\u304C\u7570\u5F62\u3092\u6DF1\u304F\u8CAB\u304F\u3068\u3001\u5F7C\u5973\u306F\u5927\u304D\u304F\u4E00\u5EA6\u3060\u3051\u8DF3\u306D\u4E0A\u304C\u308A\u2015\u2015
       \u305D\u306E\u307E\u307E\u30BA\u30EB\u30BA\u30EB\u3068\u5E8A\u3078\u6C88\u307F\u8FBC\u307F\u3001\u52D5\u304B\u306A\u304F\u306A\u3063\u305F\u3002"
@@ -1833,7 +43,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -1856,7 +66,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -1879,7 +89,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -1902,7 +112,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -1926,7 +136,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -1949,7 +159,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -1972,7 +182,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -1996,7 +206,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2020,7 +230,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2043,7 +253,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2066,7 +276,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2090,7 +300,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2113,7 +323,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2136,7 +346,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2159,7 +369,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2182,7 +392,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2205,7 +415,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2229,7 +439,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2253,7 +463,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2277,7 +487,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2300,7 +510,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2323,7 +533,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2346,7 +556,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2370,7 +580,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2393,7 +603,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2417,7 +627,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2441,7 +651,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2464,7 +674,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2487,7 +697,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2510,7 +720,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2533,7 +743,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2556,7 +766,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2579,7 +789,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2603,7 +813,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2626,7 +836,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2649,7 +859,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2673,7 +883,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2696,7 +906,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2719,7 +929,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2742,7 +952,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2765,7 +975,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2788,7 +998,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2811,7 +1021,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2835,7 +1045,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2858,7 +1068,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2881,7 +1091,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2904,7 +1114,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2927,7 +1137,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2950,7 +1160,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2973,7 +1183,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -2997,7 +1207,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3021,7 +1231,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3044,7 +1254,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3067,7 +1277,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3091,7 +1301,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3114,7 +1324,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3137,7 +1347,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3161,7 +1371,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3184,7 +1394,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3207,7 +1417,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3230,7 +1440,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3254,7 +1464,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3277,7 +1487,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3301,7 +1511,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3325,7 +1535,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3348,7 +1558,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3372,7 +1582,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3395,7 +1605,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3418,7 +1628,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3441,7 +1651,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3466,7 +1676,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3489,7 +1699,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3512,7 +1722,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3536,7 +1746,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3560,7 +1770,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3583,7 +1793,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3606,7 +1816,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3629,7 +1839,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3653,7 +1863,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3676,7 +1886,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3699,7 +1909,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3723,7 +1933,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3747,7 +1957,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3771,7 +1981,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3794,7 +2004,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3817,7 +2027,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3840,7 +2050,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3863,7 +2073,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3886,7 +2096,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3909,7 +2119,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3932,7 +2142,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3955,7 +2165,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -3978,7 +2188,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4002,7 +2212,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4026,7 +2236,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4050,7 +2260,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4073,7 +2283,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4096,7 +2306,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4119,7 +2329,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4142,7 +2352,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4165,7 +2375,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4188,7 +2398,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4211,7 +2421,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4234,7 +2444,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4257,7 +2467,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4280,7 +2490,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4303,7 +2513,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4326,7 +2536,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4349,7 +2559,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4372,7 +2582,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4395,7 +2605,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4418,7 +2628,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4441,7 +2651,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4464,7 +2674,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4487,7 +2697,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4510,7 +2720,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4533,7 +2743,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4556,7 +2766,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4579,7 +2789,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4602,7 +2812,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4625,7 +2835,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4648,7 +2858,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4671,7 +2881,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4694,7 +2904,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4717,7 +2927,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4740,7 +2950,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4763,7 +2973,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -4777,7 +2987,7 @@ MonoBehaviour:
     _endOnWrong: 0
     _usedText: 
     _cancelText: 
-  _nextProgress: 13
+  _nextProgress: 14
   _repeat: 0
   _keepsProgress: 0
   _activation: 0
