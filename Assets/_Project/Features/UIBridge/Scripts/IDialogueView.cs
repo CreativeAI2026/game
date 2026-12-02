@@ -48,5 +48,17 @@ namespace CreativeAI.Gameplay
         /// 会話ウィンドウを演出なしでその場で消す。イベントを途中で打ち切ったときに EventPlayer が呼ぶ。
         /// </summary>
         void HideImmediate();
+
+        /// <summary>
+        /// これから表示する行が、どのイベントのものかを伝える。既読は(イベント, 話者, 本文)で数えるので、
+        /// 別のイベントの同じ台詞を、初めてなのに既読として飛ばさない。EventPlayer がイベントの開始時に呼ぶ。
+        /// </summary>
+        void BeginEvent(string eventId) { }
+
+        /// <summary>既読の行をセーブに書く形(ID の一覧)で返す。既読を持たない実装は空。</summary>
+        IReadOnlyCollection<string> CaptureReadLines() => Array.Empty<string>();
+
+        /// <summary>セーブから既読の行を戻す。今の既読は消さず、足し合わせる。</summary>
+        void RestoreReadLines(IEnumerable<string> lineIds) { }
     }
 }

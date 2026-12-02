@@ -15,6 +15,9 @@ namespace CreativeAI.Gameplay
         [TextArea]
         public string description;
 
+        [Tooltip("入手演出で回して見せる3Dモデル")]
+        public GameObject modelPrefab;
+
         [Header("武器ステータス")]
         [Tooltip("攻撃力補正（%）")]
         public int attack; // 攻撃

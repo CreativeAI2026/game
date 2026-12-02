@@ -45,6 +45,12 @@ namespace CreativeAI.Gameplay
         /// 旧セーブに無ければ空 = 全部まだ拾っていない扱いで復元される。
         /// </summary>
         public List<string> pickedItemIds = new();
+
+        /// <summary>
+        /// 既読の会話行の ID(イベント・話者・本文のハッシュ)。SKIP が既読の行だけ飛ばせるように、
+        /// 起動し直しても残す。旧セーブに無ければ空 = 全部未読として始まる。
+        /// </summary>
+        public List<string> readLineIds = new();
     }
 
     [System.Serializable]

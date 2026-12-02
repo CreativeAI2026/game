@@ -57,6 +57,10 @@ namespace CreativeAI.UI
         private float _rightAnchorX = 0.88f; // 会話相手など画面右側に立つキャラクター
 
         [SerializeField]
+        [Tooltip("左右の立ち絵すべての高さ補正(px)。プラスで上、マイナスで下")]
+        private float _portraitOffsetY;
+
+        [SerializeField]
         private float _activeScale = 1.03f;
 
         [SerializeField]
@@ -414,7 +418,7 @@ namespace CreativeAI.UI
             rect.anchorMin = new Vector2(anchorX, rect.anchorMin.y);
             rect.anchorMax = new Vector2(anchorX, rect.anchorMax.y);
             rect.pivot = new Vector2(rect.pivot.x, 1f);
-            rect.anchoredPosition = new Vector2(offset.x, baseTopY + offset.y);
+            rect.anchoredPosition = new Vector2(offset.x, baseTopY + offset.y + _portraitOffsetY);
         }
 
         private void SetScale(Image portrait, DialoguePortraitSide side, float magnitude)

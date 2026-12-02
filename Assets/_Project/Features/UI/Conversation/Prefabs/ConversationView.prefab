@@ -4860,8 +4860,9 @@ MonoBehaviour:
   _right: {fileID: 6820284287176848235}
   _leftAnchorX: 0.12
   _rightAnchorX: 0.88
-  _activeScale: 1.03
-  _inactiveScale: 0.92
+  _portraitOffsetY: 0
+  _activeScale: 1.5
+  _inactiveScale: 1.2
   _inactiveBrightness: 0.45
   _fadeDuration: 0.3
   _focusDuration: 0.2

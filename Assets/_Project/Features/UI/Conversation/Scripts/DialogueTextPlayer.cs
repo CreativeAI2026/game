@@ -19,7 +19,8 @@ namespace CreativeAI.UI
             AudioSource audioSource,
             AudioClip typingSound,
             Func<bool> skipMode,
-            Func<bool> paused
+            Func<bool> paused,
+            Func<bool> inputBlocked
         )
         {
             if (body == null)
@@ -32,19 +33,23 @@ namespace CreativeAI.UI
             body.maxVisibleCharacters = 0;
             Vector2 basePosition = body.rectTransform.anchoredPosition;
             float speedScale = 1f;
+            bool skipped = false;
 
-            for (int shown = 1; shown <= total; shown++)
+            // 隠している間・ログを開いている間・入力ブロック中は、送り入力で全文表示にしない
+            bool CanSkip() => !paused() && !inputBlocked() && SkipRequested(wasRead, skipMode);
+
+            // 本文の先頭に置いた <wait> は、最初の文字を出す前に待つ
+            float leadingWait = parsed.GetWaitAfter(-1);
+            if (leadingWait > 0f)
+                yield return WaitUnlessSkipped(leadingWait, CanSkip, () => skipped = true);
+
+            for (int shown = 1; !skipped && shown <= total; shown++)
             {
                 while (paused())
                     yield return null;
-                if (
-                    ConversationPanel.AdvancePressed()
-                    || ConversationPanel.SkipReadHeld(wasRead)
-                    || (wasRead && skipMode())
-                    || speed == ConversationPanel.TextSpeed.Instant
-                )
+                if (CanSkip() || speed == ConversationPanel.TextSpeed.Instant)
                 {
-                    body.maxVisibleCharacters = total;
+                    skipped = true;
                     break;
                 }
 
@@ -64,21 +69,38 @@ namespace CreativeAI.UI
                 delay += parsed.GetWaitAfter(shown - 1);
                 if (FastForwardHeld())
                     delay *= Mathf.Clamp(fastForwardMultiplier, 0.05f, 1f);
-                if (delay > 0f)
-                {
-                    float waitUntil = Time.unscaledTime + delay;
-                    do
-                    {
-                        yield return null;
-                    } while (Time.unscaledTime < waitUntil);
-                }
-                else
-                    yield return null;
+                yield return WaitUnlessSkipped(delay, CanSkip, () => skipped = true);
             }
 
             body.rectTransform.anchoredPosition = basePosition;
             body.maxVisibleCharacters = total;
         }
+
+        // 待ち中も毎フレーム送り入力を見る(押したフレームしか true にならないので、待ち中に見逃さない)。
+        // 少なくとも 1 フレームは待つ。
+        private static IEnumerator WaitUnlessSkipped(
+            float seconds,
+            Func<bool> canSkip,
+            Action onSkipped
+        )
+        {
+            float waitUntil = Time.unscaledTime + Mathf.Max(0f, seconds);
+            do
+            {
+                yield return null;
+                if (canSkip())
+                {
+                    onSkipped();
+                    yield break;
+                }
+            } while (Time.unscaledTime < waitUntil);
+        }
+
+        // 送り入力・既読 SKIP のどれかで、残りを一気に出す合図が来ているか
+        private static bool SkipRequested(bool wasRead, Func<bool> skipMode) =>
+            ConversationPanel.AdvancePressed()
+            || ConversationPanel.SkipReadHeld(wasRead)
+            || (wasRead && skipMode());
 
         private static float SpeedMultiplier(ConversationPanel.TextSpeed speed) =>
             speed switch
