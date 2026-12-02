@@ -24,6 +24,11 @@ namespace CreativeAI.Gameplay
             LayerMask layers
         )
         {
+            // 同じフレームで置いた・動かした物の当たり判定を、今の位置にそろえてから集める。
+            // 物理の位置の自動同期（Auto Sync Transforms）はオフなので、そろえないと、
+            // 原点に作ってから動かした柱・薄い壁は作った時の位置のまま集められ、見えている場所に穴が開かない（すり抜けられる）
+            Physics.SyncTransforms();
+
             var sources = new List<NavMeshBuildSource>();
             NavMeshBuilder.CollectSources(
                 bounds,

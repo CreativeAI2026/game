@@ -160,10 +160,12 @@ namespace CreativeAI.Gameplay
                 _boss.PanicPressure.PressureStarted += OnPressureStarted;
                 _boss.PanicPressure.PressureEnded += OnPressureEnded;
             }
+            PanicStressorLog.Marked += OnStressorMarked;
         }
 
         private void OnDestroy()
         {
+            PanicStressorLog.Marked -= OnStressorMarked;
             if (_boss != null && _boss.PanicPressure != null)
             {
                 _boss.PanicPressure.PressureStarted -= OnPressureStarted;
@@ -202,6 +204,15 @@ namespace CreativeAI.Gameplay
                 return;
 
             WriteRow("pressure", $"終了:{_boss.PanicPressure.Mode.ToDisplayName()}");
+        }
+
+        // 焦らせる演出の段階（演出の前後で行動を比べるため、変わった時刻を残す）
+        private void OnStressorMarked(string detail)
+        {
+            if (_writer == null)
+                return;
+
+            WriteRow("stressor", detail);
         }
 
         private void Update()

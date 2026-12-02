@@ -24187,6 +24187,7 @@ MonoBehaviour:
     _awayAngleThreshold: 80
     _retreatSpeedRatio: 0.4
     _backpedalFactor: 0.5
+    _afterAttackGraceSeconds: 1.5
   _guardSpam:
     _weight: 0.5
     _maxRate: 3
@@ -24208,15 +24209,15 @@ MonoBehaviour:
   _hitChain:
     _weight: 0.3
     _window: 5
-    _maxCount: 3
-  _freeze:
-    _weight: 0.6
-    _threatDistance: 15
-    _window: 10
-    _maxCount: 2
+    _ignoredLostRatio: 0.2
+    _fullLostRatio: 0.45
   _weaponThrash:
     _weight: 0.4
     _window: 4
+    _maxCount: 4
+  _healMash:
+    _weight: 0.3
+    _window: 3
     _maxCount: 4
   _scoreCalculator:
     _riseTime: 0.3

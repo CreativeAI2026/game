@@ -16,6 +16,14 @@ namespace CreativeAI.Gameplay
         public static bool IsReviewing { get; internal set; }
 
         /// <summary>
+        /// 1戦が終わり、その振り返りも済んだ時（振り返る場面が無ければ戦闘が終わった時）に知らせる。
+        /// 検証用ビルドで、次の戦闘へ自動で進むために使う。
+        /// </summary>
+        public static event Action FightFinished;
+
+        internal static void NotifyFightFinished() => FightFinished?.Invoke();
+
+        /// <summary>
         /// シーンを離れる前に呼ぶ。答えていない振り返りがあれば先に出し、終わってから proceed を呼ぶ。
         /// 無ければすぐに proceed を呼ぶ。
         /// </summary>

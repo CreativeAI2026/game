@@ -314,6 +314,20 @@ namespace CreativeAI.Gameplay
             OnStatusChanged(); // 現在HP > 最大HP のクランプ
         }
 
+        /// <summary>
+        /// ダメージを経ずに、その場で倒れる（時間切れの爆発など、被弾ではない理由で倒れる時に使う）。
+        /// 被弾ではないので Damaged は出さない（焦り度の被弾の指標などに数えられないように）。
+        /// </summary>
+        public void DieImmediately()
+        {
+            if (IsDead)
+                return;
+
+            CurrentHp = 0f;
+            OnHpChanged?.Invoke(CurrentHp, CurrentMaxHp);
+            Die();
+        }
+
         private void Die()
         {
             IsDead = true;

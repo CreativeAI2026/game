@@ -5,7 +5,8 @@ namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// 1戦の振り返りで見せる場面を選ぶ。
-    ///   - 検知の場面と基準の場面を半々にする（検知した場面と、そうでない場面で答えの割合を比べるため）。
+    ///   - 焦らせる演出の最中の場面は、先に全部入れる（演出の最中の行動を本人の答えと照らし合わせるため）。
+    ///   - 残りは、検知の場面と基準の場面を半々にする（検知した場面と、そうでない場面で答えの割合を比べるため）。
     ///     片方が足りなければ、もう片方で埋める。
     ///   - 検知の場面は、指標が偏らないよう指標ごとに順番に1つずつ選ぶ。
     ///   - 前後の録画が重ならないよう、選んだ場面どうしは一定の時間を空ける。
@@ -30,8 +31,16 @@ namespace CreativeAI.Gameplay
                 random
             );
 
-            int detectedTarget = (count + 1) / 2;
             var selected = new List<PanicMoment>();
+            Take(
+                moments.Where(m => m.Kind == PanicMomentKind.Stressor).ToList(),
+                count,
+                selected,
+                minSpacingSeconds
+            );
+
+            int remaining = count - selected.Count;
+            int detectedTarget = (remaining + 1) / 2;
             Take(detected, detectedTarget, selected, minSpacingSeconds);
             Take(control, count - selected.Count, selected, minSpacingSeconds);
             // 足りない分を、余っている方で埋める

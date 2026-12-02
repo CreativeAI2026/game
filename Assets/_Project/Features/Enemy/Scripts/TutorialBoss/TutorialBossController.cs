@@ -1076,8 +1076,9 @@ namespace CreativeAI.Gameplay
         {
             base.ForceFlinch();
 
-            // はじき返しは短い反撃なので、途中で殴られても怯まずにやり切る
-            if (currentState is TBossRepelState)
+            // はじき返しは短い反撃なので、途中で殴られても怯まずにやり切る。
+            // 煙に消える奇襲（焦り度検証用）も、途中で怯むと消えかけのまま止まるためやり切る
+            if (currentState is TBossRepelState or TBossSmokeAmbushState)
             {
                 return;
             }
@@ -1129,6 +1130,7 @@ namespace CreativeAI.Gameplay
                 || currentState is TBossGuardState
                 || currentState is TBossGuardAdvanceState
                 || currentState is TBossRepelState
+                || currentState is TBossSmokeAmbushState
                 || currentState is TBossDeathState;
         }
 
@@ -1142,7 +1144,7 @@ namespace CreativeAI.Gameplay
         public override void ForceParried()
         {
             base.ForceParried();
-            if (currentState is TBossDeathState)
+            if (currentState is TBossDeathState or TBossSmokeAmbushState)
             {
                 return;
             }
@@ -1161,8 +1163,15 @@ namespace CreativeAI.Gameplay
 
         /// <summary>
         /// 交戦中（追跡・様子見）の捕捉判定。光円錐内に加え、CombatCloseSenseRadius以内で見通せれば捕捉中とみなす。
+        /// <see cref="KeepsPlayerTracked"/> の間は、見えていなくても捕捉中とする。
         /// </summary>
-        public bool CheckPlayerTracked() => _perception.IsPlayerTracked();
+        public bool CheckPlayerTracked() => KeepsPlayerTracked || _perception.IsPlayerTracked();
+
+        /// <summary>
+        /// プレイヤーを見失わないようにするか（焦り度検証用の演出の間だけ true にする）。
+        /// 演出の途中で見失って捜索・巡回へ移ると、追い込む演出が台無しになるため。
+        /// </summary>
+        public bool KeepsPlayerTracked { get; set; }
 
         /// <summary>発見度（0〜100）。継続して視認するほど上がり、光の外では時間経過で下がる。</summary>
         public float Awareness => _perception.Awareness;
@@ -1306,6 +1315,61 @@ namespace CreativeAI.Gameplay
         /// </summary>
         public bool TryStartRepelFollowUp() =>
             TryStartAttack(allowNormalAttack: false, ignoreCooldowns: true);
+
+        /// <summary>
+        /// 煙に消える奇襲を始める（焦り度検証用の演出から呼ぶ）。交戦中で、追跡・様子見・防御・捜索の間だけ始められる。
+        /// 攻撃・掴み・怯みの途中で消すと、振りや掴みが途切れて不自然になるため、その間は false を返して待たせる。
+        /// </summary>
+        public bool TryStartSmokeAmbush(
+            TBossSmokeFade fade,
+            float fadeOutDelay,
+            float fadeOutSeconds,
+            float maxHiddenSeconds
+        )
+        {
+            if (
+                !IsAlerted
+                || Player == null
+                || IsPlayerDead
+                || currentState
+                    is not (
+                        TBossChaseState
+                        or TBossWatchState
+                        or TBossGuardState
+                        or TBossGuardAdvanceState
+                        or TBossSearchState
+                    )
+            )
+            {
+                return false;
+            }
+
+            ChangeState(
+                new TBossSmokeAmbushState(
+                    this,
+                    fade,
+                    fadeOutDelay,
+                    fadeOutSeconds,
+                    maxHiddenSeconds
+                )
+            );
+            return true;
+        }
+
+        /// <summary>煙に消える奇襲のステートの最中か（消えきる前も含む）。</summary>
+        public bool IsInSmokeAmbush => currentState is TBossSmokeAmbushState;
+
+        /// <summary>煙に消えている最中か。</summary>
+        public bool IsHiddenInSmoke => currentState is TBossSmokeAmbushState { IsHidden: true };
+
+        /// <summary>煙に消えている最中なら、指定した位置に透けた状態から現れて走り込む。消えていなければ何もしない。</summary>
+        public void EmergeFromSmoke(Vector3 position, float fadeInSeconds)
+        {
+            if (currentState is TBossSmokeAmbushState ambush)
+            {
+                ambush.Emerge(position, fadeInSeconds);
+            }
+        }
 
         private bool TryStartAttack(bool allowNormalAttack, bool ignoreCooldowns)
         {

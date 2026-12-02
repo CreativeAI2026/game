@@ -52,6 +52,40 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void 演出の場面は必ず入り残りを検知と基準で半々にする()
+        {
+            var moments = new List<PanicMoment>();
+            for (int i = 0; i < 10; i++)
+            {
+                moments.Add(Detected(moments.Count + 1, i * 30f, "逃避"));
+                moments.Add(Control(moments.Count + 1, i * 30f + 10f));
+            }
+            moments.Add(
+                new PanicMoment
+                {
+                    Index = moments.Count + 1,
+                    Time = 95f,
+                    Kind = PanicMomentKind.Stressor,
+                }
+            );
+            moments.Add(
+                new PanicMoment
+                {
+                    Index = moments.Count + 1,
+                    Time = 205f,
+                    Kind = PanicMomentKind.Stressor,
+                }
+            );
+
+            List<PanicMoment> selected = Select(moments, 6);
+
+            Assert.That(selected.Count, Is.EqualTo(6));
+            Assert.That(selected.Count(m => m.Kind == PanicMomentKind.Stressor), Is.EqualTo(2));
+            Assert.That(selected.Count(m => m.Kind == PanicMomentKind.Detected), Is.EqualTo(2));
+            Assert.That(selected.Count(m => m.Kind == PanicMomentKind.Control), Is.EqualTo(2));
+        }
+
+        [Test]
         public void 片方が足りなければもう片方で埋める()
         {
             var moments = new List<PanicMoment>

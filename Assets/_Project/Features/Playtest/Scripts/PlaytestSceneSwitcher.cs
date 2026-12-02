@@ -10,6 +10,8 @@ namespace CreativeAI.Playtest
     /// ボス体験用ビルドで、キーでボスのシーンを行き来する・今のシーンをやり直す。
     /// 体験用ビルドにはタイトルも死亡後の処理も無いため、倒れた後もここから続けられるようにする。
     /// 戦闘中以外(フィールド中・倒れた後)だけ、画面上部にキーの案内を出す。
+    /// 焦り度検証用ビルドで決めた順番どおりに進めている間(PanicVerificationFlow)は、キーも案内も使わない
+    /// (遊ぶ人が切り替えると、戦う回数や順番がばらつくため)。
     /// </summary>
     public sealed class PlaytestSceneSwitcher : MonoBehaviour
     {
@@ -64,7 +66,7 @@ namespace CreativeAI.Playtest
         {
             var keyboard = Keyboard.current;
             // 焦り度の振り返りを開いている間は、ゲームが止まっているので受け付けない
-            if (keyboard == null || PanicReviewGate.IsReviewing)
+            if (keyboard == null || PanicReviewGate.IsReviewing || PanicVerificationFlow.IsRunning)
                 return;
 
             if (keyboard[_retryKey].wasPressedThisFrame)
@@ -95,6 +97,9 @@ namespace CreativeAI.Playtest
 
         private bool ShouldShowHint()
         {
+            if (PanicVerificationFlow.IsRunning)
+                return false;
+
             var mode = GameModeManager.Instance;
             bool inBattle = mode != null && mode.CurrentMode == GameMode.Battle;
             return !inBattle || IsPlayerDead();

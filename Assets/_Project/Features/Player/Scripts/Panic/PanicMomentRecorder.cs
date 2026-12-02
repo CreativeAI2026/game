@@ -12,6 +12,7 @@ namespace CreativeAI.Gameplay
     /// 振り返りで見せる場面の候補を、交戦中に記録する（PanicSessionLogger が付けて使う）。
     ///   検知の場面 … 各指標が焦りの兆候を検知し始めた瞬間（焦りの段階に達したかは問わない。指標ごとに確かめるため）
     ///   基準の場面 … 交戦中から無作為に選んだ瞬間（検知した場面と「焦った」の答えの割合を比べるため）
+    ///   演出の場面 … 焦らせる演出（検証用）の最中に、演出の側が頼んだ瞬間（<see cref="PanicStressorLog"/>）
     /// どちらの場面にも、その瞬間にスコアが出ていた指標を残す（基準の場面と比べる分析に使う）。
     /// 候補の一覧はログと同じフォルダの「&lt;ログ名&gt;_moments.csv」に書く。
     ///
@@ -56,10 +57,12 @@ namespace CreativeAI.Gameplay
             _frameRecorder = frameRecorder;
             _listPath = listPath;
             _detector.OnPanicSignalDetected += OnSignalDetected;
+            PanicStressorLog.ReviewMomentRequested += OnStressorMomentRequested;
         }
 
         private void OnDestroy()
         {
+            PanicStressorLog.ReviewMomentRequested -= OnStressorMomentRequested;
             if (_detector != null)
                 _detector.OnPanicSignalDetected -= OnSignalDetected;
 
@@ -116,6 +119,15 @@ namespace CreativeAI.Gameplay
             _lastDetectedTime[signalName] = Time.time;
             _detectedCount++;
             Add(PanicMomentKind.Detected, signalName);
+        }
+
+        // 焦らせる演出の最中の場面。演出の側が1回につき1つだけ頼むので、間隔や上限では絞らない
+        private void OnStressorMomentRequested()
+        {
+            if (_detector == null || !IsRecordingNow)
+                return;
+
+            Add(PanicMomentKind.Stressor, string.Empty);
         }
 
         private void Add(PanicMomentKind kind, string signal)

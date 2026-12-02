@@ -99,8 +99,14 @@ namespace CreativeAI.Gameplay
                 return;
 
             _openAt = -1f;
-            if (HasPendingReview && !PanicReviewGate.IsReviewing)
-                Open(null);
+            if (PanicReviewGate.IsReviewing)
+                return;
+
+            // 振り返る場面が無い短い戦闘でも、戦闘が終わったことは知らせる（次の戦闘へ進めるため）
+            if (HasPendingReview)
+                Open(PanicReviewGate.NotifyFightFinished);
+            else
+                PanicReviewGate.NotifyFightFinished();
         }
 
         // 戦闘モードからフィールドモードへ戻った＝敵を全員倒した（倒れて戻った時は OnDied で扱う）
