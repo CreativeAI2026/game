@@ -36,14 +36,6 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private EventDefinition _lockedEvent;
 
-        [Tooltip("鍵がかかっていて、調べるイベントが無いときに出す文言。")]
-        [SerializeField]
-        private string _lockedLabel = "鍵がかかっている";
-
-        [Tooltip("鍵がかかっていて、調べるイベントがあるときに出す文言。")]
-        [SerializeField]
-        private string _unlockLabel = "調べる";
-
         private readonly EventPlayer _player = new();
 
         /// <summary>鍵がかかっているか。解錠イベントがあり、進行度がそのイベントの終わり(nextProgress)に届くまでは true。</summary>
@@ -76,10 +68,8 @@ namespace CreativeAI.Gameplay
 
         protected override bool HasTarget => _door != null;
 
-        protected override string ActionLabel =>
-            !IsLocked ? (_door.IsOpen ? _closeLabel : _openLabel)
-            : ActiveEvent != null ? _unlockLabel
-            : _lockedLabel;
+        // 鍵がかかっていても、プロンプトは普通の扉と同じ(開けようとして調べるイベントが始まる)。
+        protected override string ActionLabel => _door.IsOpen ? _closeLabel : _openLabel;
 
         private void Awake()
         {
