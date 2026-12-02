@@ -54,8 +54,11 @@ namespace CreativeAI.Tests.EditMode
                 {
                     var serialized = new SerializedObject(door);
                     return new[] { "_unlockEvent", "_lockedEvent" }.Select(field =>
-                        serialized.FindProperty(field).objectReferenceValue as EventDefinition
-                    );
+                    {
+                        var property = serialized.FindProperty(field);
+                        Assert.IsNotNull(property, $"DoorInteractor に {field} がありません。");
+                        return property.objectReferenceValue as EventDefinition;
+                    });
                 })
                 .Where(e => e != null)
                 .ToList();

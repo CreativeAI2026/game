@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 namespace CreativeAI.Gameplay
@@ -113,7 +114,16 @@ namespace CreativeAI.Gameplay
             }
             var active = ActiveEvent;
             if (active != null)
-                StartCoroutine(_player.Play(active));
+                StartCoroutine(PlayThenOpen(active));
+        }
+
+        // イベントを最後まで見て鍵が開いたら、続けて扉を開ける(会話では「扉が開きます」と言っているので)。
+        // 途中でやめた・間違えて終わったときは進行度が進まず鍵がかかったままなので、開けない。
+        private IEnumerator PlayThenOpen(EventDefinition ev)
+        {
+            yield return _player.Play(ev);
+            if (!IsLocked && !_door.IsOpen)
+                _door.Open();
         }
 
         protected override void OnDisable()
