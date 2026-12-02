@@ -4,8 +4,8 @@ namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// 扉に近づくと「扉を開ける」を出し、キーで開閉する。近接判定とプロンプトは <see cref="ProximityInteractor"/> が受け持つ。
-    /// 解錠イベント(<see cref="_unlockEvent"/>)を設定した扉だけは鍵扉になり、そのイベントを見終える(<c>repeat: once</c> の見終えた印が付く)まで開かない。
-    /// 発火できる間は、キーで開閉の代わりにそのイベントを再生する。途中でやめたり間違えたりして打ち切られたら、見終えていないので何度でも調べられる。
+    /// 解錠イベント(<see cref="_unlockEvent"/>)を設定した扉だけは鍵扉になり、そのイベントを見終えて進行度が進むまで開かない。
+    /// 発火できる間は、キーで開閉の代わりにそのイベントを再生する。途中でやめたり間違えたりして打ち切られたら、進行度が進まないので何度でも調べられる。
     /// 設定しない扉は従来どおり。
     /// </summary>
     [DisallowMultipleComponent]
@@ -24,7 +24,7 @@ namespace CreativeAI.Gameplay
         private string _closeLabel = "扉を閉じる";
 
         [Tooltip(
-            "この扉の鍵を開けるイベント(events.json で repeat が once・activation が interact)。空なら鍵のない普通の扉。"
+            "この扉の鍵を開けるイベント(events.json で activation が interact の、進行度を進める通常のイベント)。空なら鍵のない普通の扉。"
         )]
         [SerializeField]
         private EventDefinition _unlockEvent;
@@ -39,7 +39,7 @@ namespace CreativeAI.Gameplay
 
         private readonly EventPlayer _player = new();
 
-        /// <summary>鍵がかかっているか。解錠イベントがあり、まだ見終えていない間は true。</summary>
+        /// <summary>鍵がかかっているか。解錠イベントがあり、進行度がそのイベントの終わり(nextProgress)に届くまでは true。</summary>
         public bool IsLocked
         {
             get
@@ -47,8 +47,7 @@ namespace CreativeAI.Gameplay
                 if (_unlockEvent == null)
                     return false;
                 var progress = ProgressManager.Instance;
-                return progress == null
-                    || string.IsNullOrEmpty(progress.GetFlag(ProgressFlags.Seen(_unlockEvent.Id)));
+                return progress == null || progress.Progress < _unlockEvent.NextProgress;
             }
         }
 
@@ -74,9 +73,9 @@ namespace CreativeAI.Gameplay
                     $"[DoorInteractor] '{name}': イベント '{_unlockEvent.Id}' は activation が interact ではありません。events.json に書いてください。",
                     this
                 );
-            if (_unlockEvent.Repeat != EventRepeat.Once)
+            if (!_unlockEvent.AdvancesProgress || _unlockEvent.Repeat != EventRepeat.Progress)
                 Debug.LogWarning(
-                    $"[DoorInteractor] '{name}': イベント '{_unlockEvent.Id}' は repeat が once ではありません。見終えた印が付かず、扉が開かないままになります。",
+                    $"[DoorInteractor] '{name}': イベント '{_unlockEvent.Id}' は進行度を進める通常のイベント(repeat なし・nextProgress あり)ではありません。扉が開かないままになります。",
                     this
                 );
         }

@@ -194,7 +194,6 @@
     {
      "id": "5_escape_researchbuilding",
       "activation": "interact",
-      "repeat": "once",
       "conditions": [
         { "type": "progress", "value": 5 }
         //{ "type": "hasItem", "itemkey": "map" }   //マップを持っている時

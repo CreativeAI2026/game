@@ -5,16 +5,15 @@ using UnityEngine;
 namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
-    /// 解錠イベントを持つ扉が、見終えるまで鍵がかかり、見終えると普通の扉になることの検証。
+    /// 解錠イベントを持つ扉が、イベントで進行度が進むまで鍵がかかり、進むと普通の扉になることの検証。
     /// </summary>
     public class DoorInteractorTests
     {
-        private const string EventId = "door_event";
-
         private readonly TestResidents _residents = new();
         private GameObject _go;
         private DoorInteractor _interactor;
         private ProgressManager _progress;
+        private EventDefinition _unlockEvent;
 
         [SetUp]
         public void SetUp()
@@ -22,6 +21,13 @@ namespace CreativeAI.Tests.EditMode
             _progress = _residents.Add<ProgressManager>();
             _go = new GameObject("Door", typeof(BoxCollider));
             _interactor = _go.AddComponent<DoorInteractor>();
+            _unlockEvent = EventDefinition.Create(
+                "door_event",
+                new[] { EventCondition.Progress(5) },
+                System.Array.Empty<EventStep>(),
+                6,
+                activation: EventActivation.Interact
+            );
         }
 
         [TearDown]
@@ -29,22 +35,11 @@ namespace CreativeAI.Tests.EditMode
         {
             _residents.Clear();
             Object.DestroyImmediate(_go);
+            Object.DestroyImmediate(_unlockEvent);
         }
 
         private void SetUnlockEvent() =>
-            TestReflection.SetField(
-                _interactor,
-                "_unlockEvent",
-                EventDefinition.Create(
-                    EventId,
-                    new[] { EventCondition.Progress(5) },
-                    System.Array.Empty<EventStep>(),
-                    6,
-                    EventRepeat.Once,
-                    advancesProgress: true,
-                    activation: EventActivation.Interact
-                )
-            );
+            TestReflection.SetField(_interactor, "_unlockEvent", _unlockEvent);
 
         [Test]
         public void IsLocked_NoUnlockEvent_IsFalse()
@@ -53,18 +48,19 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
-        public void IsLocked_EventNotSeen_IsTrue()
+        public void IsLocked_BeforeTheEventEnds_IsTrue()
         {
             SetUnlockEvent();
+            _progress.AdvanceTo(5);
 
             Assert.IsTrue(_interactor.IsLocked);
         }
 
         [Test]
-        public void IsLocked_EventSeen_IsFalse()
+        public void IsLocked_AfterTheEventAdvancesProgress_IsFalse()
         {
             SetUnlockEvent();
-            _progress.SetFlag(ProgressFlags.Seen(EventId), ProgressFlags.SeenValue);
+            _progress.AdvanceTo(6);
 
             Assert.IsFalse(_interactor.IsLocked);
         }
