@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 766c3419a3434274a4c1a87714a2bd3c, type: 3}
   m_Name: Robot_Boot
   m_EditorClassIdentifier: SoundKit::SoundKit.SoundCue
-  _clips: []
+  _clips:
+  - {fileID: 8300000, guid: 31230ba80b33a78488c17f5032d2c600, type: 3}
   _volume: 1
   _loudnessOffsetDb: 0
   _allowClipping: 0

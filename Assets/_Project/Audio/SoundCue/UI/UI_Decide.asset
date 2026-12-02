@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: UI_Decide
   m_EditorClassIdentifier: SoundKit::SoundKit.SoundCue
   _clips:
-  - {fileID: 0}
+  - {fileID: 8300000, guid: 581a4ec0f4a3d744d8f01da0cb8760eb, type: 3}
   _volume: 1
   _loudnessOffsetDb: 0
   _allowClipping: 0
