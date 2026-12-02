@@ -243,8 +243,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 56, y: 0.1, z: 44}
-  m_Center: {x: 0, y: -0.05, z: 0}
+  m_Size: {x: 52, y: 0.1, z: 44}
+  m_Center: {x: 2, y: -0.05, z: 0}
 --- !u!4 &1405377430
 Transform:
   m_ObjectHideFlags: 0
@@ -330,8 +330,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 56, y: 4, z: 44}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 52, y: 4, z: 44}
+  m_Center: {x: 2, y: 0, z: 0}
 --- !u!114 &1510337938
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -547,8 +547,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 56, y: 0.1, z: 44}
-  m_Center: {x: 0, y: -0.05, z: 0}
+  m_Size: {x: 52, y: 0.1, z: 44}
+  m_Center: {x: 2, y: -0.05, z: 0}
 --- !u!4 &1406377430
 Transform:
   m_ObjectHideFlags: 0
@@ -634,8 +634,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 56, y: 4, z: 44}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 52, y: 4, z: 44}
+  m_Center: {x: 2, y: 0, z: 0}
 --- !u!114 &1511337938
 MonoBehaviour:
   m_ObjectHideFlags: 0

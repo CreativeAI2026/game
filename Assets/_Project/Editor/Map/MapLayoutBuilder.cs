@@ -1640,7 +1640,7 @@ namespace CreativeAI.EditorTools
         }
 
         /// <summary>
-        /// 1つの階の天井。床のあるマスと、壁に囲まれた吹き抜けの上へ全面に張る(上の階へ上る階段の上だけ開ける)。
+        /// 1つの階の天井。床のあるマスと、壁に囲まれた吹き抜けの上へ全面に張る(上の階へ上る階段の、上り切る側の上だけ開ける)。
         /// 上の階の床板と重ならないよう床板1枚ぶん下げる(重ねると下から上の階の床の裏が見える・ちらつく)。
         /// </summary>
         static void CreateFloorCeiling(
@@ -1663,12 +1663,10 @@ namespace CreativeAI.EditorTools
             for (var c = 0; c < cols; c++)
                 mask[r, c] = !outside[r, c];
 
-            // この階から上る階段は、階段のマスと上の階の吹き抜け(上の階の図のマス)を開ける
+            // この階から上る階段は、上の階で床を抜くマス(上り切る側)の真上だけ開ける。
+            // 下り始めの側まで開けると、上の階の床の裏が一段高い天井に見えたり、上の階に床が無い所が筒抜けになったりする
             foreach (var s in stairCells.Where(s => s.LowerFloor == f))
             {
-                for (var r = s.Row0; r <= s.Row1; r++)
-                for (var c = s.Col0; c <= s.Col1; c++)
-                    mask[r, c] = false;
                 var dr = Mathf.RoundToInt(
                     (floors[s.UpperFloor].Origin.z - floors[f].Origin.z) / Cell
                 );
