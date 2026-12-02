@@ -6,6 +6,7 @@ namespace CreativeAI.Gameplay
     /// 扉に近づくと「扉を開ける」を出し、キーで開閉する。近接判定とプロンプトは <see cref="ProximityInteractor"/> が受け持つ。
     /// 解錠イベント(<see cref="_unlockEvent"/>)を設定した扉だけは鍵扉になり、そのイベントを見終えて進行度が進むまで開かない。
     /// 発火できる間は、キーで開閉の代わりにそのイベントを再生する。途中でやめたり間違えたりして打ち切られたら、進行度が進まないので何度でも調べられる。
+    /// 解錠イベントがまだ起こせない間は、調べるだけのイベント(<see cref="_lockedEvent"/>)があればそれを再生する。
     /// 設定しない扉は従来どおり。
     /// </summary>
     [DisallowMultipleComponent]
@@ -29,11 +30,17 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private EventDefinition _unlockEvent;
 
-        [Tooltip("鍵がかかっていて、まだイベントを起こせないときに出す文言。")]
+        [Tooltip(
+            "解錠イベントがまだ起こせない間に調べたときのイベント(events.json で activation が interact・repeat が always)。空なら何も起きない。"
+        )]
+        [SerializeField]
+        private EventDefinition _lockedEvent;
+
+        [Tooltip("鍵がかかっていて、調べるイベントが無いときに出す文言。")]
         [SerializeField]
         private string _lockedLabel = "鍵がかかっている";
 
-        [Tooltip("鍵がかかっていて、イベントを起こせるときに出す文言。")]
+        [Tooltip("鍵がかかっていて、調べるイベントがあるときに出す文言。")]
         [SerializeField]
         private string _unlockLabel = "調べる";
 
@@ -51,11 +58,27 @@ namespace CreativeAI.Gameplay
             }
         }
 
+        /// <summary>
+        /// 鍵がかかっている間に、いま調べて再生するイベント。解錠イベントが起こせればそれ、
+        /// まだなら調べるだけのイベント、どちらも起こせなければ null。鍵がかかっていなければ常に null。
+        /// </summary>
+        public EventDefinition ActiveEvent
+        {
+            get
+            {
+                if (!IsLocked)
+                    return null;
+                if (EventAvailability.IsMet(_unlockEvent))
+                    return _unlockEvent;
+                return EventAvailability.IsMet(_lockedEvent) ? _lockedEvent : null;
+            }
+        }
+
         protected override bool HasTarget => _door != null;
 
         protected override string ActionLabel =>
             !IsLocked ? (_door.IsOpen ? _closeLabel : _openLabel)
-            : EventAvailability.IsMet(_unlockEvent) ? _unlockLabel
+            : ActiveEvent != null ? _unlockLabel
             : _lockedLabel;
 
         private void Awake()
@@ -66,6 +89,17 @@ namespace CreativeAI.Gameplay
 
         private void OnValidate()
         {
+            if (
+                _lockedEvent != null
+                && (
+                    _lockedEvent.Activation != EventActivation.Interact
+                    || _lockedEvent.Repeat != EventRepeat.Always
+                )
+            )
+                Debug.LogWarning(
+                    $"[DoorInteractor] '{name}': イベント '{_lockedEvent.Id}' は activation が interact・repeat が always ではありません。何度も調べられません。",
+                    this
+                );
             if (_unlockEvent == null)
                 return;
             if (_unlockEvent.Activation != EventActivation.Interact)
@@ -83,9 +117,13 @@ namespace CreativeAI.Gameplay
         protected override void Perform()
         {
             if (!IsLocked)
+            {
                 _door.Toggle();
-            else if (EventAvailability.IsMet(_unlockEvent))
-                StartCoroutine(_player.Play(_unlockEvent));
+                return;
+            }
+            var active = ActiveEvent;
+            if (active != null)
+                StartCoroutine(_player.Play(active));
         }
 
         protected override void OnDisable()

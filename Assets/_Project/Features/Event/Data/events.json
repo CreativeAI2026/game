@@ -191,6 +191,25 @@
 
     //探索に戻る
     
+    //扉を調べる(カードキーで開けられる前。何度でも調べられる)
+
+    {
+     "id": "5a_door_locked",
+      "activation": "interact",
+      "repeat": "always",
+      "conditions": [
+        { "type": "progress", "max": 4 }
+      ],
+      "steps": [
+
+        {"kind":"line","portrait":"hero_normal","text":"「ガチャガチャ…。 …開かねーな、しっかり閉まってやがる。」"},
+        {"kind":"line","portrait":"hero_question","text":"「横にカードリーダーがあるな。 何か使えるもんは持ってたっけ…。」"},
+        {"kind":"useItem","prompt":"扉に使うアイテムを選ぶ","accept":[{"itemKey":"card_key","count":1}],"consume":false,"wrong":"「…これじゃねーな。 うんともすんとも言わねぇ。」","onWrong":"retry","used":"「…ん？ リーダーにエラーって出やがった。 今はまだ使えねーのか…？ 他を当たってみるか。」","onCancel":"「ま、一旦やめとくか。 他に使えそうなもんがないか考えてみよう。」","portrait":"hero_confused"},
+        {"kind":"line","portrait":"hero_normal","text":"「…とにかく、今は先に他をあたるか。」"}
+
+      ]
+    },
+
     {
      "id": "5_escape_researchbuilding",
       "activation": "interact",

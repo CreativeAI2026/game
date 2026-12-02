@@ -50,10 +50,13 @@ namespace CreativeAI.Tests.EditMode
             _doorEvents = _doorScene
                 .GetRootGameObjects()
                 .SelectMany(root => root.GetComponentsInChildren<DoorInteractor>(true))
-                .Select(door =>
-                    new SerializedObject(door).FindProperty("_unlockEvent").objectReferenceValue
-                    as EventDefinition
-                )
+                .SelectMany(door =>
+                {
+                    var serialized = new SerializedObject(door);
+                    return new[] { "_unlockEvent", "_lockedEvent" }.Select(field =>
+                        serialized.FindProperty(field).objectReferenceValue as EventDefinition
+                    );
+                })
                 .Where(e => e != null)
                 .ToList();
 
