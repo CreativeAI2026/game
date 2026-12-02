@@ -13,6 +13,7 @@ namespace CreativeAI.Tests.EditMode
     /// <c>Field_Area01_Events</c> に置いたイベントの配置ミスの検証。
     /// 付け忘れ・Is Trigger の入れ忘れは、どれもエラーが出ないまま発火しないだけになる。
     /// 発火のしかた自体は EventTriggerTests が見る。ここは「シーンに正しく置けているか」だけを見る。
+    /// 鍵扉の解錠イベントは扉のある Field_Area01 の DoorInteractor から数える。
     /// 本物のシーンを開く(作業中のシーンは触らず、このテストが開いたものだけ最後に閉じる)。
     /// </summary>
     public class EventPlacementTests
@@ -20,20 +21,47 @@ namespace CreativeAI.Tests.EditMode
         private const string ScenePath = "Assets/_Project/Scenes/Field/Field_Area01_Events.unity";
         private const string DataDir = "Assets/_Project/Features/Event/Data";
 
+        // 鍵扉(DoorInteractor の解錠イベント)は扉のある本体のシーンに置く。
+        private const string DoorScenePath = "Assets/_Project/Scenes/Field/Field_Area01.unity";
+
         private Scene _scene;
         private bool _openedByTest;
+        private Scene _doorScene;
+        private bool _doorSceneOpenedByTest;
         private List<EventTrigger> _triggers;
         private List<EventDefinition> _events;
+        private List<EventDefinition> _doorEvents;
+
+        private static Scene OpenOrGet(string path, out bool openedByTest)
+        {
+            var scene = SceneManager.GetSceneByPath(path);
+            openedByTest = !scene.isLoaded;
+            return scene.isLoaded
+                ? scene
+                : EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+        }
 
         [OneTimeSetUp]
         public void OneTimeSetUp()
         {
-            _scene = SceneManager.GetSceneByPath(ScenePath);
-            if (!_scene.isLoaded)
-            {
-                _scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
-                _openedByTest = true;
-            }
+            _scene = OpenOrGet(ScenePath, out _openedByTest);
+            _doorScene = OpenOrGet(DoorScenePath, out _doorSceneOpenedByTest);
+
+            _doorEvents = _doorScene
+                .GetRootGameObjects()
+                .SelectMany(root => root.GetComponentsInChildren<DoorInteractor>(true))
+                .SelectMany(door =>
+                {
+                    var serialized = new SerializedObject(door);
+                    return new[] { "_unlockEvent", "_lockedEvent" }.Select(field =>
+                    {
+                        var property = serialized.FindProperty(field);
+                        Assert.IsNotNull(property, $"DoorInteractor に {field} がありません。");
+                        return property.objectReferenceValue as EventDefinition;
+                    });
+                })
+                .Where(e => e != null)
+                .ToList();
 
             _triggers = _scene
                 .GetRootGameObjects()
@@ -54,6 +82,8 @@ namespace CreativeAI.Tests.EditMode
         {
             if (_openedByTest && _scene.isLoaded)
                 EditorSceneManager.CloseScene(_scene, true);
+            if (_doorSceneOpenedByTest && _doorScene.isLoaded)
+                EditorSceneManager.CloseScene(_doorScene, true);
         }
 
         private static SerializedObject Serialize(EventTrigger trigger) => new(trigger);
@@ -70,7 +100,9 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void EveryEventAsset_HasATriggerInTheScene()
         {
+            // 入ると発火するもの(EventTrigger)のほか、扉の解錠イベントとして置いたものも「置いた」に数える。
             var placed = new HashSet<EventDefinition>(_triggers.Select(EventOf));
+            placed.UnionWith(_doorEvents);
             var missing = _events.Where(e => !placed.Contains(e)).Select(e => e.Id).ToList();
 
             Assert.That(

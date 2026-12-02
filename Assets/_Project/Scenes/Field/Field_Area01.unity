@@ -67625,6 +67625,8 @@ MonoBehaviour:
   _door: {fileID: 518683523}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 11400000, guid: 1c6303c9beff8dd4a96ced552fd0ea83, type: 2}
+  _lockedEvent: {fileID: 11400000, guid: a7681f49a5b3dca47a2c303e210a63ea, type: 2}
 --- !u!135 &518683522
 SphereCollider:
   m_ObjectHideFlags: 0

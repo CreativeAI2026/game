@@ -108,6 +108,7 @@
                 {"kind":"line","portrait":"hero_surprised","text":"「あっ、おい！ …逃げやがった。」"},
                 {"kind":"line","portrait":"hero_confused","text":"「はぁ…チッ、しぶとい奴だな。」"},
                 {"kind":"line","portrait":"hero_question","text":"「ん？ なんか落ちてんな。」"},
+                {"kind":"giveItem","itemKey":"card_key","message":"「カードキー」を手に入れた。"},
                 {"kind":"line","portrait":"hero_surprised","text":"「カードキーじゃん。 あいつが落としたのか？」"},
                 {"kind":"line","portrait":"hero_smile","text":"「まあいい、なんか使えそうだし。 ラッキーだな。」"},
                 {"kind":"line","portrait":"hero_normal","text":"「さて、じゃあ早速…っ、痛てて…。」"},
@@ -190,15 +191,38 @@
 
     //探索に戻る
     
+    //扉を調べる(カードキーで開けられる前。何度でも調べられる)
+
+    {
+     "id": "5a_door_locked",
+      "activation": "interact",
+      "repeat": "always",
+      "conditions": [
+        { "type": "progress", "max": 4 }
+      ],
+      "steps": [
+
+        {"kind":"line","portrait":"hero_normal","text":"「ガチャガチャ…。 …開かねーな、しっかり閉まってやがる。」"},
+        {"kind":"line","portrait":"hero_question","text":"「横にカードリーダーがあるな。 何か使えるもんは持ってたっけ…。」"},
+        {"kind":"useItem","prompt":"扉に使うアイテムを選ぶ","accept":[{"itemKey":"card_key","count":1}],"consume":false,"wrong":"「…これじゃねーな。 うんともすんとも言わねぇ。」","onWrong":"retry","used":"「…って、痛ててて。 腕の傷がズキズキして、それどころじゃねぇな。 先にこの傷をなんとかしてからだ。」","onCancel":"「ま、一旦やめとくか。 他に使えそうなもんがないか考えてみよう。」","portrait":"hero_confused"},
+        {"kind":"line","portrait":"hero_normal","text":"「手当てできそうな場所、探してみるか…。」"}
+
+      ]
+    },
+
     {
      "id": "5_escape_researchbuilding",
+      "activation": "interact",
       "conditions": [
-        { "type": "progress", "value": 5 }   
+        { "type": "progress", "value": 5 }
         //{ "type": "hasItem", "itemkey": "map" }   //マップを持っている時
       ],
       "steps": [
 
-        {"kind":"line","portrait":"hero_normal","text":"「よし、この扉だな。 えーっと、さっきのカードキーをここにかざせばいいのか。」"},
+        {"kind":"line","portrait":"hero_normal","text":"「よし、この扉だな。 …って、ガチャガチャ。 …開かねーな、しっかり閉まってやがる。」"},
+        {"kind":"line","portrait":"hero_question","text":"「横にカードリーダーがあるな。 何か使えるもんは持ってたっけ…。」"},
+        {"kind":"useItem","prompt":"扉に使うアイテムを選ぶ","accept":[{"itemKey":"card_key","count":1}],"consume":false,"wrong":"「…これじゃねーな。 うんともすんとも言わねぇ。」","onWrong":"retry","onCancel":"「ま、一旦やめとくか。 他に使えそうなもんがないか考えてみよう。」","portrait":"hero_confused"},
+        {"kind":"line","portrait":"hero_smile","text":"「やっぱこれか、さっきのカードキー。 リーダーにかざせばいいんだな。」"},
         {"kind":"line","portrait":"hero_confused","text":"「うわ、改めて見ると血が… ちゃんと反応してくれよ…？」"},
         {"kind":"line","text":"『ピピッ……』という電子音と共に、リーダーのランプが赤から緑へと切り替わり、重々しい駆動音を立てて扉のロックが解除された。"},
         {"kind":"line","portrait":"robot_normal","text":"「カードキーの認証を確認。 セキュリティレベル・一般警備権限での解錠を承認。 扉が開きます。」"},

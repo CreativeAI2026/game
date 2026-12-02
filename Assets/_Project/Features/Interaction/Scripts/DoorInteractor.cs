@@ -1,9 +1,14 @@
+using System.Collections;
 using UnityEngine;
 
 namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// 扉に近づくと「扉を開ける」を出し、キーで開閉する。近接判定とプロンプトは <see cref="ProximityInteractor"/> が受け持つ。
+    /// 解錠イベント(<see cref="_unlockEvent"/>)を設定した扉だけは鍵扉になり、そのイベントを見終えて進行度が進むまで開かない。
+    /// 発火できる間は、キーで開閉の代わりにそのイベントを再生する。途中でやめたり間違えたりして打ち切られたら、進行度が進まないので何度でも調べられる。
+    /// 解錠イベントがまだ起こせない間は、調べるだけのイベント(<see cref="_lockedEvent"/>)があればそれを再生する。
+    /// 設定しない扉は従来どおり。
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class DoorInteractor : ProximityInteractor
@@ -20,8 +25,51 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private string _closeLabel = "扉を閉じる";
 
+        [Tooltip(
+            "この扉の鍵を開けるイベント(events.json で activation が interact の、進行度を進める通常のイベント)。空なら鍵のない普通の扉。"
+        )]
+        [SerializeField]
+        private EventDefinition _unlockEvent;
+
+        [Tooltip(
+            "解錠イベントがまだ起こせない間に調べたときのイベント(events.json で activation が interact・repeat が always)。空なら何も起きない。"
+        )]
+        [SerializeField]
+        private EventDefinition _lockedEvent;
+
+        private readonly EventPlayer _player = new();
+
+        /// <summary>鍵がかかっているか。解錠イベントがあり、進行度がそのイベントの終わり(nextProgress)に届くまでは true。</summary>
+        public bool IsLocked
+        {
+            get
+            {
+                if (_unlockEvent == null)
+                    return false;
+                var progress = ProgressManager.Instance;
+                return progress == null || progress.Progress < _unlockEvent.NextProgress;
+            }
+        }
+
+        /// <summary>
+        /// 鍵がかかっている間に、いま調べて再生するイベント。解錠イベントが起こせればそれ、
+        /// まだなら調べるだけのイベント、どちらも起こせなければ null。鍵がかかっていなければ常に null。
+        /// </summary>
+        public EventDefinition ActiveEvent
+        {
+            get
+            {
+                if (!IsLocked)
+                    return null;
+                if (EventAvailability.IsMet(_unlockEvent))
+                    return _unlockEvent;
+                return EventAvailability.IsMet(_lockedEvent) ? _lockedEvent : null;
+            }
+        }
+
         protected override bool HasTarget => _door != null;
 
+        // 鍵がかかっていても、プロンプトは普通の扉と同じ(開けようとして調べるイベントが始まる)。
         protected override string ActionLabel => _door.IsOpen ? _closeLabel : _openLabel;
 
         private void Awake()
@@ -30,6 +78,60 @@ namespace CreativeAI.Gameplay
                 TryGetComponent(out _door);
         }
 
-        protected override void Perform() => _door.Toggle();
+        private void OnValidate()
+        {
+            if (
+                _lockedEvent != null
+                && (
+                    _lockedEvent.Activation != EventActivation.Interact
+                    || _lockedEvent.Repeat != EventRepeat.Always
+                )
+            )
+                Debug.LogWarning(
+                    $"[DoorInteractor] '{name}': イベント '{_lockedEvent.Id}' は activation が interact・repeat が always ではありません。何度も調べられません。",
+                    this
+                );
+            if (_unlockEvent == null)
+                return;
+            if (_unlockEvent.Activation != EventActivation.Interact)
+                Debug.LogWarning(
+                    $"[DoorInteractor] '{name}': イベント '{_unlockEvent.Id}' は activation が interact ではありません。events.json に書いてください。",
+                    this
+                );
+            if (!_unlockEvent.AdvancesProgress || _unlockEvent.Repeat != EventRepeat.Progress)
+                Debug.LogWarning(
+                    $"[DoorInteractor] '{name}': イベント '{_unlockEvent.Id}' は進行度を進める通常のイベント(repeat なし・nextProgress あり)ではありません。扉が開かないままになります。",
+                    this
+                );
+        }
+
+        protected override void Perform()
+        {
+            if (!IsLocked)
+            {
+                _door.Toggle();
+                return;
+            }
+            var active = ActiveEvent;
+            if (active != null)
+                StartCoroutine(PlayThenOpen(active));
+        }
+
+        // イベントを最後まで見て鍵が開いたら、続けて扉を開ける(会話では「扉が開きます」と言っているので)。
+        // 途中でやめた・間違えて終わったときは進行度が進まず鍵がかかったままなので、開けない。
+        private IEnumerator PlayThenOpen(EventDefinition ev)
+        {
+            yield return _player.Play(ev);
+            if (!IsLocked && !_door.IsOpen)
+                _door.Open();
+        }
+
+        protected override void OnDisable()
+        {
+            // 再生中のまま消える(セーブ再開でシーンを読み直す等)と、続きを流さず進行度も進めずに打ち切る。
+            StopAllCoroutines();
+            _player.Abort();
+            base.OnDisable();
+        }
     }
 }

@@ -366,6 +366,10 @@ namespace CreativeAI.UI
             _chrome.StopBounce();
             yield return ShowAnimated();
 
+            // 直前のセリフを送った決定キーと同じフレームで一覧を出すと、そのキーで一覧の決定まで通ってしまい、
+            // 選ぶ前に(前回選んだ物に合ったカーソルのまま)選び終わってしまう。送った次のフレームから出す。
+            yield return null;
+
             var inventory = InventoryManager.Instance;
             var entries = inventory != null ? inventory.GetUsableItemCounts() : null;
 
