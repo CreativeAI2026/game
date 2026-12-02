@@ -348,7 +348,7 @@ namespace CreativeAI.DevTools
                 Gramophone,
                 "ホームの倉庫には、古い刀も眠っていた。君の物かは分からないが、丸腰よりはいい。"
             );
-            yield return conversationView.ShowWeaponGet((GameObject)null, "古い刀を手に入れた。");
+            yield return conversationView.ShowWeaponGet("sword", "古い刀を手に入れた。");
             yield return Line(
                 view,
                 Robot,

@@ -46,6 +46,11 @@ namespace CreativeAI.Gameplay
             if (fieldItems != null)
                 fieldItems.Restore(data.pickedItemIds);
 
+            // 既読の会話行は、今の既読に足し合わせる(セーブ後に読んだ分を未読に戻さない)。
+            var dialogue = UIManager.Instance != null ? UIManager.Instance.DialogueView : null;
+            if (dialogue != null)
+                dialogue.RestoreReadLines(data.readLineIds);
+
             // 旧セーブに武器の項目が無ければ 0本で戻る。
             var weapons = WeaponManager.Instance;
             if (weapons != null)

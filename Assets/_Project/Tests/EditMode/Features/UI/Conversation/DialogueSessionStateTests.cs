@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using CreativeAI.UI;
 using NUnit.Framework;
 
@@ -35,6 +36,34 @@ namespace CreativeAI.Tests.EditMode
 
             Assert.IsFalse(state.IsLineRead(speaker, portrait, text));
             Assert.IsTrue(state.IsLineRead("主人公", "hero_normal", "こんにちは"));
+        }
+
+        [Test]
+        public void SameLine_InAnotherEvent_IsNotRead()
+        {
+            var state = new DialogueSessionState();
+            state.BeginScope("event_a");
+            state.MarkLineRead("主人公", "hero_normal", "…");
+
+            Assert.IsTrue(state.IsLineRead("主人公", "hero_normal", "…"));
+            state.BeginScope("event_b");
+            Assert.IsFalse(state.IsLineRead("主人公", "hero_normal", "…"));
+        }
+
+        [Test]
+        public void RestoreReadLines_BringsBackCapturedLines_AndKeepsCurrentOnes()
+        {
+            var saved = new DialogueSessionState();
+            saved.BeginScope("event_a");
+            saved.MarkLineRead("主人公", "hero_normal", "こんにちは");
+
+            var state = new DialogueSessionState();
+            state.BeginScope("event_a");
+            state.MarkLineRead("主人公", "hero_normal", "さようなら");
+            state.RestoreReadLines(new List<string>(saved.ReadLineIds));
+
+            Assert.IsTrue(state.IsLineRead("主人公", "hero_normal", "こんにちは"));
+            Assert.IsTrue(state.IsLineRead("主人公", "hero_normal", "さようなら"));
         }
 
         [Test]

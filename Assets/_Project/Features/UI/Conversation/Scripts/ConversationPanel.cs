@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using CreativeAI.Gameplay;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace CreativeAI.UI
@@ -253,8 +254,11 @@ namespace CreativeAI.UI
 
             // 押せるかどうかはここだけで決める。クリックもショートカットもこれに従う。
             _autoControl.SetAvailable(!historyOpen && !hidden);
+            // SKIP は既読の行だけ飛ばせる。未読の行では暗くする(ただし SKIP 中は切るために押せるままにする)
+            bool skippable =
+                _sessionState.CurrentLineWasRead || DialogueDebugSkip.Active || _skipMode;
             _skipControl.SetAvailable(
-                !historyOpen && !hidden && !_rewardPresentationActive && !choices
+                !historyOpen && !hidden && !_rewardPresentationActive && !choices && skippable
             );
             _speedControl.SetAvailable(!historyOpen && !hidden);
             _hideControl.SetAvailable(!historyOpen && !_rewardPresentationActive && !choices);
@@ -428,20 +432,21 @@ namespace CreativeAI.UI
             yield return ShowAnimated();
             SetChoicesActive(false);
 
-            if (!_rewards.ShowWeapon(modelPrefab))
-            {
-                _rewardPresentationActive = false;
-                yield break;
-            }
-
+            // モデルを出せなくても、入手メッセージは出して送り入力を待つ(黙って素通りしない)
+            bool hasModel = _rewards.ShowWeapon(modelPrefab);
             yield return PlayReward(
-                _rewards.AnimateWeaponIn(),
-                _rewards.AnimateWeaponOut(),
+                hasModel ? _rewards.AnimateWeaponIn() : NoAnimation(),
+                hasModel ? _rewards.AnimateWeaponOut() : NoAnimation(),
                 acquiredMessage,
                 true
             );
             _rewards.HideWeapon();
             _rewardPresentationActive = false;
+        }
+
+        private static IEnumerator NoAnimation()
+        {
+            yield break;
         }
 
         // ---- 内部 ----
@@ -548,7 +553,8 @@ namespace CreativeAI.UI
                 _typingAudioSource,
                 _currentTypingSound,
                 () => _skipMode || DialogueDebugSkip.Active,
-                () => _windowManuallyHidden
+                () => _windowManuallyHidden,
+                () => IsHistoryOpen || Time.unscaledTime < _advanceBlockedUntil
             );
         }
 
@@ -627,7 +633,25 @@ namespace CreativeAI.UI
         /// <summary>送り入力(キーかクリック)をこのフレームに押したか。</summary>
         internal static bool AdvancePressed() =>
             UIInputActionMap.WasPressedThisFrame(UIInputActionMap.DialogueAdvance)
-            || UIInputActionMap.WasClickPressedThisFrame();
+            || (UIInputActionMap.WasClickPressedThisFrame() && !IsPointerOverControl());
+
+        private static readonly List<RaycastResult> PointerHits = new();
+
+        // ボタンなどの操作部品(AUTO / SKIP / ログなど)の上のクリックは、送り入力に数えない
+        private static bool IsPointerOverControl()
+        {
+            var eventSystem = EventSystem.current;
+            if (eventSystem == null || !UIInputActionMap.TryReadPointerPosition(out var position))
+                return false;
+
+            PointerHits.Clear();
+            eventSystem.RaycastAll(
+                new PointerEventData(eventSystem) { position = position },
+                PointerHits
+            );
+            return PointerHits.Count > 0
+                && PointerHits[0].gameObject.GetComponentInParent<Selectable>() != null;
+        }
 
         /// <summary>既読の行で SKIP キーを押し続けているか。</summary>
         internal static bool SkipReadHeld(bool wasRead) =>
@@ -677,6 +701,16 @@ namespace CreativeAI.UI
             _sessionState.MarkLineRead(speaker, portrait, text);
 
         public void ClearReadHistory() => _sessionState.ClearReadHistory();
+
+        /// <summary>IDialogueView 実装: 以降の行を、このイベントの行として既読を数える。</summary>
+        public void BeginEvent(string eventId) => _sessionState.BeginScope(eventId);
+
+        /// <summary>IDialogueView 実装: セーブに書く既読行の ID 一覧。</summary>
+        public IReadOnlyCollection<string> CaptureReadLines() => _sessionState.ReadLineIds;
+
+        /// <summary>IDialogueView 実装: セーブから既読行を戻す(今の既読に足し合わせる)。</summary>
+        public void RestoreReadLines(IEnumerable<string> lineIds) =>
+            _sessionState.RestoreReadLines(lineIds);
 
         public void SetPortraitVisible(DialoguePortraitSide side, bool visible)
         {
@@ -736,12 +770,14 @@ namespace CreativeAI.UI
         }
 
         /// <summary>
-        /// IDialogueView 実装: giveWeapon ステップの入手演出。3Dモデルは WeaponData がまだ参照を
-        /// 持たないため解決できず、モデルなしで表示する(モデル参照は武器を持つ側=PlayerWeapons の担当)。
+        /// IDialogueView 実装: giveWeapon ステップの入手演出。weaponKey から WeaponCatalog の
+        /// <see cref="WeaponData.modelPrefab"/> を引いて見せる(見せ方は UI の担当なので、EventPlayer はキーだけ渡す)。
         /// </summary>
         public IEnumerator ShowWeaponGet(string weaponKey, string message)
         {
-            yield return ShowWeaponGet((GameObject)null, message);
+            int index = WeaponManager.IndexOfKey(weaponKey);
+            var data = WeaponCatalog.Instance != null ? WeaponCatalog.Instance.Get(index) : null;
+            yield return ShowWeaponGet(data != null ? data.modelPrefab : null, message);
         }
 
         /// <summary>IDialogueView 実装: command ステップの演出コマンド。知らないコマンドは警告して飛ばす。</summary>

@@ -73,6 +73,10 @@ namespace CreativeAI.Gameplay
             if (fieldItems != null)
                 data.pickedItemIds.AddRange(fieldItems.Snapshot());
 
+            var dialogue = UIManager.Instance != null ? UIManager.Instance.DialogueView : null;
+            if (dialogue != null)
+                data.readLineIds.AddRange(dialogue.CaptureReadLines());
+
             // 入手ずみ武器と選択武器。WeaponManager が無ければ「0本・未選択」。
             var weapons = WeaponManager.Instance;
             data.selectedWeaponIndex =
