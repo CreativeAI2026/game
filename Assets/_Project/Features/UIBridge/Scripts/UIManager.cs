@@ -189,7 +189,7 @@ namespace CreativeAI.Gameplay
             var mode = GameModeManager.Instance;
             if (mode == null || !mode.IsMenuOpen)
                 return;
-            GameSounds.Play(s => s.Back, this);
+            GameSounds.Play(s => s.MenuClose, this);
             mode.CloseMenu();
         }
 

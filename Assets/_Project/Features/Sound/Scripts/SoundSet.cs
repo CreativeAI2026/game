@@ -53,7 +53,7 @@ namespace CreativeAI.Gameplay
 
         [Tooltip("メニューを閉じたとき")]
         [SerializeField]
-        private SoundCue _back;
+        private SoundCue _menuClose;
 
         [Tooltip("メニューを開いたとき（タブの切り替えでは鳴らさない）")]
         [SerializeField]
@@ -149,7 +149,7 @@ namespace CreativeAI.Gameplay
         public SoundCue Decide => _decide;
 
         /// <summary>メニューを閉じたときの音。</summary>
-        public SoundCue Back => _back;
+        public SoundCue MenuClose => _menuClose;
 
         /// <summary>メニューを開いたときの音。</summary>
         public SoundCue MenuOpen => _menuOpen;

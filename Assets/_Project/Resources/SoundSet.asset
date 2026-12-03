@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _select: {fileID: 11400000, guid: fbd2cdcc09c74e34a9bb454a6d9eb306, type: 2}
   _decide: {fileID: 11400000, guid: 87aa8c7c18c0a274a899b71ab53758bf, type: 2}
-  _back: {fileID: 11400000, guid: dbf836640afbd16479b96f70b264faf6, type: 2}
+  _menuClose: {fileID: 11400000, guid: dbf836640afbd16479b96f70b264faf6, type: 2}
   _menuOpen: {fileID: 11400000, guid: 9fb0c6586e6443019969ff06f4cdac59, type: 2}
   _save: {fileID: 11400000, guid: b45644344990424f9417cc4f6cad30ab, type: 2}
   _gameOver: {fileID: 11400000, guid: 6b1bea6f906945818ae89bccaee14d0b, type: 2}
