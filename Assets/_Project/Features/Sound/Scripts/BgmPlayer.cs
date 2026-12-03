@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
 namespace CreativeAI.Gameplay
@@ -16,7 +15,8 @@ namespace CreativeAI.Gameplay
 
     /// <summary>
     /// BGM（音楽）を鳴らす入口。段ごとに1曲を鳴らし、曲の切り替えはクロスフェードで行う。
-    /// AudioSource はシーン外に置くが、シーンを切り替えたら止める（倒れてタイトルへ戻ったときに戦闘の曲を持ち込まない）。
+    /// シーンをまたいで鳴らし続けられるよう、AudioSource はシーン外に置く。
+    /// どの曲を流すかは <see cref="GameBgm"/> が状況から決める（会話イベントの曲の指定だけは直接ここを呼ぶ）。
     /// </summary>
     public static class BgmPlayer
     {
@@ -25,19 +25,7 @@ namespace CreativeAI.Gameplay
         private static CrossfadeLoopTrack[] _tracks;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStaticState()
-        {
-            _tracks = null;
-            SceneManager.sceneLoaded -= OnSceneLoaded;
-            SceneManager.sceneLoaded += OnSceneLoaded;
-        }
-
-        // 重ねて読む小物シーンでは止めない。曲を鳴らす側は Start 以降に鳴らす想定なので、新しいシーンの曲は止めない
-        private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-        {
-            if (mode == LoadSceneMode.Single)
-                StopAll();
-        }
+        private static void ResetStaticState() => _tracks = null;
 
         /// <summary>
         /// 指定した段で曲を鳴らす。その段で同じ曲が鳴っていれば何もしない。

@@ -2200,10 +2200,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.TBossAlertAudio
   _discoverySound: {fileID: 11400000, guid: 9532def895054b64586e3bcd474e5d38, type: 2}
-  _ambientBgm: {fileID: 11400000, guid: 157bab767f9b9914b8db4ab0afb2ddaf, type: 2}
-  _battleBgm: {fileID: 11400000, guid: b4ad27f013810b04dae3c737eacbfc61, type: 2}
-  _toBattleFadeDuration: 1
-  _toAmbientFadeDuration: 3
 --- !u!114 &8757089991867238868
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -3,11 +3,12 @@ using UnityEngine;
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// ゲーム全体で共通の音の一覧表（UI・システム・アイテム・仕掛け）。
+    /// ゲーム全体で共通の音の一覧表（BGM・UI・システム・アイテム・仕掛け）。
     /// シーンに置いた物ごとに音を割り当てさせないため、1か所にまとめる。鳴らすときは <see cref="GameSounds"/> を使う。
     /// ファイルはどこかの Resources フォルダ直下に SoundSet という名前で置く（シーンをまたいで static から読むため）。
     /// ボスや武器などプレハブ固有の音は、そのプレハブのスクリプトが SoundCue を持つ。
-    /// ここの音を鳴らす側: ボタンの選択・決定音は UISoundWatcher（UI/Common）、それ以外は各機能から <see cref="GameSounds"/>。
+    /// ここの音を鳴らす側: BGM は <see cref="GameBgm"/>、ボタンの選択・決定音は UISoundWatcher（UI/Common）、
+    /// それ以外は各機能から <see cref="GameSounds"/>。
     /// </summary>
     [CreateAssetMenu(
         menuName = "CreativeAI/Sound/SoundSet（Resources 直下に置く）",
@@ -16,6 +17,19 @@ namespace CreativeAI.Gameplay
     public sealed class SoundSet : ScriptableObject
     {
         private const string ResourcePath = "SoundSet";
+
+        [Header("BGM")]
+        [Tooltip("フィールドにいる間の曲")]
+        [SerializeField]
+        private SoundCue _fieldBgm;
+
+        [Tooltip("戦闘中（遭遇戦）の曲。空ならフィールドの曲のまま")]
+        [SerializeField]
+        private SoundCue _battleBgm;
+
+        [Tooltip("敵に見つかって追われている間の曲")]
+        [SerializeField]
+        private SoundCue _chaseBgm;
 
         [Header("UI")]
         [Tooltip("カーソルを別のボタンへ動かしたとき")]
@@ -107,6 +121,15 @@ namespace CreativeAI.Gameplay
                 return _instance;
             }
         }
+
+        /// <summary>フィールドにいる間の曲。</summary>
+        public SoundCue FieldBgm => _fieldBgm;
+
+        /// <summary>戦闘中の曲。空ならフィールドの曲のまま。</summary>
+        public SoundCue BattleBgm => _battleBgm;
+
+        /// <summary>敵に追われている間の曲。</summary>
+        public SoundCue ChaseBgm => _chaseBgm;
 
         /// <summary>カーソルを別のボタンへ動かしたときの音。</summary>
         public SoundCue Select => _select;
