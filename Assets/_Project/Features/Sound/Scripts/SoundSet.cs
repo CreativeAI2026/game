@@ -1,15 +1,13 @@
-using System;
 using UnityEngine;
 
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// ゲーム全体で共通の音の一覧表（UI・システム・アイテム・仕掛け・場所ごとの BGM と環境音）。
+    /// ゲーム全体で共通の音の一覧表（UI・システム・アイテム・仕掛け）。
     /// シーンに置いた物ごとに音を割り当てさせないため、1か所にまとめる。鳴らすときは <see cref="GameSounds"/> を使う。
     /// ファイルはどこかの Resources フォルダ直下に SoundSet という名前で置く（シーンをまたいで static から読むため）。
     /// ボスや武器などプレハブ固有の音は、そのプレハブのスクリプトが SoundCue を持つ。
-    /// ここの音を鳴らす側: ボタンの選択・決定音は UISoundWatcher（UI/Common）、建物の環境音は
-    /// BuildingAmbienceSwitcher（UI/Map）、シーンの BGM・環境音は <see cref="AreaSound"/>、それ以外は各機能から <see cref="GameSounds"/>。
+    /// ここの音を鳴らす側: ボタンの選択・決定音は UISoundWatcher（UI/Common）、それ以外は各機能から <see cref="GameSounds"/>。
     /// </summary>
     [CreateAssetMenu(
         menuName = "CreativeAI/Sound/SoundSet（Resources 直下に置く）",
@@ -17,31 +15,6 @@ namespace CreativeAI.Gameplay
     )]
     public sealed class SoundSet : ScriptableObject
     {
-        /// <summary>シーンごとの BGM と環境音。</summary>
-        [Serializable]
-        public struct SceneEntry
-        {
-            /// <summary>シーン名（Build Settings に載っている名前）。</summary>
-            public string SceneName;
-
-            /// <summary>このシーンの BGM。空なら止める。</summary>
-            public SoundCue Bgm;
-
-            /// <summary>このシーンの場所全体の環境音。空なら止める。</summary>
-            public SoundCue Ambience;
-        }
-
-        /// <summary>建物ごとの環境音。建物の中にいる間はシーンの環境音の代わりに流す。</summary>
-        [Serializable]
-        public struct BuildingEntry
-        {
-            /// <summary>建物の識別名（ミニマップの BuildingId。例: Lab）。</summary>
-            public string BuildingId;
-
-            /// <summary>この建物の中で流す環境音。</summary>
-            public SoundCue Ambience;
-        }
-
         private const string ResourcePath = "SoundSet";
 
         [Header("UI")]
@@ -107,15 +80,6 @@ namespace CreativeAI.Gameplay
         [Tooltip("合成装置から鳴り続ける稼働音")]
         [SerializeField]
         private SoundCue _craftStationHum;
-
-        [Header("場所")]
-        [Tooltip("シーンごとの BGM と環境音。載っていないシーンでは BGM も環境音も止める")]
-        [SerializeField]
-        private SceneEntry[] _scenes = Array.Empty<SceneEntry>();
-
-        [Tooltip("建物ごとの環境音。載っていない建物ではシーンの環境音を流す")]
-        [SerializeField]
-        private BuildingEntry[] _buildings = Array.Empty<BuildingEntry>();
 
         private static SoundSet _instance;
         private static bool _loadAttempted;
@@ -188,33 +152,5 @@ namespace CreativeAI.Gameplay
 
         /// <summary>合成装置の稼働音。</summary>
         public SoundCue CraftStationHum => _craftStationHum;
-
-        /// <summary><paramref name="sceneName"/> の BGM と環境音。表に無ければ false（どちらも止める）。</summary>
-        public bool TryGetScene(string sceneName, out SceneEntry entry)
-        {
-            foreach (var candidate in _scenes)
-            {
-                if (candidate.SceneName == sceneName)
-                {
-                    entry = candidate;
-                    return true;
-                }
-            }
-            entry = default;
-            return false;
-        }
-
-        /// <summary><paramref name="buildingId"/> の環境音。表に無い・空なら null。</summary>
-        public SoundCue BuildingAmbience(string buildingId)
-        {
-            if (string.IsNullOrEmpty(buildingId))
-                return null;
-            foreach (var entry in _buildings)
-            {
-                if (entry.BuildingId == buildingId)
-                    return entry.Ambience;
-            }
-            return null;
-        }
     }
 }

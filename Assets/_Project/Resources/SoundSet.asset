@@ -27,7 +27,3 @@ MonoBehaviour:
   _doorUnlock: {fileID: 11400000, guid: b9cb31ed122651845a7652327661a3c1, type: 2}
   _doorLocked: {fileID: 11400000, guid: 28d6e3f8c81993c40b2c92242b84bb8e, type: 2}
   _craftStationHum: {fileID: 11400000, guid: 8fb9e710b713d604da9143d3bdf726a7, type: 2}
-  _scenes: []
-  _buildings:
-  - BuildingId: Lab
-    Ambience: {fileID: 11400000, guid: db377da946efc4c49b14138add0fe002, type: 2}
