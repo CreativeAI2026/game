@@ -12,7 +12,7 @@ namespace CreativeAI.Gameplay
     /// BuildingAmbienceSwitcher（UI/Map）、シーンの BGM・環境音は <see cref="AreaSound"/>、それ以外は各機能から <see cref="GameSounds"/>。
     /// </summary>
     [CreateAssetMenu(
-        menuName = "SoundKit/SoundSet（Resources 直下に置く）",
+        menuName = "CreativeAI/Sound/SoundSet（Resources 直下に置く）",
         fileName = ResourcePath
     )]
     public sealed class SoundSet : ScriptableObject

@@ -11,7 +11,7 @@ namespace CreativeAI.Gameplay
     /// 未設定でも音自体は鳴る（ミキサーを通らないだけ）。設定漏れは初回にエラーで知らせる。
     /// </summary>
     [CreateAssetMenu(
-        menuName = "SoundKit/AudioMixerRouting（Resources 直下に置く）",
+        menuName = "CreativeAI/Sound/AudioMixerRouting（Resources 直下に置く）",
         fileName = ResourcePath
     )]
     public class AudioMixerRouting : ScriptableObject
