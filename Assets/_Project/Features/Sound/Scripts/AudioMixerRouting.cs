@@ -6,7 +6,7 @@ namespace CreativeAI.Gameplay
     /// <summary>
     /// 音の種類ごとの流し先（ミキサーグループ）と、音量を変えるためにミキサーで公開した値の名前をまとめたデータ。
     ///
-    /// 鳴らす側（WorldSoundPlayer・BgmPlayer など）はシーンをまたいで使う static なため、
+    /// 鳴らす側（WorldSoundPlayer・GameBgm など）はシーンをまたいで使う static なため、
     /// Resources から1つだけ読み込んで参照する。ファイルはどこかの Resources フォルダ直下に AudioMixerRouting という名前で置く。
     /// 未設定でも音自体は鳴る（ミキサーを通らないだけ）。設定漏れは初回にエラーで知らせる。
     /// </summary>

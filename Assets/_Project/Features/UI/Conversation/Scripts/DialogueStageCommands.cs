@@ -171,15 +171,12 @@ namespace CreativeAI.UI
                     return Run(() =>
                         PlayBgm(
                             Arg(args, 0),
-                            ParseSeconds(Arg(args, 1), BgmPlayer.DefaultFadeDuration)
+                            ParseSeconds(Arg(args, 1), GameBgm.DefaultFadeDuration)
                         )
                     );
                 case "sound.bgm.stop":
                     return Run(() =>
-                        BgmPlayer.Stop(
-                            BgmLayer.Main,
-                            ParseSeconds(Arg(args, 0), BgmPlayer.DefaultFadeDuration)
-                        )
+                        GameBgm.Stop(ParseSeconds(Arg(args, 0), GameBgm.DefaultFadeDuration))
                     );
                 default:
                     return null;
@@ -248,7 +245,7 @@ namespace CreativeAI.UI
         {
             var cue = LoadCue(key);
             if (cue != null)
-                BgmPlayer.Play(cue, BgmLayer.Main, fadeSeconds);
+                GameBgm.Play(cue, fadeSeconds);
         }
 
         private SoundCue LoadCue(string key)
