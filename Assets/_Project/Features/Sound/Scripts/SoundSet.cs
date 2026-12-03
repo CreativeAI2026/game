@@ -8,6 +8,8 @@ namespace CreativeAI.Gameplay
     /// シーンに置いた物ごとに音を割り当てさせないため、1か所にまとめる。鳴らすときは <see cref="GameSounds"/> を使う。
     /// ファイルはどこかの Resources フォルダ直下に SoundSet という名前で置く（シーンをまたいで static から読むため）。
     /// ボスや武器などプレハブ固有の音は、そのプレハブのスクリプトが SoundCue を持つ。
+    /// ここの音を鳴らす側: ボタンの選択・決定音は UISoundWatcher（UI/Common）、建物の環境音は
+    /// BuildingAmbienceSwitcher（UI/Map）、シーンの BGM・環境音は <see cref="AreaSound"/>、それ以外は各機能から <see cref="GameSounds"/>。
     /// </summary>
     [CreateAssetMenu(
         menuName = "SoundKit/SoundSet（Resources 直下に置く）",
