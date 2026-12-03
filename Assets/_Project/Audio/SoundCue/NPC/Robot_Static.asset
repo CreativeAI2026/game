@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 766c3419a3434274a4c1a87714a2bd3c, type: 3}
-  m_Name: Robot_zazaza
+  m_Name: Robot_Static
   m_EditorClassIdentifier: SoundKit::SoundKit.SoundCue
   _clips:
   - {fileID: 8300000, guid: aa07270f18b44fa459f6eff3a18041ec, type: 3}

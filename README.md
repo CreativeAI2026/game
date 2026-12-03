@@ -46,7 +46,8 @@ game/                          ← リポジトリルート
 │   │   │   └── Playtest/      試遊会用の舞台（独自のアセンブリ）
 │   │   ├── DevTools/          開発でだけ使うもの（フィールドを直接 Play したときの起動・Data/dev_state.json・UI 確認シーンの動かし役・デバッグ表示）。一番上の独自のアセンブリ
 │   │   ├── Art/               素材を種類ごとに（Models / Textures / Materials / Animations / Shaders / VFX / UI）。VFX は見た目だけのエフェクト。当たり判定・取得などゲームのルールを持つ物は各機能の Prefabs/ へ
-│   │   ├── Audio/             SE・SoundCue・AudioMixer
+│   │   ├── Audio/             BGM / SE（音源）・SoundCue（鳴らし方の設定）・AudioMixer。SE と SoundCue は同じ分け方（Player/武器・Enemy/敵・NPC・Environment・UI）にする。
+│   │   │                      名前は「音を出す物_内容_番号」（例: Sword_Swing_1・TBoss_Grab・UI_Decide）。音源とキューが 1 対 1 なら同じ名前にする
 │   │   ├── Scenes/            シーン（Title / Field / Battle / UI プレビュー）
 │   │   ├── Settings/          URP（Renderer・全体設定・既定の Volume）/ Input System の設定
 │   │   ├── Resources/         実行時ロードするアセット（ItemCatalog・常駐生成の設定・UI 音・マップピンの見た目）
