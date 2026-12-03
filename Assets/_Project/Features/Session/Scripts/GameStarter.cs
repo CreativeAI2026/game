@@ -62,17 +62,23 @@ namespace CreativeAI.Session
             return true;
         }
 
-        /// <summary>プレイを打ち切ってタイトルへ戻る(プレイヤーが倒れたとき)。</summary>
-        public static void ReturnToTitle()
+        /// <summary>プレイを打ち切ってタイトルへ戻る(ゲームオーバー画面の「終わる」)。始められなければ false。</summary>
+        public static bool ReturnToTitle() => LeaveTo(SceneNames.Title);
+
+        /// <summary>プレイを打ち切ってゲームオーバー画面へ移る(プレイヤーが倒れたとき)。始められなければ false。</summary>
+        public static bool ShowGameOver() => LeaveTo(SceneNames.GameOver);
+
+        private static bool LeaveTo(string sceneName)
         {
             if (SceneLoader.Instance == null)
             {
                 Debug.LogError(
-                    "[GameStarter] SceneLoader が無いためタイトルへ戻れません(Title から始めてください)。"
+                    $"[GameStarter] SceneLoader が無いため {sceneName} へ移れません(Title から始めてください)。"
                 );
-                return;
+                return false;
             }
-            SceneLoader.Instance.LoadScene(SceneNames.Title, onSceneActivated: LeaveSession);
+            SceneLoader.Instance.LoadScene(sceneName, onSceneActivated: LeaveSession);
+            return true;
         }
 
         // 倒れたプレイヤーは次の開始に持ち越せないので消す。カメラはタイトルのカメラと重なるので消し、
@@ -152,15 +158,15 @@ namespace CreativeAI.Session
 
         // フィールドに入った時点でカメラリグ→プレイヤーリグの順に出し、プレイヤーを返す。
         // タイトルのカメラを掴まないようロード後に出す。プレイヤーは Awake で MainCamera を探すのでカメラが先。
-        // タイトルから始めたプレイでだけ、倒れたらタイトルへ戻す部品をここで付ける(Prefab には付けない)。
+        // タイトルから始めたプレイでだけ、倒れたらゲームオーバー画面へ移す部品をここで付ける(Prefab には付けない)。
         private static GameObject SpawnRigs(ResidentBootstrapConfig config)
         {
             GameSession.EnsureCameraRig(config != null ? config.cameraRigPrefab : null);
             var player = GameSession.EnsurePlayerRig(
                 config != null ? config.playerRigPrefab : null
             );
-            if (player != null && !player.TryGetComponent(out ReturnToTitleOnDeath _))
-                player.AddComponent<ReturnToTitleOnDeath>();
+            if (player != null && !player.TryGetComponent(out GameOverOnDeath _))
+                player.AddComponent<GameOverOnDeath>();
             return player;
         }
     }

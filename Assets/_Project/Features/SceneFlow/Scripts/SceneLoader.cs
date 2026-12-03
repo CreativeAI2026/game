@@ -29,6 +29,9 @@ namespace CreativeAI.Gameplay
         )]
         private float _additiveLoadShare = 0.8f;
 
+        /// <summary>読み込み中(暗転が降りてから明け切るまで)か。暗転が明けてから始めたい動きの待ちに使う。</summary>
+        public bool IsLoading => _isLoading;
+
         private ILoadingOverlay _overlay;
         private bool _isLoading;
 
@@ -156,6 +159,9 @@ namespace CreativeAI.Gameplay
     {
         /// <summary>タイトル画面。</summary>
         public const string Title = "Title";
+
+        /// <summary>ゲームオーバー画面(プレイヤーが倒れたあと)。</summary>
+        public const string GameOver = "GameOver";
 
         /// <summary>Title の遷移先の初期値。</summary>
         public const string FieldArea01 = "Field_Area01";
