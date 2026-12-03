@@ -7,7 +7,7 @@ namespace CreativeAI.Session
 {
     /// <summary>
     /// ゲームオーバー画面の「続ける / 終わる」。左右キー・十字キー・スティックで選び、決定キー・決定ボタンで押す。
-    /// 続ける は直近のセーブから再開する(セーブが無い・読めないときは、はじめから始める)。終わる はタイトルへ戻る。
+    /// 続ける は直近のセーブから再開する(セーブが無いときだけ、はじめから始める。セーブはあるのに読めないときは、消してしまわないよう何もせず押せるままにする)。終わる はタイトルへ戻る。
     /// 選んでいる項目は色と大きさ、下の▲で分かるようにする。画面は暗転が明けてから、ゆっくり見えてくる(入力の待ちも暗転が明けてから数える)。
     /// </summary>
     public sealed class GameOverPanel : MonoBehaviour
@@ -212,13 +212,19 @@ namespace CreativeAI.Session
             }
         }
 
-        /// <summary>「続ける」: セーブから再開する。再開できなければ、はじめからやり直す。</summary>
+        /// <summary>「続ける」: セーブから再開する。セーブが無いときだけ、はじめからやり直す。</summary>
         private void OnContinue()
         {
-            if (
-                GameStarter.ContinueGame(_nextSceneName) || GameStarter.StartNewGame(_nextSceneName)
-            )
+            bool hasSave = LoadService.HasSave();
+            bool started = hasSave
+                ? GameStarter.ContinueGame(_nextSceneName)
+                : GameStarter.StartNewGame(_nextSceneName);
+            if (started)
                 Lock();
+            else if (hasSave)
+                Debug.LogWarning(
+                    "[GameOverPanel] セーブを読み込めませんでした。はじめからにはせず、そのままにします。"
+                );
         }
 
         /// <summary>「終わる」: タイトルへ戻る。戻れなかったときは押せるままにする。</summary>
