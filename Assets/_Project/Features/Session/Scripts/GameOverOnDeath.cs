@@ -30,6 +30,7 @@ namespace CreativeAI.Session
             if (_started)
                 return;
             _started = true;
+            GameSounds.Play(s => s.GameOver, this);
             StartCoroutine(ShowGameOverAfterDelay());
         }
 

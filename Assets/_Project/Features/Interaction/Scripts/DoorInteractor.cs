@@ -110,9 +110,18 @@ namespace CreativeAI.Gameplay
             if (!IsLocked)
             {
                 _door.Toggle();
+                if (_door.IsOpen)
+                    GameSounds.PlayAt(s => s.DoorOpen, transform.position, this);
                 return;
             }
             var active = ActiveEvent;
+            if (active == _unlockEvent)
+            {
+                StartCoroutine(PlayThenOpen(active));
+                return;
+            }
+            // 鍵を開けられない間は、開かないことを音で知らせる(調べるだけのイベントがあれば続けて再生する)
+            GameSounds.PlayAt(s => s.DoorLocked, transform.position, this);
             if (active != null)
                 StartCoroutine(PlayThenOpen(active));
         }
@@ -122,8 +131,11 @@ namespace CreativeAI.Gameplay
         private IEnumerator PlayThenOpen(EventDefinition ev)
         {
             yield return _player.Play(ev);
-            if (!IsLocked && !_door.IsOpen)
-                _door.Open();
+            if (IsLocked || _door.IsOpen)
+                yield break;
+            GameSounds.PlayAt(s => s.DoorUnlock, transform.position, this);
+            _door.Open();
+            GameSounds.PlayAt(s => s.DoorOpen, transform.position, this);
         }
 
         protected override void OnDisable()

@@ -2295,7 +2295,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 73
   _impactBurstCount: 40
-  _sparkSE: {fileID: 0}
+  _sparkSE: {fileID: 11400000, guid: d4ba2c015fb780f42b2806040a44f4ab, type: 2}
 --- !u!114 &40763675683545215
 MonoBehaviour:
   m_ObjectHideFlags: 0

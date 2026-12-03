@@ -618,6 +618,7 @@ namespace CreativeAI.UI
             }
 
             bool closed = false;
+            GameSounds.Play(s => s.Craft, this);
             ShowResult(crafted, () => closed = true);
             yield return null;
             ResetMaterialAssignments(resetSelection: false);

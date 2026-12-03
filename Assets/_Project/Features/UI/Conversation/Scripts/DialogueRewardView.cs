@@ -1,4 +1,5 @@
 using System.Collections;
+using CreativeAI.Gameplay;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -187,13 +188,21 @@ namespace CreativeAI.UI
         }
 
         /// <summary>アイテム画像の登場演出。</summary>
-        public IEnumerator AnimateItemIn() => AnimateIn(Targets(_itemBackdrop, _itemImage));
+        public IEnumerator AnimateItemIn()
+        {
+            GameSounds.Play(s => s.ItemGet, this);
+            return AnimateIn(Targets(_itemBackdrop, _itemImage));
+        }
 
         /// <summary>アイテム画像の退場演出。</summary>
         public IEnumerator AnimateItemOut() => AnimateOut(Targets(_itemBackdrop, _itemImage));
 
         /// <summary>武器の登場演出。</summary>
-        public IEnumerator AnimateWeaponIn() => AnimateIn(Targets(_weaponBackdrop, _weaponImage));
+        public IEnumerator AnimateWeaponIn()
+        {
+            GameSounds.Play(s => s.WeaponGet, this);
+            return AnimateIn(Targets(_weaponBackdrop, _weaponImage));
+        }
 
         /// <summary>武器の退場演出。</summary>
         public IEnumerator AnimateWeaponOut() => AnimateOut(Targets(_weaponBackdrop, _weaponImage));

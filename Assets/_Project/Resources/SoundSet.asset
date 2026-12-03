@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdb243476d384d899b308086c5dfc603, type: 3}
+  m_Name: SoundSet
+  m_EditorClassIdentifier: 
+  _select: {fileID: 11400000, guid: fbd2cdcc09c74e34a9bb454a6d9eb306, type: 2}
+  _decide: {fileID: 11400000, guid: 87aa8c7c18c0a274a899b71ab53758bf, type: 2}
+  _back: {fileID: 11400000, guid: dbf836640afbd16479b96f70b264faf6, type: 2}
+  _menuOpen: {fileID: 11400000, guid: 9fb0c6586e6443019969ff06f4cdac59, type: 2}
+  _save: {fileID: 11400000, guid: b45644344990424f9417cc4f6cad30ab, type: 2}
+  _gameOver: {fileID: 11400000, guid: 6b1bea6f906945818ae89bccaee14d0b, type: 2}
+  _itemGet: {fileID: 11400000, guid: 2253ff2e651f2a9458a075ef42c97b10, type: 2}
+  _weaponGet: {fileID: 11400000, guid: 18ffa0cd7de1ad442be9bb132db81a40, type: 2}
+  _heal: {fileID: 11400000, guid: 8fe7a44b6cc6d1945a663a764889bf1f, type: 2}
+  _craft: {fileID: 11400000, guid: 6546d89752ee7a84b8578742d6c85f27, type: 2}
+  _equip: {fileID: 11400000, guid: 0ee45f1ea3744727a23157e90ca2c9fb, type: 2}
+  _doorOpen: {fileID: 11400000, guid: 7ba984d6a62bd60438ba638a4284ee86, type: 2}
+  _doorUnlock: {fileID: 11400000, guid: b9cb31ed122651845a7652327661a3c1, type: 2}
+  _doorLocked: {fileID: 11400000, guid: 28d6e3f8c81993c40b2c92242b84bb8e, type: 2}
+  _craftStationHum: {fileID: 11400000, guid: 8fb9e710b713d604da9143d3bdf726a7, type: 2}
+  _scenes: []
+  _buildings:
+  - BuildingId: Lab
+    Ambience: {fileID: 11400000, guid: db377da946efc4c49b14138add0fe002, type: 2}

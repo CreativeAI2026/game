@@ -15,7 +15,7 @@ namespace CreativeAI.EditorTools
     /// 音素材ごとにバラバラな音量を、聞こえ方の大きさ（ラウドネス）でそろえる。音声ファイルそのものを書き換える。
     /// 素材を足したら、メニューから実行し直せばよい。処理済みの素材は飛ばすので、何度実行してもよい。
     ///
-    /// ・対象：ビルドに入るシーン・Resources・全 SoundCue / UISoundSet から使われている音素材（またはプロジェクトで選んだ音素材）
+    /// ・対象：ビルドに入るシーン・Resources・全 SoundCue / SoundSet から使われている音素材（またはプロジェクトで選んだ音素材）
     /// ・やること：音量を上げ下げするだけ。音色は変えない（大きい瞬間を抑える処理はしない）
     /// ・そろえる大きさは基準（TargetLufs）に、その素材を入れた SoundCue の「素材の大きさ（dB）」を足したもの
     /// ・上げると音割れする素材は、SoundCue の「音割れしても上げる」がオフなら音割れの手前で止め、オンなら目標まで上げる
@@ -182,7 +182,7 @@ namespace CreativeAI.EditorTools
                 EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path)
             );
             roots.AddRange(FindAssetPaths("t:SoundCue"));
-            roots.AddRange(FindAssetPaths("t:UISoundSet"));
+            roots.AddRange(FindAssetPaths("t:SoundSet"));
             // Resources は名前で読み込まれるため、シーンから参照されていなくても鳴る
             roots.AddRange(
                 AssetDatabase

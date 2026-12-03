@@ -1263,6 +1263,7 @@ GameObject:
   m_Component:
   - component: {fileID: 591856888775479689}
   - component: {fileID: 6439991180267518880}
+  - component: {fileID: 4182736450918273645}
   m_Layer: 0
   m_Name: UIRoot
   m_TagString: Untagged
@@ -3122,3 +3123,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 526914178948955173, guid: 2065594ec369e47668e8bfa8e675f072, type: 3}
   m_PrefabInstance: {fileID: 9047813340484710982}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &4182736450918273645
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7357621368793443196}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 783b277872b247f0af0f8a43fc58cf17, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.BuildingAmbienceSwitcher
+  _layout: {fileID: 11400000, guid: fec3aebb155e846618e7ab84fcee24ed, type: 2}
+  _checkInterval: 0.5

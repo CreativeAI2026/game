@@ -50,7 +50,7 @@ game/                          ← リポジトリルート
 │   │   │                      名前は「音を出す物_内容_番号」（例: Sword_Swing_1・TBoss_Grab・UI_Decide）。音源とキューが 1 対 1 なら同じ名前にする
 │   │   ├── Scenes/            シーン（Title / Field / Battle / UI プレビュー）
 │   │   ├── Settings/          URP（Renderer・全体設定・既定の Volume）/ Input System の設定
-│   │   ├── Resources/         実行時ロードするアセット（ItemCatalog・常駐生成の設定・UI 音・マップピンの見た目）
+│   │   ├── Resources/         実行時ロードするアセット（ItemCatalog・常駐生成の設定・共通の音（SoundSet）・マップピンの見た目）
 │   │   ├── Editor/            Editor 拡張（Tools メニュー）。CiBuild.cs は CI のビルドの入口
 │   │   │   ├── Event/         events.json の取り込み
 │   │   │   ├── DevTools/      Dev State ウィンドウ（好きなイベントの直前から Play）

@@ -157,7 +157,10 @@ namespace CreativeAI.Gameplay
             if (_gameMode != null)
                 _gameMode.Changed -= OnModeChanged;
             _gameMode = null;
-            LeaveMenu();
+            // 片付けで閉じるだけなので、閉じる音は鳴らさない
+            var mode = GameModeManager.Instance;
+            if (mode != null)
+                mode.CloseMenu();
         }
 
         // メニューが閉じられた(戦闘が始まった等)のにパネルが開いていれば閉じる。
@@ -181,11 +184,13 @@ namespace CreativeAI.Gameplay
                 LeaveMenu();
         }
 
-        private static void LeaveMenu()
+        private void LeaveMenu()
         {
             var mode = GameModeManager.Instance;
-            if (mode != null)
-                mode.CloseMenu();
+            if (mode == null || !mode.IsMenuOpen)
+                return;
+            GameSounds.Play(s => s.Back, this);
+            mode.CloseMenu();
         }
 
         private void Register(UIId id, GameObject panel)
@@ -206,6 +211,9 @@ namespace CreativeAI.Gameplay
             var mode = GameModeManager.Instance;
             if (mode != null && !mode.TryOpenMenu())
                 return;
+            // タブの切り替え(別のパネルが開いている)では鳴らさない
+            if (!IsAnyPanelOpen)
+                GameSounds.Play(s => s.MenuOpen, this);
             // 開く先を先に出してから他を閉じる。逆だと切り替えの途中で全部閉じた瞬間ができ、メニューが閉じた扱いになる
             if (_panels.TryGetValue(id, out var target))
                 target.SetActive(true);

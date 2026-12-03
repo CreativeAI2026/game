@@ -23,6 +23,7 @@ namespace CreativeAI.Gameplay
                 return false;
 
             status.Heal(status.CurrentMaxHp * food.HealFraction);
+            GameSounds.Play(s => s.Heal, status);
             return true;
         }
     }

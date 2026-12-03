@@ -13,10 +13,13 @@
 | 物から鳴り続ける音 | `new LoopingSound(gameObject)` を持ち、`Play` / `Stop` |
 | BGM | `BgmPlayer.Play(cue)`（Main / Overlay の2段、クロスフェード） |
 | 場所全体の環境音 | `AmbiencePlayer.Play(cue)` |
-| シーンごとの BGM・環境音 | `SceneAudio` をシーンに1つ置く |
+| シーン・建物ごとの BGM・環境音 | `Resources/SoundSet` の「場所」の表に書く（`AreaSound` が切り替える。シーンには何も置かない） |
 | ぶつかった音 | `CollisionSound` を Rigidbody を持つ物に付ける |
-| UI の選択・決定・戻る | uGUI ボタンに `UIButtonSound`、それ以外は `UISounds.PlayXxx(this)`（音は `Resources/UISoundSet` に割り当てる） |
+| UI の選択・決定 | 何もしなくてよい（常駐の `UISoundWatcher` が全画面のボタンで鳴らす） |
+| 共通の音（セーブ・扉・拾う・メニューの開閉など） | `Resources/SoundSet` に割り当て、`GameSounds.Play(s => s.Save, this)` / `GameSounds.PlayAt(s => s.DoorOpen, pos, this)` |
 | 音量設定（0～1） | `AudioVolumeSettings.Set(channel, v)` → 閉じるときに `Save()` |
+
+シーンに置く物に音の欄を作らない。共通の音は `SoundSet` に集め、プレハブ固有の音（ボス・武器など）だけそのプレハブのスクリプトが持つ。
 
 未設定の音は止めずに警告を1度だけ出す（素材が揃う前でも鳴らす処理を先に組めるように）。
 
@@ -26,7 +29,7 @@
 
 - 事前に ffmpeg（`ffmpeg.exe` と `ffprobe.exe`）を入れて PATH を通す。入れた後は Unity を開き直す。
 - 全体：Tools > SoundKit > ゲームで使う音素材の音量をそろえる
-  （ビルドに入るシーン・Resources・全 SoundCue / UISoundSet から使われている素材が対象）
+  （ビルドに入るシーン・Resources・全 SoundCue / SoundSet から使われている素材が対象）
 - 一部：Project ウィンドウで素材を選び、右クリック > SoundKit > 選択した音素材の音量をそろえる
 - SoundCue ごと：インスペクタの「設定を素材に反映」
 - 基準は `AudioLoudnessNormalizer.TargetLufs`（-20 LUFS）。SoundCue の「Loudness Offset Db」で音ごとに上げ下げする。
