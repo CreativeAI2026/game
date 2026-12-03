@@ -4,7 +4,7 @@ using UnityEngine.Audio;
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// 音の種類ごとの流し先（ミキサーグループ）と、音量を変えるためにミキサーで公開した値の名前をまとめたデータ。
+    /// 音の種類ごとの流し先（ミキサーグループ）をまとめたデータ。種類ごとの音量はミキサーのグループで調整する。
     ///
     /// 鳴らす側（WorldSoundPlayer・GameBgm など）はシーンをまたいで使う static なため、
     /// Resources から1つだけ読み込んで参照する。ファイルはどこかの Resources フォルダ直下に AudioMixerRouting という名前で置く。
@@ -14,13 +14,9 @@ namespace CreativeAI.Gameplay
         menuName = "CreativeAI/Sound/AudioMixerRouting（Resources 直下に置く）",
         fileName = ResourcePath
     )]
-    public class AudioMixerRouting : ScriptableObject
+    public sealed class AudioMixerRouting : ScriptableObject
     {
         private const string ResourcePath = "AudioMixerRouting";
-
-        [Tooltip("音量を変えるミキサー")]
-        [SerializeField]
-        private AudioMixer _mixer;
 
         [Header("流し先のグループ（ミキサーを展開すると出てくる子要素を入れる）")]
         [SerializeField]
@@ -34,22 +30,6 @@ namespace CreativeAI.Gameplay
 
         [SerializeField]
         private AudioMixerGroup _uiGroup;
-
-        [Header("ミキサーで公開した音量の名前（Exposed Parameters と一字一句同じにする）")]
-        [SerializeField]
-        private string _masterVolumeName = "MasterVolume";
-
-        [SerializeField]
-        private string _bgmVolumeName = "BgmVolume";
-
-        [SerializeField]
-        private string _ambientVolumeName = "AmbientVolume";
-
-        [SerializeField]
-        private string _effectVolumeName = "EffectVolume";
-
-        [SerializeField]
-        private string _uiVolumeName = "UIVolume";
 
         private static AudioMixerRouting _instance;
         private static bool _loadAttempted;
@@ -75,13 +55,11 @@ namespace CreativeAI.Gameplay
                 _instance = Resources.Load<AudioMixerRouting>(ResourcePath);
                 if (_instance == null)
                     Debug.LogError(
-                        $"[音] Resources/{ResourcePath}.asset が見つからない。音はミキサーを通らず、音量設定が効かない。"
+                        $"[音] Resources/{ResourcePath}.asset が見つからない。音はミキサーを通らず、種類ごとの音量調整が効かない。"
                     );
                 return _instance;
             }
         }
-
-        public AudioMixer Mixer => _mixer;
 
         /// <summary>
         /// 指定した種類の流し先。未設定なら null を返す（AudioSource は null だとミキサーを通らずそのまま鳴る）。
@@ -105,22 +83,11 @@ namespace CreativeAI.Gameplay
             {
                 _missingGroupReported = true;
                 Debug.LogError(
-                    $"[音] AudioMixerRouting の {category} のグループが未設定。その種類の音は音量設定が効かない。",
+                    $"[音] AudioMixerRouting の {category} のグループが未設定。その種類の音はミキサーの音量調整が効かない。",
                     routing
                 );
             }
             return group;
         }
-
-        public string GetVolumeParameterName(VolumeChannel channel) =>
-            channel switch
-            {
-                VolumeChannel.Master => _masterVolumeName,
-                VolumeChannel.Bgm => _bgmVolumeName,
-                VolumeChannel.Ambient => _ambientVolumeName,
-                VolumeChannel.Effect => _effectVolumeName,
-                VolumeChannel.UI => _uiVolumeName,
-                _ => null,
-            };
     }
 }
