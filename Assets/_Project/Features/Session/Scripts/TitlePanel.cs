@@ -166,7 +166,8 @@ namespace CreativeAI.Session
             return Mathf.Clamp(step, -1, 1);
         }
 
-        private static bool WasSubmitPressed()
+        /// <summary>この瞬間に決定キー・決定ボタンが押されたか。ゲームオーバー画面の選択でも使う。</summary>
+        internal static bool WasSubmitPressed()
         {
             var keyboard = Keyboard.current;
             if (

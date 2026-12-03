@@ -6,14 +6,14 @@ using UnityEngine;
 namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
-    /// プレイヤーが倒れたらタイトルへ戻し始めることの検証。
+    /// プレイヤーが倒れたらゲームオーバー画面へ移し始めることの検証。
     /// </summary>
-    public sealed class ReturnToTitleOnDeathTests
+    public sealed class GameOverOnDeathTests
     {
         private GameObject _player;
         private PlayerStatus _status;
         private PlayerParameterData _parameters;
-        private ReturnToTitleOnDeath _returner;
+        private GameOverOnDeath _gameOver;
 
         [SetUp]
         public void SetUp()
@@ -24,37 +24,37 @@ namespace CreativeAI.Tests.EditMode
             _parameters = ScriptableObject.CreateInstance<PlayerParameterData>();
             TestReflection.SetField(_status, "_playerData", _parameters);
 
-            _returner = _player.AddComponent<ReturnToTitleOnDeath>();
+            _gameOver = _player.AddComponent<GameOverOnDeath>();
             // EditMode では Awake / OnEnable が自動で走らないので、自分で呼んで購読を始める。
-            TestReflection.Invoke(_returner, "Awake");
-            TestReflection.Invoke(_returner, "OnEnable");
+            TestReflection.Invoke(_gameOver, "Awake");
+            TestReflection.Invoke(_gameOver, "OnEnable");
         }
 
         [TearDown]
         public void TearDown()
         {
-            TestReflection.Invoke(_returner, "OnDisable");
+            TestReflection.Invoke(_gameOver, "OnDisable");
             Object.DestroyImmediate(_player);
             Object.DestroyImmediate(_parameters);
         }
 
         [Test]
-        public void Alive_DoesNotStartReturning()
+        public void Alive_DoesNotStartGameOver()
         {
-            Assert.IsFalse(IsReturning());
+            Assert.IsFalse(IsStarted());
         }
 
         [Test]
-        public void Died_StartsReturningToTitle()
+        public void Died_StartsGameOver()
         {
             Kill();
 
-            Assert.IsTrue(IsReturning(), "倒れる動きを見せてからタイトルへ戻し始める");
+            Assert.IsTrue(IsStarted(), "倒れる動きを見せてからゲームオーバー画面へ移し始める");
         }
 
         // 倒れるまでダメージを与える(持続ダメージ扱いにして無敵時間に止められないようにする)。
         private void Kill() => _status.TakeDamage(float.MaxValue, false, suppressFlinch: true);
 
-        private bool IsReturning() => TestReflection.GetField<bool>(_returner, "_returning");
+        private bool IsStarted() => TestReflection.GetField<bool>(_gameOver, "_started");
     }
 }

@@ -5,19 +5,19 @@ using UnityEngine;
 namespace CreativeAI.Session
 {
     /// <summary>
-    /// プレイヤーが倒れたら、倒れる動きを見せてからタイトルへ戻す(「続きから」で直近のセーブから再開する)。
+    /// プレイヤーが倒れたら、倒れる動きを見せてからゲームオーバー画面へ移す。
     /// どこで倒れても同じ流れにする。倒れたときの動き・操作停止は PlayerDeathHandler が受け持つ。
     /// Prefab には付けず、タイトルから始めたプレイでだけ <see cref="GameStarter"/> が生成したプレイヤーに付ける
     /// (開発用の直接 Play・体験用ビルドでは倒れたままにする)。
     /// </summary>
     [RequireComponent(typeof(PlayerStatus))]
-    public sealed class ReturnToTitleOnDeath : MonoBehaviour
+    public sealed class GameOverOnDeath : MonoBehaviour
     {
-        // 倒れる動きを見せてから、タイトルへ戻し始めるまでの秒数
-        private const float ReturnDelaySeconds = 3f;
+        // 倒れる動きを見せてから、ゲームオーバー画面へ移し始めるまでの秒数
+        private const float GameOverDelaySeconds = 3f;
 
         private PlayerStatus _status;
-        private bool _returning;
+        private bool _started;
 
         private void Awake() => _status = GetComponent<PlayerStatus>();
 
@@ -27,16 +27,16 @@ namespace CreativeAI.Session
 
         private void OnDied()
         {
-            if (_returning)
+            if (_started)
                 return;
-            _returning = true;
-            StartCoroutine(ReturnToTitleAfterDelay());
+            _started = true;
+            StartCoroutine(ShowGameOverAfterDelay());
         }
 
-        private static IEnumerator ReturnToTitleAfterDelay()
+        private static IEnumerator ShowGameOverAfterDelay()
         {
-            yield return new WaitForSeconds(ReturnDelaySeconds);
-            GameStarter.ReturnToTitle();
+            yield return new WaitForSeconds(GameOverDelaySeconds);
+            GameStarter.ShowGameOver();
         }
     }
 }
