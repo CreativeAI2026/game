@@ -11,13 +11,24 @@ namespace CreativeAI.Gameplay
     /// </summary>
     public static class GameSounds
     {
+        /// <summary>
+        /// 画面の音を最後に鳴らしたフレーム。UI の決定音は、同じフレームにその場面の音（閉じる・セーブなど）が
+        /// 鳴っていれば鳴らさない（二重に鳴らさない）ために使う。
+        /// </summary>
+        public static int LastPlayedFrame { get; private set; } = -1;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState() => LastPlayedFrame = -1;
+
         /// <summary>画面の音として鳴らす（ポーズ中も聞こえる）。</summary>
         /// <param name="pick">SoundSet のどの音か</param>
         /// <param name="owner">どこから鳴らそうとしたか。未設定の警告に使う</param>
         public static void Play(Func<SoundSet, SoundCue> pick, Object owner)
         {
-            if (TryPick(pick, out SoundCue cue))
-                SoundEffectPlayer.Play(cue, owner);
+            if (!TryPick(pick, out SoundCue cue))
+                return;
+            SoundEffectPlayer.Play(cue, owner);
+            LastPlayedFrame = Time.frameCount;
         }
 
         /// <summary>ゲーム世界の <paramref name="position"/> から鳴らす。</summary>

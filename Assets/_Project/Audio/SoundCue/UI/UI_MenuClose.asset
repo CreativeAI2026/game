@@ -10,15 +10,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 766c3419a3434274a4c1a87714a2bd3c, type: 3}
-  m_Name: Synthesizer_Craft
+  m_Name: UI_MenuClose
   m_EditorClassIdentifier: SoundKit::SoundKit.SoundCue
   _clips:
-  - {fileID: 8300000, guid: e67b02a1dfbddc24f95ff4c18323c0a0, type: 3}
+  - {fileID: 8300000, guid: 8243b50c011ae23418d19fbacee95671, type: 3}
   _volume: 1
   _loudnessOffsetDb: 0
   _allowClipping: 0
   _pitchVariation: 0
-  _category: 2
-  _is3D: 0
+  _category: 3
+  _is3D: 1
   _minDistance: 1
   _maxDistance: 20
