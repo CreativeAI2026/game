@@ -25,18 +25,19 @@ namespace CreativeAI.Gameplay
 
         protected override void Perform() => Requested?.Invoke();
 
-        private void Start()
+        // 無効にしてから戻したときも鳴り直すよう、Start ではなく有効になるたびに鳴らす
+        protected override void OnEnable()
         {
+            base.OnEnable();
             if (!GameSounds.TryPick(s => s.CraftStationHum, out SoundCue cue))
                 return;
-            _hum = new LoopingSound(gameObject);
+            _hum ??= new LoopingSound(gameObject);
             _hum.Play(cue, this);
         }
 
         protected override void OnDisable()
         {
             _hum?.StopImmediately();
-            _hum = null;
             base.OnDisable();
         }
 
