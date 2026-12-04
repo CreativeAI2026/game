@@ -57,7 +57,7 @@ namespace CreativeAI.Gameplay
         private IItemGiver Items => _items ?? SessionState.Current?.Inventory;
         private IWeaponGiver Weapons => _weapons ?? SessionState.Current?.Weapons;
         private IEventProgress Progress => _progress ?? SessionState.Current?.Progress;
-        private IEventGameMode GameModes => _gameMode ?? GameModeManager.Instance;
+        private IEventGameMode GameModes => _gameMode ?? SessionState.Current?.GameMode;
 
         // 持ち物から選ばせ、正解なら true で返る。やめた・間違えて終了(EndOnWrong)・UI が無いときは false。
         // 間違いは消費せずセリフを出し、既定では選び直させる。

@@ -23,7 +23,7 @@ namespace CreativeAI.Tests.EditMode
         [SetUp]
         public void SetUp()
         {
-            _gmm = _residents.Add<GameModeManager>();
+            _gmm = _residents.Session().GameMode;
             _rootGo = new GameObject("UIRoot");
             _router = _rootGo.AddComponent<UIManager>();
 

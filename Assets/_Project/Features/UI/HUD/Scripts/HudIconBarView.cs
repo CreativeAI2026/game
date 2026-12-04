@@ -48,7 +48,7 @@ namespace CreativeAI.UI
         private void OnEnable()
         {
             // 常駐生成順ではマネージャが先に居るので Instance を取れる。無ければ Field 既定で表示。
-            _gameMode = GameModeManager.Instance;
+            _gameMode = SessionState.Current?.GameMode;
             if (_gameMode != null)
                 _gameMode.Changed += OnModeChanged;
             PlayerRegistry.Changed += BindPlayer;

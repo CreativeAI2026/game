@@ -26,7 +26,6 @@ namespace CreativeAI.Tests.PlayMode
         [UnityTearDown]
         public IEnumerator TearDownRoutine()
         {
-            DestroyResident<GameModeManager>();
             DestroyResident<UIManager>();
             Object.Destroy(_sceneLoaderGo);
             yield return null; // Destroy の反映を待つ(次のテストへ持ち越さない)
@@ -39,18 +38,13 @@ namespace CreativeAI.Tests.PlayMode
                 Object.Destroy(found.gameObject);
         }
 
-        private static int CountOf<T>()
-            where T : MonoBehaviour =>
-            Object.FindObjectsByType<T>(FindObjectsInactive.Exclude).Length;
-
         [UnityTest]
-        public IEnumerator EnsureResidents_PublishesTheSessionAndManagers()
+        public IEnumerator EnsureResidents_PublishesTheSession()
         {
-            // プレイヤーは GameModeManager を購読するので、先に立っている必要がある。
+            // プレイヤーはプレイの状態(モード・所持品・武器)を購読するので、先に立っている必要がある。
             GameSession.EnsureResidents(null);
-            yield return null; // Awake で Instance が立つ
+            yield return null;
 
-            Assert.IsNotNull(GameModeManager.Instance, "モードの単一ソース");
             Assert.IsNotNull(SessionState.Current, "プレイの状態");
         }
 
@@ -65,15 +59,14 @@ namespace CreativeAI.Tests.PlayMode
             yield return null;
 
             Assert.AreSame(session, SessionState.Current, "同じプレイの状態を使い回す");
-            Assert.AreEqual(1, CountOf<GameModeManager>());
         }
 
         [UnityTest]
         public IEnumerator ReturnToTitle_LoadsTitle_AndDiscardsThePlay()
         {
             Assert.IsTrue(GameStarter.BeginSession(out var config));
-            var cameraRig = GameSession.EnsureCameraRig(config.cameraRigPrefab);
-            var player = GameSession.EnsurePlayerRig(config.playerRigPrefab);
+            var cameraRig = GameSession.EnsureCameraRig(config.CameraRigPrefab);
+            var player = GameSession.EnsurePlayerRig(config.PlayerRigPrefab);
             var ui = UIManager.Instance;
             yield return null;
 
@@ -114,8 +107,8 @@ namespace CreativeAI.Tests.PlayMode
         public IEnumerator ShowGameOver_LoadsGameOver_AndRemovesThePlayerAndCamera()
         {
             Assert.IsTrue(GameStarter.BeginSession(out var config));
-            var cameraRig = GameSession.EnsureCameraRig(config.cameraRigPrefab);
-            var player = GameSession.EnsurePlayerRig(config.playerRigPrefab);
+            var cameraRig = GameSession.EnsureCameraRig(config.CameraRigPrefab);
+            var player = GameSession.EnsurePlayerRig(config.PlayerRigPrefab);
             yield return null;
 
             Assert.IsTrue(GameStarter.ShowGameOver());
@@ -134,16 +127,17 @@ namespace CreativeAI.Tests.PlayMode
         [UnityTest]
         public IEnumerator Residents_SurviveASceneLoad()
         {
-            // プレイの状態と常駐は、フィールド間のエリア遷移をまたぐ。
-            GameSession.EnsureResidents(null);
+            // プレイの状態と UI は、フィールド間のエリア遷移をまたぐ。
+            var config = Resources.Load<ResidentBootstrapConfig>(nameof(ResidentBootstrapConfig));
+            GameSession.EnsureResidents(config.UiRootPrefab);
             yield return null;
             var session = SessionState.Current;
-            var mode = GameModeManager.Instance;
+            var ui = UIManager.Instance;
 
             yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("Title");
 
             Assert.AreSame(session, SessionState.Current, "プレイの状態はシーンをまたいで生き残る");
-            Assert.AreSame(mode, GameModeManager.Instance, "モードもまたぐ");
+            Assert.AreSame(ui, UIManager.Instance, "UI もまたぐ");
         }
     }
 }

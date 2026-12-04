@@ -350,7 +350,7 @@ namespace CreativeAI.Tests.EditMode
             try
             {
                 var progress = new ProgressManager();
-                var mode = go.AddComponent<GameModeManager>();
+                var mode = new GameModeManager();
                 mode.TryStartBattle();
                 int modeChanges = 0;
                 mode.Changed += () => modeChanges++;

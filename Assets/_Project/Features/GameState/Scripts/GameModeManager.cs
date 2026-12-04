@@ -1,5 +1,4 @@
 using System;
-using UnityEngine;
 
 namespace CreativeAI.Gameplay
 {
@@ -27,7 +26,7 @@ namespace CreativeAI.Gameplay
     }
 
     /// <summary>
-    /// ゲームの進行の状態(探索 / 会話 / 戦闘)と、メニューを開いているかを持つ常駐の状態機械。
+    /// ゲームの進行の状態(探索 / 会話 / 戦闘)と、メニューを開いているかを持つ状態機械(<see cref="SessionState"/> が持つ)。
     /// 状態を変えられるのはここだけで、外からは「会話を始めたい」「戦闘が終わった」のように要求する。
     /// 要求を受けてよいかの判定と、戦闘が終わったあとの戻り先もここが決める。
     ///
@@ -36,27 +35,16 @@ namespace CreativeAI.Gameplay
     /// - 探索 / 会話 → 戦闘: 戦闘は探索中か会話中に始まる。終われば始まる前の状態へ戻る(会話の途中で探索を挟まない)。
     /// - メニュー: 探索中にだけ開ける。開いている間も進行の状態は探索のまま。戦闘が始まったら閉じる。
     /// </summary>
-    [DefaultExecutionOrder(-100)]
-    public sealed class GameModeManager : MonoBehaviour, IEventGameMode
+    public sealed class GameModeManager : IEventGameMode
     {
-        public static GameModeManager Instance { get; private set; }
+        /// <summary>今のプレイの進行の状態。プレイ中でなければ(タイトルなど) Field 扱い。</summary>
+        public static GameMode Current => SessionState.Current?.GameMode.Mode ?? GameMode.Field;
 
-        /// <summary>セッション常駐のゲームモードを1つだけ生成する(既存ならそれを返す)。</summary>
-        public static GameModeManager EnsureResident()
-        {
-            if (Instance != null)
-                return Instance;
-            return new GameObject(nameof(GameModeManager)).AddComponent<GameModeManager>();
-        }
+        /// <summary>今のプレイでメニューを開いているか。プレイ中でなければ false。</summary>
+        public static bool MenuOpen => SessionState.Current?.GameMode.IsMenuOpen ?? false;
 
-        /// <summary>今の進行の状態。マネージャ未生成(開発シーン直 Play など)は Field 扱い。</summary>
-        public static GameMode Current => Instance != null ? Instance.Mode : GameMode.Field;
-
-        /// <summary>今メニューを開いているか。マネージャ未生成なら false。</summary>
-        public static bool MenuOpen => Instance != null && Instance.IsMenuOpen;
-
-        /// <summary>プレイヤーが自由に動けるか(探索中でメニューも開いていない)。マネージャ未生成なら true。</summary>
-        public static bool PlayerCanAct => Instance == null || Instance.CanPlayerAct;
+        /// <summary>プレイヤーが自由に動けるか(探索中でメニューも開いていない)。プレイ中でなければ true。</summary>
+        public static bool PlayerCanAct => SessionState.Current?.GameMode.CanPlayerAct ?? true;
 
         /// <summary>今の進行の状態。</summary>
         public GameMode Mode { get; private set; } = GameMode.Field;
@@ -72,23 +60,6 @@ namespace CreativeAI.Gameplay
 
         // 戦闘が終わったら戻る状態(探索か会話)
         private GameMode _modeAfterBattle = GameMode.Field;
-
-        private void Awake()
-        {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-        }
-
-        private void OnDestroy()
-        {
-            if (Instance == this)
-                Instance = null;
-        }
 
         /// <summary>メニューを開けるなら開いた扱いにして true。探索中でなければ false。既に開いていれば true。</summary>
         public bool TryOpenMenu()
@@ -150,17 +121,6 @@ namespace CreativeAI.Gameplay
             if (Mode != GameMode.Battle)
                 return;
             SetMode(_modeAfterBattle);
-        }
-
-        /// <summary>プレイを切り替えるとき(タイトルへ戻る・はじめから)、探索・メニューを閉じた状態へ戻す。</summary>
-        public void ResetToField()
-        {
-            _modeAfterBattle = GameMode.Field;
-            bool changed = Mode != GameMode.Field || IsMenuOpen;
-            Mode = GameMode.Field;
-            IsMenuOpen = false;
-            if (changed)
-                Changed?.Invoke();
         }
 
         private void SetMode(GameMode mode)

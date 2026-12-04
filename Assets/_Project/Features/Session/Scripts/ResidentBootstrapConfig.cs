@@ -16,15 +16,27 @@ namespace CreativeAI.Session
         [Tooltip(
             "セッション常駐の UI レイヤー(UIRoot Prefab)。会話UI・即時食材使用UI も UIRoot が子として束ねる"
         )]
-        public GameObject uiRootPrefab;
+        [SerializeField]
+        private GameObject _uiRootPrefab;
 
         [Tooltip("プレイヤーリグ Prefab")]
-        public GameObject playerRigPrefab;
+        [SerializeField]
+        private GameObject _playerRigPrefab;
 
         [Tooltip(
             "カメラリグ Prefab(Main Camera + Brain、通常/エイムカメラ)。プレイヤーリグとは別に常駐させる"
         )]
-        public GameObject cameraRigPrefab;
+        [SerializeField]
+        private GameObject _cameraRigPrefab;
+
+        /// <summary>セッション常駐の UI レイヤー(UIRoot Prefab)。</summary>
+        public GameObject UiRootPrefab => _uiRootPrefab;
+
+        /// <summary>プレイヤーリグ Prefab。</summary>
+        public GameObject PlayerRigPrefab => _playerRigPrefab;
+
+        /// <summary>カメラリグ Prefab。</summary>
+        public GameObject CameraRigPrefab => _cameraRigPrefab;
 
         /// <summary>Resources から読む。見つからなければ警告して null。</summary>
         public static ResidentBootstrapConfig Load()

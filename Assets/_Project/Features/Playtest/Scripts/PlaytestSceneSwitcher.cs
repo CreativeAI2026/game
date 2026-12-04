@@ -94,7 +94,7 @@ namespace CreativeAI.Playtest
 
         private bool ShouldShowHint()
         {
-            var mode = GameModeManager.Instance;
+            var mode = SessionState.Current?.GameMode;
             bool inBattle = mode != null && mode.Mode == GameMode.Battle;
             return !inBattle || IsPlayerDead();
         }

@@ -63,7 +63,7 @@ namespace CreativeAI.Tests.EditMode
             _inv = _residents.Session().Inventory;
             _equipment = _inv.Equipment;
             _quickFood = _inv.QuickFood;
-            _gmm = _residents.Add<GameModeManager>();
+            _gmm = _residents.Session().GameMode;
             _fieldItems = _residents.Session().PickedItems;
             _weapons = _residents.Session().Weapons;
 

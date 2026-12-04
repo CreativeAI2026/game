@@ -3,7 +3,7 @@ using UnityEngine;
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// 1回のプレイ(「はじめから / 続きから」〜タイトルに戻るまで)の状態をまとめて持つ。
+    /// 1回のプレイ(「はじめから / 続きから」〜タイトルに戻るまで)の状態(モード・進行度・所持品・武器・拾った記録)をまとめて持つ。
     /// プレイを始めるたびに新しく作り、タイトルへ戻ったら捨てるので、前のプレイの状態が残ることはない。
     /// プレイしていない間(タイトルなど)は <see cref="Current"/> が null。
     /// </summary>
@@ -11,6 +11,9 @@ namespace CreativeAI.Gameplay
     {
         /// <summary>今のプレイの状態。プレイしていなければ null。</summary>
         public static SessionState Current { get; private set; }
+
+        /// <summary>探索 / 会話 / 戦闘のどれを進めているかと、メニューを開いているか。</summary>
+        public GameModeManager GameMode { get; } = new();
 
         /// <summary>進行度とフラグ。</summary>
         public ProgressManager Progress { get; } = new();

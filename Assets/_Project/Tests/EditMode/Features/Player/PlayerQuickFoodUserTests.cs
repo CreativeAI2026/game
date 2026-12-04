@@ -26,7 +26,7 @@ namespace CreativeAI.Tests.EditMode
         {
             _inventory = _residents.Session().Inventory;
             _quickFood = _inventory.QuickFood;
-            _gmm = _residents.Add<GameModeManager>();
+            _gmm = _residents.Session().GameMode;
 
             var playerData = ScriptableObject.CreateInstance<PlayerParameterData>();
             playerData.baseMaxLife = 1000f;

@@ -38,7 +38,7 @@ namespace CreativeAI.UI
         // 常駐生成順ではマネージャが先に居るので Instance を取れる。
         private void SubscribeVisibility()
         {
-            _gameMode = GameModeManager.Instance;
+            _gameMode = SessionState.Current?.GameMode;
             if (_gameMode != null)
                 _gameMode.Changed += OnModeChanged;
         }

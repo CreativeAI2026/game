@@ -22,7 +22,7 @@ namespace CreativeAI.Tests.EditMode
         [SetUp]
         public void SetUp()
         {
-            _gmm = _residents.Add<GameModeManager>();
+            _gmm = _residents.Session().GameMode;
 
             _barGo = new GameObject("HudIconBarView");
             _group = _barGo.AddComponent<CanvasGroup>();
@@ -63,7 +63,7 @@ namespace CreativeAI.Tests.EditMode
             _gmm.TryStartBattle();
             Assert.IsFalse(IsShown);
 
-            _gmm.ResetToField();
+            _gmm.EndBattle();
 
             Assert.IsTrue(IsShown);
         }
@@ -82,7 +82,7 @@ namespace CreativeAI.Tests.EditMode
             _gmm.TryStartDialogue();
             Assert.IsFalse(IsShown);
 
-            _gmm.ResetToField();
+            _gmm.EndDialogue();
 
             Assert.IsTrue(IsShown);
         }
@@ -127,7 +127,7 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void WithoutGameModeManager_DefaultsToShown()
         {
-            TestReflection.SetStaticProperty<GameModeManager>("Instance", null);
+            SessionState.End();
             var go = new GameObject("HudIconBar2");
             try
             {
@@ -137,7 +137,7 @@ namespace CreativeAI.Tests.EditMode
 
                 TestReflection.Invoke(bar, "OnEnable");
 
-                Assert.IsTrue(group.IsShown(), "マネージャ未生成(タイトル直後)は Field 扱いで表示");
+                Assert.IsTrue(group.IsShown(), "プレイ中でない(タイトル直後)は Field 扱いで表示");
                 TestReflection.Invoke(bar, "OnDisable");
             }
             finally

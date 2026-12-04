@@ -94,8 +94,6 @@ namespace CreativeAI.Session
                 Object.Destroy(cameraRig.gameObject);
             if (UIManager.Instance != null)
                 Object.Destroy(UIManager.Instance.gameObject);
-            if (GameModeManager.Instance != null)
-                GameModeManager.Instance.ResetToField();
             SessionState.End();
             // プレイ中はカーソルを固定しているので、タイトルのボタンを押せるように戻す。
             Cursor.lockState = CursorLockMode.None;
@@ -136,7 +134,7 @@ namespace CreativeAI.Session
 
             config = ResidentBootstrapConfig.Load();
             SessionState.Begin();
-            GameSession.EnsureResidents(config != null ? config.uiRootPrefab : null);
+            GameSession.EnsureResidents(config != null ? config.UiRootPrefab : null);
             GameSession.MarkStartedFromTitle();
             if (UIManager.Instance != null)
                 UIManager.Instance.SetVisible(false);
@@ -148,9 +146,9 @@ namespace CreativeAI.Session
         // タイトルから始めたプレイでだけ、倒れたらゲームオーバー画面へ移す部品をここで付ける(Prefab には付けない)。
         private static GameObject SpawnRigs(ResidentBootstrapConfig config)
         {
-            GameSession.EnsureCameraRig(config != null ? config.cameraRigPrefab : null);
+            GameSession.EnsureCameraRig(config != null ? config.CameraRigPrefab : null);
             var player = GameSession.EnsurePlayerRig(
-                config != null ? config.playerRigPrefab : null
+                config != null ? config.PlayerRigPrefab : null
             );
             if (player != null && !player.TryGetComponent(out GameOverOnDeath _))
                 player.AddComponent<GameOverOnDeath>();

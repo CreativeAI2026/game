@@ -59,7 +59,7 @@ namespace CreativeAI.Tests.EditMode
             // シーン上のテンプレだと Find がテンプレ自身を拾うので、本物の Prefab アセットを使う
             var prefab = Resources
                 .Load<ResidentBootstrapConfig>(nameof(ResidentBootstrapConfig))
-                .cameraRigPrefab;
+                .CameraRigPrefab;
 
             var first = GameSession.EnsureCameraRig(prefab);
             _cleanup.Add(first.gameObject);

@@ -59,7 +59,7 @@ namespace CreativeAI.Tests.EditMode
         public void TryInteract_DuringEvent_DoesNothing()
         {
             PlayerEnters();
-            _residents.Add<GameModeManager>().TryStartDialogue();
+            _residents.Session().GameMode.TryStartDialogue();
 
             Assert.IsFalse(_interactor.TryInteract(), "会話イベント中は開けない");
             Assert.AreEqual(0, _requests);

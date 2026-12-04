@@ -64,7 +64,7 @@ namespace CreativeAI.Tests.EditMode
         public void SetUp()
         {
             _pm = _residents.Session().Progress;
-            _gmm = _residents.Add<GameModeManager>();
+            _gmm = _residents.Session().GameMode;
             _inventory = _residents.Session().Inventory;
             _ui = _residents.AddUIManager();
 
@@ -153,7 +153,7 @@ namespace CreativeAI.Tests.EditMode
             EnterTrigger();
             CollectionAssert.IsEmpty(_player.Played);
 
-            _gmm.ResetToField();
+            _gmm.EndBattle();
             EnterTrigger();
 
             CollectionAssert.AreEqual(new[] { "cave_encounter" }, _player.Played);
@@ -199,7 +199,7 @@ namespace CreativeAI.Tests.EditMode
             _pm.AdvanceTo(1); // 前のイベントの終わりで進行度が進む(まだ再生中なので弾かれる)
             CollectionAssert.IsEmpty(_player.Played, "再生中は発火しない");
 
-            _gmm.ResetToField(); // 前のイベントの再生が終わった
+            _gmm.EndDialogue(); // 前のイベントの再生が終わった
             CollectionAssert.IsEmpty(_player.Played, "終了通知の配信中には始めない");
 
             NextFrame();
@@ -220,7 +220,7 @@ namespace CreativeAI.Tests.EditMode
             void OnChanged() => received.Add(_gmm.Mode);
             _gmm.Changed += OnChanged;
 
-            _gmm.ResetToField();
+            _gmm.EndDialogue();
 
             CollectionAssert.AreEqual(
                 new[] { GameMode.Field },
@@ -282,7 +282,7 @@ namespace CreativeAI.Tests.EditMode
             NextFrame();
             CollectionAssert.IsEmpty(_player.Played, "メニュー中は始めない");
 
-            _gmm.ResetToField();
+            _gmm.CloseMenu();
             NextFrame();
 
             CollectionAssert.AreEqual(new[] { "craft_done" }, _player.Played);
@@ -508,12 +508,12 @@ namespace CreativeAI.Tests.EditMode
             TestReflection.Invoke(pin, "Update");
             Assert.IsFalse(pin.Shown, "会話中は隠す");
 
-            _gmm.ResetToField();
+            _gmm.EndDialogue();
             _gmm.TryOpenMenu();
             TestReflection.Invoke(pin, "Update");
             Assert.IsFalse(pin.Shown, "メニューを開いている間は隠す");
 
-            _gmm.ResetToField();
+            _gmm.CloseMenu();
             TestReflection.Invoke(pin, "Update");
             Assert.IsTrue(pin.Shown);
             Assert.IsTrue(face.activeSelf);

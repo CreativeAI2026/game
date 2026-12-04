@@ -155,7 +155,6 @@ namespace CreativeAI.Tests.EditMode
                 _created.Add(clone);
                 var testPickup = clone.GetComponent<FieldItemPickup>();
                 TestReflection.SetField(testPickup, "_destroyOnPickup", false);
-                residents.Add<GameModeManager>();
                 var inventory = residents.Session().Inventory;
                 var fieldItems = residents.Session().PickedItems;
 

@@ -56,7 +56,7 @@ namespace CreativeAI.DevTools
                 return;
 
             var config = ResidentBootstrapConfig.Load();
-            GameSession.EnsureResidents(config != null ? config.uiRootPrefab : null);
+            GameSession.EnsureResidents(config != null ? config.UiRootPrefab : null);
             EnsureEventSystem();
 
             // dev_state はプレイヤーを置く前に読む(開始位置を上書きできるように)。
@@ -67,9 +67,9 @@ namespace CreativeAI.DevTools
             if (_spawnPlayerRig)
             {
                 if (Camera.main == null)
-                    GameSession.EnsureCameraRig(config != null ? config.cameraRigPrefab : null);
+                    GameSession.EnsureCameraRig(config != null ? config.CameraRigPrefab : null);
                 var player = GameSession.EnsurePlayerRig(
-                    config != null ? config.playerRigPrefab : null
+                    config != null ? config.PlayerRigPrefab : null
                 );
                 if (player != null)
                 {

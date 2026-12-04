@@ -9,7 +9,7 @@ namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
     /// タイトルの「はじめる / 続きから」で常駐一式を正しい順に生成するかの検証。
-    /// 生成順はプレイの状態(SessionState) → モード → UI(UIManager) → プレイヤー。
+    /// 生成順はプレイの状態(SessionState) → UI(UIManager) → プレイヤー。
     /// シーンロードは SceneLoadPlayModeTests、二重生成しないことは SessionResidencyPlayModeTests 側。
     /// </summary>
     public class TitleFlowTests
@@ -26,7 +26,6 @@ namespace CreativeAI.Tests.EditMode
         public void TearDown()
         {
             _residents.Clear();
-            DestroyResident<GameModeManager>();
             DestroyResident<UIManager>();
         }
 
@@ -70,7 +69,7 @@ namespace CreativeAI.Tests.EditMode
             Assert.IsTrue(BeginSession());
 
             Assert.IsNotNull(SessionState.Current, "① プレイの状態");
-            Assert.AreEqual(1, CountOf<GameModeManager>(), "② モード");
+            Assert.AreEqual(1, CountOf<UIManager>(), "② UI");
         }
 
         [Test]
@@ -85,7 +84,7 @@ namespace CreativeAI.Tests.EditMode
             Assert.IsFalse(BeginSession());
 
             Assert.IsNull(SessionState.Current, "遷移できないならプレイの状態も作らない");
-            Assert.AreEqual(0, CountOf<GameModeManager>(), "常駐も作らない");
+            Assert.AreEqual(0, CountOf<UIManager>(), "UI も作らない");
         }
 
         // --- プレイヤーリグ ---

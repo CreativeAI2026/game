@@ -146,7 +146,7 @@ namespace CreativeAI.Gameplay
         private void OnEnable()
         {
             CraftStationInteractor.Requested += OpenCraft;
-            _gameMode = GameModeManager.Instance;
+            _gameMode = SessionState.Current?.GameMode;
             if (_gameMode != null)
                 _gameMode.Changed += OnModeChanged;
         }
@@ -158,7 +158,7 @@ namespace CreativeAI.Gameplay
                 _gameMode.Changed -= OnModeChanged;
             _gameMode = null;
             // 片付けで閉じるだけなので、閉じる音は鳴らさない
-            var mode = GameModeManager.Instance;
+            var mode = SessionState.Current?.GameMode;
             if (mode != null)
                 mode.CloseMenu();
         }
@@ -182,7 +182,7 @@ namespace CreativeAI.Gameplay
 
         private void LeaveMenu()
         {
-            var mode = GameModeManager.Instance;
+            var mode = SessionState.Current?.GameMode;
             if (mode == null || !mode.IsMenuOpen)
                 return;
             GameSounds.Play(s => s.MenuClose, this);
@@ -215,7 +215,7 @@ namespace CreativeAI.Gameplay
             // 未登録の対象では開くものがないので、今のパネルを閉じたり音を鳴らしたりしない
             if (!_panels.TryGetValue(id, out var target))
                 return;
-            var mode = GameModeManager.Instance;
+            var mode = SessionState.Current?.GameMode;
             if (mode != null && !mode.TryOpenMenu())
                 return;
             // タブの切り替え(別のパネルが開いている)では鳴らさない

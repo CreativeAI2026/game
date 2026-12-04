@@ -93,7 +93,7 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void Yes_InBattleMode_DoesNotWriteSaveFile_ButStillClosesDialog()
         {
-            var gmm = _residents.Add<GameModeManager>();
+            var gmm = _residents.Session().GameMode;
             gmm.TryStartBattle();
             LogAssert.Expect(LogType.Warning, new Regex("戦闘モード中"));
 
