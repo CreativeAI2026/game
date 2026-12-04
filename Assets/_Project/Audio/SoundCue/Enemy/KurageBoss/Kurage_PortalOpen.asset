@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 766c3419a3434274a4c1a87714a2bd3c, type: 3}
   m_Name: Kurage_PortalOpen
   m_EditorClassIdentifier: SoundKit::SoundKit.SoundCue
-  _clips: []
+  _clips:
+  - {fileID: 8300000, guid: bec36b138f6d479469b6712bb491075e, type: 3}
   _volume: 1
   _loudnessOffsetDb: 0
   _allowClipping: 0

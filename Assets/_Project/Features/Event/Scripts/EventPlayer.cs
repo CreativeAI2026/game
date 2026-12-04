@@ -1,149 +1,148 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
-namespace CreativeAI.Core
+namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// EventTrigger から託された会話イベントを順に再生し、終了時に進行度を進める指揮役。
-    /// 常駐生成され EventPlayerService.Current に自身を登録する(per-field 配線は不要)。
+    /// 会話イベントを順に再生し、終了時に進行度を進める指揮役。
+    /// イベントの間で持ち越す状態は無いので常駐させず、発火する側(EventTrigger / EventInteractor)が持って
+    /// <see cref="Play"/> を自分のコルーチンとして回す。発火側が無効になったら <see cref="Abort"/> で後始末する。
+    /// 同時に再生できるのは1本だけで、いま再生しているものは <see cref="Playing"/> が持つ。
     /// </summary>
-    public sealed class EventPlayer : MonoBehaviour, IEventPlayer
+    public sealed class EventPlayer
     {
-        public static EventPlayer Instance { get; private set; }
+        /// <summary>いまイベントを再生している EventPlayer。再生していなければ null。</summary>
+        public static EventPlayer Playing { get; private set; }
 
-        /// <summary>セッション常駐生成の入口。既に在ればそれを返す(UI 層の GameSession から呼ぶ)。</summary>
-        public static EventPlayer EnsureResident()
-        {
-            if (Instance != null)
-                return Instance;
-            return new GameObject(nameof(EventPlayer)).AddComponent<EventPlayer>();
-        }
+        /// <summary>この EventPlayer がイベントを再生中か。</summary>
+        public bool IsPlaying => Playing == this;
 
-        private void Awake()
-        {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-            EventPlayerService.Current = this; // EventTrigger の発火先 seam に自身を登録
-            SceneManager.activeSceneChanged += OnActiveSceneChanged;
-        }
+        // Domain Reload を切った Editor で Play を繰り返したとき、前回の再生中を持ち越さないよう、Play 開始時に戻す
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        public static void ResetState() => Playing = null;
 
-        private void OnDestroy()
-        {
-            SceneManager.activeSceneChanged -= OnActiveSceneChanged;
-            if (Instance == this)
-                Instance = null;
-            if (ReferenceEquals(EventPlayerService.Current, this))
-                EventPlayerService.Current = null;
-        }
+        // 渡されたものがあればそれを、無ければ本番の窓口・常駐を毎回見る。
+        private readonly IEventProgress _progress;
+        private readonly IEventGameMode _gameMode;
+        private readonly IDialogueView _view;
+        private readonly IItemGiver _items;
+        private readonly IWeaponGiver _weapons;
+        private readonly IEventBattle _battle;
+        private readonly EventPlayerMovement _movement = new();
+        private string _playingId; // 再生中のイベントの ID(二重発火の警告に出す)
 
-        // シーンが切り替わるたびに進む番号。再生開始時から変わっていたら、そのイベントは打ち切る。
-        // 常駐なので再生中のコルーチンはシーンをまたいで生き残る。戦闘に負けてセーブ再開(シーン再読込)すると
-        // 敵が消えて battle が抜け、そのまま続きを流して進行度を進めてしまうのを防ぐ。
-        private int _sceneGeneration;
-
-        private void OnActiveSceneChanged(Scene previous, Scene next) => _sceneGeneration++;
-
-        // Inject されたものを優先し、無ければ各 seam / Instance にフォールバックする。
-        private IEventProgress _progress;
-        private IEventGameMode _gameMode;
-        private IDialogueView _view;
-        private IItemGiver _items;
-        private IWeaponGiver _weapons;
-        private IBattleRunner _battle;
-
-        private IDialogueView View => _view ??= DialogueViewService.Current;
-        private IItemGiver Items => _items ??= ItemGiverService.Current;
-        private IWeaponGiver Weapons => _weapons ??= WeaponGiverService.Current;
-        private IBattleRunner BattleRunner => _battle ??= BattleRunnerService.Current;
-        private IEventProgress Progress =>
-            _progress is UnityEngine.Object obj && obj == null
-                ? ProgressManager.Instance
-                : _progress ?? ProgressManager.Instance;
-        private IEventGameMode GameModes =>
-            _gameMode is UnityEngine.Object obj && obj == null
-                ? GameModeManager.Instance
-                : _gameMode ?? GameModeManager.Instance;
-
-        /// <summary>seam の代わりに依存を注入する(プレビュー / テスト用)。</summary>
-        public void Inject(
-            IEventProgress progress,
-            IDialogueView view,
-            IItemGiver items,
-            IBattleRunner battle = null,
+        /// <summary>
+        /// 依存を指定して作る(プレビュー / テスト用)。null の依存は本番の窓口・常駐を使う。
+        /// </summary>
+        public EventPlayer(
+            IEventProgress progress = null,
             IEventGameMode gameMode = null,
-            IWeaponGiver weapons = null
+            IDialogueView view = null,
+            IItemGiver items = null,
+            IWeaponGiver weapons = null,
+            IEventBattle battle = null
         )
         {
             _progress = progress;
+            _gameMode = gameMode;
             _view = view;
             _items = items;
-            _battle = battle;
-            _gameMode = gameMode;
             _weapons = weapons;
+            _battle = battle ?? new EncounterBattle();
         }
 
-        /// <summary>一時的に依存を差し替え、破棄時に元の注入状態へ戻す。</summary>
-        public IDisposable InjectScoped(
-            IEventProgress progress,
-            IDialogueView view,
-            IItemGiver items,
-            IBattleRunner battle = null,
-            IEventGameMode gameMode = null,
-            IWeaponGiver weapons = null
-        )
+        private IDialogueView View =>
+            _view ?? (UIManager.Instance != null ? UIManager.Instance.DialogueView : null);
+        private IItemGiver Items => _items ?? InventoryManager.Instance;
+        private IWeaponGiver Weapons => _weapons ?? WeaponManager.Instance;
+        private IEventProgress Progress => _progress ?? ProgressManager.Instance;
+        private IEventGameMode GameModes => _gameMode ?? GameModeManager.Instance;
+
+        // 持ち物から選ばせ、正解なら true で返る。やめた・間違えて終了(EndOnWrong)・UI が無いときは false。
+        // 間違いは消費せずセリフを出し、既定では選び直させる。
+        private IEnumerator RunUseItem(EventDefinition ev, EventStep step, Action<bool> done)
         {
-            var previous = (_progress, _view, _items, _battle, _gameMode, _weapons);
-            Inject(progress, view, items, battle, gameMode, weapons);
-            return new DependencyScope(() =>
+            if (View == null || Items == null)
             {
-                (_progress, _view, _items, _battle, _gameMode, _weapons) = previous;
-            });
-        }
+                Debug.LogWarning(
+                    $"[EventPlayer] useItem を実行できません(event={ev.Id}, 会話UI={(View != null ? "あり" : "なし")}, IItemGiver={(Items != null ? "あり" : "なし")})。"
+                );
+                done(false);
+                yield break;
+            }
 
-        private sealed class DependencyScope : IDisposable
-        {
-            private Action _restore;
-
-            public DependencyScope(Action restore) => _restore = restore;
-
-            public void Dispose()
+            while (true)
             {
-                var restore = _restore;
-                _restore = null;
-                restore?.Invoke();
+                string picked = null;
+                yield return View.ShowItemPicker(step.Prompt, value => picked = value);
+                if (picked == null)
+                {
+                    // やめた: セリフがあれば出してから打ち切る。
+                    if (!string.IsNullOrEmpty(step.CancelText))
+                        yield return View.ShowLine(step.Speaker, step.Portrait, step.CancelText);
+                    done(false);
+                    yield break;
+                }
+
+                if (IsCorrectUse(step, picked))
+                {
+                    // 使った実感を出す: セリフがあれば、次のステップへ進む前に出す。
+                    if (!string.IsNullOrEmpty(step.UsedText))
+                        yield return View.ShowLine(step.Speaker, step.Portrait, step.UsedText);
+                    done(true);
+                    yield break;
+                }
+
+                yield return View.ShowLine(step.Speaker, step.Portrait, step.Text);
+                if (step.EndOnWrong)
+                {
+                    done(false);
+                    yield break;
+                }
             }
         }
 
-        public void Play(EventDefinition ev, BattleSetup battle = default)
+        // 選んだアイテムが正解の候補で、個数が足りれば true(消費する設定ならここで消費する)。
+        private bool IsCorrectUse(EventStep step, string itemKey)
         {
-            if (ev == null)
-                return;
-            StartCoroutine(PlayRoutine(ev, battle));
+            UseItemCandidate match = null;
+            foreach (var candidate in step.Accept)
+            {
+                if (candidate != null && candidate.ItemKey == itemKey)
+                {
+                    match = candidate;
+                    break;
+                }
+            }
+            if (match == null || Items.CountItem(itemKey) < match.Count)
+                return false;
+            return !step.Consume || Items.Consume(itemKey, match.Count);
         }
 
         /// <summary>
-        /// 会話ステップを順に再生し、終了時に AdvanceTo する本体。
-        /// battle ステップは <paramref name="battle"/>(トリガーが配線した敵)を使う。
-        /// テストは fake を注入し、この IEnumerator を駆動して検証する。
+        /// 会話ステップを順に再生し、終了時に進行度を進める(コルーチン)。
+        /// battle ステップは、ボスシーンの BattleEncounter を名前(arena)で呼んで戦う。
+        /// 別のイベントを再生中か、フィールド以外(戦闘・メニューの最中)なら何もしない。
         /// </summary>
-        public IEnumerator PlayRoutine(EventDefinition ev, BattleSetup battle = default)
+        public IEnumerator Play(EventDefinition ev)
         {
             if (ev == null)
                 yield break;
 
-            // 同時に再生できるのは1本だけ。2本目が会話UIを取り合い、先に終わった側が再生中フラグを戻してしまうため弾く。
-            if (EventPlaybackService.IsPlaying)
+            // 同時に再生できるのは1本だけ。2本目が会話UIを取り合い、先に終わった側がモードを戻してしまうため弾く。
+            if (Playing != null)
             {
                 Debug.LogWarning(
-                    $"[EventPlayer] 別のイベントを再生中のため '{ev.Id}' を無視しました。"
+                    $"[EventPlayer] 別のイベント('{Playing._playingId}')を再生中のため '{ev.Id}' を無視しました。"
+                );
+                yield break;
+            }
+            // 会話はメニューを閉じた探索中からだけ始まる(戦闘中・メニュー中は GameModeManager が断る)。
+            if (GameModes != null && !GameModes.TryStartDialogue())
+            {
+                Debug.LogWarning(
+                    $"[EventPlayer] 探索中ではない({GameModeManager.Current})ため '{ev.Id}' を無視しました。"
                 );
                 yield break;
             }
@@ -153,10 +152,10 @@ namespace CreativeAI.Core
                     $"[EventPlayer] IDialogueView 未設定 (event={ev.Id}). 会話は表示されません。"
                 );
 
-            // 会話イベント中は操作不能。右上ナビ(セーブ/インベ入口)を隠すため再生中フラグを立てる。
-            // 途中で打ち切っても finally で必ず戻す。
-            int generation = _sceneGeneration;
-            EventPlaybackService.SetPlaying(true);
+            // ここで会話になっている(操作不能)。途中で打ち切っても finally で必ず会話を終える。
+            Playing = this;
+            _playingId = ev.Id;
+            View?.BeginEvent(ev.Id);
             try
             {
                 for (int stepIndex = 0; stepIndex < ev.Steps.Count; stepIndex++)
@@ -205,10 +204,14 @@ namespace CreativeAI.Core
                             }
                             break;
 
+                        case StepKind.SetFlag:
+                            Progress?.SetFlag(step.FlagKey, step.FlagValue ?? string.Empty);
+                            break;
+
                         case StepKind.GiveItem:
                             if (Items == null)
                                 Debug.LogWarning(
-                                    $"[EventPlayer] IItemGiver 未登録 (event={ev.Id}). giveItem '{step.ItemKey}' は演出だけで所持品には入りません。"
+                                    $"[EventPlayer] 所持品が無い (event={ev.Id}). giveItem '{step.ItemKey}' は演出だけで所持品には入りません。"
                                 );
                             else
                                 Items.Give(step.ItemKey);
@@ -221,8 +224,8 @@ namespace CreativeAI.Core
                         case StepKind.GiveWeapon:
                             if (Weapons == null)
                                 Debug.LogWarning(
-                                    $"[EventPlayer] IWeaponGiver 未登録 (event={ev.Id}). giveWeapon '{step.WeaponKey}' をスキップ。"
-                                        + " プレイヤーリグ(WeaponManager)が居ないシーンでは武器は渡されません。"
+                                    $"[EventPlayer] 武器の届け先が無い (event={ev.Id}). giveWeapon '{step.WeaponKey}' をスキップ。"
+                                        + " 武器の常駐(WeaponManager)が無いシーンでは武器は渡されません。"
                                 );
                             else
                                 Weapons.GiveWeapon(step.WeaponKey);
@@ -231,257 +234,75 @@ namespace CreativeAI.Core
                             break;
 
                         case StepKind.Battle:
-                            var mode = GameModes;
-                            mode?.EnterBattle();
-                            if (BattleRunner == null)
-                                Debug.LogWarning(
-                                    $"[EventPlayer] IBattleRunner 未設定 (event={ev.Id}). 戦闘をスキップ。"
-                                );
-                            else if (!battle.HasEnemy)
-                                Debug.LogWarning(
-                                    $"[EventPlayer] battle ステップに敵 Prefab が未配線 (event={ev.Id})."
-                                        + " EventTrigger の Enemy スロットにアサインしてください。戦闘をスキップ。"
-                                );
-                            else
-                                yield return BattleRunner.Run(battle);
-                            mode?.ExitBattle();
+                            // 戦闘モードの出入りは BattleEncounter が行い、決着したら会話モードへ戻す。
+                            yield return _battle.Fight(step.EncounterId);
+                            break;
+
+                        case StepKind.UseItem:
+                            bool useItemDone = false;
+                            yield return RunUseItem(ev, step, ok => useItemDone = ok);
+                            if (!useItemDone)
+                            {
+                                // やめた・間違えて終了: 進行度も 1 回きりの印も進めずに打ち切る。
+                                if (View != null)
+                                    yield return View.Close();
+                                yield break;
+                            }
                             break;
 
                         case StepKind.Command:
-                            if (View != null)
+                            if (EventWorldCommands.Handles(step.CommandName))
+                                EventWorldCommands.Run(step.CommandName, step.Arg, Progress);
+                            else if (EventPlayerMovement.Handles(step.CommandName))
+                                yield return _movement.Run(step.CommandName, step.Arg);
+                            else if (View != null)
                                 yield return View.RunCommand(step.CommandName, step.Arg);
                             break;
-                    }
-
-                    if (generation != _sceneGeneration)
-                    {
-                        Debug.LogWarning(
-                            $"[EventPlayer] 再生中にシーンが切り替わったため '{ev.Id}' を打ち切りました(進行度は進めない)。"
-                        );
-                        if (View != null)
-                            yield return View.Close();
-                        yield break;
                     }
                 }
 
                 // 最後の台詞を出したまま終わらないよう、会話ウィンドウを閉じてから進行度を進める。
                 if (View != null)
                     yield return View.Close();
-                Progress?.AdvanceTo(ev.NextProgress);
+                // 1回きりのイベントは、見終えた印をセーブされるフラグに残す(二度と発火しなくなる)。
+                if (ev.Repeat == EventRepeat.Once)
+                    Progress?.SetFlag(ProgressFlags.Seen(ev.Id), ProgressFlags.SeenValue);
+                if (ev.AdvancesProgress)
+                    Progress?.AdvanceTo(ev.NextProgress);
             }
             finally
             {
-                EventPlaybackService.SetPlaying(false);
-            }
-        }
-    }
-
-    /// <summary>
-    /// 会話イベント再生の指揮役。EventTrigger が条件成立時に発火を託す。
-    /// </summary>
-    public interface IEventPlayer
-    {
-        /// <summary>
-        /// イベントを再生する。battle ステップがあれば <paramref name="battle"/> の Prefab を
-        /// トリガー位置に出して戦う(敵未配線なら警告してスキップ)。battle が無いイベントでは
-        /// <paramref name="battle"/> は使われない(default で可)。
-        /// </summary>
-        void Play(EventDefinition ev, BattleSetup battle = default);
-    }
-
-    /// <summary>
-    /// 実行時の IEventPlayer を登録する seam。EventPlayer は常駐生成で drag 配線できないため EnsureResident 時に登録し、
-    /// 非常駐の EventTrigger は Inspector 未配線時のフォールバックとして見る。
-    /// </summary>
-    public static class EventPlayerService
-    {
-        public static IEventPlayer Current { get; set; }
-    }
-
-    /// <summary>
-    /// 会話イベント再生中(= 操作不能)かどうかを UI に伝える seam。EventPlayer が再生の開始/終了で
-    /// 更新し、HudIconBarView が購読して会話中は右上ナビ(セーブ/インベ入口)を隠す
-    /// (会話UI中はセーブ・インベントリ使用不可)。
-    /// </summary>
-    public static class EventPlaybackService
-    {
-        public static bool IsPlaying { get; private set; }
-        public static event System.Action<bool> PlayingChanged;
-
-        /// <summary>
-        /// プレイヤー操作を止めるべきか。再生中でも battle ステップ(Battle モード)の間は戦うので止めない。
-        /// PlayerInputHandler が入力を捨てる判定に使う。
-        /// </summary>
-        public static bool BlocksPlayerControl
-        {
-            get
-            {
-                if (!IsPlaying)
-                    return false;
-                var mode = GameModeManager.Instance;
-                return mode == null || mode.CurrentMode != GameMode.Battle;
+                Finish();
             }
         }
 
-        public static void SetPlaying(bool playing)
+        /// <summary>
+        /// 再生中なら途中で打ち切る(進行度は進めない)。会話ウィンドウはその場で消し、フィールドへ戻す。
+        /// 再生を回していたコルーチンが止まったとき(発火側が無効になった・シーンごと消えた)に発火側が呼ぶ。
+        /// </summary>
+        public void Abort()
         {
-            if (IsPlaying == playing)
+            if (!IsPlaying)
                 return;
-            IsPlaying = playing;
-            PlayingChanged?.Invoke(playing);
+            Debug.LogWarning("[EventPlayer] 再生中のイベントを打ち切りました(進行度は進めない)。");
+            View?.HideImmediate();
+            Finish();
         }
 
-        /// <summary>購読者には通知せずに初期状態へ戻す(<see cref="EventStatics"/> 用)。</summary>
-        internal static void ResetState()
+        private void Finish()
         {
-            IsPlaying = false;
-            PlayingChanged = null;
+            _movement.Stop();
+            if (Playing == this)
+                Playing = null;
+            _playingId = null;
+            GameModes?.EndDialogue();
         }
-    }
 
-    /// <summary>
-    /// このプロジェクトは Editor の Enter Play Mode で Domain Reload を切っているため、static な値が前回の Play から持ち越される。
-    /// 会話の途中で Play を止めると再生中フラグが立ったまま残り、次の Play で HUD が出ない・動けない・発火しない状態になるので、
-    /// Play 開始時に Event 関連の static(再生中フラグ・各 seam)を初期化する。ビルドでは起動時に1回走るだけで無害。
-    /// </summary>
-    public static class EventStatics
-    {
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        public static void ResetForPlaySession()
+        // 本番の戦闘。シーンに置いた BattleEncounter を名前で呼ぶ。
+        private sealed class EncounterBattle : IEventBattle
         {
-            EventPlaybackService.ResetState();
-            EventPlayerService.Current = null;
-            DialogueViewService.Current = null;
-            BattleRunnerService.Current = null;
-            ItemGiverService.Current = null;
-            WeaponGiverService.Current = null;
+            public IEnumerator Fight(string encounterId) =>
+                BattleEncounter.FightFromEvent(encounterId);
         }
-    }
-
-    /// <summary>
-    /// 会話UIの seam。実体は UI アセンブリ(CreativeAI.UI)で実装し、EventPlayer に注入する。
-    /// Core を最下層に保つため、EventPlayer は具象UIではなくこの契約に依存する。
-    /// </summary>
-    public interface IDialogueView
-    {
-        /// <summary>1行表示し、プレイヤーが送るまで待つ(コルーチン)。</summary>
-        IEnumerator ShowLine(string speaker, string portrait, string text);
-
-        /// <summary>選択肢を提示し、選ばれた値を onSelected で返す(コルーチン)。</summary>
-        IEnumerator ShowChoice(IReadOnlyList<ChoiceOption> options, Action<string> onSelected);
-
-        /// <summary>
-        /// giveItem の入手演出。itemKey から絵と名前を引くのは UI 側(Core は Gameplay を参照しないため)。
-        /// message 省略時は UI が「〜を手に入れた。」を組み立てる。送り入力まで待つ(コルーチン)。
-        /// </summary>
-        IEnumerator ShowItemGet(string itemKey, string message);
-
-        /// <summary>
-        /// giveWeapon の入手演出。ShowItemGet の武器版(3Dモデルを回して見せる)。
-        /// </summary>
-        IEnumerator ShowWeaponGet(string weaponKey, string message);
-
-        /// <summary>
-        /// command ステップの演出コマンド(window.hide / portrait.left.shake / wait など)を実行する。
-        /// </summary>
-        IEnumerator RunCommand(string command, string argument);
-
-        /// <summary>
-        /// 会話ウィンドウを閉じる。イベント終了時と battle の直前に EventPlayer が呼ぶ。既に閉じていれば何もしない。
-        /// </summary>
-        IEnumerator Close();
-    }
-
-    /// <summary>
-    /// 実行時の IDialogueView を登録する seam。Core は UI を参照できず常駐同士で drag 配線もできないため、
-    /// 会話UIが生成時に登録し、EventPlayer は Inspector 未配線時のフォールバックとして見る。
-    /// </summary>
-    public static class DialogueViewService
-    {
-        public static IDialogueView Current { get; set; }
-    }
-
-    /// <summary>
-    /// 戦闘の入力一式。敵は events.json ではなくシーンの EventTrigger の Enemy スロットに
-    /// 配線した Prefab を使い、トリガー位置(または子の SpawnPoint)へ出す。
-    /// </summary>
-    public readonly struct BattleSetup
-    {
-        public readonly GameObject EnemyPrefab;
-        public readonly Vector3 Position;
-        public readonly Quaternion Rotation;
-
-        public BattleSetup(GameObject enemyPrefab, Vector3 position, Quaternion rotation)
-        {
-            EnemyPrefab = enemyPrefab;
-            Position = position;
-            Rotation = rotation;
-        }
-
-        /// <summary>敵 Prefab が配線されているか。false ならこの戦闘は警告してスキップする。</summary>
-        public bool HasEnemy => EnemyPrefab != null;
-    }
-
-    /// <summary>
-    /// battle ステップの seam(実体は戦闘班)。敵 Prefab をトリガー位置に出し、勝利まで待つコルーチン。
-    /// 敗北時はシーン再読込で再開されるので完了しない想定。
-    /// </summary>
-    public interface IBattleRunner
-    {
-        IEnumerator Run(BattleSetup setup);
-    }
-
-    /// <summary>
-    /// 実行時の IBattleRunner を登録する seam。Core は Gameplay を参照できず drag 配線もできないため、
-    /// GameSession が登録し、EventPlayer は Inspector 未配線時のフォールバックとして見る。
-    /// </summary>
-    public static class BattleRunnerService
-    {
-        public static IBattleRunner Current { get; set; }
-    }
-
-    /// <summary>
-    /// giveItem ステップの seam。実体は Gameplay(InventoryManager のラッパ)で実装し、
-    /// EventPlayer に注入する。Core は Gameplay を参照しないためこの契約を挟む。
-    /// </summary>
-    public interface IItemGiver
-    {
-        void Give(string itemKey);
-
-        /// <summary>
-        /// itemKey の「大事なもの」を1つ以上所持しているか(hasItem 条件の判定)。
-        /// 実体(InventoryManager)は itemKey を ItemCatalog で引き、カテゴリが 大事なもの の場合のみ
-        /// 所持数を見る。装備品/食材/武器のキーや未登録キーは対象外で false を返す。
-        /// </summary>
-        bool HasImportantItem(string itemKey);
-    }
-
-    /// <summary>
-    /// 実行時の IItemGiver を登録する seam。Core は Gameplay を参照できず drag 配線もできないため、
-    /// InventoryManager が Awake で登録し、EventPlayer は Inspector 未配線時のフォールバックとして見る。
-    /// </summary>
-    public static class ItemGiverService
-    {
-        public static IItemGiver Current { get; set; }
-    }
-
-    /// <summary>
-    /// giveWeapon ステップの seam(実体は WeaponManager、<see cref="IItemGiver"/> と対称)。
-    /// 未登録(プレイヤーリグが居ない)なら EventPlayer が警告してスキップする。
-    /// </summary>
-    public interface IWeaponGiver
-    {
-        /// <summary>weaponKey(sword/bow/scythe/hammer)の武器を1本入手する。既に所持なら何もしない。</summary>
-        void GiveWeapon(string weaponKey);
-    }
-
-    /// <summary>
-    /// 実行時に有効な IWeaponGiver を Core 側へ登録する seam。実装者(プレイヤーリグの WeaponManager)が
-    /// Awake で自身を登録し、EventPlayer は Inspector 未配線時のフォールバックとしてここを見る
-    /// (<see cref="ItemGiverService"/> と同じ思想)。
-    /// </summary>
-    public static class WeaponGiverService
-    {
-        public static IWeaponGiver Current { get; set; }
     }
 }

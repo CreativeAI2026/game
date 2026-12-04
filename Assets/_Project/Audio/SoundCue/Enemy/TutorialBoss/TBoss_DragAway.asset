@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 766c3419a3434274a4c1a87714a2bd3c, type: 3}
   m_Name: TBoss_DragAway
   m_EditorClassIdentifier: SoundKit::SoundKit.SoundCue
-  _clips: []
+  _clips:
+  - {fileID: 8300000, guid: ed069069f3bbdc1459aa24350605978e, type: 3}
   _volume: 1
   _loudnessOffsetDb: 0
   _allowClipping: 0

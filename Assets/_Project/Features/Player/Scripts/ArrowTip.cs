@@ -1,4 +1,3 @@
-using SoundKit;
 using UnityEngine;
 using UnityEngine.Assertions;
 
@@ -30,6 +29,10 @@ namespace CreativeAI.Gameplay
         [Tooltip("敵に命中した時のエフェクトPrefab")]
         [SerializeField]
         private GameObject _hitEffect;
+
+        [Tooltip("壁などに刺さった時のエフェクトPrefab")]
+        [SerializeField]
+        private GameObject _stickEffect;
 
         [Header("着弾音設定")]
         [Tooltip("敵に当たった時の音")]
@@ -67,12 +70,6 @@ namespace CreativeAI.Gameplay
             {
                 HitEnemy(collision);
             }
-            else if (collision.gameObject.TryGetComponent(out IArrowHittable hittable))
-            {
-                // IArrowHittable を実装したオブジェクト（スポーンボタン等のギミック）に命中した場合の処理
-                hittable.OnArrowHit();
-                _projectile.ReturnToPool();
-            }
             else if (
                 layer == _obstacleLayer
                 || (
@@ -89,6 +86,18 @@ namespace CreativeAI.Gameplay
 
         private void HitEnemy(Collision collision)
         {
+            ContactPoint contact = collision.GetContact(0);
+
+            // 敵が受け止めたら、ダメージもヒットの演出も出さずに矢を消す(受け止めた演出は敵側が出す)
+            if (
+                collision.gameObject.TryGetComponent(out IPlayerAttackGuard guard)
+                && guard.ReceivePlayerAttack(PlayerAttackKind.Arrow, contact.point)
+            )
+            {
+                _projectile.ReturnToPool();
+                return;
+            }
+
             if (collision.gameObject.TryGetComponent(out IDamageable enemy))
             {
                 // ダメージ計算はPlayerStatusに委譲し、装備やバフの影響を一元管理する
@@ -99,8 +108,7 @@ namespace CreativeAI.Gameplay
                 enemy.TakeDamage(finalDamage, isCritical);
             }
 
-            ContactPoint contact = collision.contacts[0];
-            SpawnHitEffect(contact.point, contact.normal);
+            SpawnEffect(_hitEffect, contact.point, contact.normal);
             WorldSoundPlayer.Play(_enemyHitSound, contact.point, this);
 
             _projectile.ReturnToPool();
@@ -108,24 +116,27 @@ namespace CreativeAI.Gameplay
 
         private void StickToSurface(Collision collision)
         {
-            _projectile.StopFlying();
-            _projectile.transform.SetParent(collision.transform, true);
+            ContactPoint contact = collision.GetContact(0);
+            Vector3 impactPoint = contact.point;
 
-            Vector3 impactPoint = collision.contacts[0].point;
+            // 衝突相手の子にすると非一様スケールで矢のメッシュが歪むため、ワールド空間のまま着弾点・入射角で固定する
+            _projectile.StickAt(impactPoint);
+
+            SpawnEffect(_stickEffect, impactPoint, contact.normal);
             WorldSoundPlayer.Play(_stickSound, impactPoint, this);
 
-            // 着弾位置をSoundEventBusで敵AIに通知する
-            SoundEventBus.Emit(new SoundEventData(SoundType.ArrowHit, impactPoint, _impactRadius));
+            // 着弾位置をNoiseEventBusで敵AIに通知する
+            NoiseEventBus.Emit(new NoiseEvent(NoiseType.ArrowHit, impactPoint, _impactRadius));
         }
 
-        // TODO : 現在はダメージを与えたときにしか生成されないが、のちに壁に当たったときにも別のエフェクトを生成させる
-        private void SpawnHitEffect(Vector3 position, Vector3 normal)
+        /// <summary>エフェクトの前方(+Z)を、当たった面の外向きに合わせて再生する。</summary>
+        private static void SpawnEffect(GameObject effect, Vector3 position, Vector3 normal)
         {
-            if (_hitEffect == null)
+            if (effect == null)
                 return;
             Quaternion rotation =
                 normal != Vector3.zero ? Quaternion.LookRotation(normal) : Quaternion.identity;
-            Instantiate(_hitEffect, position, rotation);
+            EffectPool.Play(effect, position, rotation);
         }
     }
 }

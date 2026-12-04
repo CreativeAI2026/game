@@ -1,0 +1,169 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22ea452495a3b4cd88b07f3224eac93b, type: 3}
+  m_Name: MinimapLayout
+  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.MinimapLayout
+  _levels:
+  - BuildingId: Area01
+    Building: 
+    Label: 1F
+    Height: -44.8
+    Bounds:
+      serializedVersion: 2
+      x: -240
+      y: -32
+      width: 420
+      height: 204
+    Field: {fileID: 2800000, guid: e22bd10190a884db19ab7a7f8e31f6fc, type: 3}
+    Ids: {fileID: 2800000, guid: 0e7e46e7ee81a4132a76d325d8f2d4e8, type: 3}
+    Stairs:
+    - Rect:
+        serializedVersion: 2
+        x: -132
+        y: 48
+        width: 8
+        height: 16
+      Up: {x: 0, y: 1}
+    - Rect:
+        serializedVersion: 2
+        x: 128
+        y: 48
+        width: 8
+        height: 16
+      Up: {x: 0, y: 1}
+  - BuildingId: Area01
+    Building: 
+    Label: 2F
+    Height: -36.8
+    Bounds:
+      serializedVersion: 2
+      x: -240
+      y: 48
+      width: 420
+      height: 164
+    Field: {fileID: 2800000, guid: 8f6d532819c954e97be12ee68e41e150, type: 3}
+    Ids: {fileID: 2800000, guid: 3e79e4f83143e49f7ae55711ba2fe066, type: 3}
+    Stairs:
+    - Rect:
+        serializedVersion: 2
+        x: -132
+        y: 88
+        width: 8
+        height: 16
+      Up: {x: 0, y: 1}
+    - Rect:
+        serializedVersion: 2
+        x: 128
+        y: 88
+        width: 8
+        height: 16
+      Up: {x: 0, y: 1}
+  - BuildingId: Area01
+    Building: 
+    Label: 3F
+    Height: -28.8
+    Bounds:
+      serializedVersion: 2
+      x: -240
+      y: 88
+      width: 420
+      height: 164
+    Field: {fileID: 2800000, guid: bcd8615733b5a4d9ab163b5a3a878f94, type: 3}
+    Ids: {fileID: 2800000, guid: ad411fba34ce04124b751c11741d563f, type: 3}
+    Stairs:
+    - Rect:
+        serializedVersion: 2
+        x: -156
+        y: 96
+        width: 16
+        height: 4
+      Up: {x: 1, y: 0}
+    - Rect:
+        serializedVersion: 2
+        x: -156
+        y: 100
+        width: 16
+        height: 4
+      Up: {x: -1, y: 0}
+  - BuildingId: Area01
+    Building: 
+    Label: 4F
+    Height: -12.8
+    Bounds:
+      serializedVersion: 2
+      x: -184
+      y: 4
+      width: 52
+      height: 108
+    Field: {fileID: 2800000, guid: 963bbe4c5b9ca48d4a21a801875bb016, type: 3}
+    Ids: {fileID: 2800000, guid: 62caab9a741794a4a89987372e61a933, type: 3}
+    Stairs: []
+  - BuildingId: Lab
+    Building: "\u7814\u7A76\u68DF"
+    Label: 1F
+    Height: -60.8
+    Bounds:
+      serializedVersion: 2
+      x: -748
+      y: -144
+      width: 312
+      height: 184
+    Field: {fileID: 2800000, guid: bd7d132ad38d34c33b525405f2ddf6f3, type: 3}
+    Ids: {fileID: 2800000, guid: af82cf92a022546bea9289f1b62e6188, type: 3}
+    Stairs:
+    - Rect:
+        serializedVersion: 2
+        x: -456
+        y: -132
+        width: 16
+        height: 16
+      Up: {x: 0, y: -1}
+    - Rect:
+        serializedVersion: 2
+        x: -472
+        y: -132
+        width: 16
+        height: 16
+      Up: {x: 0, y: 1}
+  - BuildingId: Lab
+    Building: "\u7814\u7A76\u68DF"
+    Label: 2F
+    Height: -44.8
+    Bounds:
+      serializedVersion: 2
+      x: -748
+      y: -144
+      width: 352
+      height: 392
+    Field: {fileID: 2800000, guid: cec98158564c54dbfbb90d20897812e3, type: 3}
+    Ids: {fileID: 2800000, guid: 711984935169a45059706c2c74281171, type: 3}
+    Stairs:
+    - Rect:
+        serializedVersion: 2
+        x: -448
+        y: 188
+        width: 32
+        height: 8
+      Up: {x: 1, y: 0}
+  - BuildingId: Lab
+    Building: "\u7814\u7A76\u68DF"
+    Label: 3F
+    Height: -28.8
+    Bounds:
+      serializedVersion: 2
+      x: -444
+      y: 180
+      width: 204
+      height: 32
+    Field: {fileID: 2800000, guid: 76ceb90be1b2a4da1b0e10ea370406ff, type: 3}
+    Ids: {fileID: 2800000, guid: 167da19191d5e4ea6842ff4eaf62c8b1, type: 3}
+    Stairs: []

@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: 0608f469e22ef2d49b9dfbfa4f2f9a31
+AudioImporter:
+  externalObjects: {}
+  serializedVersion: 8
+  defaultSettings:
+    serializedVersion: 2
+    loadType: 0
+    sampleRateSetting: 0
+    sampleRateOverride: 44100
+    compressionFormat: 1
+    quality: 1
+    conversionMode: 0
+    preloadAudioData: 0
+  platformSettingOverrides: {}
+  forceToMono: 0
+  normalize: 1
+  loadInBackground: 0
+  ambisonic: 0
+  3D: 1
+  userData: LoudnessNormalized;v=2;target=-20.0;clip=0;md5=D1B91D5B27CCE5BF804FD8A1B3965DEC
+  assetBundleName: 
+  assetBundleVariant: 

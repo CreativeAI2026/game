@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Assertions;
 
@@ -38,9 +40,6 @@ namespace CreativeAI.Gameplay
         [Tooltip("キャラクター固有の重力値。Unityエンジンのデフォルトは -9.81f")]
         public float Gravity = -15.0f;
 
-        [Tooltip("落下状態に移行するまでに必要な時間。階段を下りるときなどに使う。")]
-        public float FallTimeout = 0.15f;
-
         [Header("プレイヤーの接地判定")]
         [Tooltip("凹凸のある地面の判定調整用オフセット")]
         public float GroundedOffset = -0.14f;
@@ -63,7 +62,7 @@ namespace CreativeAI.Gameplay
         private float _rotationVelocity;
         private float _verticalVelocity;
         private float _terminalVelocity = 53.0f;
-        private float _fallTimeoutDelta;
+        private Vector3? _walkTarget; // 歩いて向かっている目標(無ければ null)
 
         private Animator _animator;
         private CharacterController _controller;
@@ -73,21 +72,33 @@ namespace CreativeAI.Gameplay
         /// <summary>接地しているか(CharacterController 組み込みの isGrounded とは別に、球判定で求める)。</summary>
         public bool Grounded { get; private set; } = true;
 
-        /// <summary>行動制限の要求。制限を掛ける側は Set(this, …) / Release(this) で自分の分だけを出し入れする。</summary>
-        public PlayerActionLocks Locks { get; } = new PlayerActionLocks();
-
-        public bool CanMove => !Locks.IsLocked(PlayerLock.Move);
-        public bool CanChangeWeapon => !Locks.IsLocked(PlayerLock.ChangeWeapon);
+        /// <summary>
+        /// いま何ができるか・どういう状態か(行動の制限・怯み中・掴まれ中)。
+        /// 掛ける側は Set(this, …) / Release(this) などで自分の分だけを出し入れする。
+        /// </summary>
+        public PlayerConditions Conditions { get; } = new PlayerConditions();
 
         // 実行時の状態。シーンに保存されないようプロパティにしている(書き手はそれぞれ1か所)
-        /// <summary>弓を構えているか(書き手: 弓)。</summary>
-        public bool IsAiming { get; set; }
+        /// <summary>
+        /// 弓を構えているか(書き手: 弓)。照準・カメラ・移動速度はこれを見る。
+        /// 撃った後の戻りの間も、構えボタンを押し続けていれば構えたままとする。
+        /// </summary>
+        public bool IsAiming
+        {
+            get => _isAiming;
+            set
+            {
+                if (_isAiming == value)
+                    return;
+                _isAiming = value;
+                AimingChanged?.Invoke(value);
+            }
+        }
 
-        /// <summary>怯み中か(書き手: PlayerFlinchHandler)。</summary>
-        public bool IsFlinching { get; set; }
+        /// <summary>構えたか・解いたか。</summary>
+        public event Action<bool> AimingChanged;
 
-        /// <summary>敵に掴まれているか(書き手: 掴み攻撃を行う敵)。</summary>
-        public bool IsGrabbed { get; set; }
+        private bool _isAiming;
 
         /// <summary>
         /// 入力から決まる、今出そうとしている水平移動速度（m/s。歩き/走り × スティックの倒し具合）。
@@ -119,11 +130,6 @@ namespace CreativeAI.Gameplay
             PlayerRegistry.Unregister(this);
         }
 
-        private void Start()
-        {
-            _fallTimeoutDelta = FallTimeout;
-        }
-
         private void Update()
         {
             FallGravity();
@@ -140,8 +146,6 @@ namespace CreativeAI.Gameplay
                 GroundLayers,
                 QueryTriggerInteraction.Ignore
             );
-
-            _animator.SetBool(PlayerAnimatorParams.Grounded, Grounded);
         }
 
         /// <summary>
@@ -217,7 +221,7 @@ namespace CreativeAI.Gameplay
             // 移動できない間(怯み等)もエイム解除を Animator に伝えるため、移動可否より先に反映する
             _animator.SetBool(PlayerAnimatorParams.Aim, IsAiming);
 
-            if (!CanMove)
+            if (!Conditions.CanMove)
             {
                 DesiredSpeed = 0f;
                 DesiredMoveDirection = Vector3.zero;
@@ -229,7 +233,16 @@ namespace CreativeAI.Gameplay
                 return;
             }
 
-            bool canSprint = _input.sprint && !IsAiming;
+            // 入力の代わりに、歩いて向かう指示があればそれで動く(以降は入力と同じ経路なので、向き・足音・アニメが揃う)。
+            Vector2 move = _input.move;
+            bool sprint = _input.sprint;
+            if (_walkTarget.HasValue)
+            {
+                move = WalkInput();
+                sprint = false;
+            }
+
+            bool canSprint = sprint && !IsAiming;
 
             float targetSpeed =
                 IsAiming ? AimMoveSpeed
@@ -237,7 +250,7 @@ namespace CreativeAI.Gameplay
                 : MoveSpeed;
 
             // Vector2の == 演算子は内部で近似値比較を行うため、微小な入力による意図しない移動を防げる
-            if (_input.move == Vector2.zero)
+            if (move == Vector2.zero)
             {
                 targetSpeed = 0.0f;
             }
@@ -249,7 +262,7 @@ namespace CreativeAI.Gameplay
             ).magnitude;
 
             float speedOffset = 0.1f;
-            float inputMagnitude = _input.analogMovement ? _input.move.magnitude : 1f;
+            float inputMagnitude = _input.analogMovement ? move.magnitude : 1f;
             DesiredSpeed = targetSpeed * inputMagnitude;
 
             if (
@@ -280,7 +293,7 @@ namespace CreativeAI.Gameplay
             if (_animationBlend < 0.01f)
                 _animationBlend = 0f;
 
-            Vector3 inputDirection = new Vector3(_input.move.x, 0.0f, _input.move.y).normalized;
+            Vector3 inputDirection = new Vector3(move.x, 0.0f, move.y).normalized;
 
             float targetDirectionAngle = _targetRotation;
 
@@ -298,7 +311,7 @@ namespace CreativeAI.Gameplay
                 );
                 transform.rotation = Quaternion.Euler(0.0f, aimRotation, 0.0f);
 
-                if (_input.move != Vector2.zero)
+                if (move != Vector2.zero)
                 {
                     targetDirectionAngle =
                         Mathf.Atan2(inputDirection.x, inputDirection.z) * Mathf.Rad2Deg
@@ -311,7 +324,7 @@ namespace CreativeAI.Gameplay
             }
             else
             {
-                if (_input.move != Vector2.zero)
+                if (move != Vector2.zero)
                 {
                     _targetRotation =
                         Mathf.Atan2(inputDirection.x, inputDirection.z) * Mathf.Rad2Deg
@@ -329,8 +342,7 @@ namespace CreativeAI.Gameplay
 
             Vector3 targetDirection =
                 Quaternion.Euler(0.0f, targetDirectionAngle, 0.0f) * Vector3.forward;
-            DesiredMoveDirection =
-                _input.move != Vector2.zero ? targetDirection.normalized : Vector3.zero;
+            DesiredMoveDirection = move != Vector2.zero ? targetDirection.normalized : Vector3.zero;
 
             // 速度を CharacterController.velocity から読み直すため、Move は1フレーム1回にまとめる
             float verticalSpeed = Mathf.Min(
@@ -345,36 +357,81 @@ namespace CreativeAI.Gameplay
 
             _animator.SetFloat(PlayerAnimatorParams.Speed, _animationBlend);
             _animator.SetFloat(PlayerAnimatorParams.MotionSpeed, inputMagnitude);
-            _animator.SetFloat(PlayerAnimatorParams.StrafeX, _input.move.x);
-            _animator.SetFloat(PlayerAnimatorParams.StrafeZ, _input.move.y);
+            _animator.SetFloat(PlayerAnimatorParams.StrafeX, move.x);
+            _animator.SetFloat(PlayerAnimatorParams.StrafeZ, move.y);
+        }
+
+        /// <summary>
+        /// 目標の位置まで歩いて向かう(入力は使わない。歩く速さ・向き・アニメは通常の歩きと同じ)。
+        /// 着くか <see cref="StopWalking"/> で止まる。移動できない間(<see cref="PlayerConditions.CanMove"/> が false)は進まない。
+        /// 引き戻し(player.walkTo)のように、イベントが操作を止めている間にプレイヤーを動かすために使う。
+        /// </summary>
+        public void WalkTo(Vector3 worldPosition) => _walkTarget = worldPosition;
+
+        /// <summary>歩いて向かう指示をやめる(その場で止まる)。</summary>
+        public void StopWalking() => _walkTarget = null;
+
+        /// <summary><see cref="WalkTo"/> で歩いている最中か。着いたら false に戻る。</summary>
+        public bool IsWalking => _walkTarget.HasValue;
+
+        /// <summary>歩く速さ(m/s)。通常の移動速度と同じ。</summary>
+        public float WalkSpeed => MoveSpeed;
+
+        /// <summary>この距離(m)まで近づいたら着いたとみなす。</summary>
+        public const float WalkArriveDistance = 0.2f;
+
+        // 目標へ向かう入力を作る。着いていたら歩く指示を終えて、入力なし(止まる)を返す。
+        private Vector2 WalkInput()
+        {
+            if (
+                !TryGetWalkInput(
+                    transform.position,
+                    _walkTarget.Value,
+                    _mainCamera.transform.eulerAngles.y,
+                    WalkArriveDistance,
+                    out Vector2 input
+                )
+            )
+            {
+                _walkTarget = null;
+            }
+            return input;
+        }
+
+        /// <summary>
+        /// 現在位置から目標へ向かう「カメラ基準の入力」を作る(水平方向のみ。高さは無視)。
+        /// 通常の入力は「カメラの向きを前とした方向」なので、目標の方角からカメラの向きを引いて、その方向のベクトルにする。
+        /// 着いていれば false(input は zero)。
+        /// </summary>
+        public static bool TryGetWalkInput(
+            Vector3 from,
+            Vector3 target,
+            float cameraYawDegrees,
+            float arriveDistance,
+            out Vector2 input
+        )
+        {
+            Vector3 flat = target - from;
+            flat.y = 0f;
+            if (flat.magnitude <= arriveDistance)
+            {
+                input = Vector2.zero;
+                return false;
+            }
+
+            float worldAngle = Mathf.Atan2(flat.x, flat.z) * Mathf.Rad2Deg;
+            float inputAngle = (worldAngle - cameraYawDegrees) * Mathf.Deg2Rad;
+            input = new Vector2(Mathf.Sin(inputAngle), Mathf.Cos(inputAngle));
+            return true;
         }
 
         private void FallGravity()
         {
-            if (Grounded)
+            // 接地中は速度を-2fに保つ。0fだとCheckSphereとの判定タイミング次第で
+            // 接地→浮遊を繰り返すジッターが発生するため、わずかに地面に押し付ける
+            if (Grounded && _verticalVelocity < 0.0f)
             {
-                _fallTimeoutDelta = FallTimeout;
-
-                _animator.SetBool(PlayerAnimatorParams.FreeFall, false);
-
-                // 接地中は速度を-2fに保つ。0fだとCheckSphereとの判定タイミング次第で
-                // 接地→浮遊を繰り返すジッターが発生するため、わずかに地面に押し付ける
-                if (_verticalVelocity < 0.0f)
-                {
-                    _verticalVelocity = -MinGroundStickSpeed;
-                }
-            }
-            else
-            {
-                // 段差を下りる程度の短い浮きでは落下モーションにしない
-                if (_fallTimeoutDelta >= 0.0f)
-                {
-                    _fallTimeoutDelta -= Time.deltaTime;
-                }
-                else
-                {
-                    _animator.SetBool(PlayerAnimatorParams.FreeFall, true);
-                }
+                _verticalVelocity = -MinGroundStickSpeed;
             }
 
             // 終端速度未満であれば重力を適用。deltaTimeを2回乗算するのは、等加速度運動（v += a*dt）の離散化のため

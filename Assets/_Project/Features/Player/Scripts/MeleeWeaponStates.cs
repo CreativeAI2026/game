@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace CreativeAI.Gameplay
@@ -34,16 +35,71 @@ namespace CreativeAI.Gameplay
     }
 
     /// <summary>
+    /// subAction で武器ごとの技(鎌の投擲・ハンマーの叩きつけ)を出す武器の待機ステート。
+    /// 攻撃入力で接近/コンボ、subAction の押下で技のステートへ。
+    /// </summary>
+    public sealed class MeleeStateFree : MeleeWeaponState
+    {
+        private readonly Func<MeleeWeaponState> _createSubActionState;
+
+        /// <param name="createSubActionState">subAction を押したときに移るステートを作る</param>
+        public MeleeStateFree(
+            MeleeWeaponController context,
+            Func<MeleeWeaponState> createSubActionState
+        )
+            : base(context)
+        {
+            _createSubActionState = createSubActionState;
+        }
+
+        public override bool IsNeutral => true;
+
+        public override void Enter()
+        {
+            ctx.ReleaseControlLocks();
+        }
+
+        public override void Update()
+        {
+            // 技・攻撃は地上でのみ始める(空中の攻撃入力は消費せず先行入力として残す)
+            if (!ctx.CanStartGroundAction)
+                return;
+
+            if (ctx.SubActionPressedThisFrame)
+            {
+                ctx.ChangeState(_createSubActionState());
+                return;
+            }
+
+            if (ctx.Input.ConsumeAttack())
+            {
+                ctx.BeginAttack();
+            }
+        }
+    }
+
+    /// <summary>
     /// ダッシュステート（敵への自動接近）。
     /// 攻撃範囲外の敵に対して自動で接近し、射程内に入るか壁等で前進不能になった時点で攻撃に移行する。
     /// </summary>
     public class MeleeStateDash : MeleeWeaponState
     {
+        // ダッシュの最大時間。索敵半径8m・速度20m/秒なら0.4秒で届くので、その倍以上の余裕を取る。
+        // 開始時の障害物判定をすり抜けた想定外のケースでも、この時間で必ず攻撃へ移る
+        private const float MaxDashDuration = 1.0f;
+
+        // 1フレームで敵との距離が「本来縮むはずの量」のこの割合しか縮まなければ前進不能とみなす。
+        // 移動量ではなく距離で見るのは、壁沿いに横滑りしている間も止められるようにするため
+        private const float MinApproachRatio = 0.1f;
+
+        private float _startTime;
+
         public MeleeStateDash(MeleeWeaponController context)
             : base(context) { }
 
         public override void Enter()
         {
+            _startTime = Time.time;
             ctx.LockControls();
             ctx.StartAnimatorAction(PlayerAnimatorParams.Approach);
         }
@@ -74,17 +130,25 @@ namespace CreativeAI.Gameplay
                     Time.deltaTime * 15f
                 );
 
-            Vector3 beforePos = ctx.PlayerTransform.position;
-            ctx.CharacterController.Move(dir.normalized * ctx.dashSpeed * Time.deltaTime);
-            Vector3 afterPos = ctx.PlayerTransform.position;
-
-            // 射程内に入った、または壁等に引っかかって物理的に前進不能になった場合に攻撃へ移行。
-            // 移動距離が期待値の10%以下なら「前進不能」と判定する
-            if (
-                dir.magnitude <= ctx.attackRange
-                || Vector3.Distance(beforePos, afterPos) < (ctx.dashSpeed * Time.deltaTime * 0.1f)
-            )
+            float distanceBefore = dir.magnitude;
+            if (distanceBefore <= ctx.attackRange)
             {
+                ctx.ChangeState(new MeleeStateAttack(ctx));
+                return;
+            }
+
+            float step = ctx.dashSpeed * Time.deltaTime;
+            ctx.CharacterController.Move(dir.normalized * step);
+
+            Vector3 dirAfter = ctx.TargetEnemy.position - ctx.PlayerTransform.position;
+            dirAfter.y = 0f;
+            bool isStuck = distanceBefore - dirAfter.magnitude < step * MinApproachRatio;
+            bool isTimedOut = Time.time - _startTime > MaxDashDuration;
+
+            // 射程内に入った、前進できなくなった、時間切れのいずれかで攻撃へ移行
+            if (dirAfter.magnitude <= ctx.attackRange || isStuck || isTimedOut)
+            {
+                ctx.FaceTowards(ctx.TargetEnemy.position);
                 ctx.ChangeState(new MeleeStateAttack(ctx));
             }
         }
@@ -111,8 +175,7 @@ namespace CreativeAI.Gameplay
 
         private int _expectedStateHash;
         private float _lastTriggerTime;
-        private float _attackRequestTime;
-        private bool _hasStartedAction;
+        private AnimationStateWatch _attackWatch;
         private bool _isComboQueued;
         private bool _isComboWindowOpen;
         private bool _isRecoveryStarted;
@@ -130,7 +193,6 @@ namespace CreativeAI.Gameplay
                 ctx.ComboStep = 1;
 
             RequestAttack();
-            ctx.OnAttackStateEntered();
         }
 
         public override void Exit()
@@ -171,31 +233,23 @@ namespace CreativeAI.Gameplay
 
         public override void Update()
         {
-            AnimatorStateInfo state = ctx.Animator.GetCurrentAnimatorStateInfo(0);
-            bool isTransitioningToAttack =
-                ctx.Animator.IsInTransition(0)
-                && ctx.Animator.GetNextAnimatorStateInfo(0).shortNameHash == _expectedStateHash;
-            bool isPlayingAttack = state.shortNameHash == _expectedStateHash;
+            AnimationStateWatch.Progress progress = _attackWatch.Update(
+                ctx.Animator.IsPlayingOrEntering(0, _expectedStateHash),
+                EnterAttackTimeout
+            );
 
-            if (!_hasStartedAction)
+            if (progress == AnimationStateWatch.Progress.Waiting)
+                return;
+
+            if (progress == AnimationStateWatch.Progress.TimedOut)
             {
-                if (isPlayingAttack || isTransitioningToAttack)
-                {
-                    _hasStartedAction = true;
-                }
-                else
-                {
-                    if (Time.time - _attackRequestTime > EnterAttackTimeout)
-                    {
-                        Debug.LogWarning(
-                            $"[{ctx.name}] {PlayerAnimatorStates.AttackName(ctx.ComboStep)} ステートへ遷移できませんでした。"
-                                + "Animator の遷移設定を確認してください。"
-                        );
-                        ctx.Animator.ResetTrigger(PlayerAnimatorParams.Attacks[ctx.ComboStep - 1]);
-                        ctx.ChangeState(ctx.CreateNeutralState());
-                    }
-                    return;
-                }
+                Debug.LogWarning(
+                    $"[{ctx.name}] {PlayerAnimatorStates.AttackName(ctx.ComboStep)} ステートへ遷移できませんでした。"
+                        + "Animator の遷移設定を確認してください。"
+                );
+                ctx.Animator.ResetTrigger(PlayerAnimatorParams.Attacks[ctx.ComboStep - 1]);
+                ctx.ChangeState(ctx.CreateNeutralState());
+                return;
             }
 
             if (ctx.Input.ConsumeAttack() && Time.time - _lastTriggerTime > MinComboInputInterval)
@@ -227,7 +281,7 @@ namespace CreativeAI.Gameplay
             }
 
             // ActionEnd を受け取らないまま攻撃ステートを抜けた(遷移の割り込み・イベントの付け忘れ)
-            if (!isPlayingAttack && !isTransitioningToAttack && !ctx.Animator.IsInTransition(0))
+            if (progress == AnimationStateWatch.Progress.Left && !ctx.Animator.IsInTransition(0))
             {
                 Debug.LogWarning(
                     $"[{ctx.name}] {PlayerAnimatorStates.AttackName(ctx.ComboStep)} で ActionEnd イベントを受信しないまま攻撃が終了しました。"
@@ -261,6 +315,7 @@ namespace CreativeAI.Gameplay
                 ctx.TargetEnemy != null
                 && Vector3.Distance(ctx.PlayerTransform.position, ctx.TargetEnemy.position)
                     > ctx.attackRange + 0.5f
+                && !ctx.TryFaceIfDashBlocked(ctx.TargetEnemy)
             )
             {
                 ctx.ChangeState(new MeleeStateDash(ctx));
@@ -279,8 +334,7 @@ namespace CreativeAI.Gameplay
             ctx.StartAnimatorAction(PlayerAnimatorParams.Attacks[index]);
 
             _lastTriggerTime = Time.time;
-            _attackRequestTime = Time.time;
-            _hasStartedAction = false;
+            _attackWatch.Begin();
             _isComboQueued = false;
             _isComboWindowOpen = false;
             _isRecoveryStarted = false;

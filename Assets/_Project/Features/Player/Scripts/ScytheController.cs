@@ -1,4 +1,4 @@
-using SoundKit;
+using System;
 using UnityEngine;
 using UnityEngine.Assertions;
 
@@ -15,6 +15,9 @@ namespace CreativeAI.Gameplay
     /// </summary>
     public class ScytheController : MeleeWeaponController
     {
+        /// <summary>鎌を投げた瞬間に発火する静的イベント(弓の <see cref="BowController.Fired"/> と同じ扱い)。敵が遠距離攻撃を読むのに使う。</summary>
+        public static event Action Thrown;
+
         [Header("投擲")]
         [Tooltip(
             "投擲で狙う敵を探す半径（m）。近接のダッシュ接近(dashSearchRadius)とは別。"
@@ -51,9 +54,9 @@ namespace CreativeAI.Gameplay
             );
 
             // プレイヤーの移動・回転に引きずられないよう、親なし(シーン直下)で生成する
+            // (待機中の見た目非表示は ScytheBoomerang.Awake 側で行う)
             _boomerang = Instantiate(_boomerangPrefab);
             _boomerang.SetOwner(Player.GetComponent<PlayerStatus>());
-            _boomerang.gameObject.SetActive(false);
             _boomerang.Caught += OnBoomerangCaught;
         }
 
@@ -83,7 +86,11 @@ namespace CreativeAI.Gameplay
 
         /// <summary>鎌が飛んでいる間は「帰還待ち」が中立状態(怯みが明けても移動・再投擲させない)。</summary>
         public override MeleeWeaponState CreateNeutralState() =>
-            _boomerang.IsFlying ? new ScytheStateWaitReturn(this) : new ScytheStateFree(this);
+            _boomerang.IsFlying ? new ScytheStateWaitReturn(this) : CreateFreeState();
+
+        /// <summary>待機ステートを作る。subAction の押下で投擲へ。</summary>
+        public MeleeWeaponState CreateFreeState() =>
+            new MeleeStateFree(this, () => new ScytheStateThrow(this));
 
         /// <summary>投擲で狙う敵を <see cref="_throwSearchRadius"/> 内の最寄りの敵から探す。</summary>
         public Transform FindThrowTarget() => FindNearestEnemy(_throwSearchRadius);
@@ -111,9 +118,13 @@ namespace CreativeAI.Gameplay
         public void LaunchBoomerang(Transform target)
         {
             Vector3 origin = transform.position;
+            // 壁際では手元が壁にめり込むため、壁の手前側にあるプレイヤーの軸(手と同じ高さ)から手元までの間を調べさせる
+            Vector3 playerPosition = PlayerTransform.position;
+            Vector3 bodyPoint = new Vector3(playerPosition.x, origin.y, playerPosition.z);
             _heldModel.SetActive(false);
-            _boomerang.Launch(origin, ResolveThrowDirection(target, origin), transform);
+            _boomerang.Launch(bodyPoint, origin, ResolveThrowDirection(target, origin), transform);
             WorldSoundPlayer.Play(_throwSound, origin, this);
+            Thrown?.Invoke();
         }
 
         /// <summary>
@@ -130,10 +141,7 @@ namespace CreativeAI.Gameplay
         /// </summary>
         public bool IsThrowAnimationPlaying()
         {
-            AnimatorStateInfo state = Animator.IsInTransition(0)
-                ? Animator.GetNextAnimatorStateInfo(0)
-                : Animator.GetCurrentAnimatorStateInfo(0);
-            return state.shortNameHash == PlayerAnimatorStates.Throw;
+            return Animator.IsHeadingTo(0, PlayerAnimatorStates.Throw, out _);
         }
 
         private void OnBoomerangCaught()

@@ -12,8 +12,6 @@ namespace CreativeAI.Gameplay
         // --- 移動(PlayerController) ---
         public static readonly int Speed = Animator.StringToHash("Speed");
         public static readonly int MotionSpeed = Animator.StringToHash("MotionSpeed");
-        public static readonly int Grounded = Animator.StringToHash("Grounded");
-        public static readonly int FreeFall = Animator.StringToHash("FreeFall");
         public static readonly int Aim = Animator.StringToHash("Aim");
         public static readonly int StrafeX = Animator.StringToHash("StrafeX");
         public static readonly int StrafeZ = Animator.StringToHash("StrafeZ");
@@ -48,7 +46,14 @@ namespace CreativeAI.Gameplay
         // --- 被弾・拘束 ---
         public static readonly int Flinch = Animator.StringToHash("PlayerFlinch");
         public static readonly int Grabbed = Animator.StringToHash("Grabbed");
+
+        /// <summary>クラゲボスのわっかに締め付けられてもがく(Grabbed とは掴まれ方が違うので別のモーション)。</summary>
+        public static readonly int RingStruggle = Animator.StringToHash("RingStruggle");
+
         public static readonly int Escaped = Animator.StringToHash("Escaped");
+
+        /// <summary>敵にはじき返された。掴みからの脱出と同じモーションへ、どの状態からでも入る(Escaped は拘束中からしか入れない)。</summary>
+        public static readonly int Repelled = Animator.StringToHash("Repelled");
 
         // --- 死亡(PlayerDeathHandler) ---
         public static readonly int Die = Animator.StringToHash("Die");
@@ -58,8 +63,6 @@ namespace CreativeAI.Gameplay
         {
             ("Speed", AnimatorControllerParameterType.Float),
             ("MotionSpeed", AnimatorControllerParameterType.Float),
-            ("Grounded", AnimatorControllerParameterType.Bool),
-            ("FreeFall", AnimatorControllerParameterType.Bool),
             ("Aim", AnimatorControllerParameterType.Bool),
             ("StrafeX", AnimatorControllerParameterType.Float),
             ("StrafeZ", AnimatorControllerParameterType.Float),
@@ -77,7 +80,9 @@ namespace CreativeAI.Gameplay
             ("ReturnToLocomotion", AnimatorControllerParameterType.Trigger),
             ("PlayerFlinch", AnimatorControllerParameterType.Trigger),
             ("Grabbed", AnimatorControllerParameterType.Trigger),
+            ("RingStruggle", AnimatorControllerParameterType.Trigger),
             ("Escaped", AnimatorControllerParameterType.Trigger),
+            ("Repelled", AnimatorControllerParameterType.Trigger),
             ("Die", AnimatorControllerParameterType.Trigger),
         };
     }
@@ -98,6 +103,9 @@ namespace CreativeAI.Gameplay
         public static readonly int Throw = Animator.StringToHash("Throw");
         public static readonly int Slam = Animator.StringToHash("Slam");
         public static readonly int Flinch = Animator.StringToHash("Flinch");
+
+        /// <summary>掴みからの脱出・はじき返された時のモーション。</summary>
+        public static readonly int Escaped = Animator.StringToHash("Escaped");
 
         /// <summary>弓の構え・発射を再生する上半身レイヤーの名前。</summary>
         public const string UpperBodyLayerName = "UpperBody Layer";

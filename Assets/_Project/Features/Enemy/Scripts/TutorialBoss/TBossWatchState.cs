@@ -4,9 +4,10 @@ using UnityEngine.AI;
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// 発見後に攻撃の機会を伺う様子見ステート（TestEnemy の StrafeState 相当）。交戦全体の時計（TBossCombatTempo）で攻撃時刻が来たら仕掛ける。
+    /// 発見後に攻撃の機会を伺う様子見ステート。交戦全体の時計（TBossCombatTempo）で攻撃時刻が来たら仕掛ける。
     /// 近すぎれば下がり、遠すぎれば詰め、適正距離ではプレイヤーの視野外側へ回り込む（間合い管理）。
     /// プレイヤーが走って離れたら歩いて追わず、追跡（走り）へ切り替える。
+    /// 入った直後に1回だけ、防御するか（攻撃の後なら攻撃後の防御、それ以外なら読みの防御）を引く。
     /// </summary>
     public class TBossWatchState : TBossBaseState
     {
@@ -33,12 +34,21 @@ namespace CreativeAI.Gameplay
         private float _strafeDirection;
         private PlayerController _playerController;
 
+        // 入った直後の防御の抽選を済ませたか。Enter の中で別ステートへ切り替えると
+        // 切り替えの途中でさらに切り替えることになるため、最初の Update で1回だけ引く
+        private bool _hasCheckedOpeningGuard;
+
         public TBossWatchState(TutorialBossController controller)
             : base(controller) { }
 
+        public override bool AimsHeadAtPlayer => true;
+        public override bool IsEngaging => true;
+        public override bool ReactsToAttackInput => true;
+        public override bool CanRepel => true;
+
         public override void Enter()
         {
-            Debug.Log("[TutorialBoss] 様子見ステート開始");
+            DevLog.Log("[TutorialBoss] 様子見ステート開始");
 
             // 攻撃中など見失い判定をしていない間の古い値で、入った直後に追跡へ戻らないようにする
             boss.LostSightTimer = 0f;
@@ -50,7 +60,7 @@ namespace CreativeAI.Gameplay
 
             if (boss.Agent != null)
             {
-                boss.Agent.speed = boss.StrafeSpeed;
+                boss.Agent.speed = boss.Movement.StrafeSpeed;
                 boss.SetAgentStopped(false);
                 // NavMeshAgentの自動回転を切ることで、自前でプレイヤー方向を向きながら移動できる
                 boss.Agent.updateRotation = false;
@@ -65,8 +75,20 @@ namespace CreativeAI.Gameplay
                 return;
             }
 
+            bool tracked = boss.Perception.IsPlayerTracked();
+
+            // 見えている相手にだけ構える（見えていないのに構えても受け止める攻撃が来ない）
+            if (!_hasCheckedOpeningGuard)
+            {
+                _hasCheckedOpeningGuard = true;
+                if (tracked && boss.TryStartOpeningGuard())
+                {
+                    return;
+                }
+            }
+
             // 見失い判定（至近距離なら光の外でも捕捉を維持する）
-            if (!boss.CheckPlayerTracked())
+            if (!tracked)
             {
                 boss.LostSightTimer += Time.deltaTime;
                 if (boss.LostSightTimer >= LostSightGraceBeforeChase)
@@ -94,7 +116,7 @@ namespace CreativeAI.Gameplay
                 boss.transform.position,
                 boss.Player.transform.position
             );
-            if (distance > boss.WatchDistanceMax * BreakAwayDistanceScale)
+            if (distance > boss.Engagement.WatchDistanceMax * BreakAwayDistanceScale)
             {
                 boss.ChangeState(new TBossChaseState(boss));
                 return;
@@ -106,7 +128,7 @@ namespace CreativeAI.Gameplay
 
         public override void Exit()
         {
-            Debug.Log("[TutorialBoss] 様子見ステート終了");
+            DevLog.Log("[TutorialBoss] 様子見ステート終了");
 
             if (boss.Agent != null)
             {
@@ -171,14 +193,15 @@ namespace CreativeAI.Gameplay
             if (boss.PanicPressure.ClosesIn)
             {
                 // 迷い・硬直で焦っている相手には、弓を構えられても下がらず、間合いの内側よりさらに詰めて考える時間を与えない
-                tooCloseDistance = boss.WatchDistanceMin * CloseInMinDistanceScale;
-                tooFarDistance = boss.WatchDistanceMin;
+                tooCloseDistance = boss.Engagement.WatchDistanceMin * CloseInMinDistanceScale;
+                tooFarDistance = boss.Engagement.WatchDistanceMin;
             }
             else
             {
-                tooCloseDistance = boss.WatchDistanceMin;
+                tooCloseDistance = boss.Engagement.WatchDistanceMin;
                 tooFarDistance =
-                    boss.WatchDistanceMax * (playerAiming ? WatchDistanceMaxScaleWhileAiming : 1f);
+                    boss.Engagement.WatchDistanceMax
+                    * (playerAiming ? WatchDistanceMaxScaleWhileAiming : 1f);
             }
 
             // 1回の移動目標までの距離と壁チェック。スケール1の体格で調整した値なので体格に合わせる

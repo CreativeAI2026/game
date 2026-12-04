@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using CreativeAI.Gameplay;
 using CreativeAI.UI;
-using CreativeAI.UI.CharacterUI;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -26,8 +25,8 @@ namespace CreativeAI.Tests.PlayMode
 
         private GameObject _player;
         private WeaponManager _manager;
-        private UiRouter _router;
-        private CharacterPreviewController _controller;
+        private UIManager _router;
+        private CharacterPreviewView _controller;
         private ModelPreview _character;
         private ModelPreview _weapon;
         private CharacterWeaponSelector _selector;
@@ -54,12 +53,12 @@ namespace CreativeAI.Tests.PlayMode
                 "UI_Sandbox を直接再生すると、テスト側で生成しなくてもプレイヤーが立つ"
             );
             _player = PlayerRegistry.Current.gameObject;
-            _manager = _player.GetComponent<WeaponManager>();
-            _router = UIRoot.Instance.GetComponentInChildren<UiRouter>(true);
+            _manager = WeaponManager.Instance;
+            _router = UIManager.Instance;
             Assert.NotNull(_router);
-            _router.Open(UiRouter.UiId.Character);
+            _router.Open(UIManager.UIId.Character);
             yield return null;
-            _controller = UIRoot.Instance.GetComponentInChildren<CharacterPreviewController>(true);
+            _controller = UIManager.Instance.GetComponentInChildren<CharacterPreviewView>(true);
             Assert.NotNull(_controller, "CharacterPanel Prefab にプレビューの参照が入っている");
             var previews = _controller.GetComponentsInChildren<ModelPreview>(true);
             _character = previews.Single(p => p.name == "Character3DPreview");
@@ -94,22 +93,20 @@ namespace CreativeAI.Tests.PlayMode
         {
             Assert.AreEqual(
                 1,
-                Object
-                    .FindObjectsByType<Camera>(FindObjectsSortMode.None)
-                    .Count(c => c.CompareTag("MainCamera")),
+                Object.FindObjectsByType<Camera>().Count(c => c.CompareTag("MainCamera")),
                 "MainCamera を2つ目として作らず、UI シーンのカメラを使い回す"
             );
             Assert.False(_selector.gameObject.activeSelf);
             Assert.False(_bar.gameObject.activeSelf);
             foreach (
                 var stage in Object
-                    .FindObjectsByType<Camera>(FindObjectsSortMode.None)
+                    .FindObjectsByType<Camera>()
                     .Where(c => c.name == "Preview Camera")
             )
             {
                 Assert.False(stage.enabled, "プレビュー用カメラは要求したときだけ描画する");
                 Assert.AreEqual(
-                    UIRoot.Instance.gameObject.scene,
+                    UIManager.Instance.gameObject.scene,
                     stage.gameObject.scene,
                     "プレビュー用の資源は常駐 UI と一緒にシーン遷移をまたぐ"
                 );
@@ -117,6 +114,31 @@ namespace CreativeAI.Tests.PlayMode
             Assert.IsNull(_weapon.Texture);
             AssertVisible(_character, "preview-character-unarmed");
             yield break;
+        }
+
+        [UnityTest]
+        public IEnumerator Unarmed_PlaysIdle_AndDoesNotAttackOnClick()
+        {
+            Assert.True(_controller.PreviewIsAnimating, "素手でも待機モーションで動く");
+            var bones = PoseBones();
+            var start = bones.Select(b => b.localRotation).ToArray();
+            yield return PlayModeWait.Until(
+                () => AnyBoneMoved(bones, start, .05f),
+                "素手の待機モーションでボーンが動く"
+            );
+            ClickAttack();
+            Assert.False(_controller.PreviewIsAttacking, "素手は左クリックで攻撃しない");
+            AssertVisible(_character, "preview-unarmed-idle");
+
+            // 武器を持ってから外しても、素手の待機モーションに戻る
+            _manager.GiveWeapon("sword");
+            yield return PlayModeWait.Until(() => _controller.PreviewWeaponId == Sword, "剣の姿勢");
+            _manager.Unequip();
+            yield return PlayModeWait.Until(
+                () => _controller.PreviewWeaponId < 0,
+                "素手の姿勢に戻る"
+            );
+            Assert.True(_controller.PreviewIsAnimating);
         }
 
         [UnityTest]
@@ -177,8 +199,10 @@ namespace CreativeAI.Tests.PlayMode
         [UnityTest]
         public IEnumerator Drag_RotatesOnlyWithLeftButton_AndLeavesPlayerAlone()
         {
-            var beforePosition = _player.transform.position;
-            var beforeRotation = _player.transform.rotation;
+            _player.transform.GetPositionAndRotation(
+                out var beforePosition,
+                out var beforeRotation
+            );
             float beforeYaw = _character.Yaw;
 
             _character.OnDrag(Drag(PointerEventData.InputButton.Left, 100));
@@ -192,15 +216,17 @@ namespace CreativeAI.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator BrowsingMeleeWeapons_AnimatesIdleAndAttack_WithoutChangingEquipment()
+        public IEnumerator BrowsingWeapons_AnimatesIdleAndAttack_WithoutChangingEquipment()
         {
             GiveAll();
             _manager.SelectNext();
-            var beforePosition = _player.transform.position;
-            var beforeRotation = _player.transform.rotation;
+            _player.transform.GetPositionAndRotation(
+                out var beforePosition,
+                out var beforeRotation
+            );
             int equippedBeforeBrowsing = _manager.CurrentWeaponIndex;
 
-            foreach (int id in new[] { Scythe, Hammer, Sword })
+            foreach (int id in new[] { Bow, Scythe, Hammer, Sword })
             {
                 SelectInSelector(id);
                 Assert.Greater(_weapon.MeshCount, 0, "選んだその場でメッシュが切り替わる");
@@ -215,7 +241,7 @@ namespace CreativeAI.Tests.PlayMode
                 );
                 Assert.True(
                     _controller.PreviewIsAnimating,
-                    "近接武器3種は共通の待機モーションで動く"
+                    "どの武器も共通の待機モーションで動く " + id
                 );
                 Assert.False(_controller.PreviewIsAttacking, "武器を切り替えると攻撃は中断する");
 
@@ -236,10 +262,7 @@ namespace CreativeAI.Tests.PlayMode
 
                 _character.OnPointerDown(pointer);
                 _character.OnPointerClick(pointer);
-                Assert.True(
-                    _controller.PreviewIsAttacking,
-                    "左クリックで選んだ武器の通常攻撃が始まる"
-                );
+                Assert.True(_controller.PreviewIsAttacking, "左クリックで選んだ武器の攻撃が始まる");
                 var attackStart = bones.Select(b => b.localRotation).ToArray();
                 yield return PlayModeWait.Until(
                     () => AnyBoneMoved(bones, attackStart, 5f),
@@ -265,6 +288,122 @@ namespace CreativeAI.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator SwitchingWeapons_KeepsCharacterSizeAndPosition()
+        {
+            yield return PlayModeWait.Frames();
+            var (unarmedSize, unarmedCenter) = CharacterFraming();
+
+            GiveAll();
+            foreach (int id in new[] { Sword, Bow, Scythe, Hammer })
+            {
+                // 回した状態で持ち替えても、大きさと中心は変わらない
+                _character.OnDrag(Drag(PointerEventData.InputButton.Left, 70));
+                SelectInSelector(id);
+                yield return PlayModeWait.Until(
+                    () => _controller.PreviewWeaponId == id,
+                    "プレビューの姿勢が選択に追従する " + id
+                );
+                yield return PlayModeWait.Frames();
+
+                var (size, center) = CharacterFraming();
+                Assert.AreEqual(unarmedSize, size, .001f, "武器で大きさが変わらない " + id);
+                Assert.Less(
+                    Vector3.Distance(unarmedCenter, center),
+                    .001f,
+                    "武器で位置が変わらない " + id
+                );
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator IdleAnimation_RendersLiveModel_WithoutRebuildingEachFrame()
+        {
+            _manager.GiveWeapon("sword");
+            yield return PlayModeWait.Until(
+                () => _controller.PreviewIsAnimating && _character.MeshCount > _bareMeshes,
+                "剣の待機モーション"
+            );
+            yield return PlayModeWait.Frames();
+
+            var beforeIds = PoseRendererIds();
+            var bakedBefore = BakedMeshIds();
+            var bones = PoseBones();
+            var start = bones.Select(b => b.localRotation).ToArray();
+            yield return PlayModeWait.Until(
+                () => AnyBoneMoved(bones, start, .05f),
+                "待機モーションでボーンが動く"
+            );
+            yield return PlayModeWait.Frames(10);
+
+            CollectionAssert.AreEquivalent(
+                beforeIds,
+                PoseRendererIds(),
+                "待機モーション中にプレビュー用の Renderer を作り直さない"
+            );
+            CollectionAssert.AreEquivalent(
+                bakedBefore,
+                BakedMeshIds(),
+                "動くモデルを BakeMesh し直さない"
+            );
+            foreach (var renderer in PoseRenderers())
+            {
+                Assert.AreEqual(31, renderer.gameObject.layer, "プレビュー専用レイヤーに置く");
+                Assert.True(renderer.forceRenderingOff, "撮る瞬間のほかは他のカメラに映さない");
+            }
+            AssertVisible(_character, "preview-live-idle");
+        }
+
+        [UnityTest]
+        public IEnumerator IdleAnimation_AllocatesNothingPerFrame()
+        {
+            _manager.GiveWeapon("sword");
+            yield return PlayModeWait.Until(
+                () => _controller.PreviewIsAnimating && _character.MeshCount > _bareMeshes,
+                "剣の待機モーション"
+            );
+            yield return PlayModeWait.Frames();
+
+            // Update 全体ではなく、プレビューの LateUpdate だけを測る(他の UI の確保を混ぜない)。
+            var controllerUpdate = LateUpdateOf<CharacterPreviewView>(_controller);
+            var previewUpdate = LateUpdateOf<ModelPreview>(_character);
+            for (int i = 0; i < 10; i++)
+            {
+                controllerUpdate();
+                previewUpdate();
+            }
+
+            long controllerBytes = AllocatedBy(controllerUpdate, 30);
+            long previewBytes = AllocatedBy(previewUpdate, 30);
+            Assert.AreEqual(
+                0,
+                controllerBytes,
+                "CharacterPreviewController.LateUpdate の確保(30回分)"
+            );
+            Assert.AreEqual(0, previewBytes, "ModelPreview.LateUpdate の確保(30回分)");
+        }
+
+        private static System.Action LateUpdateOf<T>(T target)
+            where T : Component =>
+            (System.Action)
+                System.Delegate.CreateDelegate(
+                    typeof(System.Action),
+                    target,
+                    typeof(T).GetMethod(
+                        "LateUpdate",
+                        System.Reflection.BindingFlags.Instance
+                            | System.Reflection.BindingFlags.NonPublic
+                    )
+                );
+
+        private static long AllocatedBy(System.Action action, int times)
+        {
+            long before = System.GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < times; i++)
+                action();
+            return System.GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+
+        [UnityTest]
         public IEnumerator WeaponChange_CancelsAttack_AndBowShowsItsModel()
         {
             GiveAll();
@@ -278,6 +417,28 @@ namespace CreativeAI.Tests.PlayMode
             Assert.False(_controller.PreviewIsAttacking, "武器を切り替えると攻撃は中断する");
             Assert.Greater(_weapon.MeshCount, 0);
             Assert.False(_weapon.transform.parent.Find("ModelUnavailable").gameObject.activeSelf);
+        }
+
+        [UnityTest]
+        public IEnumerator BowAttack_DrawsThenFires_AndReturnsToIdle()
+        {
+            _manager.GiveWeapon("bow");
+            yield return PlayModeWait.Until(() => _controller.PreviewWeaponId == Bow, "弓の姿勢");
+
+            ClickAttack();
+            Assert.AreEqual("Armature_Bow_Start", _controller.PreviewAttackClip.name);
+            yield return PlayModeWait.Until(
+                () =>
+                    _controller.PreviewAttackClip != null
+                    && _controller.PreviewAttackClip.name == "Armature_Bow_Fire",
+                "引き絞ったあとに発射する"
+            );
+            AssertVisible(_character, "preview-bow-fire");
+            yield return PlayModeWait.Until(
+                () => !_controller.PreviewIsAttacking,
+                "発射が終わって待機に戻る"
+            );
+            Assert.True(_controller.PreviewIsAnimating);
         }
 
         [UnityTest]
@@ -370,7 +531,7 @@ namespace CreativeAI.Tests.PlayMode
             Assert.False(oldTexture.IsCreated());
 
             yield return null;
-            _router.Open(UiRouter.UiId.Character);
+            _router.Open(UIManager.UIId.Character);
             yield return PlayModeWait.Until(
                 () => _character.Texture != null && _character.MeshCount > 0,
                 "開き直したプレビュー"
@@ -403,6 +564,21 @@ namespace CreativeAI.Tests.PlayMode
             _character.OnPointerClick(click);
         }
 
+        // キャラクター用カメラが映す大きさと、モデルから見た画面中央の位置。回転しても変わらない値で比べる。
+        private (float size, Vector3 center) CharacterFraming()
+        {
+            var camera = Resources
+                .FindObjectsOfTypeAll<Camera>()
+                .Single(c => c.name == "Preview Camera" && c.targetTexture == _character.Texture);
+            var pose = Resources
+                .FindObjectsOfTypeAll<Transform>()
+                .Single(t => t.name == "UI Character Pose" && t.gameObject.scene.IsValid());
+            return (
+                camera.orthographicSize,
+                pose.InverseTransformPoint(camera.transform.parent.position)
+            );
+        }
+
         private static PointerEventData Click(PointerEventData.InputButton button) =>
             new(EventSystem.current) { button = button };
 
@@ -414,6 +590,22 @@ namespace CreativeAI.Tests.PlayMode
                 .FindObjectsOfTypeAll<Animator>()
                 .Single(a => a.name == "UI Character Pose" && a.gameObject.scene.IsValid())
                 .GetComponentsInChildren<Transform>();
+
+        private static Renderer[] PoseRenderers() =>
+            Resources
+                .FindObjectsOfTypeAll<Animator>()
+                .Single(a => a.name == "UI Character Pose" && a.gameObject.scene.IsValid())
+                .GetComponentsInChildren<Renderer>(true);
+
+        private static EntityId[] PoseRendererIds() =>
+            PoseRenderers().Select(r => r.GetEntityId()).ToArray();
+
+        private static EntityId[] BakedMeshIds() =>
+            Resources
+                .FindObjectsOfTypeAll<Mesh>()
+                .Where(m => m.name == "Preview baked mesh")
+                .Select(m => m.GetEntityId())
+                .ToArray();
 
         private static bool AnyBoneMoved(Transform[] bones, Quaternion[] from, float degrees) =>
             bones.Where((bone, i) => Quaternion.Angle(bone.localRotation, from[i]) > degrees).Any();

@@ -20,8 +20,23 @@ namespace CreativeAI.EditorTools
         const string SceneDir = "Assets/_Project/Scenes/Field";
         const string Prefix = "Field_Area01_Props_";
 
-        // 小物シーンの区切り(シーン名・ルート名に入るキー)。本棟は作成済みのシーン名を変えないよう建物名を付けない
-        public static readonly string[] Parts = { "1F", "2F", "3F", "Lab_1F", "Lab_2F", "Lab_3F" };
+        // 柱の区切り。小物を置くときの目安になるので、ほかの区切りを開くときも参照用に重ねる。
+        const string PillarsPart = "Pillars";
+
+        // 小物シーンの区切り(シーン名・ルート名に入るキー)。本棟は作成済みのシーン名を変えないよう建物名を付けない。
+        // 柱は小物・マップとは担当が別なので、階で分けず1枚の区切りにする(同じ .unity を触らないため)。
+        // ここに載せると雛形・Build Settings 登録・実行時の重ね読み・当たり付け・NavMesh ベイクの対象にまとめて入る。
+        public static readonly string[] Parts =
+        {
+            "1F",
+            "2F",
+            "3F",
+            "4F",
+            "Lab_1F",
+            "Lab_2F",
+            "Lab_3F",
+            PillarsPart,
+        };
 
         public static string SceneName(string part) => $"{Prefix}{part}";
 
@@ -82,6 +97,9 @@ namespace CreativeAI.EditorTools
         [MenuItem("Tools/CreativeAI/Map/小物シーン/3F を開く")]
         public static void Open3F() => OpenForWork("3F");
 
+        [MenuItem("Tools/CreativeAI/Map/小物シーン/4F を開く")]
+        public static void Open4F() => OpenForWork("4F");
+
         [MenuItem("Tools/CreativeAI/Map/小物シーン/研究棟/1F を開く")]
         public static void OpenLab1F() => OpenForWork("Lab_1F");
 
@@ -91,9 +109,13 @@ namespace CreativeAI.EditorTools
         [MenuItem("Tools/CreativeAI/Map/小物シーン/研究棟/3F を開く")]
         public static void OpenLab3F() => OpenForWork("Lab_3F");
 
+        [MenuItem("Tools/CreativeAI/Map/小物シーン/柱を開く")]
+        public static void OpenPillars() => OpenForWork(PillarsPart);
+
         /// <summary>
         /// マップ + 指定した区切りの小物シーンを開き、小物シーンをアクティブにする(しないと小物がマップ側に入る)。
         /// `Map` ルートはピッキング無効にして壁や床を掴めないようにする。
+        /// 柱以外の区切りでは柱シーンも重ね、掴めないようにして見るだけにする。
         /// </summary>
         public static void OpenForWork(string part)
         {
@@ -115,16 +137,40 @@ namespace CreativeAI.EditorTools
             var props = EditorSceneManager.OpenScene(propPath, OpenSceneMode.Additive);
             EditorSceneManager.SetActiveScene(props);
             LockMap(map);
+            var showsPillars = part != PillarsPart && OpenPillarsForReference();
 
             Debug.Log(
                 $"[PropScene] {part} の小物シーンを開きました。\n"
                     + $"・新しく置いたものは「{props.name}」に入ります(アクティブ)。\n"
                     + "・マップは掴めないようにしてあります(Hierarchy の手のアイコンで解除可)。\n"
+                    + (
+                        showsPillars
+                            ? "・柱は目安として重ねてあり、掴めないようにしてあります(触らないでください)。\n"
+                            : ""
+                    )
+                    + "・天井は Scene ビューで隠してあります(Hierarchy の目のアイコンで表示可)。\n"
                     + "・保存(Ctrl+S)すると、変更したシーンだけが保存されます。"
             );
         }
 
-        /// <summary>マップを Scene ビューで選択できなくする(誤ドラッグ防止)。</summary>
+        /// <summary>
+        /// 柱シーンを Additive で重ね、Scene ビューで掴めないようにする。柱シーンがなければ何もしない。
+        /// </summary>
+        static bool OpenPillarsForReference()
+        {
+            var path = ScenePath(PillarsPart);
+            if (!File.Exists(path))
+                return false;
+            var pillars = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+            foreach (var root in pillars.GetRootGameObjects())
+                SceneVisibilityManager.instance.DisablePicking(root, true);
+            return true;
+        }
+
+        /// <summary>
+        /// マップを Scene ビューで選択できなくし(誤ドラッグ防止)、天井を隠す(上から見下ろして置けるように)。
+        /// どちらも各自の Library に残る表示設定で、シーンには保存されない。
+        /// </summary>
         static void LockMap(Scene map)
         {
             var root = map.GetRootGameObjects()
@@ -132,6 +178,9 @@ namespace CreativeAI.EditorTools
             if (root == null)
                 return;
             SceneVisibilityManager.instance.DisablePicking(root, true);
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+                if (t.name == MapLayoutBuilder.CeilingGroup)
+                    SceneVisibilityManager.instance.Hide(t.gameObject, true);
         }
     }
 }

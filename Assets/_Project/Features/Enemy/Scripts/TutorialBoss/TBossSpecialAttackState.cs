@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.AI;
 
 namespace CreativeAI.Gameplay
 {
@@ -10,6 +9,16 @@ namespace CreativeAI.Gameplay
     /// </summary>
     public class TBossSpecialAttackState : TBossBaseState
     {
+        private static readonly int SpecialAttackTriggerHash = Animator.StringToHash(
+            "SpecialAttack"
+        );
+
+        // 先端の当たり判定用バッファ（NonAlloc）
+        private static readonly IComparer<RaycastHit> HitDistanceComparer =
+            Comparer<RaycastHit>.Create((a, b) => a.distance.CompareTo(b.distance));
+        private readonly RaycastHit[] _sweepBuffer = new RaycastHit[64];
+        private readonly Collider[] _overlapBuffer = new Collider[64];
+
         private float _timer;
         private bool _hasHit;
 
@@ -36,7 +45,7 @@ namespace CreativeAI.Gameplay
         private const float KeepDuration = 0.5f; // 伸ばしきった状態でキープする時間
         private const float RetractDuration = 0.3f; // 引っ込むのにかかる時間
 
-        // AnimationEvent(OnPoseReady)の取りこぼしで永久にAimのまま固まるのを防ぐ保険の倍率
+        // AnimationEvent(OnSpecialAttackPoseReady)の取りこぼしで永久にAimのまま固まるのを防ぐ保険の倍率
         private const float AimTimeoutMultiplier = 2f;
 
         // クリップの再生完了待ちが何らかの理由で終わらない場合に打ち切る時間
@@ -59,6 +68,10 @@ namespace CreativeAI.Gameplay
         public TBossSpecialAttackState(TutorialBossController controller)
             : base(controller) { }
 
+        public override bool IsAttack => true;
+        public override bool IsCommitted => true;
+        public override bool TriggersPostAttackGuard => true;
+
         public override void Enter()
         {
             _timer = 0f;
@@ -77,12 +90,7 @@ namespace CreativeAI.Gameplay
 
             if (boss.Animator != null)
             {
-                boss.Animator.SetTrigger("SpecialAttack");
-            }
-
-            if (boss.WireRig != null)
-            {
-                boss.WireRig.weight = 0f;
+                boss.Animator.SetTrigger(SpecialAttackTriggerHash);
             }
 
             if (boss.WireBone != null)
@@ -95,11 +103,6 @@ namespace CreativeAI.Gameplay
                 Debug.LogWarning("[TutorialBoss] WireBone が未設定です。");
             }
 
-            if (boss.ForceStraightWireByRig && boss.WireRig != null)
-            {
-                boss.WireRig.weight = 1f;
-            }
-
             // 前回の攻撃で残ったバネの速度・姿勢を破棄し、開始フレームのガクつきを防ぐ
             boss.WireChainDriver?.ResetState();
         }
@@ -108,11 +111,11 @@ namespace CreativeAI.Gameplay
         {
             _timer += Time.deltaTime;
 
-            // Aimフェーズは通常 AnimationEvent (OnPoseReady) で終了するが、
+            // Aimフェーズは通常 AnimationEvent (OnSpecialAttackPoseReady) で終了するが、
             // イベント未設定やトリガー取りこぼしで永久に固まるのを防ぐため保険のタイムアウトを持たせる
             if (_currentPhase == Phase.Aim)
             {
-                if (_timer >= boss.SpecialAttackAimDuration * AimTimeoutMultiplier)
+                if (_timer >= boss.SpecialAttack.AimDuration * AimTimeoutMultiplier)
                 {
                     Debug.LogWarning(
                         "[TutorialBoss] OnSpecialAttackPoseReady が呼ばれませんでした。"
@@ -125,7 +128,7 @@ namespace CreativeAI.Gameplay
 
             if (_currentPhase == Phase.Shoot)
             {
-                if (_timer >= boss.SpecialAttackShootDuration)
+                if (_timer >= boss.SpecialAttack.ShootDuration)
                 {
                     if (!_hasHit)
                     {
@@ -184,8 +187,10 @@ namespace CreativeAI.Gameplay
             if (!_hasHit && boss.WireBone != null)
             {
                 // リセット
-                boss.WireBone.localPosition = boss.InitialWireBoneLocalPosition;
-                boss.WireBone.localRotation = _initialLocalRot;
+                boss.WireBone.SetLocalPositionAndRotation(
+                    boss.InitialWireBoneLocalPosition,
+                    _initialLocalRot
+                );
             }
 
             if (boss.Agent != null)
@@ -199,15 +204,22 @@ namespace CreativeAI.Gameplay
             {
                 boss.Animator.speed = 1f;
             }
-
-            if (boss.WireRig != null)
-            {
-                boss.WireRig.weight = 0f;
-            }
         }
 
-        public void OnPoseReady()
+        public override void OnAnimationEvent(TBossAnimationEvent animationEvent)
         {
+            if (animationEvent != TBossAnimationEvent.SpecialAttackPoseReady)
+            {
+                return;
+            }
+
+            // 構えで一時停止する。ステートを抜けた後にモーションの残りでこのイベントが来ても、
+            // ここには届かないので Animator 全体を止めてボスを棒立ちにすることはない
+            if (boss.Animator != null)
+            {
+                boss.Animator.speed = 0f;
+            }
+
             if (_currentPhase == Phase.Aim)
             {
                 StartShootPhase();
@@ -227,8 +239,8 @@ namespace CreativeAI.Gameplay
             }
 
             float wavePower =
-                boss.SpecialAttackRange > 0.0001f
-                    ? Mathf.Clamp01(_currentLength / boss.SpecialAttackRange)
+                boss.SpecialAttack.Range > 0.0001f
+                    ? Mathf.Clamp01(_currentLength / boss.SpecialAttack.Range)
                     : 0f;
 
             boss.WireChainDriver.Apply(0f, wavePower, Time.deltaTime);
@@ -267,22 +279,8 @@ namespace CreativeAI.Gameplay
                 Quaternion.FromToRotation(Vector3.up, forward)
                 * Quaternion.Euler(noiseX, 0f, noiseZ);
 
-            if (boss.ForceStraightWireByRig)
-            {
-                if (boss.WireIkTarget != null)
-                {
-                    // IKターゲットを真正面に移動させてRig(Position Constraint)に引っ張らせる
-                    boss.WireIkTarget.position = originPos + forward * currentLength;
-                }
-                // 回転はスクリプトで直接真正面に補正し、アニメーションのねじれを打ち消す
-                boss.WireBone.rotation = finalRot;
-            }
-            else
-            {
-                // スクリプトで強制的にワールド座標系で位置と回転を真正面に上書きする
-                boss.WireBone.position = originPos + forward * currentLength;
-                boss.WireBone.rotation = finalRot;
-            }
+            // ワールド座標系で位置と回転を真正面に上書きする
+            boss.WireBone.SetPositionAndRotation(originPos + forward * currentLength, finalRot);
         }
 
         private void UpdateAimPhase()
@@ -292,18 +290,9 @@ namespace CreativeAI.Gameplay
 
             Vector3 targetPos = GetTargetPosition();
 
-            Vector3 dirToTarget = (targetPos - boss.transform.position);
-            dirToTarget.y = 0f;
-            if (dirToTarget.sqrMagnitude > 0.001f)
-            {
-                boss.transform.rotation = Quaternion.Slerp(
-                    boss.transform.rotation,
-                    Quaternion.LookRotation(dirToTarget.normalized),
-                    Time.deltaTime * 10f
-                );
-            }
+            FaceTowards(targetPos, 10f, minSqrDistance: 0.001f);
 
-            float aimProgress = Mathf.Clamp01(_timer / boss.SpecialAttackAimDuration);
+            float aimProgress = Mathf.Clamp01(_timer / boss.SpecialAttack.AimDuration);
             _currentLength = AimTentacleLength * aimProgress;
 
             // Aimフェーズ（ポーズ完了前）は強制上書き(ApplyWireTransform)を行わず、アニメーションの腕に追従させる
@@ -336,8 +325,8 @@ namespace CreativeAI.Gameplay
             if (_hasHit)
                 return;
 
-            float shootProgress = Mathf.Clamp01(_timer / boss.SpecialAttackShootDuration);
-            _currentLength = boss.SpecialAttackRange * shootProgress;
+            float shootProgress = Mathf.Clamp01(_timer / boss.SpecialAttack.ShootDuration);
+            _currentLength = boss.SpecialAttack.Range * shootProgress;
 
             ApplyWireTransform(_currentLength);
 
@@ -348,7 +337,7 @@ namespace CreativeAI.Gameplay
         {
             _currentPhase = Phase.Keep;
             _timer = 0f;
-            _currentLength = boss.SpecialAttackRange;
+            _currentLength = boss.SpecialAttack.Range;
         }
 
         private void UpdateKeepPhase()
@@ -440,35 +429,37 @@ namespace CreativeAI.Gameplay
 
             if (delta.sqrMagnitude > 1e-6f)
             {
-                RaycastHit[] sweep = Physics.SphereCastAll(
+                int sweepCount = Physics.SphereCastNonAlloc(
                     tipPosition - delta,
-                    boss.WireHitRadius,
+                    boss.SpecialAttack.WireHitRadius,
                     delta.normalized,
+                    _sweepBuffer,
                     delta.magnitude,
                     ~0,
                     QueryTriggerInteraction.Ignore
                 );
 
                 // 掃引結果は距離順ではないため、手前に当たったものを優先して評価する
-                System.Array.Sort(sweep, (a, b) => a.distance.CompareTo(b.distance));
+                System.Array.Sort(_sweepBuffer, 0, sweepCount, HitDistanceComparer);
 
-                foreach (RaycastHit hit in sweep)
+                for (int i = 0; i < sweepCount; i++)
                 {
-                    if (EvaluateCollider(hit.collider))
+                    if (EvaluateCollider(_sweepBuffer[i].collider))
                         return;
                 }
             }
 
             // 密着状態は掃引で検出できないため重なり判定で補完する
-            Collider[] overlaps = Physics.OverlapSphere(
+            int overlapCount = Physics.OverlapSphereNonAlloc(
                 tipPosition,
-                boss.WireHitRadius,
+                boss.SpecialAttack.WireHitRadius,
+                _overlapBuffer,
                 ~0,
                 QueryTriggerInteraction.Ignore
             );
-            foreach (Collider col in overlaps)
+            for (int i = 0; i < overlapCount; i++)
             {
-                if (EvaluateCollider(col))
+                if (EvaluateCollider(_overlapBuffer[i]))
                     return;
             }
         }
@@ -489,7 +480,7 @@ namespace CreativeAI.Gameplay
             if (col.CompareTag("Player"))
             {
                 _hasHit = true;
-                Debug.Log("[TutorialBoss] 特殊攻撃 ヒット！ 捕獲ステートへ遷移");
+                DevLog.Log("[TutorialBoss] 特殊攻撃 ヒット！ 捕獲ステートへ遷移");
                 boss.ChangeState(new TBossCapturedState(boss));
                 return true;
             }
@@ -497,7 +488,7 @@ namespace CreativeAI.Gameplay
             // 壁越しに掴めてしまうのを防ぐ。障害物に当たった時点で空振り確定とする
             if ((boss.ObstacleLayer.value & (1 << col.gameObject.layer)) != 0)
             {
-                Debug.Log("[TutorialBoss] 特殊攻撃 障害物に阻まれました");
+                DevLog.Log("[TutorialBoss] 特殊攻撃 障害物に阻まれました");
                 StartRetractPhase();
                 return true;
             }

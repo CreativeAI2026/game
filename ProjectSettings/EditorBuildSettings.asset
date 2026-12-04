@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Title.unity
     guid: d5d46c7f0fbde48ce8dd1c044d061849
   - enabled: 1
+    path: Assets/_Project/Scenes/GameOver.unity
+    guid: 3b8f2c6a1e5d4970a4c7d2e8f91b6a05
+  - enabled: 1
     path: Assets/_Project/Scenes/Field/Field_Area01.unity
     guid: 561e82e08c2114238873566fb4df92e2
   - enabled: 1
@@ -38,6 +41,18 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Battle/TBossDemo.unity
     guid: 565b99c973cf47642be3d27cf3076cee
+  - enabled: 1
+    path: Assets/_Project/Scenes/Battle/MidBossDemo.unity
+    guid: 72aff87d3cd4ffe439311085803e8e2a
+  - enabled: 1
+    path: Assets/_Project/Scenes/Field/Field_Area01_Props_4F.unity
+    guid: a357efc98af6a4208b285bc39d118c09
+  - enabled: 1
+    path: Assets/_Project/Scenes/Field/Field_Area01_Bosses.unity
+    guid: 698acff9e9a9a4975bbcb01f7e7df50b
+  - enabled: 1
+    path: Assets/_Project/Scenes/Field/Field_Area01_Props_Pillars.unity
+    guid: 2445708ed4437491481e5db773fdb056
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings: {fileID: 11400000, guid: 9e7be553448fa2546aea5752021cbcf7, type: 2}

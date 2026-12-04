@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using SoundKit;
 using UnityEngine;
 
 namespace CreativeAI.Gameplay
@@ -21,9 +19,8 @@ namespace CreativeAI.Gameplay
         private Phase _phase;
         private float _timer;
         private float _damageTimer;
-        private float _escapeGauge;
-        private Vector2 _prevMoveInput;
-        private ParticleSystem _electricEffect;
+        private readonly MashEscapeGauge _escapeGauge = new MashEscapeGauge();
+        private ElectricArcEffect _electricEffect;
         private LoopingSound _electricLoop;
 
         private PlayerController _playerController;
@@ -43,9 +40,13 @@ namespace CreativeAI.Gameplay
         public TBossCapturedState(TutorialBossController controller)
             : base(controller) { }
 
+        public override bool IsCommitted => true;
+        public override bool IsCapturingPlayer => true;
+        public override bool TriggersPostAttackGuard => true;
+
         public override void Enter()
         {
-            Debug.Log("[TutorialBoss] 捕獲ステート開始: WaitBeforePull フェーズ");
+            DevLog.Log("[TutorialBoss] 捕獲ステート開始: WaitBeforePull フェーズ");
 
             if (boss.Player == null)
             {
@@ -82,9 +83,9 @@ namespace CreativeAI.Gameplay
 
             if (_playerController != null)
             {
-                _playerController.IsGrabbed = true;
+                _playerController.Conditions.SetGrabbed(this, true);
                 // 掴んでいる間の制限はこのステートが owner として持つ(解除は Exit で自分の分だけ)
-                _playerController.Locks.Set(this, PlayerLock.All);
+                _playerController.Conditions.Set(this, PlayerLock.All);
             }
             if (_playerInput != null)
             {
@@ -108,8 +109,7 @@ namespace CreativeAI.Gameplay
 
             _timer = 0f;
             _damageTimer = 0f;
-            _escapeGauge = 0f;
-            _prevMoveInput = Vector2.zero;
+            _escapeGauge.Reset(boss.Grab.EscapeThreshold, boss.Grab.EscapePerInput);
 
             _phase = Phase.WaitBeforePull;
 
@@ -120,10 +120,6 @@ namespace CreativeAI.Gameplay
             }
             GrabEscapeEvents.OnCameraPull?.Invoke();
 
-            if (boss.WireRig != null)
-            {
-                boss.WireRig.weight = 1f;
-            }
             if (boss.WireBone != null)
             {
                 // 特殊攻撃の射出でWireBoneの回転は既に上書きされているため、
@@ -143,7 +139,7 @@ namespace CreativeAI.Gameplay
                     {
                         _phase = Phase.Pull;
                         _timer = 0f;
-                        Debug.Log("[TutorialBoss] Pull フェーズへ");
+                        DevLog.Log("[TutorialBoss] Pull フェーズへ");
                     }
                     break;
                 case Phase.Pull:
@@ -157,14 +153,14 @@ namespace CreativeAI.Gameplay
                         _timer = 0f;
 
                         SpawnElectricEffect();
-                        GrabEscapeEvents.OnShowGauge?.Invoke(0f, boss.GrabEscapeThreshold);
+                        GrabEscapeEvents.OnShowGauge?.Invoke(0f, boss.Grab.EscapeThreshold);
 
                         // 電撃フェーズのカメラへ切り替える。
                         // 毎フレーム呼ぶと引き寄せカメラ(vcamPull)を即座に上書きしてしまうため、
                         // フェーズ遷移のこの一度だけ発火させる。
                         GrabEscapeEvents.OnCameraDamage?.Invoke();
 
-                        Debug.Log("[TutorialBoss] Captured フェーズへ (電撃開始)");
+                        DevLog.Log("[TutorialBoss] Captured フェーズへ (電撃開始)");
                     }
                     break;
                 case Phase.Captured:
@@ -181,23 +177,18 @@ namespace CreativeAI.Gameplay
             if (_phase != Phase.Escape)
             {
                 UpdateTentacleIkTarget();
+                UpdateElectricEffectEndpoints();
                 ForcePlayerLookAtBoss();
             }
             else
             {
                 // Escape中のボーンリトラクト処理
-                float t = Mathf.Clamp01(_timer / boss.GrabRetractDuration);
+                float t = Mathf.Clamp01(_timer / boss.Grab.RetractDuration);
                 if (boss.WireBone != null)
                 {
-                    boss.WireBone.localPosition = Vector3.Lerp(
-                        _escapeStartLocalPos,
-                        boss.InitialWireBoneLocalPosition,
-                        t
-                    );
-                    boss.WireBone.localRotation = Quaternion.Slerp(
-                        _escapeStartLocalRot,
-                        _initialLocalRot,
-                        t
+                    boss.WireBone.SetLocalPositionAndRotation(
+                        Vector3.Lerp(_escapeStartLocalPos, boss.InitialWireBoneLocalPosition, t),
+                        Quaternion.Slerp(_escapeStartLocalRot, _initialLocalRot, t)
                     );
                 }
             }
@@ -217,8 +208,8 @@ namespace CreativeAI.Gameplay
 
             if (_playerController != null)
             {
-                _playerController.IsGrabbed = false;
-                _playerController.Locks.Release(this);
+                _playerController.Conditions.SetGrabbed(this, false);
+                _playerController.Conditions.Release(this);
             }
             if (_playerInput != null)
             {
@@ -232,14 +223,12 @@ namespace CreativeAI.Gameplay
                 boss.SetAgentStopped(false);
             }
 
-            if (boss.WireRig != null)
-            {
-                boss.WireRig.weight = 0f;
-            }
             if (boss.WireBone != null)
             {
-                boss.WireBone.localPosition = boss.InitialWireBoneLocalPosition;
-                boss.WireBone.localRotation = _initialLocalRot;
+                boss.WireBone.SetLocalPositionAndRotation(
+                    boss.InitialWireBoneLocalPosition,
+                    _initialLocalRot
+                );
             }
         }
 
@@ -251,31 +240,31 @@ namespace CreativeAI.Gameplay
             {
                 Vector3 targetPos =
                     boss.transform.position
-                    + boss.transform.forward * boss.GrabPullDistance
-                    + boss.transform.right * boss.GrabPullLateralOffset;
+                    + boss.transform.forward * boss.Grab.PullDistance
+                    + boss.transform.right * boss.Grab.PullLateralOffset;
                 targetPos.y = boss.Player.transform.position.y;
 
                 float dist = Vector3.Distance(boss.Player.transform.position, targetPos);
 
-                if (dist < 0.1f || _timer >= boss.GrabPullDuration)
+                if (dist < 0.1f || _timer >= boss.Grab.PullDuration)
                 {
                     _phase = Phase.WaitBeforeDamage;
                     _timer = 0f;
-                    Debug.Log("[TutorialBoss] WaitBeforeDamage フェーズへ");
+                    DevLog.Log("[TutorialBoss] WaitBeforeDamage フェーズへ");
                     return;
                 }
 
                 if (_playerRb != null)
                 {
-                    float speed = dist / Mathf.Max(0.01f, boss.GrabPullDuration - _timer);
+                    float speed = dist / Mathf.Max(0.01f, boss.Grab.PullDuration - _timer);
                     Vector3 moveDir = (targetPos - boss.Player.transform.position).normalized;
-                    _playerRb.MovePosition(_playerRb.position + moveDir * speed * Time.deltaTime);
+                    _playerRb.MovePosition(_playerRb.position + moveDir * (speed * Time.deltaTime));
                 }
                 else if (_playerCC != null && _playerCC.enabled)
                 {
                     Vector3 moveDir = (targetPos - boss.Player.transform.position).normalized;
-                    float speed = dist / Mathf.Max(0.01f, boss.GrabPullDuration - _timer);
-                    _playerCC.Move(moveDir * speed * Time.deltaTime);
+                    float speed = dist / Mathf.Max(0.01f, boss.Grab.PullDuration - _timer);
+                    _playerCC.Move(moveDir * (speed * Time.deltaTime));
                 }
             }
             else
@@ -290,50 +279,37 @@ namespace CreativeAI.Gameplay
             // プレイヤーが電撃で力尽きた場合、掴んだまま停止し続けないよう拘束を解除する
             if (_playerStatus != null && _playerStatus.CurrentHp <= 0f)
             {
-                Debug.Log("[TutorialBoss] プレイヤーが力尽きたため拘束を解除します");
+                DevLog.Log("[TutorialBoss] プレイヤーが力尽きたため拘束を解除します");
                 boss.ChangeState(new TBossWatchState(boss));
                 return;
             }
 
             _damageTimer += Time.deltaTime;
-            if (_damageTimer >= boss.GrabDamageInterval)
+            if (_damageTimer >= boss.Grab.DamageInterval)
             {
-                _damageTimer -= boss.GrabDamageInterval;
+                _damageTimer -= boss.Grab.DamageInterval;
                 ApplyElectricDamage();
             }
 
-            if (_playerInput != null)
+            if (_playerInput != null && _escapeGauge.Feed(_playerInput.move))
             {
-                Vector2 currentMove = _playerInput.move;
-                bool movedX = HasDirectionChanged(_prevMoveInput.x, currentMove.x);
-                bool movedY = HasDirectionChanged(_prevMoveInput.y, currentMove.y);
+                GrabEscapeEvents.OnUpdateGauge?.Invoke(_escapeGauge.Value, _escapeGauge.Threshold);
 
-                if (movedX || movedY)
+                if (_escapeGauge.IsFull)
                 {
-                    _escapeGauge += boss.GrabEscapePerInput;
-                    _escapeGauge = Mathf.Min(_escapeGauge, boss.GrabEscapeThreshold);
-
-                    GrabEscapeEvents.OnUpdateGauge?.Invoke(_escapeGauge, boss.GrabEscapeThreshold);
-
-                    if (_escapeGauge >= boss.GrabEscapeThreshold)
-                    {
-                        StartEscapeSequence();
-                        _prevMoveInput = currentMove;
-                        return;
-                    }
+                    StartEscapeSequence();
                 }
-                _prevMoveInput = currentMove;
             }
         }
 
         private void StartEscapeSequence()
         {
-            Debug.Log("[TutorialBoss] 脱出シーケンス開始");
+            DevLog.Log("[TutorialBoss] 脱出シーケンス開始");
             _phase = Phase.Escape;
             _timer = 0f;
 
             // 脱出後は崩れ(Parried)を経由して交戦に戻る。警戒を落とすと目の前のプレイヤーを見失って徘徊に戻ってしまう
-            boss.IsAlerted = true;
+            boss.SetAlerted(true);
 
             GrabEscapeEvents.OnCameraEscape?.Invoke();
             StopElectricEffect();
@@ -352,10 +328,6 @@ namespace CreativeAI.Gameplay
                     );
             }
 
-            if (boss.WireRig != null)
-            {
-                boss.WireRig.weight = 0f;
-            }
             if (boss.WireBone != null)
             {
                 _escapeStartLocalPos = boss.WireBone.localPosition;
@@ -367,7 +339,7 @@ namespace CreativeAI.Gameplay
         {
             _timer += Time.deltaTime;
 
-            float t = Mathf.Clamp01(_timer / boss.GrabRetractDuration);
+            float t = Mathf.Clamp01(_timer / boss.Grab.RetractDuration);
             if (t >= 1f)
             {
                 // レバガチャで振りほどかれたら、パリィされた時と同じく大きく崩れる
@@ -377,25 +349,13 @@ namespace CreativeAI.Gameplay
 
         private void UpdateTentacleIkTarget()
         {
-            if (_neckBone != null)
+            if (_neckBone != null && boss.WireBone != null)
             {
-                // Rig (Position Constraint) を使う場合のターゲット移動
-                if (boss.WireIkTarget != null)
-                {
-                    boss.WireIkTarget.position = _neckBone.position;
-                }
-
-                // スクリプトで強制的に追従させるモード（Rigを使用しない場合）
-                if (!boss.ForceStraightWireByRig && boss.WireBone != null)
-                {
-                    // ワイヤーをプレイヤーの首元に直接移動
-                    boss.WireBone.position = _neckBone.position;
-                    // ワイヤーの向きをボスの正面（プレイヤーのいる方向）へ向ける
-                    boss.WireBone.rotation = Quaternion.FromToRotation(
-                        Vector3.up,
-                        boss.transform.forward
-                    );
-                }
+                // ワイヤーをプレイヤーの首元に直接移動し、向きをボスの正面（プレイヤーのいる方向）へ向ける
+                boss.WireBone.SetPositionAndRotation(
+                    _neckBone.position,
+                    Quaternion.FromToRotation(Vector3.up, boss.transform.forward)
+                );
             }
         }
 
@@ -403,21 +363,17 @@ namespace CreativeAI.Gameplay
         {
             if (_playerStatus == null)
                 return;
-            _playerStatus.TakeDamage(boss.GrabDamagePerTick, false);
-            Debug.Log($"[TutorialBoss] 電撃ダメージ {boss.GrabDamagePerTick} を付与");
+            float damage = boss.Status.CurrentAttackPower * boss.Grab.DamageMultiplier;
+            _playerStatus.TakeDamage(damage, false);
+            DevLog.Log($"[TutorialBoss] 電撃ダメージ {damage} を付与");
         }
 
         private void SpawnElectricEffect()
         {
             if (boss.ElectricEffectPrefab == null || boss.Player == null)
                 return;
-            _electricEffect = Object.Instantiate(boss.ElectricEffectPrefab, boss.Player.transform);
-            Vector3 localNeckPos =
-                _neckBone != null
-                    ? boss.Player.transform.InverseTransformPoint(_neckBone.position)
-                    : new Vector3(0f, 1.4f, 0f);
-            _electricEffect.transform.localPosition = localNeckPos;
-            _electricEffect.Play();
+            _electricEffect = Object.Instantiate(boss.ElectricEffectPrefab);
+            UpdateElectricEffectEndpoints();
 
             // 電撃の音はエフェクトと同じ位置(プレイヤーの首元)から鳴らす。エフェクトごとに作り、エフェクトと一緒に破棄される
             _electricLoop = new LoopingSound(_electricEffect.gameObject);
@@ -431,9 +387,23 @@ namespace CreativeAI.Gameplay
             // エフェクトは粒子が消えるまで2秒残すので、その間にフェードして止まる
             _electricLoop.Stop();
             _electricLoop = null;
-            _electricEffect.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            _electricEffect.StopFlow();
             Object.Destroy(_electricEffect.gameObject, 2f);
             _electricEffect = null;
+        }
+
+        /// <summary>電流の両端(ワイヤーの付け根 → プレイヤーの首元)を、動いた後の位置で電撃エフェクトへ渡す。</summary>
+        private void UpdateElectricEffectEndpoints()
+        {
+            if (_electricEffect == null || boss.WireBone == null)
+                return;
+
+            // 付け根の求め方は TBossAttackFeasibility.GetWireOrigin と同じ(引き伸ばす前の手首の位置)
+            Vector3 wireOrigin = boss.WireBone.parent.TransformPoint(
+                boss.InitialWireBoneLocalPosition
+            );
+            Vector3 neck = _neckBone != null ? _neckBone.position : boss.WireBone.position;
+            _electricEffect.SetEndpoints(wireOrigin, neck);
         }
 
         private void ForcePlayerLookAtBoss()
@@ -452,19 +422,6 @@ namespace CreativeAI.Gameplay
                     Time.deltaTime * 10f
                 );
             }
-        }
-
-        private static bool HasDirectionChanged(float prev, float current)
-        {
-            if (Mathf.Approximately(prev, 0f) && Mathf.Approximately(current, 0f))
-                return false;
-            if (Mathf.Approximately(prev, 0f) && !Mathf.Approximately(current, 0f))
-                return true;
-            if (prev > 0f && current < 0f)
-                return true;
-            if (prev < 0f && current > 0f)
-                return true;
-            return false;
         }
     }
 }

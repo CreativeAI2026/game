@@ -1,4 +1,4 @@
-using CreativeAI.Core;
+using CreativeAI.Gameplay;
 using TMPro;
 using UnityEngine;
 
@@ -6,7 +6,7 @@ namespace CreativeAI.UI
 {
     /// <summary>
     /// 「[E] 扉を開ける」のような操作プロンプト(常駐)。<see cref="InteractPromptService"/> を購読してラベルを1つだけ表示する。
-    /// UIRoot Prefab の子として同梱され、常駐は <see cref="UIRoot"/> が担う。
+    /// UIRoot Prefab の子として同梱され、常駐は <see cref="UIManager"/> が担う。
     /// パネル表示中と会話中は隠す(購読を切らないよう GameObject でなく CanvasGroup で。<see cref="HudIconBarView"/> と同じ)。
     /// </summary>
     public sealed class InteractPromptView : MonoBehaviour
@@ -15,14 +15,12 @@ namespace CreativeAI.UI
         private TextMeshProUGUI _label;
 
         private CanvasGroup _group;
-        private UiRouter _router;
         private GameModeManager _gameMode;
         private string _current;
 
         private void Awake()
         {
-            _group = ResidentUiVisibility.GetOrAddGroup(gameObject);
-            _router = GetComponentInParent<UiRouter>(true);
+            _group = ResidentUIVisibility.GetOrAddGroup(gameObject);
         }
 
         private void OnEnable()
@@ -32,9 +30,7 @@ namespace CreativeAI.UI
             // 常駐生成順ではマネージャが先に居るので Instance を取れる。
             _gameMode = GameModeManager.Instance;
             if (_gameMode != null)
-                _gameMode.OnModeChanged += OnModeChanged;
-            EventPlaybackService.PlayingChanged += OnPlaybackChanged;
-            UiPanelService.OpenChanged += OnPanelOpenChanged;
+                _gameMode.Changed += OnModeChanged;
             Apply();
         }
 
@@ -42,9 +38,7 @@ namespace CreativeAI.UI
         {
             InteractPromptService.LabelChanged -= OnLabelChanged;
             if (_gameMode != null)
-                _gameMode.OnModeChanged -= OnModeChanged;
-            EventPlaybackService.PlayingChanged -= OnPlaybackChanged;
-            UiPanelService.OpenChanged -= OnPanelOpenChanged;
+                _gameMode.Changed -= OnModeChanged;
         }
 
         private void OnLabelChanged(string label)
@@ -53,22 +47,11 @@ namespace CreativeAI.UI
             Apply();
         }
 
-        private void OnModeChanged(GameMode mode) => Apply();
-
-        private void OnPlaybackChanged(bool playing) => Apply();
-
-        private void OnPanelOpenChanged(bool open) => Apply();
+        private void OnModeChanged() => Apply();
 
         private void Apply()
         {
-            bool inBattle =
-                GameModeManager.Instance != null
-                && GameModeManager.Instance.CurrentMode == GameMode.Battle;
-            bool blocked =
-                string.IsNullOrEmpty(_current)
-                || inBattle
-                || EventPlaybackService.IsPlaying
-                || (_router != null && _router.IsAnyPanelOpen);
+            bool blocked = string.IsNullOrEmpty(_current) || !GameModeManager.PlayerCanAct;
 
             if (_group != null)
                 _group.SetShown(!blocked);

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace CreativeAI.VisualTeam
+namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// 幾何計算によってシーンの状況を計算、Sightに割り当てる

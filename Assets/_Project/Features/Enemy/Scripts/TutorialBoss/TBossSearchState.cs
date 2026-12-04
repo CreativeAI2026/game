@@ -1,11 +1,10 @@
 using UnityEngine;
-using UnityEngine.AI;
 
 namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// 把握していたプレイヤーを見失った際の捜索。最後の把握位置（被弾時は推定位置）へ向かい、数回見回してからパトロールへ戻る。
-    /// Chase/Watch で見失った場合と光の外からの被弾（ForceAlert）から遷移し、捜索中も SoundEventBus で目標地点を更新する。
+    /// Chase/Watch で見失った場合と光の外からの被弾（ForceAlert）から遷移し、捜索中も NoiseEventBus で目標地点を更新する。
     /// </summary>
     public class TBossSearchState : TBossBaseState
     {
@@ -51,12 +50,14 @@ namespace CreativeAI.Gameplay
             : base(controller)
         {
             _target = target;
-            _moveSpeed = cautious ? controller.WalkSpeed : controller.RunSpeed;
+            _moveSpeed = cautious ? controller.Movement.WalkSpeed : controller.Movement.RunSpeed;
         }
+
+        public override bool AllowsLookAround => true;
 
         public override void Enter()
         {
-            Debug.Log($"[TutorialBoss] 捜索ステート開始 目標:{_target}");
+            DevLog.Log($"[TutorialBoss] 捜索ステート開始 目標:{_target}");
 
             _phase = Phase.Move;
             _timer = 0f;
@@ -70,15 +71,15 @@ namespace CreativeAI.Gameplay
                 _stuckDetector = new TBossStuckDetector(boss.Agent);
             }
 
-            SoundEventBus.OnSoundEmitted += OnSoundHeard;
+            NoiseEventBus.OnNoiseEmitted += OnSoundHeard;
         }
 
         public override void Update()
         {
             // 移動中・見回し中を問わず、視界に入ったら即座に追跡へ切り替える
-            if (boss.CheckInFlashlight())
+            if (boss.Perception.IsPlayerVisible())
             {
-                boss.IsAlerted = true;
+                boss.SetAlerted(true);
                 boss.ChangeState(new TBossChaseState(boss));
                 return;
             }
@@ -95,9 +96,9 @@ namespace CreativeAI.Gameplay
 
         public override void Exit()
         {
-            Debug.Log("[TutorialBoss] 捜索ステート終了");
+            DevLog.Log("[TutorialBoss] 捜索ステート終了");
 
-            SoundEventBus.OnSoundEmitted -= OnSoundHeard;
+            NoiseEventBus.OnNoiseEmitted -= OnSoundHeard;
 
             if (boss.Agent != null && boss.Agent.isOnNavMesh)
             {
@@ -181,19 +182,19 @@ namespace CreativeAI.Gameplay
 
         private void GiveUpSearch()
         {
-            Debug.Log("[TutorialBoss] 捜索を打ち切り、パトロールへ復帰");
-            boss.IsAlerted = false;
+            DevLog.Log("[TutorialBoss] 捜索を打ち切り、パトロールへ復帰");
+            boss.SetAlerted(false);
             boss.ChangeState(new TBossPatrolState(boss));
         }
 
-        private void OnSoundHeard(SoundEventData data)
+        private void OnSoundHeard(NoiseEvent data)
         {
             if (!boss.TryHearSound(data, out float confidence))
             {
                 return;
             }
 
-            boss.NotifySoundHeard(confidence);
+            boss.Perception.NotifySoundHeard(confidence);
 
             // 捜索中に新しい音を聞いたら、そちらへ目標を更新して移動を再開する
             _target = data.Position;

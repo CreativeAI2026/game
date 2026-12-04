@@ -6,14 +6,7 @@
 
 ## ブランチ名
 
-`<種別>/<内容>` の形式。`<内容>` は英小文字 + ハイフン。
-
-| 種別 | 用途 | 例 |
-|------|------|-----|
-| `feature/` | 機能追加 | `feature/player-move-system` |
-| `fix/` | バグ修正 | `fix/enemy-spawn-null` |
-| `docs/` | ドキュメント | `docs/dev-onboarding` |
-| `chore/` | 設定・雑務 | `chore/update-gitignore` |
+`<種別>/<内容>` の形式（例: `feature/player-move-system`）。種別は `feature`（機能追加）・`fix`（バグ修正）・`docs`（ドキュメント）・`chore`（設定・雑務）のどれか、`<内容>` は英小文字 + ハイフン。
 
 ---
 
@@ -28,9 +21,16 @@
 
 コミット前にリポジトリルートで実行する（CI は整形漏れを検出するだけで自動修正はしない）。
 
+整形漏れを確認する（何も出なければ OK）。
+
 ```bash
-mise exec -- dotnet csharpier check .    # 整形漏れの確認（何も出なければ OK）
-mise exec -- dotnet csharpier format .   # 整形を適用
+mise exec -- dotnet csharpier check .
+```
+
+整形を適用する。
+
+```bash
+mise exec -- dotnet csharpier format .
 ```
 
 ---

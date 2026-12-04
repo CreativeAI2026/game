@@ -1,4 +1,3 @@
-using CreativeAI.Core;
 using CreativeAI.Gameplay;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,15 +6,15 @@ namespace CreativeAI.UI
 {
     /// <summary>
     /// 画面右上の円形ナビ(キャラ / インベ / セーブ)。HP の HUD とは別 Canvas(HP は入力を受けず頻繁に更新されるため)。
-    /// ボタンで <see cref="UiRouter.Toggle"/> を呼び、<see cref="GameModeManager.OnModeChanged"/> を購読して Field=表示 / Battle=非表示 を自分で切り替える。
-    /// 表示中はキーでも開ける(C=キャラ / I=インベ、UI マップの Cancel で閉じる)。キー入力は PlayerInputActions のアクションで、
-    /// プレイヤーの <see cref="PlayerUiInput"/> から受け取る(プレイヤーは実行時生成なので <see cref="PlayerRegistry"/> 経由)。
+    /// ボタンで <see cref="UIManager.Toggle"/> を呼び、<see cref="GameModeManager.Changed"/> を購読して Field=表示 / 会話・戦闘=非表示 を自分で切り替える。
+    /// 表示中はキーでも開ける(C=キャラ / I=インベ / M=全画面マップ、UI マップの Cancel で閉じる)。キー入力は PlayerInputActions のアクションで、
+    /// プレイヤーの <see cref="PlayerUIInput"/> から受け取る(プレイヤーは実行時生成なので <see cref="PlayerRegistry"/> 経由)。
     /// 隠れるとき(戦闘・会話の開始)は開いているパネルも閉じる。
     /// </summary>
     public sealed class HudIconBarView : MonoBehaviour
     {
         [SerializeField]
-        private UiRouter _router;
+        private UIManager _ui;
 
         [SerializeField]
         private Button _characterButton;
@@ -31,19 +30,19 @@ namespace CreativeAI.UI
         private CanvasGroup _group;
 
         private GameModeManager _gameMode;
-        private PlayerUiInput _uiInput;
+        private PlayerUIInput _uiInput;
         private bool _shown;
 
         private void Awake()
         {
             if (_group == null)
-                _group = ResidentUiVisibility.GetOrAddGroup(gameObject);
-            if (_router == null)
-                _router = GetComponentInParent<UiRouter>(true); // 親 UIRoot の排他ルータ
+                _group = ResidentUIVisibility.GetOrAddGroup(gameObject);
+            if (_ui == null)
+                _ui = GetComponentInParent<UIManager>(true); // 親 UIRoot Prefab の UIManager
 
-            Bind(_characterButton, UiRouter.UiId.Character);
-            Bind(_inventoryButton, UiRouter.UiId.Inventory);
-            Bind(_saveButton, UiRouter.UiId.Save);
+            Bind(_characterButton, UIManager.UIId.Character);
+            Bind(_inventoryButton, UIManager.UIId.Inventory);
+            Bind(_saveButton, UIManager.UIId.Save);
         }
 
         private void OnEnable()
@@ -51,19 +50,16 @@ namespace CreativeAI.UI
             // 常駐生成順ではマネージャが先に居るので Instance を取れる。無ければ Field 既定で表示。
             _gameMode = GameModeManager.Instance;
             if (_gameMode != null)
-                _gameMode.OnModeChanged += OnModeChanged;
-            // 会話イベント中も隠す(セーブ/インベを開けなくする)。
-            EventPlaybackService.PlayingChanged += OnPlaybackChanged;
+                _gameMode.Changed += OnModeChanged;
             PlayerRegistry.Changed += BindPlayer;
             BindPlayer(PlayerRegistry.Current);
-            ApplyCurrent();
+            Apply();
         }
 
         private void OnDisable()
         {
             if (_gameMode != null)
-                _gameMode.OnModeChanged -= OnModeChanged;
-            EventPlaybackService.PlayingChanged -= OnPlaybackChanged;
+                _gameMode.Changed -= OnModeChanged;
             PlayerRegistry.Changed -= BindPlayer;
             BindPlayer(null);
         }
@@ -75,63 +71,62 @@ namespace CreativeAI.UI
             {
                 _uiInput.CharacterPressed -= OnCharacterPressed;
                 _uiInput.InventoryPressed -= OnInventoryPressed;
+                _uiInput.SavePressed -= OnSavePressed;
+                _uiInput.MapPressed -= OnMapPressed;
                 _uiInput.CancelPressed -= OnCancelPressed;
             }
 
-            _uiInput = player != null ? player.GetComponent<PlayerUiInput>() : null;
+            _uiInput = player != null ? player.GetComponent<PlayerUIInput>() : null;
 
             if (_uiInput != null)
             {
                 _uiInput.CharacterPressed += OnCharacterPressed;
                 _uiInput.InventoryPressed += OnInventoryPressed;
+                _uiInput.SavePressed += OnSavePressed;
+                _uiInput.MapPressed += OnMapPressed;
                 _uiInput.CancelPressed += OnCancelPressed;
             }
         }
 
-        private void Bind(Button button, UiRouter.UiId id)
+        private void Bind(Button button, UIManager.UIId id)
         {
-            if (button == null || _router == null)
+            if (button == null || _ui == null)
                 return;
-            button.onClick.AddListener(() => _router.Toggle(id));
+            button.onClick.AddListener(() => _ui.Toggle(id));
         }
 
-        private void OnCharacterPressed() => ToggleByKey(UiRouter.UiId.Character);
+        private void OnCharacterPressed() => ToggleByKey(UIManager.UIId.Character);
 
-        private void OnInventoryPressed() => ToggleByKey(UiRouter.UiId.Inventory);
+        private void OnInventoryPressed() => ToggleByKey(UIManager.UIId.Inventory);
 
-        private void ToggleByKey(UiRouter.UiId id)
+        private void OnSavePressed() => ToggleByKey(UIManager.UIId.Save);
+
+        private void OnMapPressed() => ToggleByKey(UIManager.UIId.Map);
+
+        private void ToggleByKey(UIManager.UIId id)
         {
-            if (_shown && _router != null)
-                _router.Toggle(id);
+            if (_shown && _ui != null)
+                _ui.Toggle(id);
         }
 
         private void OnCancelPressed()
         {
-            if (_shown && _router != null && _router.IsAnyPanelOpen)
-                _router.CloseAll();
+            if (_shown && _ui != null && _ui.IsAnyPanelOpen)
+                _ui.CloseAll();
         }
 
-        private void OnModeChanged(GameMode mode) => ApplyCurrent();
-
-        private void OnPlaybackChanged(bool playing) => ApplyCurrent();
-
-        private void ApplyCurrent()
-        {
-            var mode = _gameMode != null ? _gameMode.CurrentMode : GameMode.Field;
-            Apply(mode);
-        }
+        private void OnModeChanged() => Apply();
 
         /// <summary>
-        /// Field かつ会話イベント中でないときだけ表示。Battle・会話中は非表示にしてセーブ等を開けなくする。
+        /// Field のときだけ表示。会話・戦闘中は非表示にしてセーブ等を開けなくする。
         /// GameObject ごと SetActive すると自分が止まって購読を失うため、
         /// CanvasGroup で隠すだけにして自身は生かし続ける。
         /// </summary>
-        private void Apply(GameMode mode)
+        private void Apply()
         {
-            bool show = mode == GameMode.Field && !EventPlaybackService.IsPlaying;
+            // 探索中はパネルを開いたままでも切り替えられるように出しておく(メニューは探索中にしか開かない)。
+            bool show = GameModeManager.Current == GameMode.Field;
             _shown = show;
-            if (!show && _router != null && _router.IsAnyPanelOpen)
-                _router.CloseAll();
             if (_group != null)
                 _group.SetShown(show);
         }

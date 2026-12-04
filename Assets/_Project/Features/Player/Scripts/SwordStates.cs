@@ -32,13 +32,12 @@ namespace CreativeAI.Gameplay
         public override void Enter()
         {
             sword.ReleaseControlLocks();
-            sword.GuardHitCount = 0;
-            sword.SetMockPose(MockWeaponPoseKey.Idle);
         }
 
         public override void Update()
         {
-            if (sword.Input.subAction)
+            // 防御が割れた後は、メーターが一定量戻るまで構えられない
+            if (sword.Input.subAction && !sword.GuardGauge.IsBroken(Time.time))
             {
                 sword.ChangeState(new SwordStateGuard(sword));
                 return;
@@ -66,16 +65,15 @@ namespace CreativeAI.Gameplay
             sword.LockControls();
             sword.Animator.SetBool(PlayerAnimatorParams.IsGuarding, true);
 
-            sword.GuardHitCount = 0;
-
-            sword.SetMockPose(MockWeaponPoseKey.Guard);
+            sword.GuardGauge.BeginGuard(Time.time);
         }
 
         public override void Update()
         {
             sword.Input.ConsumeAttack();
 
-            if (!sword.Input.subAction)
+            // 割れたのに怯めなかった場合(掴まれ中など)も、構えたまま残さない
+            if (!sword.Input.subAction || sword.GuardGauge.IsBroken(Time.time))
             {
                 sword.ChangeState(new SwordStateFree(sword));
             }
@@ -84,8 +82,7 @@ namespace CreativeAI.Gameplay
         public override void Exit()
         {
             sword.Animator.SetBool(PlayerAnimatorParams.IsGuarding, false);
-
-            sword.SetMockPose(MockWeaponPoseKey.Idle);
+            sword.GuardGauge.EndGuard(Time.time);
         }
     }
 
@@ -99,8 +96,7 @@ namespace CreativeAI.Gameplay
         // Trigger を送ったのにパリィステートへ入れない(遷移の設定漏れ等)ときに打ち切るまでの猶予
         private const float EnterParryTimeout = 1.0f;
 
-        private float _requestTime;
-        private bool _hasStarted;
+        private AnimationStateWatch _parryWatch;
         private bool _isActionEnded;
 
         public SwordStateParry(SwordController context)
@@ -110,11 +106,9 @@ namespace CreativeAI.Gameplay
         {
             sword.LockControls();
 
-            sword.SetMockPose(MockWeaponPoseKey.Attack);
             sword.StartAnimatorAction(PlayerAnimatorParams.Parry);
 
-            _requestTime = Time.time;
-            _hasStarted = false;
+            _parryWatch.Begin();
             _isActionEnded = false;
         }
 
@@ -146,20 +140,12 @@ namespace CreativeAI.Gameplay
                 return;
             }
 
-            bool isInParry =
-                sword.Animator.GetCurrentAnimatorStateInfo(0).shortNameHash
-                    == PlayerAnimatorStates.Parry
-                || (
-                    sword.Animator.IsInTransition(0)
-                    && sword.Animator.GetNextAnimatorStateInfo(0).shortNameHash
-                        == PlayerAnimatorStates.Parry
-                );
+            AnimationStateWatch.Progress progress = _parryWatch.Update(
+                sword.Animator.IsPlayingOrEntering(0, PlayerAnimatorStates.Parry),
+                EnterParryTimeout
+            );
 
-            if (isInParry)
-            {
-                _hasStarted = true;
-            }
-            else if (_hasStarted)
+            if (progress == AnimationStateWatch.Progress.Left)
             {
                 Debug.LogWarning(
                     $"[{sword.name}] パリィクリップの ActionEnd イベントを受信しないままパリィステートを抜けました。"
@@ -167,7 +153,7 @@ namespace CreativeAI.Gameplay
                 );
                 Finish();
             }
-            else if (Time.time - _requestTime > EnterParryTimeout)
+            else if (progress == AnimationStateWatch.Progress.TimedOut)
             {
                 Debug.LogWarning(
                     $"[{sword.name}] Parry ステートへ遷移できませんでした。Animator の遷移設定を確認してください。"
@@ -189,11 +175,6 @@ namespace CreativeAI.Gameplay
                 sword.ReturnAnimatorToLocomotion();
                 sword.ChangeState(new SwordStateFree(sword));
             }
-        }
-
-        public override void Exit()
-        {
-            sword.SetMockPose(MockWeaponPoseKey.Idle);
         }
     }
 }

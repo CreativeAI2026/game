@@ -1,11 +1,10 @@
 using System.Collections;
-using CreativeAI.Core;
 using CreativeAI.Gameplay;
+using CreativeAI.Session;
 using CreativeAI.UI;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
-using UnityEngine.UI;
 
 namespace CreativeAI.Tests.PlayMode
 {
@@ -15,23 +14,13 @@ namespace CreativeAI.Tests.PlayMode
     /// </summary>
     public class SessionResidencyPlayModeTests
     {
-        private GameObject _titleGo;
-        private TitleUIController _title;
-        private GameObject _sceneControllerGo;
+        private GameObject _sceneLoaderGo;
 
         [SetUp]
         public void SetUp()
         {
-            _sceneControllerGo = new GameObject("PersistentSystems");
-            _sceneControllerGo.AddComponent<SceneController>();
-
-            // Awake が _tapToStartButton を要求するので、非アクティブで組んでから起こす。
-            _titleGo = new GameObject("TitleUI");
-            _titleGo.SetActive(false);
-            _title = _titleGo.AddComponent<TitleUIController>();
-            var button = _titleGo.AddComponent<Button>();
-            TestReflection.SetField(_title, "_tapToStartButton", button);
-            _titleGo.SetActive(true);
+            _sceneLoaderGo = new GameObject("PersistentSystems");
+            _sceneLoaderGo.AddComponent<SceneLoader>();
         }
 
         [UnityTearDown]
@@ -40,9 +29,8 @@ namespace CreativeAI.Tests.PlayMode
             DestroyResident<ProgressManager>();
             DestroyResident<GameModeManager>();
             DestroyResident<InventoryManager>();
-            DestroyResident<EventPlayer>();
-            Object.Destroy(_titleGo);
-            Object.Destroy(_sceneControllerGo);
+            DestroyResident<UIManager>();
+            Object.Destroy(_sceneLoaderGo);
             yield return null; // Destroy の反映を待つ(次のテストへ持ち越さない)
         }
 
@@ -53,7 +41,7 @@ namespace CreativeAI.Tests.PlayMode
                 Object.Destroy(found.gameObject);
         }
 
-        private bool EnsureSession() => (bool)TestReflection.Invoke(_title, "EnsureSession");
+        private static bool EnsureSession() => GameStarter.EnsureSession(out _);
 
         private static int CountOf<T>()
             where T : MonoBehaviour =>
@@ -71,7 +59,6 @@ namespace CreativeAI.Tests.PlayMode
             Assert.AreEqual(1, CountOf<ProgressManager>(), "連打・再入場で二重生成しない");
             Assert.AreEqual(1, CountOf<GameModeManager>());
             Assert.AreEqual(1, CountOf<InventoryManager>());
-            Assert.AreEqual(1, CountOf<EventPlayer>());
         }
 
         [UnityTest]
@@ -83,7 +70,6 @@ namespace CreativeAI.Tests.PlayMode
 
             Assert.IsNotNull(GameModeManager.Instance, "モードの単一ソース");
             Assert.IsNotNull(ProgressManager.Instance, "進行度の単一ソース");
-            Assert.IsNotNull(EventPlayerService.Current, "EventTrigger が使う会話再生の seam");
         }
 
         [UnityTest]
@@ -98,6 +84,48 @@ namespace CreativeAI.Tests.PlayMode
 
             Assert.AreSame(progress, ProgressManager.Instance, "同じ実体を使い回す");
             Assert.AreEqual(1, CountOf<ProgressManager>());
+        }
+
+        [UnityTest]
+        public IEnumerator ReturnToTitle_LoadsTitle_AndRemovesThePlayerAndCamera()
+        {
+            Assert.IsTrue(GameStarter.EnsureSession(out var config));
+            var cameraRig = GameSession.EnsureCameraRig(config.cameraRigPrefab);
+            var player = GameSession.EnsurePlayerRig(config.playerRigPrefab);
+            yield return null;
+
+            GameStarter.ReturnToTitle();
+            yield return PlayModeWait.Until(
+                () => player == null && cameraRig == null,
+                "倒れたプレイヤーとカメラを次の開始へ持ち越さない"
+            );
+
+            Assert.AreEqual(
+                "Title",
+                UnityEngine.SceneManagement.SceneManager.GetActiveScene().name
+            );
+            Assert.IsNull(PlayerRegistry.Current);
+        }
+
+        [UnityTest]
+        public IEnumerator ShowGameOver_LoadsGameOver_AndRemovesThePlayerAndCamera()
+        {
+            Assert.IsTrue(GameStarter.EnsureSession(out var config));
+            var cameraRig = GameSession.EnsureCameraRig(config.cameraRigPrefab);
+            var player = GameSession.EnsurePlayerRig(config.playerRigPrefab);
+            yield return null;
+
+            Assert.IsTrue(GameStarter.ShowGameOver());
+            yield return PlayModeWait.Until(
+                () => player == null && cameraRig == null,
+                "倒れたプレイヤーとカメラを次の開始へ持ち越さない"
+            );
+
+            Assert.AreEqual(
+                "GameOver",
+                UnityEngine.SceneManagement.SceneManager.GetActiveScene().name
+            );
+            Assert.IsNull(PlayerRegistry.Current);
         }
 
         [UnityTest]

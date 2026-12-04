@@ -1,4 +1,3 @@
-using SoundKit;
 using UnityEngine;
 using UnityEngine.Assertions;
 
@@ -112,7 +111,9 @@ namespace CreativeAI.Gameplay
             _model.SetVisualHeightOffset(0f);
         }
 
-        public override MeleeWeaponState CreateNeutralState() => new HammerStateFree(this);
+        /// <summary>待機ステートを作る。subAction の押下で叩きつけへ。</summary>
+        public override MeleeWeaponState CreateNeutralState() =>
+            new MeleeStateFree(this, () => new HammerStateSlam(this));
 
         /// <summary>叩きつけで跳びかかる敵を <see cref="_slamSearchRadius"/> 内の最寄りの敵から探す。</summary>
         public Transform FindSlamTarget() => FindNearestEnemy(_slamSearchRadius);
@@ -158,8 +159,8 @@ namespace CreativeAI.Gameplay
         {
             Vector3 position = PlayerTransform.position;
             WorldSoundPlayer.Play(_thrustSound, position, this);
-            SoundEventBus.Emit(
-                new SoundEventData(SoundType.HammerThrust, position, _thrustNoiseRadius)
+            NoiseEventBus.Emit(
+                new NoiseEvent(NoiseType.HammerThrust, position, _thrustNoiseRadius)
             );
         }
 
@@ -180,18 +181,16 @@ namespace CreativeAI.Gameplay
         {
             StopThrustEffect();
 
-            CameraShakeManager.Instance?.Shake(1f);
+            if (CameraShakeManager.Instance != null)
+                CameraShakeManager.Instance.Shake(1f);
 
             // 判定はハンマーヘッドに置くが、衝撃エフェクトは地面に出したいので高さだけ足元に合わせる
             Vector3 impactPoint = _slamHitbox.transform.position;
             impactPoint.y = PlayerTransform.position.y;
-            // TODO : ObjectPool導入後、Instantiateをやめる
-            Instantiate(_impactEffectPrefab, impactPoint, PlayerTransform.rotation);
+            EffectPool.Play(_impactEffectPrefab, impactPoint, PlayerTransform.rotation);
 
             WorldSoundPlayer.Play(_slamSound, impactPoint, this);
-            SoundEventBus.Emit(
-                new SoundEventData(SoundType.HammerSlam, impactPoint, _slamNoiseRadius)
-            );
+            NoiseEventBus.Emit(new NoiseEvent(NoiseType.HammerSlam, impactPoint, _slamNoiseRadius));
 
             _slamHitbox.EnableHitbox();
         }

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -17,7 +18,21 @@ namespace CreativeAI.Gameplay
         public Collider PlayerCollider { get; private set; }
 
         protected IEnemyState currentState;
-        public bool IsAlerted { get; set; }
+
+        /// <summary>プレイヤーを見つけて警戒しているか。書き換えは <see cref="SetAlerted"/> から。</summary>
+        public bool IsAlerted { get; private set; }
+
+        /// <summary>警戒し始めた(true)・警戒が解けた(false)時に通知する。</summary>
+        public event Action<bool> AlertedChanged;
+
+        /// <summary>警戒しているかを切り替える。変わった時だけ <see cref="AlertedChanged"/> を通知する。</summary>
+        public void SetAlerted(bool alerted)
+        {
+            if (IsAlerted == alerted)
+                return;
+            IsAlerted = alerted;
+            AlertedChanged?.Invoke(alerted);
+        }
 
         /// <summary>
         /// 攻撃ステートの最中か。プレイヤー側（焦り度の検知など）が「いま攻撃が来ているか」を知るために使う。
@@ -28,7 +43,7 @@ namespace CreativeAI.Gameplay
         protected virtual void Awake()
         {
             // モデルの差し替え等でPrefabの階層構造が変化しても、参照の欠損でスクリプトが破損するのを防ぐためのフォールバック
-            Agent = GetComponent<NavMeshAgent>();
+            Agent = TryGetComponent(out NavMeshAgent agent) ? agent : null;
             if (Agent == null)
             {
                 Agent = GetComponentInChildren<NavMeshAgent>();
@@ -36,19 +51,19 @@ namespace CreativeAI.Gameplay
 
             Player = GameObject.FindGameObjectWithTag("Player");
 
-            Animator = GetComponent<Animator>();
+            Animator = TryGetComponent(out Animator animator) ? animator : null;
             if (Animator == null)
             {
                 Animator = GetComponentInChildren<Animator>();
             }
 
-            Status = GetComponent<EnemyStatus>();
+            Status = TryGetComponent(out EnemyStatus status) ? status : null;
             if (Status == null)
             {
                 Status = GetComponentInChildren<EnemyStatus>();
             }
 
-            EnemyCollider = GetComponent<Collider>();
+            EnemyCollider = TryGetComponent(out Collider enemyCollider) ? enemyCollider : null;
             if (Player != null)
             {
                 PlayerCollider = Player.GetComponent<Collider>();
@@ -60,7 +75,7 @@ namespace CreativeAI.Gameplay
             // Unityのライフサイクルの不定性（非アクティブ状態での生成など）に起因するNullReferenceExceptionを防止するため
             if (Status == null)
             {
-                Status = GetComponent<EnemyStatus>();
+                Status = TryGetComponent(out EnemyStatus status) ? status : null;
                 if (Status == null)
                 {
                     Status = GetComponentInChildren<EnemyStatus>();
@@ -121,7 +136,7 @@ namespace CreativeAI.Gameplay
         /// </summary>
         public void ChangeState(IEnemyState newState)
         {
-            Debug.Log(currentState + " → " + newState);
+            DevLog.Log(currentState + " → " + newState);
             if (currentState != null)
             {
                 currentState.Exit();

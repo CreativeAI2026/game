@@ -18,10 +18,6 @@ namespace CreativeAI.Gameplay
         )]
         public LayerMask enemyLayer;
 
-        /// <summary>現在の最寄りの敵(searchRadius 以内)。いなければ null。</summary>
-        public Transform CurrentTarget =>
-            CurrentTargetCollider != null ? CurrentTargetCollider.transform : null;
-
         /// <summary>現在の最寄りの敵のコライダー。</summary>
         public Collider CurrentTargetCollider { get; private set; }
 
@@ -29,6 +25,9 @@ namespace CreativeAI.Gameplay
         // 中心(0.5)だと腰のあたりになり、背の高い敵では足元を見ているように見えたため、顔の高さに寄せている
         // (TutorialBoss ではこの高さが頭のボーンとほぼ一致する)
         private const float LookHeightRatio = 0.75f;
+
+        // OverlapSphere の結果を受ける再利用バッファ
+        private readonly Collider[] _overlapHits = new Collider[64];
 
         /// <summary>
         /// 現在の最寄りの敵の「見る位置」。コライダーの下から <see cref="LookHeightRatio"/> の高さ(顔のあたり)。
@@ -64,19 +63,23 @@ namespace CreativeAI.Gameplay
 
         private Collider FindNearestCollider(float radius)
         {
-            Collider[] hitColliders = Physics.OverlapSphere(transform.position, radius, enemyLayer);
+            int hitCount = Physics.OverlapSphereNonAlloc(
+                transform.position,
+                radius,
+                _overlapHits,
+                enemyLayer
+            );
+            Vector3 origin = transform.position;
             Collider nearest = null;
-            float minDistance = float.MaxValue;
+            float minSqrDistance = float.MaxValue;
 
-            foreach (var hitCollider in hitColliders)
+            for (int i = 0; i < hitCount; i++)
             {
-                float distance = Vector3.Distance(
-                    transform.position,
-                    hitCollider.transform.position
-                );
-                if (distance < minDistance)
+                Collider hitCollider = _overlapHits[i];
+                float sqrDistance = (hitCollider.transform.position - origin).sqrMagnitude;
+                if (sqrDistance < minSqrDistance)
                 {
-                    minDistance = distance;
+                    minSqrDistance = sqrDistance;
                     nearest = hitCollider;
                 }
             }

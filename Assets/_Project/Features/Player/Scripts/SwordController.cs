@@ -1,5 +1,5 @@
-using SoundKit;
 using UnityEngine;
+using UnityEngine.Assertions;
 
 namespace CreativeAI.Gameplay
 {
@@ -13,9 +13,10 @@ namespace CreativeAI.Gameplay
         [Tooltip("ジャストパリィの受付時間（秒）")]
         public float parryWindowDuration = 0.2f;
 
-        [Header("ガード上限数設定")]
-        [Tooltip("ガードの回数がこの数値以上になったら攻撃を受ける。")]
-        public int guardMaxCount = 3;
+        [Header("防御メーター")]
+        [Tooltip("防御で受けるたびに減り、時間で回復する。0 になると防御が割れて怯む")]
+        [SerializeField]
+        private GuardGaugeSettings _guardGaugeSettings = new();
 
         [Header("エフェクト")]
         [Tooltip("ガード成功時に出すVFXプレハブ")]
@@ -36,16 +37,19 @@ namespace CreativeAI.Gameplay
         // ジャストパリィの残り受付時間(秒)。subAction を押した瞬間から数える
         private float _parryTimer;
 
-        /// <summary>今回のガードで受けた回数。ガード開始時・待機に戻るときに 0 に戻す。</summary>
-        public int GuardHitCount { get; set; }
+        private GuardGauge _guardGauge;
+        private PlayerFlinchHandler _flinchHandler;
 
-        // 仮モデル専用の見た目補正。本番アニメーションで向きが付いたら外す(無ければ何もしない)
-        private MockWeaponPose _mockPose;
+        /// <summary>
+        /// 防御メーター。剣が非表示のまま(Awake 前)でも HUD から読めるよう、初回アクセスで作る。
+        /// </summary>
+        public GuardGauge GuardGauge => _guardGauge ??= new GuardGauge(_guardGaugeSettings);
 
         protected override void Awake()
         {
             base.Awake();
-            TryGetComponent(out _mockPose);
+            _flinchHandler = Player.GetComponent<PlayerFlinchHandler>();
+            Assert.IsNotNull(_flinchHandler, $"{name}: PlayerFlinchHandler が見つかりません");
         }
 
         public override MeleeWeaponState CreateNeutralState() => new SwordStateFree(this);
@@ -61,17 +65,6 @@ namespace CreativeAI.Gameplay
             {
                 _parryTimer -= Time.deltaTime;
             }
-        }
-
-        public override void OnAttackStateEntered()
-        {
-            SetMockPose(MockWeaponPoseKey.Attack);
-        }
-
-        public void SetMockPose(MockWeaponPoseKey key)
-        {
-            if (_mockPose != null)
-                _mockPose.SetPose(key);
         }
 
         /// <summary>
@@ -96,7 +89,8 @@ namespace CreativeAI.Gameplay
                         SpawnParryEffect(hitPoint);
                         WorldSoundPlayer.Play(_parrySound, hitPoint, this);
 
-                        CameraShakeManager.Instance?.Shake(0.4f);
+                        if (CameraShakeManager.Instance != null)
+                            CameraShakeManager.Instance.Shake(0.4f);
 
                         if (isMeleeAttack && attacker != null)
                         {
@@ -118,16 +112,14 @@ namespace CreativeAI.Gameplay
                     SpawnGuardEffect(hitPoint);
                     WorldSoundPlayer.Play(_guardSound, hitPoint, this);
 
-                    CameraShakeManager.Instance?.Shake(0.2f);
+                    if (CameraShakeManager.Instance != null)
+                        CameraShakeManager.Instance.Shake(0.2f);
 
-                    GuardHitCount++;
-
-                    // ガード耐久上限を超えたら強制的にガードを崩し、次の攻撃をダメージとして受ける
-                    if (GuardHitCount >= guardMaxCount)
+                    // この一撃までは防ぐが、メーターが尽きたら防御が割れて怯む。
+                    // 怯みの開始で武器は中立状態へ戻る(怯みの制限 → PlayerWeapons → ForceReset)
+                    if (GuardGauge.Absorb(damage, Time.time))
                     {
-                        Debug.Log("ガード上限に達した");
-                        // TODO : 専用アニメーションを追加する。
-                        ChangeState(new SwordStateFree(this));
+                        _flinchHandler.TriggerFlinch();
                     }
 
                     return true;
@@ -141,8 +133,7 @@ namespace CreativeAI.Gameplay
         {
             if (guardEffectPrefab != null)
             {
-                // TODO : ObjectPool導入後、Instantiateをやめる
-                Instantiate(guardEffectPrefab, hitPosition, PlayerTransform.rotation);
+                EffectPool.Play(guardEffectPrefab, hitPosition, PlayerTransform.rotation);
             }
         }
 
@@ -150,15 +141,14 @@ namespace CreativeAI.Gameplay
         {
             if (parryEffectPrefab != null)
             {
-                // TODO : ObjectPool導入後、Instantiateをやめる
-                Instantiate(parryEffectPrefab, hitPosition, PlayerTransform.rotation);
+                EffectPool.Play(parryEffectPrefab, hitPosition, PlayerTransform.rotation);
             }
         }
 
         /// <inheritdoc/>
         public override void ForceReset()
         {
-            // ガード回数・見た目は中立状態(SwordStateFree)の Enter で戻る
+            // 見た目は中立状態(SwordStateFree)の Enter で戻る
             base.ForceReset();
             _parryTimer = 0f;
         }

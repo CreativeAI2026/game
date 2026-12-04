@@ -1,4 +1,3 @@
-using CreativeAI.Core;
 using CreativeAI.Gameplay;
 using CreativeAI.Tests;
 using NUnit.Framework.Interfaces;
@@ -31,11 +30,12 @@ namespace CreativeAI.Tests
         /// <summary>静的な状態を増やしたら、ここにも戻す処理を足す。</summary>
         public static void ResetAll()
         {
-            EventStatics.ResetForPlaySession();
-            UiPanelService.ResetState();
-            InteractPromptService.Clear();
-            PickedItemRegistry.Clear();
+            InteractPromptService.ResetState();
+            CraftStationInteractor.ResetState();
+            NoiseEventBus.ResetState();
+            EventPlayer.ResetState();
             ItemCatalog.InjectForTests(null);
+            WeaponCatalog.InjectForTests(null);
         }
     }
 }

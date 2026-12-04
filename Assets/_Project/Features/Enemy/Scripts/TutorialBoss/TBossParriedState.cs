@@ -8,7 +8,7 @@ namespace CreativeAI.Gameplay
     /// 通常の被弾で怯む時は TBossFlinchState(Flinch モーション)を使う。
     /// 崩れている間は顔向けも切れるため（IsHeadAimActive が false）、プレイヤーは反撃するか視界から抜けるかを選べる。
     ///
-    /// Parried のクリップ(TBoss_Escaped_InPlace)は腰の後退移動を切ってあるため、後退はここで NavMeshAgent を動かして行う。
+    /// Parried のクリップ(TBoss_Parried)は腰の後退移動を切ってあるため、後退はここで NavMeshAgent を動かして行う。
     /// 距離と区間は元クリップの腰の移動に合わせてある(足の運びと移動がずれないように)。
     /// </summary>
     public class TBossParriedState : TBossBaseState
@@ -24,15 +24,18 @@ namespace CreativeAI.Gameplay
         private const float RecoilEndNormalizedTime = 0.8f;
 
         private static readonly int ParriedStateHash = Animator.StringToHash("Parried");
+        private static readonly int ParriedTriggerHash = Animator.StringToHash("Parried");
 
         private float _timer;
 
         public TBossParriedState(TutorialBossController controller)
             : base(controller) { }
 
+        public override bool IsCommitted => true;
+
         public override void Enter()
         {
-            Debug.Log("[TutorialBoss] 大きく崩れる(パリィ/掴みからの脱出)");
+            DevLog.Log("[TutorialBoss] 大きく崩れる(パリィ/掴みからの脱出)");
 
             _timer = 0f;
 
@@ -43,11 +46,9 @@ namespace CreativeAI.Gameplay
                 boss.SetAgentStopped(true);
             }
 
-            boss.StopSwingEffects();
-
             if (boss.Animator != null)
             {
-                boss.Animator.SetTrigger("Parried");
+                boss.Animator.SetTrigger(ParriedTriggerHash);
             }
         }
 
@@ -111,7 +112,7 @@ namespace CreativeAI.Gameplay
         private void ReturnToCombat()
         {
             // パリィも掴みからの脱出も交戦中にしか起きないので、警戒は保ったまま追跡へ戻る（見えていなければ追跡側で見失い処理に入る）
-            boss.IsAlerted = true;
+            boss.SetAlerted(true);
             boss.ChangeState(new TBossChaseState(boss));
         }
     }

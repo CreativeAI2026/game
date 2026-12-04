@@ -1,11 +1,12 @@
 using UnityEngine;
 
-namespace CreativeAI.Core
+namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// シーン上のトリガーに配置する非常駐コンポーネント。プレイヤー侵入を検知し、
-    /// 条件(progress / flag / hasItem をすべて AND)を満たせば EventPlayer に発火を託すルーター役。
-    /// 自身はイベントの中身を再生しない。
+    /// 条件(progress / flag / hasItem をすべて AND)を満たせばイベントを発火する。
+    /// 中身の再生は持っている <see cref="EventPlayer"/> に任せ、自身のコルーチンとして回す。
+    /// 無効になったら(シーンごと消えるときも)再生を打ち切る。
     /// 入った瞬間だけでなく、中に居る間に進行度が変わったり別イベントの再生が終わったりしたときも条件を見直す
     /// (同じ場所で続けて起きるイベントを、出入りし直さなくても発火させるため)。
     /// </summary>
@@ -19,24 +20,28 @@ namespace CreativeAI.Core
         private string _playerTag = "Player";
 
         [Tooltip(
-            "battle ステップを含むイベント用。トリガー位置に出す敵 Prefab(Project の Prefab)。"
+            "オンにすると、発火できる間だけマップピン(横に回って浮く2D画像)を出し、発火したら消す。"
         )]
         [SerializeField]
-        private GameObject _enemy;
+        private bool _showPin;
 
-        [Tooltip("敵の出現位置(任意)。未設定ならこのトリガーの位置・向きに出す。")]
+        [Tooltip(
+            "ピンを出す位置(任意)。未設定ならこのトリガーの Collider の中心に出す。別の場所に出したいときに置く。"
+        )]
         [SerializeField]
-        private Transform _spawnPoint;
+        private Transform _pinPoint;
 
+        private MapPin _pin;
         private Collider _playerInside; // トリガー内に居るプレイヤー(居なければ null)
         private bool _recheckPending; // 次フレームで条件を見直す
         private ProgressManager _progress;
+        private GameModeManager _gameMode;
+        private readonly EventPlayer _player = new();
 
         // 追加した時点で Is Trigger にする(付け忘れるとただの壁になり、エラーも出ずに発火しない)。
         private void Reset()
         {
-            var col = GetComponent<Collider>();
-            if (col != null)
+            if (TryGetComponent(out Collider col))
                 col.isTrigger = true;
         }
 
@@ -48,21 +53,36 @@ namespace CreativeAI.Core
                     $"[EventTrigger] '{name}': Collider の Is Trigger がオフです。オンにしないと発火しません。",
                     this
                 );
+            if (_event != null && _event.Activation != EventActivation.Auto)
+                Debug.LogWarning(
+                    $"[EventTrigger] '{name}': イベント '{_event.Id}' は activation が interact です。"
+                        + " 入っても発火しません。EventInteractor に付け替えてください。",
+                    this
+                );
         }
 
         private void OnEnable()
         {
-            EventPlaybackService.PlayingChanged += OnPlayingChanged;
+            _gameMode = GameModeManager.Instance;
+            if (_gameMode != null)
+                _gameMode.Changed += OnModeChanged;
             _progress = ProgressManager.Instance;
             if (_progress != null)
-                _progress.OnProgressChanged += OnProgressChanged;
+                _progress.Changed += OnProgressChanged;
+            _recheckPending = true; // 初回のピン表示も次フレームの見直しで決める
         }
 
         private void OnDisable()
         {
-            EventPlaybackService.PlayingChanged -= OnPlayingChanged;
+            // 再生中のまま消える(セーブ再開でシーンを読み直す等)と、続きを流さず進行度も進めずに打ち切る。
+            StopAllCoroutines();
+            _player.Abort();
+            HidePin();
+            if (_gameMode != null)
+                _gameMode.Changed -= OnModeChanged;
+            _gameMode = null;
             if (_progress != null)
-                _progress.OnProgressChanged -= OnProgressChanged;
+                _progress.Changed -= OnProgressChanged;
             _progress = null;
             _playerInside = null;
             _recheckPending = false;
@@ -82,13 +102,13 @@ namespace CreativeAI.Core
                 _playerInside = null;
         }
 
-        // 前のイベントは再生中に進行度を進め、その後で再生中フラグを戻す。進行度の変化時点ではまだ再生中で弾かれるので、
-        // 再生終了のタイミングでも見直す。
+        // 前のイベントは再生中に進行度を進め、その後でフィールドへ戻す。進行度の変化時点ではまだ会話中で弾かれるので、
+        // フィールドへ戻ったタイミングでも見直す。
         // 見直しは次フレームに回す: 通知を配っている最中に次のイベントを始めると、他の購読者には
-        // 「開始(再生中)」の後に古い「終了(再生中でない)」が届いてしまうため、配り終わってから始める。
-        private void OnPlayingChanged(bool playing)
+        // 「会話」の後に古い「フィールド」が届いてしまうため、配り終わってから始める。
+        private void OnModeChanged()
         {
-            if (!playing)
+            if (GameModeManager.PlayerCanAct)
                 _recheckPending = true;
         }
 
@@ -99,22 +119,72 @@ namespace CreativeAI.Core
             if (!_recheckPending)
                 return;
             _recheckPending = false;
+            RefreshPin();
+            ForgetPlayerIfGone();
             if (_playerInside != null)
                 TryFire();
         }
 
+        /// <summary>
+        /// 中に居るはずのプレイヤーが、実際には居なければ忘れる。
+        /// player.moveTo(SpawnPoint.Place)は CharacterController を切って動かすので OnTriggerExit が届かず、
+        /// 引き戻された後も「中に居る」と覚えたままになる。そのまま見直すと、終わるたびに同じイベントを撃ち直して引き戻しが止まらない。
+        /// 判定は外接する箱(bounds)の重なりなので、箱以外(球・回転した形)では縁で「居る」側に寄る。トリガーは箱で置く前提。
+        /// </summary>
+        private void ForgetPlayerIfGone()
+        {
+            if (_playerInside == null)
+                return;
+
+            Physics.SyncTransforms(); // 直前に動かされた位置を Collider に反映してから判定する
+            var gone =
+                !_playerInside.enabled
+                || !_playerInside.gameObject.activeInHierarchy
+                || !GetComponent<Collider>().bounds.Intersects(_playerInside.bounds);
+            if (gone)
+                _playerInside = null;
+        }
+
+        /// <summary>ピンが出ているか。</summary>
+        public bool PinVisible => _pin != null;
+
+        /// <summary>
+        /// ピンを出す/消す。「ピンあり」で、イベントの発火条件を満たしている間だけ出す。
+        /// 進行度が進む(=発火済み)と条件を外れるので、再び出ることはない。
+        /// </summary>
+        public void RefreshPin()
+        {
+            var shouldShow = _showPin && _event != null && ConditionsMet();
+            if (!shouldShow)
+            {
+                HidePin();
+                return;
+            }
+            if (_pin != null)
+                return;
+
+            var position =
+                _pinPoint != null ? _pinPoint.position : GetComponent<Collider>().bounds.center;
+            _pin = MapPin.Create(position);
+        }
+
+        private void HidePin()
+        {
+            if (_pin != null)
+                _pin.Remove();
+            _pin = null;
+        }
+
+        private bool ConditionsMet() => EventAvailability.IsMet(_event);
+
         private void TryFire()
         {
-            if (_event == null)
+            // キーで発火するイベントは EventInteractor の担当。入っただけでは発火しない。
+            if (_event == null || _event.Activation != EventActivation.Auto)
                 return;
 
-            // 別イベントの再生中は発火しない(会話中にトリガーへ入り直したときの二重発火防止)。
-            if (EventPlaybackService.IsPlaying)
-                return;
-
-            // Battle 中は新規イベントを発火しない(多重発火防止)。
-            var mode = GameModeManager.Instance;
-            if (mode != null && mode.CurrentMode == GameMode.Battle)
+            // 別イベントの再生中・戦闘中は発火しない(会話中にトリガーへ入り直したときなどの多重発火防止)。
+            if (EventPlayer.Playing != null || !GameModeManager.PlayerCanAct)
                 return;
 
             var progress = ProgressManager.Instance;
@@ -126,25 +196,11 @@ namespace CreativeAI.Core
                 return;
             }
 
-            // hasItem 条件用の所持判定。Inventory は Gameplay 側にあり Core から直接触れないため
-            // ItemGiverService seam 経由(未登録なら所持なし扱い)。giveItem と同じ経路。
-            var giver = ItemGiverService.Current;
-            System.Func<string, bool> hasItem = giver != null ? giver.HasImportantItem : null;
-            if (!_event.ConditionsMet(progress.Progress, progress.GetFlag, hasItem))
+            if (!ConditionsMet())
                 return;
 
-            var player = EventPlayerService.Current;
-            if (player == null)
-            {
-                Debug.LogWarning(
-                    $"[EventTrigger] '{name}': IEventPlayer が見つからず発火をスキップ (event={_event.Id})。"
-                        + " 常駐 EventPlayer(GameSession)が未生成です。"
-                );
-                return;
-            }
-
-            var spawn = _spawnPoint != null ? _spawnPoint : transform;
-            player.Play(_event, new BattleSetup(_enemy, spawn.position, spawn.rotation));
+            HidePin();
+            StartCoroutine(_player.Play(_event));
         }
     }
 }
