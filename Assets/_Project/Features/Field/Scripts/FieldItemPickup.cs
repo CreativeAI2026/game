@@ -89,27 +89,20 @@ namespace CreativeAI.Gameplay
                 return false;
             }
 
-            // 探索中でメニューも開いていないときだけ。マネージャ未生成(開発シーン直 Play)は許可する。
+            // 探索中でメニューも開いていないときだけ。プレイの状態が無い(開発シーン直 Play)ときは許可する。
             if (!GameModeManager.PlayerCanAct)
                 return false;
 
-            var inventory = SessionState.Current?.Inventory;
-            if (inventory == null)
+            var session = SessionState.Current;
+            if (session == null)
             {
                 Debug.LogWarning(
-                    $"[FieldItemPickup] '{name}': InventoryManager が無いため拾得をスキップしました。"
+                    $"[FieldItemPickup] '{name}': プレイの状態(SessionState)が無いため拾得をスキップしました。"
                 );
                 return false;
             }
-
-            var fieldItems = SessionState.Current?.PickedItems;
-            if (fieldItems == null)
-            {
-                Debug.LogWarning(
-                    $"[FieldItemPickup] '{name}': FieldItemManager が無く拾い済みを記録できないため拾得をスキップしました。"
-                );
-                return false;
-            }
+            var inventory = session.Inventory;
+            var fieldItems = session.PickedItems;
 
             // 装備品は拾った瞬間にロールし、1個ずつ別スタックになる。
             inventory.AddAcquired(_item, _count);

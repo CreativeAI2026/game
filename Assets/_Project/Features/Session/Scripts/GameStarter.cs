@@ -126,7 +126,6 @@ namespace CreativeAI.Gameplay
             config = ResidentBootstrapConfig.Load();
             SessionState.Begin();
             GameSession.EnsureResidents(config != null ? config.UiRootPrefab : null);
-            GameSession.MarkStartedFromTitle();
             if (UIManager.Instance != null)
                 UIManager.Instance.SetVisible(false);
             return true;

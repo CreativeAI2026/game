@@ -55,14 +55,6 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
-        public void BeginSession_MarksTheSessionAsStartedFromTitle()
-        {
-            Assert.IsTrue(BeginSession());
-
-            Assert.IsTrue(GameSession.StartedFromTitle);
-        }
-
-        [Test]
         public void BeginSession_CreatesEveryResidentSystem()
         {
             Assert.IsTrue(BeginSession());

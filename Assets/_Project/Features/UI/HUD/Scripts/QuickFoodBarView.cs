@@ -35,7 +35,7 @@ namespace CreativeAI.UI
         }
 
         // パネル(インベ/キャラ/セーブ/調合)表示中・会話中はバーを隠す。CanvasGroup で隠すので購読は生き続ける。
-        // 常駐生成順ではマネージャが先に居るので Instance を取れる。
+        // UI はプレイの状態より後に作られるので、ここで取れる。
         private void SubscribeVisibility()
         {
             _gameMode = SessionState.Current?.GameMode;

@@ -27,7 +27,7 @@ namespace CreativeAI.UI
         {
             _current = InteractPromptService.Label;
             InteractPromptService.LabelChanged += OnLabelChanged;
-            // 常駐生成順ではマネージャが先に居るので Instance を取れる。
+            // UI はプレイの状態より後に作られるので、ここで取れる。
             _gameMode = SessionState.Current?.GameMode;
             if (_gameMode != null)
                 _gameMode.Changed += OnModeChanged;

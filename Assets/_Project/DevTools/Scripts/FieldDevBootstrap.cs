@@ -8,7 +8,7 @@ using UnityEngine.InputSystem.UI;
 namespace CreativeAI.DevTools
 {
     /// <summary>
-    /// 開発用シーンを Title を経由せず直接 Play したとき、常駐システム(マネージャ / Inventory / UIRoot / 会話UI)を
+    /// 開発用シーンを Title を経由せず直接 Play したとき、プレイの状態(SessionState)と UIRoot を
     /// Title と同じ手順(GameSession)で生成する開発用ブートストラップ。Title 経由なら何もしない(冪等)。
     /// Field シーン側に常駐のコピーを持たせないためのもの。直接 Play 時は所持品にテスト品を積み、
     /// <c>dev_state.json</c>(<see cref="DevState"/>)があればその進行度・フラグ・大事なもの・武器・HP で始める。
@@ -41,17 +41,8 @@ namespace CreativeAI.DevTools
 
         private void Awake()
         {
-            // タイトルから始めたときは、セーブの復元や「はじめから」の初期状態を上書きしないよう何もしない。
-            // (下の判定は「プレイヤーが居る」も見るが、プレイヤーはシーンの Awake より後に作られるので通り抜けてしまう)
-            if (GameSession.StartedFromTitle)
-                return;
-
-            // Title 経由で既に常駐が生成済みなら何もしない(UIManager の有無で判定)。
-            if (
-                UIManager.Instance != null
-                && SessionState.Current != null
-                && (!_spawnPlayerRig || PlayerRegistry.Current != null)
-            )
+            // タイトルから始めたとき(プレイの状態が既にある)は、セーブの復元や「はじめから」の初期状態を上書きしないよう何もしない。
+            if (SessionState.Current != null)
                 return;
 
             var config = ResidentBootstrapConfig.Load();
