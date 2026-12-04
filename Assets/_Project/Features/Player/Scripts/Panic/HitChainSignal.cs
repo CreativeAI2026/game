@@ -74,10 +74,5 @@ namespace CreativeAI.Gameplay
                 _hitTimes.Dequeue();
             }
         }
-
-        public override void ResetState()
-        {
-            _hitTimes.Clear();
-        }
     }
 }

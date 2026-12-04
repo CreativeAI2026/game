@@ -107,14 +107,6 @@ namespace CreativeAI.Gameplay
             }
         }
 
-        public override void ResetState()
-        {
-            _freezeTimes.Clear();
-            _isWatchingAttack = false;
-            _wasThreatened = false;
-            _hasActed = false;
-        }
-
         // 押し続ける操作（移動・防御・構え）と、自分の攻撃モーション中。押した瞬間だけの操作は RecordPlayerAction で受け取る
         private static bool IsActing(PanicContext context)
         {

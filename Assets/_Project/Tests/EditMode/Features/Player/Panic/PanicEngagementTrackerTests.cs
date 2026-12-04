@@ -176,16 +176,5 @@ namespace CreativeAI.Tests.EditMode
 
             Assert.AreSame(second, _tracker.EngagedEnemy);
         }
-
-        [Test]
-        public void Clear_RemovesEngagement()
-        {
-            var (_, collider) = SpawnEnemy(new Vector3(5f, 0f, 0f));
-            _tracker.Refresh(collider, Vector3.zero);
-
-            _tracker.Clear();
-
-            Assert.IsNull(_tracker.EngagedEnemy);
-        }
     }
 }

@@ -116,11 +116,6 @@ namespace CreativeAI.VisualTeam
         {
             this.tokenSource.Cancel();
         }
-
-        public void Restart()
-        {
-            Update(this.tokenSource.Token);
-        }
     }
 
     public static class PostProcessorExtension

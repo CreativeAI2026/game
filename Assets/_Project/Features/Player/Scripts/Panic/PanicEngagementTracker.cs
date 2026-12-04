@@ -47,12 +47,6 @@ namespace CreativeAI.Gameplay
             }
         }
 
-        /// <summary>交戦相手を外す（戦闘終了時のリセット用）。</summary>
-        public void Clear()
-        {
-            EngagedEnemy = null;
-        }
-
         private EnemyBaseController ResolveEnemy(Collider enemyCollider)
         {
             if (enemyCollider != _cachedNearestCollider)

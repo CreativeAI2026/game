@@ -101,12 +101,6 @@ namespace CreativeAI.Gameplay
             UpdateActiveState(ref _isSignalActive, _timer >= SignalSeconds);
         }
 
-        public override void ResetState()
-        {
-            _timer = 0f;
-            _isSignalActive = false;
-        }
-
         /// <summary>今フレームの離れ方の重み（0 = 離れていない、1 = 背を向けて離れている）。</summary>
         private float EvaluateRetreatFactor(PanicContext context)
         {
