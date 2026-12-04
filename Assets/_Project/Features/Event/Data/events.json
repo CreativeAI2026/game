@@ -1787,7 +1787,13 @@
         {"kind":"line","text":"背後で、硬質な金属が持ち上げられ、照準を合わせるような微かな機械音が響いた。"},
         {"kind":"line","speaker":"蓄音機の紳士","text":"「……………ですがね、アオイさん。」"},
         {"kind":"line","speaker":"蓄音機の紳士","text":"「私は、テセウスの船を――――。」"},
-        {"kind":"line","speaker":"蓄音機の紳士","text":"「別の船だとは思えないのです。」"}
+        {"kind":"line","speaker":"蓄音機の紳士","text":"「別の船だとは思えないのです。」"},
+        {"kind":"command","command":"wait","arg":"1.5"},
+        {"kind":"command","command":"window.hide"},
+        {"kind":"command","command":"background.black.fill","arg":"1.5"},
+        {"kind":"command","command":"ending.caption","arg":"4,END1「CLOSED SPACE, CLOSED MIND」"},
+        {"kind":"command","command":"wait","arg":"1"},
+        {"kind":"command","command":"game.title"}
       ],
       "nextProgress": 14
     }

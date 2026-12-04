@@ -771,7 +771,7 @@ namespace CreativeAI.Tests.EditMode
                         { ""kind"": ""command"", ""command"": ""camera.shake"", ""arg"": ""0.8"" },
                         { ""kind"": ""command"", ""command"": ""sound.se"", ""arg"": ""door_open"" },
                         { ""kind"": ""command"", ""command"": ""portrait.show"", ""arg"": ""girl_normal"" },
-                        { ""kind"": ""command"", ""command"": ""ending.caption"", ""arg"": ""END1,4"" },
+                        { ""kind"": ""command"", ""command"": ""ending.caption"", ""arg"": ""4,END1"" },
                         { ""kind"": ""command"", ""command"": ""game.title"" },
                         { ""kind"": ""line"", ""text"": ""……。"" }
                     ],

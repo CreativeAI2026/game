@@ -228,13 +228,13 @@ namespace CreativeAI.Tests.EditMode
         {
             var caption = new DialogueEndingCaption(_canvas.transform, null);
             var stage = new DialogueStageCommands(_backdrop, endingCaption: caption);
-            IEnumerator routine = stage.Create("ending.caption", "END1「題名」,0");
+            IEnumerator routine = stage.Create("ending.caption", "0,END1「A, B」");
 
             Drive(routine);
 
             Transform label = _canvas.transform.Find("EndingCaption");
             Assert.IsNotNull(label);
-            Assert.AreEqual("END1「題名」", label.GetComponent<TMPro.TMP_Text>().text);
+            Assert.AreEqual("END1「A, B」", label.GetComponent<TMPro.TMP_Text>().text);
             Assert.IsFalse(label.gameObject.activeSelf);
         }
 

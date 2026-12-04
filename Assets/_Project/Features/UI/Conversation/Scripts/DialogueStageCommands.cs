@@ -160,10 +160,7 @@ namespace CreativeAI.UI
                         ParseSeconds(Arg(args, 0), DefaultPictureFadeSeconds)
                     );
                 case "ending.caption":
-                    return ShowEndingCaption(
-                        Arg(args, 0),
-                        ParseNumber(Arg(args, 1), DialogueEndingCaption.DefaultSeconds)
-                    );
+                    return ShowEndingCaption(argument);
                 case "game.title":
                     return ReturnToTitle();
                 case "camera.shake":
@@ -203,11 +200,18 @@ namespace CreativeAI.UI
             yield return _backdrop.ShowPicture(sprite, seconds);
         }
 
-        private IEnumerator ShowEndingCaption(string text, float seconds)
+        // 引数は「秒数,題名」。題名にカンマを含められるよう、最初のカンマだけで分ける。
+        private IEnumerator ShowEndingCaption(string argument)
         {
-            if (_endingCaption == null || string.IsNullOrEmpty(text))
+            if (_endingCaption == null || string.IsNullOrWhiteSpace(argument))
                 yield break;
-            yield return _endingCaption.Show(text, seconds);
+            int comma = argument.IndexOf(',');
+            if (comma < 0)
+                yield break;
+            string text = argument[(comma + 1)..].Trim();
+            float seconds = ParseNumber(argument[..comma], DialogueEndingCaption.DefaultSeconds);
+            if (text.Length > 0)
+                yield return _endingCaption.Show(text, seconds);
         }
 
         // タイトルへ戻る処理が始まったら、シーンごと消えるまで待つ(続きの台詞や進行度の更新を流さない)。
