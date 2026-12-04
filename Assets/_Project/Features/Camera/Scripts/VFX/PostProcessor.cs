@@ -1,12 +1,15 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Threading;
-using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
 namespace CreativeAI.VisualTeam
 {
+    /// <summary>
+    /// sourceをもとにシーンにPostProcessをかける
+    /// </summary>
     public class PostProcessor : MonoBehaviour
     {
         [SerializeField]
@@ -31,18 +34,18 @@ namespace CreativeAI.VisualTeam
         void Start()
         {
             // arousal値の二乗(符号を考慮)に比例して早くなる仮想心拍: float [0f, 1f]
-            this.pulse = new(factor: () => 15f * Mathf.Min(this.source.Arousal, 0.75f));
+            this.pulse = new(factor: () => 15f * Mathf.Min(this.source.arousal, 0.75f));
         }
 
         void Update()
         {
             // emotions
-            (var arousal, var valence) = (this.source.Arousal, this.source.Valence);
+            (var arousal, var valence) = (this.source.arousal, this.source.valence);
 
-            var anxiety = (arousal + -valence) / 2f;
-            var depressed = (-arousal + -valence) / 2f;
-            var enthusiastic = (arousal + valence) / 2f;
-            var serene = (-arousal + valence) / 2f;
+            var anxiety = (arousal + -valence) / Mathf.Sqrt(2f);
+            var depressed = (-arousal + -valence) / Mathf.Sqrt(2f);
+            var enthusiastic = (arousal + valence) / Mathf.Sqrt(2f);
+            var serene = (-arousal + valence) / Mathf.Sqrt(2f);
 
             // paramaters
             ref var vignette = ref this.vignette.intensity;
@@ -51,26 +54,27 @@ namespace CreativeAI.VisualTeam
             ref var depth = ref this.depth.focalLength;
 
             // exaggerations
+
             anxiety.Affect(
                 parameter: ref vignette,
-                curve: (arg) => 0.4f * (arg + 0.1f) * this.pulse.Value
+                curve: (arg) => Mathf.Min(0.38f, 0.4f * arg) * this.pulse.Value
             );
 
             anxiety.Affect(
                 parameter: ref depth,
-                curve: (arg) => 7f * Mathf.Max(arg, -0.4f) * this.pulse.Value
+                curve: (arg) => 15f * arg * this.pulse.Value
             );
 
             valence.Affect(
                 parameter: ref saturation,
-                curve: (arg) => 60f * Mathf.Clamp(arg, -0.6f, 0f)
+                curve: (arg) => 80f * Mathf.Clamp(arg, -0.55f, 0f)
             );
+            /*
             valence.Affect(
                 parameter: ref contrast,
-                curve: (arg) => 45f * Mathf.Clamp(arg, -0.6f, 0f)
+                curve: (arg) => 35f * Mathf.Clamp(arg, -0.55f, 0f)
             );
-
-            Debug.Log(this.pulse.Value);
+            */
         }
     }
 
