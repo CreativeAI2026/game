@@ -22,10 +22,10 @@ namespace CreativeAI.Tests.EditMode
             try
             {
                 var selector = root.GetComponentInChildren<CharacterWeaponSelector>(true);
-                selector.Select(3);
                 var data = AssetDatabase.LoadAssetAtPath<WeaponData>(
                     "Assets/_Project/Features/Player/Data/Weapons/Hammer.asset"
                 );
+                selector.Select(data);
                 Assert.AreEqual(
                     data.itemName,
                     selector.transform.Find("ViewArea/Name").GetComponent<TMP_Text>().text

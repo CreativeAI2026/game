@@ -7,7 +7,7 @@ using UnityEngine;
 namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
-    /// 剣・弓・鎌・ハンマーのアセットが守るべき決まりの検証(ID と一覧の並び・平均ダメージの釣り合い・在庫外)。
+    /// 剣・弓・鎌・ハンマーのアセットが守るべき決まりの検証(キーと一覧の並び・平均ダメージの釣り合い・在庫外)。
     /// 個々の数値はバランス調整で変わるので、ここでは固定しない。
     /// </summary>
     public class WeaponDataAssetTests
@@ -27,21 +27,30 @@ namespace CreativeAI.Tests.EditMode
         private static readonly string[] Names = { "Sword", "Bow", "Scythe", "Hammer" };
 
         [Test]
-        public void Ids_FollowWeaponOrder()
+        public void Keys_MatchScenarioCatalog()
         {
-            // 武器の ID は 1001 + 並び順(剣・弓・鎌・ハンマー)。所持スロットの番号から ID を引くコードがある
+            // キーは events.json の weaponKey(documents/ScenarioCatalog.md「武器カタログ」)とセーブで使う
+            string[] keys = { "sword", "bow", "scythe", "hammer" };
             for (int i = 0; i < Names.Length; i++)
-                Assert.AreEqual(1001 + i, LoadRequired(Names[i]).id, Names[i]);
+                Assert.AreEqual(keys[i], LoadRequired(Names[i]).key, Names[i]);
         }
 
         [Test]
-        public void Catalog_ListsWeaponsInKeyOrder()
+        public void Catalog_ListsWeaponsInSwitchOrder()
         {
-            // WeaponCatalog の並びは WeaponManager.WeaponKeys(剣・弓・鎌・ハンマー)と同じ。補正の値はここから引く
+            // WeaponCatalog の並び = 切り替える順(E = 剣 → 鎌 → ハンマー → 弓)
             var catalog = Resources.Load<WeaponCatalog>("WeaponCatalog");
             Assert.IsNotNull(catalog, "Resources/WeaponCatalog が見つからない");
-            for (int i = 0; i < Names.Length; i++)
-                Assert.AreSame(LoadRequired(Names[i]), catalog.Get(i), Names[i]);
+            CollectionAssert.AreEqual(
+                new[]
+                {
+                    LoadRequired("Sword"),
+                    LoadRequired("Scythe"),
+                    LoadRequired("Hammer"),
+                    LoadRequired("Bow"),
+                },
+                catalog.Weapons
+            );
         }
 
         [Test]
@@ -65,13 +74,12 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void Weapons_AreOutsideInventoryCatalog()
         {
-            // 武器はインベントリ管理の対象外。giveItem のカタログに混ざらないことを守る。
+            // 武器はインベントリ管理の対象外。giveItem のカタログに同じキーが混ざらないことを守る。
             foreach (var name in Names)
             {
                 var w = LoadRequired(name);
-                Assert.IsFalse(
-                    ItemCatalog.Instance != null
-                        && ItemCatalog.Instance.Items.Any(i => i != null && i.id == w.id),
+                Assert.IsNull(
+                    ItemCatalog.Instance != null ? ItemCatalog.Instance.GetItemByKey(w.key) : null,
                     $"{name} が ItemCatalog に載っている(武器は在庫外)"
                 );
             }

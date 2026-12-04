@@ -786,8 +786,8 @@ namespace CreativeAI.UI
         /// </summary>
         public IEnumerator ShowWeaponGet(string weaponKey, string message)
         {
-            int index = WeaponManager.IndexOfKey(weaponKey);
-            var data = WeaponCatalog.Instance != null ? WeaponCatalog.Instance.Get(index) : null;
+            var data =
+                WeaponCatalog.Instance != null ? WeaponCatalog.Instance.Find(weaponKey) : null;
             yield return ShowWeaponGet(data != null ? data.modelPrefab : null, message);
         }
 
