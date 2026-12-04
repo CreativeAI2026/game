@@ -1781,10 +1781,13 @@
         {"kind":"line","portrait":"gramophone_normal","text":"「もちろん、貴方が今も記憶を取り戻せていないことは理解しています。」"},
         {"kind":"line","portrait":"gramophone_normal","text":"「これだけのことが起きても尚思い出せないというのなら…。」"},
         {"kind":"line","portrait":"gramophone_normal","text":"「きっと今後も、ソレが戻ることはないのでしょう。」"},
+        {"kind":"command","command":"portrait.left.hide"},
+        {"kind":"command","command":"portrait.right.hide"},
+        {"kind":"command","command":"background.image","arg":"end_nt,1.5"},
         {"kind":"line","text":"背後で、硬質な金属が持ち上げられ、照準を合わせるような微かな機械音が響いた。"},
-        {"kind":"line","portrait":"gramophone_normal","text":"「……………ですがね、アオイさん。」"},
-        {"kind":"line","portrait":"gramophone_normal","text":"「私は、テセウスの船を――――。」"},
-        {"kind":"line","portrait":"gramophone_normal","text":"「別の船だとは思えないのです。」"}
+        {"kind":"line","speaker":"蓄音機の紳士","text":"「……………ですがね、アオイさん。」"},
+        {"kind":"line","speaker":"蓄音機の紳士","text":"「私は、テセウスの船を――――。」"},
+        {"kind":"line","speaker":"蓄音機の紳士","text":"「別の船だとは思えないのです。」"}
       ],
       "nextProgress": 14
     }

@@ -4837,7 +4837,9 @@ MonoBehaviour:
   _indicatorBounceHeight: 8
   _indicatorBounceDuration: 0.6
   _sounds: []
-  _backgrounds: []
+  _backgrounds:
+  - Key: end_nt
+    Sprite: {fileID: 21300000, guid: 5c2f8e1a7d3b4a9e86f0b1d4c7a23e95, type: 3}
   _autoControl: {fileID: 2696726095153382812}
   _skipControl: {fileID: 6068018115425197366}
   _speedControl: {fileID: 5925614561218619926}
