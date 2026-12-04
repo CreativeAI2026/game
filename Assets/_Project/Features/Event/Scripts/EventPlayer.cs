@@ -251,14 +251,8 @@ namespace CreativeAI.Gameplay
                             break;
 
                         case StepKind.Command:
-                            if (step.CommandName == SwingDoor.CloseCommand)
-                                SwingDoor.CloseByName(step.Arg);
-                            else if (step.CommandName == CraftMaterialCheck.Command)
-                                CraftMaterialCheck.Run(
-                                    step.Arg,
-                                    InventoryManager.Instance,
-                                    Progress
-                                );
+                            if (EventWorldCommands.Handles(step.CommandName))
+                                EventWorldCommands.Run(step.CommandName, step.Arg, Progress);
                             else if (EventPlayerMovement.Handles(step.CommandName))
                                 yield return _movement.Run(step.CommandName, step.Arg);
                             else if (View != null)

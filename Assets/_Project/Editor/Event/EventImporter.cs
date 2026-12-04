@@ -82,8 +82,6 @@ namespace CreativeAI.EditorTools
             "conversation.close",
             EventPlayerMovement.MoveCommand,
             EventPlayerMovement.WalkCommand,
-            SwingDoor.CloseCommand,
-            CraftMaterialCheck.Command,
         };
 
         /// <summary>
@@ -114,12 +112,11 @@ namespace CreativeAI.EditorTools
             "sound.bgm",
             EventPlayerMovement.MoveCommand,
             EventPlayerMovement.WalkCommand,
-            SwingDoor.CloseCommand,
-            CraftMaterialCheck.Command,
         };
 
         private static bool IsKnownCommand(string command) =>
             CommandNames.Contains(command)
+            || EventWorldCommands.Handles(command)
             || command.StartsWith("camera.", StringComparison.Ordinal)
             || command.StartsWith("background.", StringComparison.Ordinal);
 
@@ -954,7 +951,12 @@ namespace CreativeAI.EditorTools
                         return null;
                     }
                     var arg = (step["arg"] as JValue)?.Value?.ToString();
-                    if (ArgRequiredCommands.Contains(command) && string.IsNullOrWhiteSpace(arg))
+                    if (
+                        (
+                            ArgRequiredCommands.Contains(command)
+                            || EventWorldCommands.Handles(command)
+                        ) && string.IsNullOrWhiteSpace(arg)
+                    )
                     {
                         report.Error(id, $"{location} command '{command}' は arg が必須。");
                         return null;
