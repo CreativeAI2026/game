@@ -1,7 +1,7 @@
 using Unity.InferenceEngine;
 using UnityEngine;
 
-namespace CreativeAI.Gameplay
+namespace CreativeAI.VisualTeam
 {
     [CreateAssetMenu(fileName = "Sight", menuName = "Scriptable Objects/Sight")]
     public class Sight : ScriptableObject
@@ -15,21 +15,31 @@ namespace CreativeAI.Gameplay
             enemy_screen_y,
             enemy_area;
 
-        public Tensor<float> Tensorized
+        public static explicit operator float[](Sight sight)
         {
-            get
+            var fields = typeof(Sight).GetFields();
+
+            var result = new float[fields.Length];
+            for (int index = 0; index < fields.Length; ++index)
             {
-                var features = typeof(Sight).GetFields();
-                TensorShape shape = new(1, 1, features.Length);
-
-                var values = new float[features.Length];
-                for (int index = 0; index < features.Length; ++index)
-                {
-                    values[index] = (float)features[index].GetValue(this);
-                }
-
-                return new(shape, values);
+                result[index] = (float)fields[index].GetValue(sight);
             }
+
+            return result;
+        }
+
+        public static explicit operator Tensor<float>(Sight sight)
+        {
+            var features = typeof(Sight).GetFields();
+            TensorShape shape = new(1, 1, features.Length);
+
+            var values = new float[features.Length];
+            for (int index = 0; index < features.Length; ++index)
+            {
+                values[index] = (float)features[index].GetValue(sight);
+            }
+
+            return new(shape, values);
         }
     }
 }
