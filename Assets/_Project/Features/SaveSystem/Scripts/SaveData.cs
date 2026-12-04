@@ -15,9 +15,6 @@ namespace CreativeAI.Gameplay
         public List<ItemEntry> items = new();
 
         // プレイヤー状態(現在HP・座標を保存 → 死亡時は直近セーブから再開)。
-        // セーブ時にプレイヤーが居なかったときは false で、復元をスキップして開始位置から始める。
-        public bool hasPlayerState;
-
         public float posX;
         public float posY;
         public float posZ;

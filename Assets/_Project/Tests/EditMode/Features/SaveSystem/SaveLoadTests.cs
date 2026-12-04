@@ -145,6 +145,21 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void Save_WithoutPlayer_IsBlocked()
+        {
+            TestPlayer.Destroy(_playerGo);
+            _playerGo = null;
+            LogAssert.Expect(
+                LogType.Warning,
+                new System.Text.RegularExpressions.Regex("プレイヤーが居ない")
+            );
+
+            SaveService.Save();
+
+            Assert.IsFalse(LoadService.HasSave(), "位置を保存できないのでセーブファイルを作らない");
+        }
+
+        [Test]
         public void Save_InFieldMode_Writes()
         {
             SaveService.Save();
@@ -299,22 +314,6 @@ namespace CreativeAI.Tests.EditMode
                 _weapons.CaptureOwnedWeaponKeys().ToList()
             );
             Assert.AreEqual(2, _weapons.CurrentWeaponIndex, "選択中の武器も戻る");
-        }
-
-        [Test]
-        public void RestorePlayerState_WithoutPlayerState_DoesNothing()
-        {
-            var status = _playerGo.GetComponent<PlayerStatus>();
-            status.RestoreHp(500f);
-
-            LoadService.RestorePlayerState(new SaveData { hasPlayerState = false, currentHp = 1f });
-
-            Assert.AreEqual(
-                500f,
-                status.CurrentHp,
-                1e-2f,
-                "プレイヤー状態の無いセーブは復元をスキップ"
-            );
         }
 
         [Test]

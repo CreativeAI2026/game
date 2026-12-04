@@ -65,7 +65,7 @@ namespace CreativeAI.Gameplay
         /// </summary>
         public static void RestorePlayerState(SaveData data)
         {
-            if (data == null || !data.hasPlayerState)
+            if (data == null)
                 return;
 
             var player = PlayerRegistry.Current;

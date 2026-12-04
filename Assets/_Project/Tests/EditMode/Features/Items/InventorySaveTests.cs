@@ -246,7 +246,6 @@ namespace CreativeAI.Tests.EditMode
         {
             var data = new SaveData
             {
-                hasPlayerState = true,
                 posX = 1.5f,
                 posY = 2.5f,
                 posZ = -3.5f,
@@ -256,22 +255,11 @@ namespace CreativeAI.Tests.EditMode
 
             var back = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(data));
 
-            Assert.IsTrue(back.hasPlayerState);
             Assert.AreEqual(1.5f, back.posX);
             Assert.AreEqual(2.5f, back.posY);
             Assert.AreEqual(-3.5f, back.posZ);
             Assert.AreEqual(90f, back.rotationY);
             Assert.AreEqual(42f, back.currentHp);
-        }
-
-        [Test]
-        public void SaveData_PlayerState_DefaultsToDisabled()
-        {
-            // プレイヤー状態を書いていない JSON。hasPlayerState が既定 false で復元スキップされる。
-            var back = JsonUtility.FromJson<SaveData>("{\"progress\":3}");
-
-            Assert.AreEqual(3, back.progress);
-            Assert.IsFalse(back.hasPlayerState);
         }
 
         [Test]
