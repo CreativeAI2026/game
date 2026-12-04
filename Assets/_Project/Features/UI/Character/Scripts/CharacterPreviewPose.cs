@@ -10,9 +10,6 @@ namespace CreativeAI.UI
     // Isolated render rig; only its own Animator and PlayableGraph drive preview poses.
     internal sealed class CharacterPreviewPose : IDisposable
     {
-        /// <summary>弓のキー。持つ手のソケットと攻撃の流し方が他の武器と違う。</summary>
-        public const string BowKey = "bow";
-
         private readonly Dictionary<Transform, Transform> _transforms = new();
         private readonly List<(Renderer source, Renderer copy)> _body = new();
         private readonly List<Renderer> _renderers = new();
@@ -379,13 +376,12 @@ namespace CreativeAI.UI
                 return;
             }
             StartIdle(_weaponIdle);
-            PlayerSocketId socketId = (weapon != null ? weapon.key : null) switch
-            {
-                BowKey => PlayerSocketId.BowGrip,
-                "scythe" => PlayerSocketId.ScytheGrip,
-                "hammer" => PlayerSocketId.HammerGrip,
-                _ => PlayerSocketId.SwordGrip,
-            };
+            // ゲーム中と同じソケット(武器モデルの PlayerSocketAttachment が指す手)に持たせる。
+            PlayerSocketId socketId = source.TryGetComponent<PlayerSocketAttachment>(
+                out var attachment
+            )
+                ? attachment.Socket
+                : PlayerSocketId.SwordGrip;
             var sourceSocket = _source.GetSocket(socketId);
             if (sourceSocket == null || !_transforms.TryGetValue(sourceSocket, out var socket))
                 return;

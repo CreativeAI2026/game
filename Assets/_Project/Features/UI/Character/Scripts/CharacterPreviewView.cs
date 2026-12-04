@@ -67,7 +67,9 @@ namespace CreativeAI.UI
             // 素手は待機するだけで、攻撃はしない。
             if (_posedModel.Weapon == null)
                 return;
-            if (_posedModel.Weapon.key == CharacterPreviewPose.BowKey)
+            // 弓(BowController を持つ武器)だけ、引き絞り→発射を続けて流す。
+            var weapon = _playerWeapons.GetWeaponObject(_posedModel.Weapon);
+            if (weapon != null && weapon.TryGetComponent<BowController>(out _))
                 _posedModel.PlayAttack(_bowDraw, _bowFire);
             else
                 _posedModel.PlayAttack(_meleeAttack);

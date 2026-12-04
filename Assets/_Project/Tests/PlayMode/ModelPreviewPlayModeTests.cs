@@ -540,12 +540,7 @@ namespace CreativeAI.Tests.PlayMode
 
         private void SelectInSelector(string id)
         {
-            for (int i = 0; i < 4; i++)
-            {
-                _selector.Select(i);
-                if (_selector.SelectedWeapon.key == id)
-                    break;
-            }
+            _selector.Select(WeaponCatalog.Instance.Find(id));
             Assert.AreEqual(id, _selector.SelectedWeapon.key);
         }
 

@@ -50,14 +50,9 @@ namespace CreativeAI.UI
         [SerializeField]
         private Image _weaponPreview;
 
+        [Tooltip("武器ボタンと武器の対応。左右キーで巡回する順はここではなく WeaponCatalog の並び")]
         [SerializeField]
         private List<CharacterWeaponSelection> _weapons = new();
-
-        [SerializeField, Min(0)]
-        private int _initialIndex;
-
-        [SerializeField]
-        private bool _resetOnEnable = true;
 
         [Header("文字アニメーション")]
         [SerializeField]
@@ -72,10 +67,21 @@ namespace CreativeAI.UI
         [SerializeField, Min(0f)]
         private float _sectionDelay = 0.06f;
 
-        public event Action<WeaponData> SelectionChanged;
-        public WeaponData SelectedWeapon => GetWeapon(CurrentIndex)?.Data;
-        private WeaponManager _ownership;
+        // 選んでいない武器のアイコンと名前の色(選んでいる武器は白)。
+        private static readonly Color DimmedIcon = new(.62f, .65f, .7f, 1);
+        private static readonly Color DimmedLabel =
+            UIVisualTheme.Muted * new Color(.7f, .7f, .7f, 1);
 
+        public event Action<WeaponData> SelectionChanged;
+
+        /// <summary>画面で選んでいる武器。未所持ばかりなら null。</summary>
+        public WeaponData SelectedWeapon { get; private set; }
+
+        private WeaponManager _ownership;
+        private bool _initialized;
+        private TmpTypewriterPlayer _typewriter;
+
+        /// <summary>所持を反映する。未所持の武器のボタンは隠し、選んでいる武器が未所持なら選び直す。</summary>
         public void SetOwnedWeapons(WeaponManager manager)
         {
             _ownership = manager;
@@ -83,8 +89,8 @@ namespace CreativeAI.UI
                 if (entry?.Button != null)
                     entry.Button.gameObject.SetActive(IsOwned(entry.Data));
             if (!IsOwned(SelectedWeapon))
-                CurrentIndex = _weapons.FindIndex(entry => entry != null && IsOwned(entry.Data));
-            if (CurrentIndex >= 0)
+                SelectedWeapon = DefaultWeapon();
+            if (SelectedWeapon != null)
                 ApplySelection();
             else
                 SelectionChanged?.Invoke(null);
@@ -93,10 +99,11 @@ namespace CreativeAI.UI
         private bool IsOwned(WeaponData data) =>
             data != null && (_ownership == null || _ownership.IsOwned(data));
 
-        private bool _initialized;
-        private TmpTypewriterPlayer _typewriter;
-
-        public int CurrentIndex { get; private set; } = -1;
+        // 開いたときに選ぶ武器: 実際に選んでいる武器。所持を知らない(テストで単体の prefab を開いた)ときは並びの先頭。
+        private WeaponData DefaultWeapon() =>
+            _ownership != null
+                ? _ownership.Selected
+                : _weapons.Find(entry => entry != null && entry.Data != null)?.Data;
 
         private void Awake()
         {
@@ -108,13 +115,7 @@ namespace CreativeAI.UI
         {
             _typewriter ??= new TmpTypewriterPlayer(this);
             Initialize();
-            if (_weapons.Count == 0)
-                return;
-
-            if (_resetOnEnable || !IsValidIndex(CurrentIndex))
-                Select(Mathf.Clamp(_initialIndex, 0, _weapons.Count - 1));
-            else
-                ApplySelection();
+            Select(DefaultWeapon());
         }
 
         private void OnDisable()
@@ -133,9 +134,6 @@ namespace CreativeAI.UI
 
         private void Update()
         {
-            if (_weapons.Count <= 1)
-                return;
-
             if (!UIInputActionMap.TryReadDiscreteMove(out Vector2Int step))
                 return;
 
@@ -144,35 +142,33 @@ namespace CreativeAI.UI
                 SelectRelative(direction > 0 ? 1 : -1);
         }
 
+        // 入手ずみの武器を、ゲーム中の切り替えと同じ順(WeaponCatalog の並び)で1つ進む/戻る。
         private void SelectRelative(int step)
         {
-            if (_weapons.Count == 0)
+            var owned = _ownership != null ? _ownership.Owned : null;
+            if (owned == null || owned.Count <= 1)
                 return;
 
-            int start = IsValidIndex(CurrentIndex) ? CurrentIndex : 0;
-            for (int i = 1; i <= _weapons.Count; i++)
-            {
-                int candidate = (start + step * i + _weapons.Count) % _weapons.Count;
-                if (IsOwned(_weapons[candidate]?.Data))
-                {
-                    Select(candidate);
-                    return;
-                }
-            }
+            int position = 0;
+            for (int i = 0; i < owned.Count; i++)
+                if (owned[i] == SelectedWeapon)
+                    position = i;
+            Select(owned[(position + step + owned.Count) % owned.Count]);
         }
 
-        public void Select(int index)
+        /// <summary>武器を選んで詳細を表示する。未所持・null なら何もしない。</summary>
+        public void Select(WeaponData weapon)
         {
-            if (!IsValidIndex(index) || !IsOwned(_weapons[index]?.Data))
+            if (!IsOwned(weapon))
                 return;
 
-            CurrentIndex = index;
+            SelectedWeapon = weapon;
             ApplySelection();
         }
 
         private void Initialize()
         {
-            if (_initialized || _weapons.Count == 0)
+            if (_initialized)
                 return;
 
             foreach (CharacterWeaponSelection weapon in _weapons)
@@ -184,40 +180,25 @@ namespace CreativeAI.UI
             _initialized = true;
         }
 
-        private void OnButtonClicked(MenuTabButton button)
-        {
-            int index = _weapons.FindIndex(weapon => weapon?.Button == button);
-            Select(index);
-        }
+        private void OnButtonClicked(MenuTabButton button) =>
+            Select(_weapons.Find(weapon => weapon?.Button == button)?.Data);
 
         private void ApplySelection()
         {
-            CharacterWeaponSelection selectedWeapon = GetWeapon(CurrentIndex);
             foreach (CharacterWeaponSelection weapon in _weapons)
             {
-                if (weapon != null)
-                {
-                    if (weapon.Button != null)
-                        weapon.Button.SetSelected(weapon == selectedWeapon);
-                    Transform iconTransform =
-                        weapon.Button != null ? weapon.Button.transform.Find("WeaponIcon") : null;
-                    var icon = iconTransform != null ? iconTransform.GetComponent<Image>() : null;
-                    if (icon != null)
-                        icon.color =
-                            weapon == selectedWeapon ? Color.white : new Color(.62f, .65f, .7f, 1);
-                    var label = weapon.Button != null ? weapon.Button.Label : null;
-                    if (label != null)
-                        label.color =
-                            weapon == selectedWeapon
-                                ? Color.white
-                                : UIVisualTheme.Muted * new Color(.7f, .7f, .7f, 1);
-                }
+                if (weapon?.Button == null)
+                    continue;
+                bool selected = weapon.Data == SelectedWeapon;
+                weapon.Button.SetSelected(selected);
+                var icon = weapon.Button.transform.Find("WeaponIcon");
+                if (icon != null && icon.TryGetComponent<Image>(out var image))
+                    image.color = selected ? Color.white : DimmedIcon;
+                if (weapon.Button.Label != null)
+                    weapon.Button.Label.color = selected ? Color.white : DimmedLabel;
             }
 
-            if (selectedWeapon == null)
-                return;
-
-            WeaponData data = selectedWeapon.Data;
+            WeaponData data = SelectedWeapon;
             if (data == null)
                 return;
 
@@ -253,10 +234,5 @@ namespace CreativeAI.UI
                 _animateText
             );
         }
-
-        private CharacterWeaponSelection GetWeapon(int index) =>
-            IsValidIndex(index) ? _weapons[index] : null;
-
-        private bool IsValidIndex(int index) => index >= 0 && index < _weapons.Count;
     }
 }
