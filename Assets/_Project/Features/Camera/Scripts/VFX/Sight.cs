@@ -1,7 +1,7 @@
 using Unity.InferenceEngine;
 using UnityEngine;
 
-namespace CreativeAI.Gameplay
+namespace CreativeAI.VisualTeam
 {
     [CreateAssetMenu(fileName = "Sight", menuName = "Scriptable Objects/Sight")]
     public class Sight : ScriptableObject

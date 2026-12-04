@@ -1,13 +1,16 @@
 using UnityEngine;
 using Vector = System.Numerics.Vector2;
 
-namespace CreativeAI.Gameplay
+namespace CreativeAI.VisualTeam
 {
     [CreateAssetMenu(fileName = "Emotion", menuName = "Scriptable Objects/Emotion")]
     public class Emotion : ScriptableObject
     {
-        [SerializeField, Range(-1f, 1f)]
-        public float valence, arousal;
+        [Range(-1f, 1f)]
+        public float valence;
+
+        [Range(-1f, 1f)]
+        public float arousal;
 
         public static explicit operator float[](Emotion emotion)
         {

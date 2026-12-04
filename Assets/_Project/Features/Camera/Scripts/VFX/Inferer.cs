@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Unity.InferenceEngine;
 using UnityEngine;
 
-namespace CreativeAI.Gameplay
+namespace CreativeAI.VisualTeam
 {
     /// <summary>
     /// シーンの状況をもとに感情を推論、targetに割り当てる

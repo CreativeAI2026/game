@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-namespace CreativeAI.Gameplay
+namespace CreativeAI.VisualTeam
 {
     /// <summary>
     /// sourceをもとにシーンにPostProcessをかける
