@@ -5,7 +5,7 @@ namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// セーブ。進行度・フラグ(ProgressManager)・所持品(InventoryManager)・装備(EquipmentSlots)・
-    /// 即時食材の枠(QuickFoodSlots)・拾い済みのフィールドアイテム(FieldItemManager)・プレイヤー状態(現在HP・座標・向き)・武器を
+    /// 即時食材の枠(QuickFoodSlots)・拾い済みのフィールドアイテム(FieldItemManager)・既読の会話行・プレイヤー状態(現在HP・座標・向き)・武器を
     /// <see cref="SaveData"/> にまとめて1ファイルに書く。読み戻すのは <see cref="LoadService"/>。
     /// マニュアルセーブ専用(セーブUIの「はい」から Save を呼ぶ)。単一スロット上書き。
     /// </summary>
@@ -14,7 +14,7 @@ namespace CreativeAI.Gameplay
         public static void Save()
         {
             // セーブ可能なのは「フィールド移動中」だけ(戦闘モード中・会話イベント再生中は不可)。
-            // 入口(HudIconBarView)側でもボタンを塞いでいるが、別経路からの呼び出しに備えた多重防御。
+            // 会話・戦闘中はメニュー自体が開かない(UIManager)が、別経路からの呼び出しに備えた多重防御。
             if (!CanSaveNow(out string blockedReason))
             {
                 Debug.LogWarning(
@@ -52,9 +52,7 @@ namespace CreativeAI.Gameplay
 
             data.pickedItemIds.AddRange(session.PickedItems.Snapshot());
 
-            var dialogue = UIManager.Instance != null ? UIManager.Instance.DialogueView : null;
-            if (dialogue != null)
-                data.readLineIds.AddRange(dialogue.CaptureReadLines());
+            data.readLineIds.AddRange(session.ReadLines.Snapshot());
 
             // 入手ずみ武器と選択武器。
             data.ownedWeaponKeys.AddRange(session.Weapons.CaptureOwnedWeaponKeys());

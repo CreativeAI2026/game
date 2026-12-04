@@ -378,6 +378,19 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void ReadLines_SaveThenLoad_ComeBackAsSaved()
+        {
+            var readLines = _residents.Session().ReadLines;
+            readLines.Add("line_a");
+            SaveService.Save();
+            readLines.Add("line_after_save");
+
+            LoadService.Load();
+
+            CollectionAssert.AreEqual(new[] { "line_a" }, readLines.Snapshot());
+        }
+
+        [Test]
         public void PickThenSaveThenLoad_PickedItemIsNotPlacedAgain()
         {
             var apple = MakeFood(3001);

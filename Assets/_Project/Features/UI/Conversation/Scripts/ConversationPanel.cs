@@ -162,7 +162,9 @@ namespace CreativeAI.UI
         private DialogueEndingCaption _endingCaption;
         private float _autoProgress; // AUTO 送りまでの進み具合(0〜1)。送り待ちの間だけ動く
         private bool _windowManuallyHidden;
-        private readonly DialogueSessionState _sessionState = new();
+
+        // 既読はプレイの状態に記録する(UI はプレイを始めてから作られる)。プレイ中でないプレビューではこの画面だけで持つ
+        private readonly DialogueSessionState _sessionState = new(SessionState.Current?.ReadLines);
         private AudioClip _currentTypingSound;
         private bool _skipMode;
         private bool _rewardPresentationActive;
@@ -711,17 +713,8 @@ namespace CreativeAI.UI
         public void MarkLineRead(string speaker, string portrait, string text) =>
             _sessionState.MarkLineRead(speaker, portrait, text);
 
-        public void ClearReadHistory() => _sessionState.ClearReadHistory();
-
         /// <summary>IDialogueView 実装: 以降の行を、このイベントの行として既読を数える。</summary>
         public void BeginEvent(string eventId) => _sessionState.BeginScope(eventId);
-
-        /// <summary>IDialogueView 実装: セーブに書く既読行の ID 一覧。</summary>
-        public IReadOnlyCollection<string> CaptureReadLines() => _sessionState.ReadLineIds;
-
-        /// <summary>IDialogueView 実装: セーブから既読行を戻す(今の既読に足し合わせる)。</summary>
-        public void RestoreReadLines(IEnumerable<string> lineIds) =>
-            _sessionState.RestoreReadLines(lineIds);
 
         public void SetPortraitVisible(DialoguePortraitSide side, bool visible)
         {

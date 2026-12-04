@@ -1,11 +1,11 @@
-using System.Collections.Generic;
+using CreativeAI.Gameplay;
 using CreativeAI.UI;
 using NUnit.Framework;
 
 namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
-    /// 会話中の既読行と選択済み選択肢の記録(行の同一判定・既読の消去)の検証。
+    /// 会話中の既読行と選択済み選択肢の記録(行の同一判定・既読の記録先)の検証。
     /// </summary>
     public class DialogueSessionStateTests
     {
@@ -51,19 +51,18 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
-        public void RestoreReadLines_BringsBackCapturedLines_AndKeepsCurrentOnes()
+        public void ReadLines_AreRecordedInTheGivenStore()
         {
-            var saved = new DialogueSessionState();
-            saved.BeginScope("event_a");
-            saved.MarkLineRead("主人公", "hero_normal", "こんにちは");
+            var readLines = new DialogueReadLines();
+            var first = new DialogueSessionState(readLines);
+            first.BeginScope("event_a");
+            first.MarkLineRead("主人公", "hero_normal", "こんにちは");
 
-            var state = new DialogueSessionState();
-            state.BeginScope("event_a");
-            state.MarkLineRead("主人公", "hero_normal", "さようなら");
-            state.RestoreReadLines(new List<string>(saved.ReadLineIds));
+            // 同じ記録を使う別の会話UI(作り直した UI など)からも既読に見える
+            var second = new DialogueSessionState(readLines);
+            second.BeginScope("event_a");
 
-            Assert.IsTrue(state.IsLineRead("主人公", "hero_normal", "こんにちは"));
-            Assert.IsTrue(state.IsLineRead("主人公", "hero_normal", "さようなら"));
+            Assert.IsTrue(second.IsLineRead("主人公", "hero_normal", "こんにちは"));
         }
 
         [Test]
@@ -84,19 +83,6 @@ namespace CreativeAI.Tests.EditMode
             state.MarkCurrentLineRead();
 
             Assert.IsTrue(state.IsLineRead("reward", string.Empty, "薬草を手に入れた"));
-        }
-
-        [Test]
-        public void ClearReadHistory_ForgetsAllLines_ButKeepsSelectedChoices()
-        {
-            var state = new DialogueSessionState();
-            state.MarkLineRead("a", "b", "c");
-            state.MarkChoiceSelected("yes");
-
-            state.ClearReadHistory();
-
-            Assert.IsFalse(state.IsLineRead("a", "b", "c"));
-            CollectionAssert.Contains(state.SelectedChoiceValues, "yes");
         }
 
         [Test]

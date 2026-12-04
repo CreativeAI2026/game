@@ -3,7 +3,7 @@ using UnityEngine;
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// 1回のプレイ(「はじめから / 続きから」〜タイトルに戻るまで)の状態(モード・進行度・所持品・武器・拾った記録)をまとめて持つ。
+    /// 1回のプレイ(「はじめから / 続きから」〜タイトルに戻るまで)の状態(モード・進行度・所持品・武器・拾った記録・既読の会話)をまとめて持つ。
     /// プレイを始めるたびに新しく作り、タイトルへ戻ったら捨てるので、前のプレイの状態が残ることはない。
     /// プレイしていない間(タイトルなど)は <see cref="Current"/> が null。
     /// </summary>
@@ -26,6 +26,9 @@ namespace CreativeAI.Gameplay
 
         /// <summary>フィールドで拾い済みのアイテム。</summary>
         public FieldItemManager PickedItems { get; } = new();
+
+        /// <summary>読んだ会話の行。</summary>
+        public DialogueReadLines ReadLines { get; } = new();
 
         /// <summary>空の状態で新しいプレイを始め、それを返す。前のプレイの状態は捨てる。</summary>
         public static SessionState Begin() => Current = new SessionState();
