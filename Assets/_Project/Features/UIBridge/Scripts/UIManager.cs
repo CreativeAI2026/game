@@ -69,7 +69,7 @@ namespace CreativeAI.Gameplay
 
         /// <summary>
         /// UI 一式を1つだけ生成して常駐させる(既存ならそれを返す)。
-        /// GameSession から マネージャ・所持品の生成の後に呼ぶ(UI がそれらを購読するため)。
+        /// GameSession からプレイの状態を作った後に呼ぶ(UI がそれを購読するため)。
         /// </summary>
         public static UIManager EnsureResident(GameObject uiRootPrefab)
         {

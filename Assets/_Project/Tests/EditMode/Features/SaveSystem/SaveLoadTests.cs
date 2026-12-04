@@ -9,7 +9,7 @@ using UnityEngine.TestTools;
 namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
-    /// セーブ(SaveService)とロード(LoadService)の往復(マネージャから取り込み→書き→読み→戻す)と、セーブ可否のゲートの検証。
+    /// セーブ(SaveService)とロード(LoadService)の往復(プレイの状態から取り込み→書き→読み→戻す)と、セーブ可否のゲートの検証。
     /// 保存先は一時フォルダに差し替え、開発者の手元のセーブには触れない。
     /// </summary>
     public class SaveLoadTests
@@ -157,6 +157,22 @@ namespace CreativeAI.Tests.EditMode
             SaveService.Save();
 
             Assert.IsFalse(LoadService.HasSave(), "位置を保存できないのでセーブファイルを作らない");
+        }
+
+        [Test]
+        public void Save_OutsideAPlay_DoesNotOverwriteTheSave()
+        {
+            SaveService.Save();
+            var before = File.ReadAllText(SavePath);
+            SessionState.End();
+            LogAssert.Expect(
+                LogType.Warning,
+                new System.Text.RegularExpressions.Regex("プレイ中でない")
+            );
+
+            SaveService.Save();
+
+            Assert.AreEqual(before, File.ReadAllText(SavePath), "空のデータで上書きしない");
         }
 
         [Test]

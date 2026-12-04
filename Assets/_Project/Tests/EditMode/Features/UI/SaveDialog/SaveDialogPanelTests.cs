@@ -46,7 +46,8 @@ namespace CreativeAI.Tests.EditMode
             foreach (var path in Directory.GetFiles(_saveDir, "save.json*"))
                 File.Delete(path);
 
-            // セーブはプレイヤーが居ないと止まるので、位置を取れるプレイヤーを置いておく。
+            // セーブはプレイ中でプレイヤーが居ないと止まるので、プレイを始めて位置を取れるプレイヤーを置いておく。
+            _residents.Session();
             _player = TestPlayer.Create("Player");
 
             _root = new GameObject("SaveDialog");
