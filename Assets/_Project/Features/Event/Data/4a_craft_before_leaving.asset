@@ -88,6 +88,75 @@ MonoBehaviour:
     _endOnWrong: 0
     _usedText: 
     _cancelText: 
+  - _kind: 0
+    _speaker: 
+    _portrait: 
+    _text: "\u30DD\u30B1\u30C3\u30C8\u3092\u63A2\u308B\u3068\u3001<wait=0.3>\u5408\u6210\u306B\u4F7F\u3048\u308B\u7D20\u6750\u304C\u5165\u3063\u3066\u3044\u305F\u3002"
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: 
+    _arg: 
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 2
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: apple
+    _weaponKey: 
+    _encounterId: 
+    _message: "\u300C\u308A\u3093\u3054\u300D\u3092\u624B\u306B\u5165\u308C\u305F\u3002"
+    _command: 
+    _arg: 
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 2
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: banana
+    _weaponKey: 
+    _encounterId: 
+    _message: "\u300C\u30D0\u30CA\u30CA\u300D\u3092\u624B\u306B\u5165\u308C\u305F\u3002"
+    _command: 
+    _arg: 
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
   _nextProgress: 0
   _repeat: 2
   _keepsProgress: 1
