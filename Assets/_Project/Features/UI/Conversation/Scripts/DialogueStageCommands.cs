@@ -164,7 +164,9 @@ namespace CreativeAI.UI
                 case "game.title":
                     return ReturnToTitle();
                 case "camera.shake":
-                    return Run(() => ShakeCamera(ParseNumber(Arg(args, 0), DefaultShakeAmplitude)));
+                    return Run(() =>
+                        CameraShakeManager.Shake(ParseNumber(Arg(args, 0), DefaultShakeAmplitude))
+                    );
                 case "sound.se":
                     return Run(() => PlaySe(Arg(args, 0)));
                 case "sound.bgm":
@@ -219,19 +221,6 @@ namespace CreativeAI.UI
                     yield return null;
 
             Debug.LogWarning("[ConversationPanel] タイトルへ戻れなかったため、そのまま続けます。");
-        }
-
-        private static void ShakeCamera(float amplitude)
-        {
-            var shake = CameraShakeManager.Instance;
-            if (shake == null)
-            {
-                Debug.LogWarning(
-                    "[ConversationPanel] CameraShakeManager がシーンに無いため揺らせません。"
-                );
-                return;
-            }
-            shake.Shake(amplitude);
         }
 
         private void PlaySe(string key)

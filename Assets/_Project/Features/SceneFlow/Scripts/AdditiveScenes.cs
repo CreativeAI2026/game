@@ -30,7 +30,7 @@ namespace CreativeAI.Gameplay
                 if (_skipAlreadyLoaded && IsLoaded(name))
                     continue;
 
-                if (!CanLoad(name))
+                if (!SceneLoader.CanLoad(name))
                 {
                     Debug.LogWarning(
                         $"[AdditiveScenes] シーン '{name}' を読めません。"
@@ -53,24 +53,6 @@ namespace CreativeAI.Gameplay
             for (var i = 0; i < SceneManager.sceneCount; i++)
                 if (SceneManager.GetSceneAt(i).name == name)
                     return true;
-            return false;
-        }
-
-        /// <summary>Build Settings に載っているか。載っていないと LoadScene が例外を投げる。</summary>
-        private static bool CanLoad(string name)
-        {
-            for (var i = 0; i < SceneManager.sceneCountInBuildSettings; i++)
-            {
-                var path = SceneUtility.GetScenePathByBuildIndex(i);
-                var start = path.LastIndexOf('/') + 1;
-                var end = path.LastIndexOf('.');
-                if (
-                    end > start
-                    && string.CompareOrdinal(path, start, name, 0, end - start) == 0
-                    && end - start == name.Length
-                )
-                    return true;
-            }
             return false;
         }
 

@@ -71,18 +71,7 @@ namespace CreativeAI.Gameplay
         private void OnControlStateChanged()
         {
             if (Blocked)
-                ClearInputs();
-        }
-
-        private void ClearInputs()
-        {
-            move = Vector2.zero;
-            look = Vector2.zero;
-            sprint = false;
-            subAction = false;
-            weaponNext = false;
-            weaponPrev = false;
-            _attackPending = false;
+                ClearAllInput();
         }
 
         private static bool Blocked =>

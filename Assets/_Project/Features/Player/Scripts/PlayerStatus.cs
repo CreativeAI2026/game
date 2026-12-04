@@ -212,8 +212,7 @@ namespace CreativeAI.Gameplay
                 $"プレイヤーは {finalDamage} ダメージを受けた！ 残りHP: {CurrentHp}/{CurrentMaxHp}"
             );
 
-            if (CameraShakeManager.Instance != null)
-                CameraShakeManager.Instance.Shake(0.5f);
+            CameraShakeManager.Shake(0.5f);
             // 画面演出(赤ビネット等)は UI 側がこのイベントを購読して行う(プレイヤーは UI を知らない)
             Damaged?.Invoke();
 

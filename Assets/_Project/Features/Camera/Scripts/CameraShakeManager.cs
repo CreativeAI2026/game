@@ -6,10 +6,13 @@ using UnityEngine;
 
 namespace CreativeAI.Gameplay
 {
-    public class CameraShakeManager : MonoBehaviour
+    /// <summary>
+    /// 画面を揺らす入口。カメラリグに1つだけ置き、どこからでも <see cref="Shake"/> で揺らす。
+    /// </summary>
+    public sealed class CameraShakeManager : MonoBehaviour
     {
         // シーンに1つだけ存在するシングルトンインスタンス
-        public static CameraShakeManager Instance { get; private set; }
+        private static CameraShakeManager s_instance;
 
         [Tooltip("CinemachineImpulseSource コンポーネントへの参照（同じ GameObject にアタッチ）")]
         [SerializeField]
@@ -17,19 +20,25 @@ namespace CreativeAI.Gameplay
 
         private void Awake()
         {
-            if (Instance != null && Instance != this)
+            if (s_instance != null && s_instance != this)
             {
                 Destroy(gameObject);
                 return;
             }
-            Instance = this;
+            s_instance = this;
         }
 
         /// <summary>
-        /// 画面を揺らす。
+        /// 画面を揺らす。カメラリグが無い(タイトルや一部の確認用シーン)ときは何もしない。
         /// </summary>
         /// <param name="amplitude">揺れの大きさ（目安: 小=0.2 / 中=0.5 / 大=1.0）</param>
-        public void Shake(float amplitude)
+        public static void Shake(float amplitude)
+        {
+            if (s_instance != null)
+                s_instance.Generate(amplitude);
+        }
+
+        private void Generate(float amplitude)
         {
             if (_impulseSource == null)
             {
