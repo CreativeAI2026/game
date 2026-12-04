@@ -245,6 +245,59 @@ namespace CreativeAI.Tests.EditMode
             Assert.AreEqual(0.45f, rightPortrait.color.r, 0.001f);
         }
 
+        // 名前欄つきの背景と名前欄なしの背景を割り当て、それぞれのスプライトを返す
+        private (Sprite named, Sprite nameless) SetWindowSprites()
+        {
+            var windowGo = new GameObject("Window", typeof(RectTransform));
+            windowGo.transform.SetParent(_viewGo.transform);
+            var window = windowGo.AddComponent<Image>();
+            var named = MakeSprite();
+            var nameless = MakeSprite();
+            window.sprite = named;
+            TestReflection.SetField(_view, "_windowImage", window);
+            TestReflection.SetField(_view, "_narrationWindowSprite", nameless);
+            return (named, nameless);
+        }
+
+        private Image WindowImage => TestReflection.GetField<Image>(_view, "_windowImage");
+
+        [Test]
+        public void ShowLine_Narration_UsesTheWindowWithoutNameTab()
+        {
+            var (_, nameless) = SetWindowSprites();
+            Drive(_view.ShowLine(null, null, "地の文"));
+            Assert.AreSame(nameless, WindowImage.sprite);
+        }
+
+        [Test]
+        public void ShowLine_Dialogue_UsesTheWindowWithNameTab()
+        {
+            var (named, _) = SetWindowSprites();
+            SetPortraitCatalog(entries: new[] { ("hero_normal", MakeSprite()) });
+            Drive(_view.ShowLine("主人公", "hero_normal", "台詞"));
+            Assert.AreSame(named, WindowImage.sprite);
+        }
+
+        [Test]
+        public void ShowLine_DialogueAfterNarration_BringsBackTheNameTab()
+        {
+            var (named, _) = SetWindowSprites();
+            SetPortraitCatalog(entries: new[] { ("hero_normal", MakeSprite()) });
+            Drive(_view.ShowLine(null, null, "地の文"));
+            Drive(_view.ShowLine("主人公", "hero_normal", "台詞"));
+            Assert.AreSame(named, WindowImage.sprite);
+        }
+
+        [Test]
+        public void ShowItemGet_AfterDialogue_UsesTheWindowWithoutNameTab()
+        {
+            var (_, nameless) = SetWindowSprites();
+            SetPortraitCatalog(entries: new[] { ("hero_normal", MakeSprite()) });
+            Drive(_view.ShowLine("主人公", "hero_normal", "台詞"));
+            Drive(_view.ShowItemGet((Sprite)null, "入手した"));
+            Assert.AreSame(nameless, WindowImage.sprite);
+        }
+
         [Test]
         public void ShowLine_NarrationAfterClosedConversation_NeverShowsThePreviousPortrait()
         {

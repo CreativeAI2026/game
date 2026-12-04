@@ -510,14 +510,14 @@ namespace CreativeAI.UI
                 );
         }
 
-        // 地の文は名前欄のない背景に、台詞は名前欄つきの背景に切り替える
-        private void SetWindowSprite(bool narration)
+        // 名前を出さない地の文・入手メッセージは名前欄のない背景に、台詞は名前欄つきの背景に切り替える
+        private void SetWindowSprite(bool nameless)
         {
             if (_windowImage == null || _narrationWindowSprite == null)
                 return;
             if (_dialogueWindowSprite == null)
                 _dialogueWindowSprite = _windowImage.sprite;
-            _windowImage.sprite = narration ? _narrationWindowSprite : _dialogueWindowSprite;
+            _windowImage.sprite = nameless ? _narrationWindowSprite : _dialogueWindowSprite;
         }
 
         // 入手表示の登場と同時にメッセージを打ち、送り入力を待ってから一緒に退場させる
@@ -545,9 +545,10 @@ namespace CreativeAI.UI
                 _sessionState.MarkCurrentLineRead();
         }
 
-        // 入手メッセージは名前なし・中央寄せで出し、履歴にも入手として残す
+        // 入手メッセージは名前なし(地の文と同じ背景)・中央寄せで出し、履歴にも入手として残す
         private void PrepareRewardText(string message, bool weapon)
         {
+            SetWindowSprite(true);
             _chrome.PrepareLineText(_nameText, _bodyText);
             if (_nameText != null)
             {
