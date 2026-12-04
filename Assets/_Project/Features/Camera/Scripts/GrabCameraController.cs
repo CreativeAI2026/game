@@ -21,7 +21,6 @@ namespace CreativeAI.Gameplay
 
         private void OnEnable()
         {
-            GrabEscapeEvents.OnSetDamageCameraTarget += SetDamageCameraTarget;
             GrabEscapeEvents.OnCameraPull += StartPullPhase;
             GrabEscapeEvents.OnCameraDamage += StartDamagePhase;
             GrabEscapeEvents.OnCameraEscape += StartEscapePhase;
@@ -30,17 +29,10 @@ namespace CreativeAI.Gameplay
 
         private void OnDisable()
         {
-            GrabEscapeEvents.OnSetDamageCameraTarget -= SetDamageCameraTarget;
             GrabEscapeEvents.OnCameraPull -= StartPullPhase;
             GrabEscapeEvents.OnCameraDamage -= StartDamagePhase;
             GrabEscapeEvents.OnCameraEscape -= StartEscapePhase;
             GrabEscapeEvents.OnCameraEnd -= EndGrab;
-        }
-
-        public void SetDamageCameraTarget(Transform target)
-        {
-            if (vcamDamage != null && target != null)
-                vcamDamage.Target.TrackingTarget = target;
         }
 
         private void ResetGrabCameras()
@@ -60,11 +52,21 @@ namespace CreativeAI.Gameplay
                 vcamPull.Priority = 20;
         }
 
-        public void StartDamagePhase()
+        /// <summary>
+        /// 電撃ダメージ用カメラへ切り替え、掴んだボスの <paramref name="grabberTarget"/> を追わせる。
+        /// 追う先はシーンで固定せず毎回受け取る（本物と偽物のどちらが掴んでも、掴んだ側を映すため）。
+        /// </summary>
+        public void StartDamagePhase(Transform grabberTarget)
         {
             ResetGrabCameras();
-            if (vcamDamage != null)
-                vcamDamage.Priority = 20;
+            if (vcamDamage == null)
+                return;
+
+            if (grabberTarget == null)
+                Debug.LogError($"{name}: 掴んだボスの追う位置が渡されませんでした");
+            else
+                vcamDamage.Target.TrackingTarget = grabberTarget;
+            vcamDamage.Priority = 20;
         }
 
         public void StartEscapePhase()

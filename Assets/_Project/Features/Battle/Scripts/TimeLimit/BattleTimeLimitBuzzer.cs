@@ -4,41 +4,48 @@ using UnityEngine.Assertions;
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// 制限時間を数えている間、ブザーを鳴らし続ける（何回か鳴るブザーを1つにまとめた音をループで鳴らす）。
-    /// 時間切れになった時と、数えるのをやめた時（敵を倒した・倒れた）に止める。
+    /// 制限時間を数えている間、ブザー（1回分の音）を鳴らし続ける。残りが少ない段階ほど間隔を短くする（段階は Inspector で決める）。
+    /// 画面全体の音として鳴らす（SoundEffectPlayer は SoundCue の立体音の設定に関係なく 2D で鳴らす）。
+    /// 時間切れの後・数えるのをやめた後（敵を倒した・倒れた）は鳴らさない。
     /// </summary>
     public sealed class BattleTimeLimitBuzzer : MonoBehaviour
     {
         [SerializeField]
         private BattleTimeLimit _timeLimit;
 
-        [Tooltip("ループで鳴らすブザーの音。画面全体の音として鳴らすので、立体音はオフにしておく")]
+        [Tooltip("ブザー1回分の音")]
         [SerializeField]
         private SoundCue _buzzer;
 
-        private LoopingSound _loop;
+        [Tooltip(
+            "残り時間ごとの鳴らす間隔。残り時間がその秒数以下の段階のうち、一番残りが少ない段階の間隔で鳴らす"
+        )]
+        [SerializeField]
+        private BuzzerStage[] _stages =
+        {
+            new BuzzerStage(180f, 4f),
+            new BuzzerStage(60f, 3f),
+            new BuzzerStage(30f, 2.2f),
+            new BuzzerStage(10f, 1.65f),
+        };
+
+        private BuzzerSchedule _schedule;
 
         private void Awake()
         {
             Assert.IsNotNull(_timeLimit, $"{name}: 制限時間（_timeLimit）が未設定です");
-            _loop = new LoopingSound(gameObject);
-        }
-
-        private void OnEnable() => _timeLimit.Started += StartBuzzer;
-
-        private void OnDisable()
-        {
-            _timeLimit.Started -= StartBuzzer;
-            _loop.StopImmediately();
+            _schedule = new BuzzerSchedule(_stages);
         }
 
         private void Update()
         {
-            // 時間切れ・敵を倒した・倒れたのどれで止まっても、数えていなければ止める
-            if (_loop.IsPlaying && !_timeLimit.IsRunning)
-                _loop.Stop();
-        }
+            if (!_timeLimit.IsRunning)
+                return;
 
-        private void StartBuzzer() => _loop.Play(_buzzer, this);
+            if (_schedule.ShouldRing(_timeLimit.Remaining))
+            {
+                SoundEffectPlayer.Play(_buzzer, this);
+            }
+        }
     }
 }

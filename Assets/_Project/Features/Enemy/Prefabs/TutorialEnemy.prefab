@@ -1240,7 +1240,7 @@ MonoBehaviour:
   grabPullLateralOffset: 0.5
   electricEffectPrefab: {fileID: 8660468279805029576, guid: 76193ff0670c3d049bc7d3f55573b0f4, type: 3}
   grabRetractDuration: 0.4
-  grabCameraTarget: {fileID: 0}
+  grabCameraTarget: {fileID: 7046865131735415053}
   panicPressureSettings:
     _tenseAttackIntervalScale: 0.8
     _tenseDirectAssaultBonus: 0.15

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: SoundKit::SoundKit.SoundCue
   _clips:
   - {fileID: 8300000, guid: 1cc6f590649898246826bd39d42dab51, type: 3}
-  _volume: 0.25
+  _volume: 1
   _loudnessOffsetDb: 0
   _allowClipping: 0
   _pitchVariation: 0

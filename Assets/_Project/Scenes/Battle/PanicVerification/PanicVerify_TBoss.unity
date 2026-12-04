@@ -1460,7 +1460,7 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   _holeSeconds: 0.55
-  _hitSound: {fileID: 0}
+  _hitSound: {fileID: 11400000, guid: 3c89de764b6e5be4d92fe06fe1933674, type: 2}
 --- !u!114 &350344713
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1953,10 +1953,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: ExplosionGameOver
       objectReference: {fileID: 0}
-    - target: {fileID: 3827522091600002994, guid: 9e1d3ffe66890ff4a80ace5200e53c6f, type: 3}
-      propertyPath: _sound
-      value: 
-      objectReference: {fileID: 11400000, guid: 7f1ad98101409b64f99c482f4ec3d76f, type: 2}
     - target: {fileID: 4917870173618909270, guid: 9e1d3ffe66890ff4a80ace5200e53c6f, type: 3}
       propertyPath: m_AdditionalShaderChannelsFlag
       value: 25
@@ -11848,6 +11844,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.BattleTimeLimitBuzzer
   _timeLimit: {fileID: 2045684643}
   _buzzer: {fileID: 11400000, guid: edda5cd509bfe634eb9b57a7ac5e37cc, type: 2}
+  _stages:
+  - _fromRemainingSeconds: 180
+    _intervalSeconds: 4
+  - _fromRemainingSeconds: 60
+    _intervalSeconds: 3
+  - _fromRemainingSeconds: 30
+    _intervalSeconds: 2.2
+  - _fromRemainingSeconds: 10
+    _intervalSeconds: 1.65
 --- !u!114 &2045684643
 MonoBehaviour:
   m_ObjectHideFlags: 0

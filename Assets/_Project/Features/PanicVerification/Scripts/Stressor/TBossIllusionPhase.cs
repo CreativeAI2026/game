@@ -89,7 +89,9 @@ namespace CreativeAI.Gameplay
         [Range(1, 10)]
         private int _realAppearances = 3;
 
-        [Tooltip("本物が出てきてから、振り終えないまま煙に消え直すまでの上限（秒）。追いつけず振れなかった時に、出たままにならないように")]
+        [Tooltip(
+            "本物が出てきてから、振り終えないまま煙に消え直すまでの上限（秒）。追いつけず振れなかった時に、出たままにならないように"
+        )]
         [SerializeField]
         [Min(1f)]
         private float _realAttackTimeout = 7f;

@@ -53,12 +53,16 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private bool _is3D = true;
 
-        [Tooltip("この距離までは最大音量で聞こえる（m）")]
+        [Tooltip(
+            "この距離までは最大音量で聞こえる（人の大きさ基準の m。鳴らす時に SoundDistanceSettings の世界の大きさの倍率を掛ける）"
+        )]
         [SerializeField]
         [Min(0.01f)]
         private float _minDistance = 1f;
 
-        [Tooltip("この距離より遠いと、それ以上は小さくならない（m）")]
+        [Tooltip(
+            "この距離より遠いと、それ以上は小さくならない（人の大きさ基準の m。鳴らす時に SoundDistanceSettings の世界の大きさの倍率を掛ける）"
+        )]
         [SerializeField]
         [Min(0.01f)]
         private float _maxDistance = 20f;
@@ -113,8 +117,10 @@ namespace CreativeAI.Gameplay
             source.volume = _volume;
             source.pitch = 1f + Random.Range(-_pitchVariation, _pitchVariation);
             source.spatialBlend = _is3D ? 1f : 0f;
-            source.minDistance = _minDistance;
-            source.maxDistance = _maxDistance;
+            // 距離は人の大きさ基準で書いてあるので、世界の大きさの倍率を掛けて実際の距離にする
+            float worldScale = SoundDistanceSettings.WorldScale;
+            source.minDistance = _minDistance * worldScale;
+            source.maxDistance = _maxDistance * worldScale;
         }
 
         private void OnValidate()

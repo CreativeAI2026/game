@@ -561,6 +561,10 @@ namespace CreativeAI.Gameplay
                 $"{name}: 腕全体の攻撃判定（armSweepHitbox）が未設定です"
             );
             Assert.IsNotNull(
+                grabCameraTarget,
+                $"{name}: 掴みのダメージカメラで追う位置（grabCameraTarget）が未設定です"
+            );
+            Assert.IsNotNull(
                 groundDragSparks,
                 $"{name}: 引きずりの火花（groundDragSparks）が未設定です"
             );

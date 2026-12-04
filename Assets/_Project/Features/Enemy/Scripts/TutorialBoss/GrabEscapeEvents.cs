@@ -27,19 +27,15 @@ namespace CreativeAI.Gameplay
         // ─── カメラフェーズ通知 ───────────────────────────────
 
         /// <summary>
-        /// 電撃ダメージカメラ(vcamDamage)の追従ターゲット(ボス側の GrabTarget 等)を通知する。
-        /// </summary>
-        public static Action<Transform> OnSetDamageCameraTarget;
-
-        /// <summary>
         /// 掴み引き寄せフェーズ開始。vcamPull を優先させる。
         /// </summary>
         public static Action OnCameraPull;
 
         /// <summary>
         /// 電撃ダメージフェーズ開始。vcamDamage を優先させる。
+        /// 引数は掴んだボスの、カメラで追う位置（GrabTarget）。偽物が掴んだときは偽物の物を渡す。
         /// </summary>
-        public static Action OnCameraDamage;
+        public static Action<Transform> OnCameraDamage;
 
         /// <summary>
         /// 脱出フェーズ開始。vcamEscape を優先させる。

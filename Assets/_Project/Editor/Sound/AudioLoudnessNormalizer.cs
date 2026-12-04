@@ -101,7 +101,8 @@ namespace CreativeAI.EditorTools
         [MenuItem("Tools/SoundKit/ゲームで使う音素材の音量をそろえる")]
         private static void NormalizeUsedClips()
         {
-            Normalize(CollectUsedClipPaths(), askConfirmation: true);
+            List<string> used = CollectUsedClipPaths();
+            Normalize(used, askConfirmation: true, DescribeUnusedClips(used));
         }
 
         [MenuItem("Assets/SoundKit/選択した音素材の音量をそろえる")]
@@ -215,7 +216,43 @@ namespace CreativeAI.EditorTools
         private static bool IsAudioAsset(string path) =>
             path.StartsWith("Assets/") && AssetImporter.GetAtPath(path) is AudioImporter;
 
-        private static void Normalize(List<string> clipPaths, bool askConfirmation)
+        /// <summary>
+        /// 対象にしなかった（どこからも使われていない）音素材の説明。まだ SoundCue に入れていない素材が、
+        /// 「すべて処理済み」の表示で処理されたと勘違いされないよう、件数と名前を確認画面に出す（全部の名前は Console に出す）。
+        /// </summary>
+        private static string DescribeUnusedClips(List<string> used)
+        {
+            var usedSet = new HashSet<string>(used);
+            List<string> unused = FindAssetPaths("t:AudioClip")
+                .Where(path => IsAudioAsset(path) && !usedSet.Contains(path))
+                .Distinct()
+                .OrderBy(path => path)
+                .ToList();
+            if (unused.Count == 0)
+                return string.Empty;
+
+            Debug.Log(
+                $"[音量をそろえる] どこからも使われていないため対象外にした音素材 {unused.Count} 個:\n"
+                    + string.Join("\n", unused)
+            );
+            const int shownCount = 10;
+            string names = string.Join("\n", unused.Take(shownCount).Select(Path.GetFileName));
+            string more =
+                unused.Count > shownCount
+                    ? $"\n…ほか {unused.Count - shownCount} 個（全部は Console）"
+                    : string.Empty;
+            return "\n\n"
+                + $"SoundCue・ビルドに入るシーン・Resources のどれからも使われていない音素材 {unused.Count} 個は、対象外です"
+                + "（そろえるには SoundCue に入れるか、Project ウィンドウで選んで右クリック > SoundKit > 選択した音素材の音量をそろえる）:\n"
+                + names
+                + more;
+        }
+
+        private static void Normalize(
+            List<string> clipPaths,
+            bool askConfirmation,
+            string unusedNote = ""
+        )
         {
             if (FfmpegAudio.FfmpegPath == null || FfmpegAudio.FfprobePath == null)
             {
@@ -257,7 +294,7 @@ namespace CreativeAI.EditorTools
                 {
                     EditorUtility.DisplayDialog(
                         "音量をそろえる",
-                        $"対象の音素材 {clipPaths.Count} 個は、すべて処理済みです。",
+                        $"対象の音素材 {clipPaths.Count} 個は、すべて処理済みです。" + unusedNote,
                         "OK"
                     );
                 }
@@ -269,7 +306,8 @@ namespace CreativeAI.EditorTools
                 && !EditorUtility.DisplayDialog(
                     "音量をそろえる",
                     $"音素材 {pending.Count} 個の音量をそろえます（処理済みの {skippedCount} 個は飛ばします）。\n\n"
-                        + $"音声ファイルを書き換えます。初めて処理する素材は、元のファイルをプロジェクト直下の {OriginalsFolder} に保存します。",
+                        + $"音声ファイルを書き換えます。初めて処理する素材は、元のファイルをプロジェクト直下の {OriginalsFolder} に保存します。"
+                        + unusedNote,
                     "実行",
                     "やめる"
                 )
