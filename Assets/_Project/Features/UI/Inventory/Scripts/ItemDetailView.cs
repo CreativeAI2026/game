@@ -144,7 +144,7 @@ namespace CreativeAI.UI
                 hasItem ? $"[{item.category.ToDisplayName()}]" : string.Empty
             );
             TypeText(_stats, hasItem ? ItemStatTextFormatter.BuildStatsText(stack) : string.Empty);
-            TypeText(_description, hasItem ? RemoveLineBreaks(item.description) : string.Empty);
+            TypeText(_description, hasItem ? item.description : string.Empty);
             if (_parameters != null && _description != null)
                 _description.gameObject.SetActive(
                     hasItem && !string.IsNullOrWhiteSpace(item.description)
@@ -159,9 +159,6 @@ namespace CreativeAI.UI
                     scroll.verticalNormalizedPosition = 1;
             }
         }
-
-        private static string RemoveLineBreaks(string text) =>
-            string.IsNullOrEmpty(text) ? string.Empty : text.Replace("\r", "").Replace("\n", "");
 
         private void RebuildLayout()
         {
