@@ -82,6 +82,7 @@ namespace CreativeAI.EditorTools
             "conversation.close",
             EventPlayerMovement.MoveCommand,
             EventPlayerMovement.WalkCommand,
+            SwingDoor.CloseCommand,
         };
 
         /// <summary>
@@ -112,6 +113,7 @@ namespace CreativeAI.EditorTools
             "sound.bgm",
             EventPlayerMovement.MoveCommand,
             EventPlayerMovement.WalkCommand,
+            SwingDoor.CloseCommand,
         };
 
         private static bool IsKnownCommand(string command) =>

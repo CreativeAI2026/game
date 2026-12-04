@@ -234,6 +234,35 @@ namespace CreativeAI.Tests.EditMode
             );
 
         [Test]
+        public void Play_DoorClose_ClosesTheNamedDoor()
+        {
+            var doorGo = new GameObject("Test_Event_Door");
+            var leaf = new GameObject(SwingDoor.DefaultLeafName);
+            leaf.transform.SetParent(doorGo.transform, false);
+            var door = doorGo.AddComponent<SwingDoor>();
+            TestReflection.SetField(door, "_leaf", leaf.transform);
+            TestReflection.Invoke(door, "Awake");
+            door.Open();
+            var ev = EventDefinition.Create(
+                "close_door",
+                new[] { EventCondition.Progress(0) },
+                new[] { EventStep.Command(SwingDoor.CloseCommand, "Test_Event_Door") },
+                1
+            );
+            try
+            {
+                Drive(_player.Play(ev));
+
+                Assert.IsFalse(door.IsOpen);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(doorGo);
+                UnityEngine.Object.DestroyImmediate(ev);
+            }
+        }
+
+        [Test]
         public void Play_PlayerMoveTo_PlacesPlayerAtSpawnPoint()
         {
             var player = TestPlayer.Create();
