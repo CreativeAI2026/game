@@ -38,6 +38,9 @@ namespace CreativeAI.Gameplay
         // 前回の最大HP。補正が変わったとき、増えた分だけ現在HPを足すために使う。
         private float _lastMaxHp;
 
+        // Start より先に復元した HP を、満タンで上書きしないために使う。
+        private bool _hasRestoredHp;
+
         // HPが変動したときに通知するデリゲート。引数は（現在のHP、最大HP）
         public event Action<float, float> HpChanged;
 
@@ -151,7 +154,8 @@ namespace CreativeAI.Gameplay
         private void Start()
         {
             BindEquipment();
-            CurrentHp = CurrentMaxHp; // 装備・武器込みの最大HPで満タン開始
+            if (!_hasRestoredHp)
+                CurrentHp = CurrentMaxHp; // 装備・武器込みの最大HPで満タン開始
             _lastMaxHp = CurrentMaxHp;
             HpChanged?.Invoke(CurrentHp, CurrentMaxHp);
             StatsChanged?.Invoke();
@@ -277,6 +281,7 @@ namespace CreativeAI.Gameplay
         public void RestoreHp(float hp)
         {
             CurrentHp = Mathf.Clamp(hp, 0f, CurrentMaxHp);
+            _hasRestoredHp = true;
             _lastMaxHp = CurrentMaxHp;
             IsDead = CurrentHp <= 0f;
             HpChanged?.Invoke(CurrentHp, CurrentMaxHp);
