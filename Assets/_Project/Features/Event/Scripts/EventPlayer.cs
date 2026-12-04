@@ -23,8 +23,8 @@ namespace CreativeAI.Gameplay
         public static void ResetState() => Playing = null;
 
         // 渡されたものがあればそれを、無ければ本番の窓口・常駐を毎回見る。
-        private readonly IEventProgress _progress;
-        private readonly IEventGameMode _gameMode;
+        private readonly ProgressManager _progress;
+        private readonly GameModeManager _gameMode;
         private readonly IDialogueView _view;
         private readonly IItemGiver _items;
         private readonly IWeaponGiver _weapons;
@@ -36,8 +36,8 @@ namespace CreativeAI.Gameplay
         /// 依存を指定して作る(プレビュー / テスト用)。null の依存は本番の窓口・常駐を使う。
         /// </summary>
         public EventPlayer(
-            IEventProgress progress = null,
-            IEventGameMode gameMode = null,
+            ProgressManager progress = null,
+            GameModeManager gameMode = null,
             IDialogueView view = null,
             IItemGiver items = null,
             IWeaponGiver weapons = null,
@@ -56,8 +56,8 @@ namespace CreativeAI.Gameplay
             _view ?? (UIManager.Instance != null ? UIManager.Instance.DialogueView : null);
         private IItemGiver Items => _items ?? SessionState.Current?.Inventory;
         private IWeaponGiver Weapons => _weapons ?? SessionState.Current?.Weapons;
-        private IEventProgress Progress => _progress ?? SessionState.Current?.Progress;
-        private IEventGameMode GameModes => _gameMode ?? SessionState.Current?.GameMode;
+        private ProgressManager Progress => _progress ?? SessionState.Current?.Progress;
+        private GameModeManager GameModes => _gameMode ?? SessionState.Current?.GameMode;
 
         // 持ち物から選ばせ、正解なら true で返る。やめた・間違えて終了(EndOnWrong)・UI が無いときは false。
         // 間違いは消費せずセリフを出し、既定では選び直させる。

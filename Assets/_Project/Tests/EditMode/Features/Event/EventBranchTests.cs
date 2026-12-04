@@ -85,19 +85,6 @@ namespace CreativeAI.Tests.EditMode
             public bool Consume(string key, int count) => false;
         }
 
-        private sealed class MemoryProgress : IEventProgress
-        {
-            public readonly Dictionary<string, string> Flags = new();
-            public int Progress;
-
-            public string GetFlag(string key) =>
-                Flags.TryGetValue(key, out var value) ? value : string.Empty;
-
-            public void SetFlag(string key, string value) => Flags[key] = value;
-
-            public void AdvanceTo(int progress) => Progress = progress;
-        }
-
         private static readonly EventImporter.ImportCatalog Catalog = new(
             new[] { "card_key" },
             new[] { "card_key" }
@@ -323,7 +310,7 @@ namespace CreativeAI.Tests.EditMode
             {
                 var production = new ProgressManager();
                 production.SetFlag("answer", "本番の値");
-                var state = new MemoryProgress();
+                var state = new ProgressManager();
                 var view = new View();
                 var player = new EventPlayer(state, view: view, items: new Items());
                 Drive(player.Play(ev));

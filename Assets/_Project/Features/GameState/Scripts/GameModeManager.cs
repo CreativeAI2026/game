@@ -2,16 +2,6 @@ using System;
 
 namespace CreativeAI.Gameplay
 {
-    /// <summary>会話イベントの再生が、会話の始まりと終わりを要求する契約。</summary>
-    public interface IEventGameMode
-    {
-        /// <summary>会話を始められるなら会話にして true。探索中でない(戦闘中・メニューを開いている等)なら false。</summary>
-        bool TryStartDialogue();
-
-        /// <summary>会話を終えて探索へ戻す。</summary>
-        void EndDialogue();
-    }
-
     /// <summary>ゲームがいま何を進めているか。メニューを開いているかは別(<see cref="GameModeManager.IsMenuOpen"/>)。</summary>
     public enum GameMode
     {
@@ -35,7 +25,7 @@ namespace CreativeAI.Gameplay
     /// - 探索 / 会話 → 戦闘: 戦闘は探索中か会話中に始まる。終われば始まる前の状態へ戻る(会話の途中で探索を挟まない)。
     /// - メニュー: 探索中にだけ開ける。開いている間も進行の状態は探索のまま。戦闘が始まったら閉じる。
     /// </summary>
-    public sealed class GameModeManager : IEventGameMode
+    public sealed class GameModeManager
     {
         /// <summary>今のプレイの進行の状態。プレイ中でなければ(タイトルなど) Field 扱い。</summary>
         public static GameMode Current => SessionState.Current?.GameMode.Mode ?? GameMode.Field;
@@ -83,7 +73,7 @@ namespace CreativeAI.Gameplay
             Changed?.Invoke();
         }
 
-        /// <summary>IEventGameMode。会話はメニューを閉じた探索中からだけ始まる。</summary>
+        /// <summary>会話を始められるなら会話にして true。会話はメニューを閉じた探索中からだけ始まる。</summary>
         public bool TryStartDialogue()
         {
             if (!CanPlayerAct)
@@ -93,7 +83,7 @@ namespace CreativeAI.Gameplay
         }
 
         /// <summary>
-        /// IEventGameMode。会話を終えて探索へ戻す。会話の battle の途中で打ち切られたときは、戦闘が終わったら探索へ戻す。
+        /// 会話を終えて探索へ戻す。会話の battle の途中で打ち切られたときは、戦闘が終わったら探索へ戻す。
         /// </summary>
         public void EndDialogue()
         {

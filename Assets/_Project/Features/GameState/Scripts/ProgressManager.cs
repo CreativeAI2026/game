@@ -4,14 +4,6 @@ using UnityEngine;
 
 namespace CreativeAI.Gameplay
 {
-    /// <summary>イベント再生が読み書きするフラグと進行度の保存先。</summary>
-    public interface IEventProgress
-    {
-        string GetFlag(string key);
-        void SetFlag(string key, string value);
-        void AdvanceTo(int progress);
-    }
-
     /// <summary>
     /// コードから読み書きするフラグのキー(events.json の flag 条件と同じ文字列)。
     /// ここに足したら、documents リポジトリの ScenarioReference.md の「コードが立てるフラグ」の表にも足す
@@ -43,7 +35,7 @@ namespace CreativeAI.Gameplay
     /// 状態を持つだけで、イベントの中身は知らない。進行度・フラグを読ませ／書かせ、
     /// 変わったら通知する。
     /// </summary>
-    public sealed class ProgressManager : IEventProgress
+    public sealed class ProgressManager
     {
         /// <summary>メイン進行度。イベントの発火条件(EventAvailability)と分岐が読む。</summary>
         public int Progress { get; private set; }

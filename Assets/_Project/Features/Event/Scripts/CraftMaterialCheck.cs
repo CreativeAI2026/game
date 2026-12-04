@@ -32,7 +32,7 @@ namespace CreativeAI.Gameplay
         }
 
         /// <summary>command を実行する。持ち物か進行度の常駐が無ければ、警告して何も書かない。</summary>
-        public static void Run(string arg, InventoryManager inventory, IEventProgress progress)
+        public static void Run(string arg, InventoryManager inventory, ProgressManager progress)
         {
             if (inventory == null || progress == null)
             {
