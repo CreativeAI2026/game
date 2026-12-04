@@ -88,11 +88,34 @@ MonoBehaviour:
     _endOnWrong: 0
     _usedText: 
     _cancelText: 
-  - _kind: 0
+  - _kind: 5
     _speaker: 
     _portrait: 
-    _text: "\u30DD\u30B1\u30C3\u30C8\u3092\u63A2\u308B\u3068\u3001<wait=0.3>\u5408\u6210\u306B\u4F7F\u3048\u308B\u7D20\u6750\u304C\u5165\u3063\u3066\u3044\u305F\u3002"
+    _text: 
     _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: craft.checkMaterials
+    _arg: apple,banana
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 6
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: need_apple
     _flagValue: 
     _options: []
     _itemKey: 
@@ -101,10 +124,12 @@ MonoBehaviour:
     _message: 
     _command: 
     _arg: 
-    _cases: []
+    _cases:
+    - _value: 1
+      _target: 4
     _thenTarget: 0
     _elseTarget: 0
-    _joinTarget: 0
+    _joinTarget: 6
     _accept: []
     _consume: 0
     _prompt: 
@@ -121,13 +146,61 @@ MonoBehaviour:
     _itemKey: apple
     _weaponKey: 
     _encounterId: 
-    _message: "\u300C\u308A\u3093\u3054\u300D\u3092\u624B\u306B\u5165\u308C\u305F\u3002"
+    _message: "\u30DD\u30B1\u30C3\u30C8\u304B\u3089\u300C\u308A\u3093\u3054\u300D\u304C\u51FA\u3066\u304D\u305F\u3002"
     _command: 
     _arg: 
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
     _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 7
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: 
+    _arg: 
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 6
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 6
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: need_banana
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: 
+    _arg: 
+    _cases:
+    - _value: 1
+      _target: 7
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 9
     _accept: []
     _consume: 0
     _prompt: 
@@ -144,13 +217,36 @@ MonoBehaviour:
     _itemKey: banana
     _weaponKey: 
     _encounterId: 
-    _message: "\u300C\u30D0\u30CA\u30CA\u300D\u3092\u624B\u306B\u5165\u308C\u305F\u3002"
+    _message: "\u30DD\u30B1\u30C3\u30C8\u304B\u3089\u300C\u30D0\u30CA\u30CA\u300D\u304C\u51FA\u3066\u304D\u305F\u3002"
     _command: 
     _arg: 
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
     _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 7
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: 
+    _arg: 
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 9
     _accept: []
     _consume: 0
     _prompt: 

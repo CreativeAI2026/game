@@ -210,7 +210,7 @@
       "nextProgress":5
     },
 
-    //合成してから出る(合成機でアイテムを作る前に研究棟の扉から出ようとしたとき。何度でも調べられる。素材を使い切って詰まないよう、調べるたびに渡す)
+    //合成してから出る(合成機でアイテムを作る前に研究棟の扉から出ようとしたとき。何度でも調べられる。素材が足りないとき、足りない方だけ渡す。食材を2種類以上持っていれば渡さない)
 
     {
      "id": "4a_craft_before_leaving",
@@ -224,9 +224,13 @@
       "steps": [
         {"kind":"line","portrait":"hero_question","text":"「おっと、出る前に合成機でアイテムを作っといたほうがいいな。」"},
         {"kind":"line","portrait":"hero_normal","text":"「何があるか分かんねーし、先に作ってからにするか。」"},
-        {"kind":"line","text":"ポケットを探ると、<wait=0.3>合成に使える素材が入っていた。"},
-        {"kind":"giveItem","itemKey":"apple","message":"「りんご」を手に入れた。"},
-        {"kind":"giveItem","itemKey":"banana","message":"「バナナ」を手に入れた。"}
+        {"kind":"command","command":"craft.checkMaterials","arg":"apple,banana"},
+        {"kind":"branch","flag":"need_apple","cases":{"1":[
+          {"kind":"giveItem","itemKey":"apple","message":"ポケットから「りんご」が出てきた。"}
+        ]}},
+        {"kind":"branch","flag":"need_banana","cases":{"1":[
+          {"kind":"giveItem","itemKey":"banana","message":"ポケットから「バナナ」が出てきた。"}
+        ]}}
       ]
     },
 

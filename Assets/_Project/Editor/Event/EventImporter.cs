@@ -83,6 +83,7 @@ namespace CreativeAI.EditorTools
             EventPlayerMovement.MoveCommand,
             EventPlayerMovement.WalkCommand,
             SwingDoor.CloseCommand,
+            CraftMaterialCheck.Command,
         };
 
         /// <summary>
@@ -114,6 +115,7 @@ namespace CreativeAI.EditorTools
             EventPlayerMovement.MoveCommand,
             EventPlayerMovement.WalkCommand,
             SwingDoor.CloseCommand,
+            CraftMaterialCheck.Command,
         };
 
         private static bool IsKnownCommand(string command) =>
