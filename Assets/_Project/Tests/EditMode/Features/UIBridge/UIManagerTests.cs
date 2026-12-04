@@ -170,17 +170,6 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
-        public void CraftUiRequest_AfterDisable_DoesNothing()
-        {
-            TestReflection.Invoke(_router, "OnEnable");
-            TestReflection.Invoke(_router, "OnDisable");
-
-            PressCraftStation();
-
-            Assert.IsFalse(_craft.activeSelf);
-        }
-
-        [Test]
         public void CraftUiRequest_WithoutCraftPanel_DoesNothing()
         {
             var noCraftGo = new GameObject("UIRootWithoutCraft");

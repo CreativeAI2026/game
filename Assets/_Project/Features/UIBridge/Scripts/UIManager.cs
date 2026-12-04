@@ -145,7 +145,6 @@ namespace CreativeAI.Gameplay
 
         private void OnEnable()
         {
-            CraftStationInteractor.Requested += OpenCraft;
             _gameMode = SessionState.Current?.GameMode;
             if (_gameMode != null)
                 _gameMode.Changed += OnModeChanged;
@@ -153,7 +152,6 @@ namespace CreativeAI.Gameplay
 
         private void OnDisable()
         {
-            CraftStationInteractor.Requested -= OpenCraft;
             if (_gameMode != null)
                 _gameMode.Changed -= OnModeChanged;
             _gameMode = null;
@@ -169,9 +167,6 @@ namespace CreativeAI.Gameplay
             if (!_gameMode.IsMenuOpen && IsAnyPanelOpen)
                 CloseAll();
         }
-
-        // 合成装置からの依頼。調合パネルが未割当のシーンでは Open が何もしない。
-        private void OpenCraft() => Open(UIId.Craft);
 
         // パネルを全部閉じたらメニューを閉じたと伝える(パネルが自分の戻るボタンで閉じたときもここを通る)。
         private void SyncOpenState()

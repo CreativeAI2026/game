@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace CreativeAI.Session
+namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// セッション常駐(UIRoot・カメラリグ・プレイヤーリグ)の Prefab 参照を1箇所に集約する設定アセット。

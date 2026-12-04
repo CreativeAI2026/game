@@ -1,11 +1,6 @@
-using System.Runtime.CompilerServices;
-using CreativeAI.Gameplay;
 using UnityEngine;
 
-[assembly: InternalsVisibleTo("CreativeAI.Tests.EditMode")]
-[assembly: InternalsVisibleTo("CreativeAI.Tests.PlayMode")]
-
-namespace CreativeAI.Session
+namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// タイトルの「はじめる / 続きから」と、タイトルへ戻る処理の中身。常駐を作り、フィールドを読み込んでプレイヤーを置く。
@@ -13,10 +8,6 @@ namespace CreativeAI.Session
     /// </summary>
     public static class GameStarter
     {
-        // 会話の演出コマンド(game.title)など、Session を参照できない側からタイトルへ戻れるようにする。
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void RegisterTitleReturn() => TitleReturn.Handler = ReturnToTitle;
-
         /// <summary>新しいプレイを始めてフィールドへ(所持品はまっさら)。ロード後に開始位置へ置く。</summary>
         public static bool StartNewGame(string sceneName)
         {

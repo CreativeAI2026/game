@@ -1,7 +1,6 @@
-using CreativeAI.Gameplay;
 using UnityEngine;
 
-namespace CreativeAI.Session
+namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// 1回のプレイ(「はじめる/続きから」〜タイトルに戻るまで)の間ずっと残る常駐一式を作る(冪等)。

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace CreativeAI.Session
+namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// タイトルの項目の選び方(押せない項目を飛ばして上下に動かす)。画面や入力から切り離した計算だけを持つ。

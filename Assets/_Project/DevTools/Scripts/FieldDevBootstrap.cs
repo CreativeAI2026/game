@@ -1,6 +1,5 @@
 using System.Collections;
 using CreativeAI.Gameplay;
-using CreativeAI.Session;
 using CreativeAI.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;

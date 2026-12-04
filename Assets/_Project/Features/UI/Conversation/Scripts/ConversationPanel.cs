@@ -214,7 +214,7 @@ namespace CreativeAI.UI
                 FindSound,
                 FindBackground,
                 _endingCaption,
-                TitleReturn.Request
+                GameStarter.ReturnToTitle
             );
             ConfigureTextOverflow();
         }
