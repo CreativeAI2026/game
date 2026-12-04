@@ -44,7 +44,7 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void ZeroWeapons_IsHidden()
         {
-            Assert.AreEqual(0, _weapons.OwnedCount); // 前提: 初期0本
+            Assert.AreEqual(0, _weapons.Owned.Count); // 前提: 初期0本
             Assert.IsFalse(IsShown, "武器0本のときは非表示");
         }
 
@@ -71,7 +71,7 @@ namespace CreativeAI.Tests.EditMode
             _weapons.GiveWeapon("sword");
             Assert.IsTrue(IsShown);
 
-            _weapons.RestoreWeapons(new string[0], WeaponManager.NoWeapon); // 0本のセーブから再開
+            _weapons.Clear(); // 0本のセーブから再開
 
             Assert.IsFalse(IsShown);
         }
@@ -79,7 +79,7 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void RestoringASaveWithWeapons_IsShown()
         {
-            _weapons.RestoreWeapons(new[] { "scythe" }, 2);
+            _weapons.RestoreWeapons(new[] { "scythe" }, "scythe");
 
             Assert.IsTrue(IsShown);
         }

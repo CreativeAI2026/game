@@ -117,10 +117,7 @@ namespace CreativeAI.DevTools
         public void ApplyPlayer(WeaponManager weaponManager, PlayerStatus status)
         {
             if (weaponManager != null)
-                weaponManager.RestoreWeapons(
-                    weapons ?? Array.Empty<string>(),
-                    WeaponManager.IndexOfKey(selectedWeapon)
-                );
+                weaponManager.RestoreWeapons(weapons ?? Array.Empty<string>(), selectedWeapon);
 
             if (status != null && HasHp)
                 status.RestoreHp(hp);

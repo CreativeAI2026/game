@@ -99,8 +99,10 @@ namespace CreativeAI.Playtest
         {
             var weapons = WeaponManager.Instance;
             Assert.IsNotNull(weapons, $"{name}: WeaponManager がありません");
-            foreach (string key in WeaponManager.WeaponKeys)
-                weapons.GiveWeapon(key);
+            var catalog = WeaponCatalog.Instance;
+            Assert.IsNotNull(catalog, $"{name}: WeaponCatalog がありません");
+            foreach (var weapon in catalog.Weapons)
+                weapons.Give(weapon);
         }
     }
 }

@@ -53,7 +53,7 @@ namespace CreativeAI.Gameplay
 
             var weapons = WeaponManager.Instance;
             if (weapons != null)
-                weapons.RestoreWeapons(data.ownedWeaponKeys, data.selectedWeaponIndex);
+                weapons.RestoreWeapons(data.ownedWeaponKeys, data.selectedWeaponKey);
 
             Debug.Log($"[LoadService] 復元しました: {SaveFile.FilePath}");
             return data;
