@@ -38,10 +38,11 @@ namespace CreativeAI.Tests.EditMode
                 .Events.Where(ev => ev.Repeat == EventRepeat.Progress)
                 .ToList();
 
-            foreach (var route in Routes(events))
+            var routeKeys = ChoiceFlagKeys(events);
+            foreach (var route in Routes(events, routeKeys))
             {
                 var routeEvents = events
-                    .Where(ev => RouteFlags(ev).IsSubsetOf(route))
+                    .Where(ev => RouteFlags(ev, routeKeys).IsSubsetOf(route))
                     .OrderBy(StartProgress)
                     .ToList();
                 CollectionAssert.AreEqual(
@@ -58,10 +59,20 @@ namespace CreativeAI.Tests.EditMode
                 );
         }
 
-        /// <summary>イベントが属するルートを表す、フラグ条件(not でないもの)の「キー=値」の集合。</summary>
-        private static HashSet<string> RouteFlags(EventDefinition ev) =>
+        /// <summary>選択肢(choice)が書くフラグのキー。ルートを分けるのはこのフラグだけで、合成済みなどの進行用フラグは含めない。</summary>
+        private static HashSet<string> ChoiceFlagKeys(List<EventDefinition> events) =>
+            events
+                .SelectMany(ev => ev.Steps)
+                .Where(step => step.Kind == StepKind.Choice)
+                .Select(step => step.FlagKey)
+                .ToHashSet();
+
+        /// <summary>イベントが属するルートを表す、選択肢のフラグ条件(not でないもの)の「キー=値」の集合。</summary>
+        private static HashSet<string> RouteFlags(EventDefinition ev, HashSet<string> routeKeys) =>
             ev
-                .Conditions.Where(c => c.Type == ConditionType.Flag && !c.Negated)
+                .Conditions.Where(c =>
+                    c.Type == ConditionType.Flag && !c.Negated && routeKeys.Contains(c.FlagKey)
+                )
                 .Select(c => $"{c.FlagKey}={c.FlagValue}")
                 .ToHashSet();
 
@@ -69,9 +80,12 @@ namespace CreativeAI.Tests.EditMode
         /// ルートの一覧。他のどのイベントのフラグ集合にも含まれない集合を、1 本のルートの終わりとみなす。
         /// フラグ条件のないイベントは、すべてのルートの共通部分になる。
         /// </summary>
-        private static List<HashSet<string>> Routes(List<EventDefinition> events)
+        private static List<HashSet<string>> Routes(
+            List<EventDefinition> events,
+            HashSet<string> routeKeys
+        )
         {
-            var flagSets = events.Select(RouteFlags).ToList();
+            var flagSets = events.Select(ev => RouteFlags(ev, routeKeys)).ToList();
             var routes = new List<HashSet<string>>();
             foreach (var set in flagSets)
             {

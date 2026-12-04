@@ -251,7 +251,9 @@ namespace CreativeAI.Gameplay
                             break;
 
                         case StepKind.Command:
-                            if (EventPlayerMovement.Handles(step.CommandName))
+                            if (EventWorldCommands.Handles(step.CommandName))
+                                EventWorldCommands.Run(step.CommandName, step.Arg, Progress);
+                            else if (EventPlayerMovement.Handles(step.CommandName))
                                 yield return _movement.Run(step.CommandName, step.Arg);
                             else if (View != null)
                                 yield return View.RunCommand(step.CommandName, step.Arg);

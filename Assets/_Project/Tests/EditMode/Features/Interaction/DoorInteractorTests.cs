@@ -15,6 +15,7 @@ namespace CreativeAI.Tests.EditMode
         private ProgressManager _progress;
         private EventDefinition _unlockEvent;
         private EventDefinition _lockedEvent;
+        private EventDefinition _blockEvent;
 
         [SetUp]
         public void SetUp()
@@ -47,6 +48,8 @@ namespace CreativeAI.Tests.EditMode
             Object.DestroyImmediate(_go);
             Object.DestroyImmediate(_unlockEvent);
             Object.DestroyImmediate(_lockedEvent);
+            if (_blockEvent != null)
+                Object.DestroyImmediate(_blockEvent);
         }
 
         private void SetEvents(bool withLockedEvent = true)
@@ -124,6 +127,64 @@ namespace CreativeAI.Tests.EditMode
             _progress.AdvanceTo(6);
 
             Assert.IsNull(_interactor.ActiveEvent);
+        }
+
+        // 進行度5で、まだ合成していない間だけ成立するブロックイベントを扉に付ける。
+        private void SetBlockEvent()
+        {
+            _blockEvent = EventDefinition.Create(
+                "block_event",
+                new[]
+                {
+                    EventCondition.Progress(5),
+                    EventCondition.Flag("crafted", "1", not: true),
+                },
+                System.Array.Empty<EventStep>(),
+                0,
+                EventRepeat.Always,
+                advancesProgress: false,
+                activation: EventActivation.Interact
+            );
+            TestReflection.SetField(_interactor, "_blockEvent", _blockEvent);
+        }
+
+        [Test]
+        public void ActiveEvent_BlockConditionsMet_IsTheBlockEvent()
+        {
+            SetBlockEvent();
+            _progress.AdvanceTo(5);
+
+            Assert.IsFalse(_interactor.IsLocked);
+            Assert.AreSame(_blockEvent, _interactor.ActiveEvent);
+        }
+
+        [Test]
+        public void ActiveEvent_AfterCrafting_IsNull()
+        {
+            SetBlockEvent();
+            _progress.AdvanceTo(5);
+            _progress.SetFlag("crafted", "1");
+
+            Assert.IsNull(_interactor.ActiveEvent);
+        }
+
+        [Test]
+        public void ActiveEvent_BlockEventBeforeItsProgress_IsNull()
+        {
+            SetBlockEvent();
+            _progress.AdvanceTo(4);
+
+            Assert.IsNull(_interactor.ActiveEvent);
+        }
+
+        [Test]
+        public void ActiveEvent_LockedDoor_PrefersTheUnlockEventOverTheBlockEvent()
+        {
+            SetBlockEvent();
+            SetEvents();
+            _progress.AdvanceTo(5);
+
+            Assert.AreSame(_unlockEvent, _interactor.ActiveEvent);
         }
     }
 }

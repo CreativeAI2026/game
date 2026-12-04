@@ -30,6 +30,12 @@ namespace CreativeAI.Gameplay
         /// EventPlayer が書くだけで、events.json の作者は書かない。
         /// </summary>
         public static string Seen(string eventId) => "seen." + eventId;
+
+        /// <summary>
+        /// 合成の素材が足りないと craft.checkMaterials が判定したとき "1"、足りているとき空になるフラグのキー(素材のキーごとに1つ)。
+        /// events.json は、このフラグで branch して足りない素材だけ giveItem する。
+        /// </summary>
+        public static string NeedMaterial(string itemKey) => "need_" + itemKey;
     }
 
     /// <summary>

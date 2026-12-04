@@ -1,6 +1,8 @@
+using System.Text.RegularExpressions;
 using CreativeAI.Gameplay;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace CreativeAI.Tests.EditMode
 {
@@ -66,6 +68,45 @@ namespace CreativeAI.Tests.EditMode
             _door.Step(1f);
             Assert.AreEqual(0f, Quaternion.Angle(Quaternion.identity, leaf.localRotation), 0.01f);
             Assert.Less(leaf.localPosition.magnitude, 0.001f, "閉めたら元の位置に戻る");
+        }
+
+        [Test]
+        public void CloseByName_ClosesTheOpenDoorWithThatName()
+        {
+            _door.Open();
+            _door.Step(1f);
+
+            SwingDoor.CloseByName("Door");
+
+            Assert.IsFalse(_door.IsOpen);
+        }
+
+        [Test]
+        public void CloseByName_AlreadyClosed_StaysClosed()
+        {
+            SwingDoor.CloseByName("Door");
+
+            Assert.IsFalse(_door.IsOpen);
+        }
+
+        [Test]
+        public void CloseByName_UnknownName_WarnsAndLeavesTheDoor()
+        {
+            _door.Open();
+            LogAssert.Expect(LogType.Warning, new Regex("no_such_door"));
+
+            SwingDoor.CloseByName("no_such_door");
+
+            Assert.IsTrue(_door.IsOpen);
+        }
+
+        [Test]
+        public void CloseByName_AfterTheDoorIsDestroyed_WarnsInsteadOfThrowing()
+        {
+            Object.DestroyImmediate(_doorGo);
+            LogAssert.Expect(LogType.Warning, new Regex("Door"));
+
+            SwingDoor.CloseByName("Door");
         }
 
         [Test]
