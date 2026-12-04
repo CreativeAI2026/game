@@ -70,6 +70,16 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void Pick_ChasedWithoutChaseBgm_ReturnsField()
+        {
+            TestReflection.SetField(_set, "_chaseBgm", null);
+            Assert.AreSame(
+                _field,
+                GameBgm.Pick(_set, hasPlayer: true, chased: true, inBattle: false)
+            );
+        }
+
+        [Test]
         public void Pick_Chased_TakesPriorityOverBattle()
         {
             Assert.AreSame(
