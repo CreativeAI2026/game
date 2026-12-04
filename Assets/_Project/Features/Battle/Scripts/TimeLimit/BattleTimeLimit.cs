@@ -5,7 +5,7 @@ using UnityEngine.Assertions;
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// 戦闘全体の制限時間を数える。戦闘エリアの戦闘が始まった時（<see cref="BattleArena.BattleStarted"/>）から数え、
+    /// 戦闘全体の制限時間を数える。戦闘エリアの戦闘が始まった時（<see cref="BattleEncounter.BattleStarted"/>）から数え、
     /// 0 になったら <see cref="Expired"/> を出す。敵を全員倒した時（BattleEnded）とプレイヤーが倒れた時は数えるのをやめる。
     /// 表示・ブザー・時間切れの演出は、それぞれ別の部品がこれを見て行う。
     /// </summary>
@@ -13,7 +13,7 @@ namespace CreativeAI.Gameplay
     {
         [Tooltip("制限時間を数える戦闘エリア")]
         [SerializeField]
-        private BattleArena _arena;
+        private BattleEncounter _arena;
 
         [Tooltip("制限時間（秒）")]
         [SerializeField]
@@ -55,7 +55,7 @@ namespace CreativeAI.Gameplay
             _arena.BattleStarted -= OnBattleStarted;
             _arena.BattleEnded -= OnBattleEnded;
             if (_playerStatus != null)
-                _playerStatus.OnDied -= OnPlayerDied;
+                _playerStatus.Died -= OnPlayerDied;
         }
 
         private void Update()
@@ -70,7 +70,7 @@ namespace CreativeAI.Gameplay
         {
             PlayerController player = PlayerRegistry.Current;
             if (player != null && player.TryGetComponent(out _playerStatus))
-                _playerStatus.OnDied += OnPlayerDied;
+                _playerStatus.Died += OnPlayerDied;
             else
                 Debug.LogError($"{name}: プレイヤーが見つからないため、倒れた時に止められません");
 

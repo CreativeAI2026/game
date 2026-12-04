@@ -41,6 +41,9 @@ namespace CreativeAI.Gameplay
         /// <summary>消えきっているか。</summary>
         public bool IsHidden => _fade.IsHidden;
 
+        public override bool IsCommitted => true;
+        public override bool IgnoresFlinch => true;
+
         public override void Enter()
         {
             _timer = 0f;
@@ -49,7 +52,6 @@ namespace CreativeAI.Gameplay
                 boss.Agent.ResetPath();
             }
             boss.SetAgentStopped(true);
-            boss.StopSwingEffects();
 
             // 煙が上がった時点で殴れないようにする（煙で体が覆われていくのに殴れると不自然で、
             // 被弾で別のステートへ差し替わると、消えかけのまま止まるため）

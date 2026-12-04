@@ -1,0 +1,127 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 858f11bf7ac04ef1a88f80026e740e0f, type: 3}
+  m_Name: 5a_door_locked
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventDefinition
+  _id: 5a_door_locked
+  _conditions:
+  - _type: 0
+    _progressValue: 0
+    _isRange: 1
+    _min: -2147483648
+    _max: 4
+    _flagKey: 
+    _flagValue: 
+    _itemKey: 
+    _negate: 0
+  _steps:
+  - _kind: 0
+    _speaker: 
+    _portrait: hero_normal
+    _text: "\u300C\u30AC\u30C1\u30E3\u30AC\u30C1\u30E3\u2026\u3002 \u2026\u958B\u304B\u306D\u30FC\u306A\u3001\u3057\u3063\u304B\u308A\u9589\u307E\u3063\u3066\u3084\u304C\u308B\u3002\u300D"
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: 
+    _arg: 
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 0
+    _speaker: 
+    _portrait: hero_question
+    _text: "\u300C\u6A2A\u306B\u30AB\u30FC\u30C9\u30EA\u30FC\u30C0\u30FC\u304C\u3042\u308B\u306A\u3002
+      \u4F55\u304B\u4F7F\u3048\u308B\u3082\u3093\u306F\u6301\u3063\u3066\u305F\u3063\u3051\u2026\u3002\u300D"
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: 
+    _arg: 
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 9
+    _speaker: 
+    _portrait: hero_confused
+    _text: "\u300C\u2026\u3053\u308C\u3058\u3083\u306D\u30FC\u306A\u3002 \u3046\u3093\u3068\u3082\u3059\u3093\u3068\u3082\u8A00\u308F\u306D\u3047\u3002\u300D"
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: 
+    _arg: 
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept:
+    - _itemKey: card_key
+      _count: 1
+    _consume: 0
+    _prompt: "\u6249\u306B\u4F7F\u3046\u30A2\u30A4\u30C6\u30E0\u3092\u9078\u3076"
+    _endOnWrong: 0
+    _usedText: "\u300C\u2026\u3063\u3066\u3001\u75DB\u3066\u3066\u3066\u3002 \u8155\u306E\u50B7\u304C\u30BA\u30AD\u30BA\u30AD\u3057\u3066\u3001\u305D\u308C\u3069\u3053\u308D\u3058\u3083\u306D\u3047\u306A\u3002
+      \u5148\u306B\u3053\u306E\u50B7\u3092\u306A\u3093\u3068\u304B\u3057\u3066\u304B\u3089\u3060\u3002\u300D"
+    _cancelText: "\u300C\u307E\u3001\u4E00\u65E6\u3084\u3081\u3068\u304F\u304B\u3002
+      \u4ED6\u306B\u4F7F\u3048\u305D\u3046\u306A\u3082\u3093\u304C\u306A\u3044\u304B\u8003\u3048\u3066\u307F\u3088\u3046\u3002\u300D"
+  - _kind: 0
+    _speaker: 
+    _portrait: hero_normal
+    _text: "\u300C\u624B\u5F53\u3066\u3067\u304D\u305D\u3046\u306A\u5834\u6240\u3001\u63A2\u3057\u3066\u307F\u308B\u304B\u2026\u3002\u300D"
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: 
+    _arg: 
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  _nextProgress: 0
+  _repeat: 2
+  _keepsProgress: 1
+  _activation: 1

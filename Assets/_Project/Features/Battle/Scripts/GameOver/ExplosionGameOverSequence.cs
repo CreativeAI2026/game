@@ -56,7 +56,7 @@ namespace CreativeAI.Gameplay
                 return;
             }
 
-            player.Locks.Set(player, PlayerLock.All);
+            player.Conditions.Set(player, PlayerLock.All);
             if (player.TryGetComponent(out PlayerInput playerInput))
                 playerInput.DeactivateInput();
             if (player.TryGetComponent(out PlayerInputHandler input))

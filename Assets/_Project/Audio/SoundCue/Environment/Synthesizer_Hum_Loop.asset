@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 766c3419a3434274a4c1a87714a2bd3c, type: 3}
   m_Name: Synthesizer_Hum_Loop
   m_EditorClassIdentifier: SoundKit::SoundKit.SoundCue
-  _clips: []
+  _clips:
+  - {fileID: 8300000, guid: 7402a3fed77df304dadb84b9c96c239c, type: 3}
   _volume: 1
   _loudnessOffsetDb: 0
   _allowClipping: 0

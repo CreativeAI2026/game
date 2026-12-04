@@ -56,7 +56,7 @@ namespace CreativeAI.Gameplay
             _playerStatus = detector.GetComponent<PlayerStatus>();
             _frameRecorder = frameRecorder;
             _listPath = listPath;
-            _detector.OnPanicSignalDetected += OnSignalDetected;
+            _detector.PanicSignalDetected += OnSignalDetected;
             PanicStressorLog.ReviewMomentRequested += OnStressorMomentRequested;
         }
 
@@ -64,7 +64,7 @@ namespace CreativeAI.Gameplay
         {
             PanicStressorLog.ReviewMomentRequested -= OnStressorMomentRequested;
             if (_detector != null)
-                _detector.OnPanicSignalDetected -= OnSignalDetected;
+                _detector.PanicSignalDetected -= OnSignalDetected;
 
             foreach (PanicMoment moment in _moments)
             {

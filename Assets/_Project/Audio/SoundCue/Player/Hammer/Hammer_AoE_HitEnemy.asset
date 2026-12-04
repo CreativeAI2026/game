@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 766c3419a3434274a4c1a87714a2bd3c, type: 3}
   m_Name: Hammer_AoE_HitEnemy
   m_EditorClassIdentifier: SoundKit::SoundKit.SoundCue
-  _clips: []
+  _clips:
+  - {fileID: 8300000, guid: 41eb4cd9c224f8f46a9a528bd24a19a9, type: 3}
   _volume: 1
   _loudnessOffsetDb: 0
   _allowClipping: 0

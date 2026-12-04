@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 766c3419a3434274a4c1a87714a2bd3c, type: 3}
   m_Name: Player_Damaged_TentacleSweep
   m_EditorClassIdentifier: SoundKit::SoundKit.SoundCue
-  _clips: []
+  _clips:
+  - {fileID: 8300000, guid: 0608f469e22ef2d49b9dfbfa4f2f9a31, type: 3}
   _volume: 1
   _loudnessOffsetDb: 0
   _allowClipping: 0

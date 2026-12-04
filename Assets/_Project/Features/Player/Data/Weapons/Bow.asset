@@ -16,6 +16,7 @@ MonoBehaviour:
   id: 1002
   itemName: "\u30A4\u30FC\u30BC\u30EB\u30DC\u30A6"
   description: "\u96E2\u308C\u305F\u76F8\u624B\u3092\u72D9\u3048\u308B\u3001\u30A4\u30FC\u30BC\u30EB\u3092\u7D44\u307F\u8FBC\u3093\u3060\u5F13\u3002"
+  modelPrefab: {fileID: 919132149155446097, guid: 522fc8f9167170142a724370e7772c69, type: 3}
   attack: 25
   criticalDamage: 0
   criticalRate: 50

@@ -11,7 +11,7 @@ namespace CreativeAI.Gameplay
     /// - 見失って警戒が解けた瞬間(true → false): 通常時の BGM へフェードで戻す
     /// - 焦らせる演出(焦り度検証用)の間: 戦闘曲の代わりに緊迫曲を鳴らす(<see cref="BeginTenseBgm"/>)
     ///
-    /// IsAlerted は複数のステートから直接書き換えられるため、ステート側に通知を足さずにここで毎フレーム変化を見る。
+    /// 変化は <see cref="EnemyBaseController.AlertedChanged"/> で受け取る。
     /// フェード時間はどちらも試しながら調整できるようインスペクタに出している。
     /// </summary>
     [RequireComponent(typeof(TutorialBossController))]
@@ -42,7 +42,6 @@ namespace CreativeAI.Gameplay
         private float _toAmbientFadeDuration = 3f;
 
         private TutorialBossController _boss;
-        private bool _wasAlerted;
 
         // 焦らせる演出の間だけ、戦闘曲の代わりに鳴らす曲。null なら普段どおり
         private SoundCue _tenseBgm;
@@ -54,17 +53,19 @@ namespace CreativeAI.Gameplay
 
         private void Start()
         {
-            _wasAlerted = _boss.IsAlerted;
-            BgmPlayer.Play(_wasAlerted ? CurrentBattleBgm : _ambientBgm);
+            BgmPlayer.Play(_boss.IsAlerted ? CurrentBattleBgm : _ambientBgm);
+            // 開始時の曲を決めてから変化を受け取る(それまでの変化は開始時の曲に含まれる)
+            _boss.AlertedChanged += OnAlertedChanged;
         }
 
-        private void Update()
+        private void OnDestroy()
         {
-            bool isAlerted = _boss.IsAlerted;
-            if (isAlerted == _wasAlerted)
-                return;
+            // Start 前に破棄された場合は購読していないが、外すだけなので問題ない
+            _boss.AlertedChanged -= OnAlertedChanged;
+        }
 
-            _wasAlerted = isAlerted;
+        private void OnAlertedChanged(bool isAlerted)
+        {
             if (isAlerted)
             {
                 SoundEffectPlayer.Play(_discoverySound, this);
@@ -83,7 +84,7 @@ namespace CreativeAI.Gameplay
         public void BeginTenseBgm(SoundCue tenseBgm, float fadeDuration)
         {
             _tenseBgm = tenseBgm;
-            if (_wasAlerted)
+            if (_boss.IsAlerted)
                 BgmPlayer.Play(CurrentBattleBgm, BgmLayer.Main, fadeDuration);
         }
 
@@ -91,7 +92,7 @@ namespace CreativeAI.Gameplay
         public void EndTenseBgm(float fadeDuration)
         {
             _tenseBgm = null;
-            if (_wasAlerted)
+            if (_boss.IsAlerted)
                 BgmPlayer.Play(CurrentBattleBgm, BgmLayer.Main, fadeDuration);
         }
 

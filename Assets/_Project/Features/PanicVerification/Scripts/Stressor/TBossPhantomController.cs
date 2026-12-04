@@ -90,7 +90,7 @@ namespace CreativeAI.Gameplay
         )
         {
             _realBoss = realBoss;
-            _dashSpeed = realBoss.RunSpeed * dashSpeedScale;
+            _dashSpeed = realBoss.Movement.RunSpeed * dashSpeedScale;
             _fade.Initialize(fadeMaterials);
             _fade.HideImmediately();
             Agent.isStopped = true;
@@ -108,7 +108,7 @@ namespace CreativeAI.Gameplay
             Agent.Warp(position);
             FacePlayerImmediately();
             _fade.FadeIn(fadeInSeconds);
-            IsAlerted = true;
+            SetAlerted(true);
             _phase = Phase.Dashing;
             _phaseTimer = 0f;
             Agent.speed = _dashSpeed;
@@ -165,7 +165,7 @@ namespace CreativeAI.Gameplay
         private void StartPassingThrough()
         {
             _phase = Phase.PassingThrough;
-            IsAlerted = false;
+            SetAlerted(false);
             Vector3 velocity = Agent.velocity;
             velocity.y = 0f;
             _passDirection =
@@ -195,7 +195,7 @@ namespace CreativeAI.Gameplay
                 return;
 
             _phase = Phase.Vanishing;
-            IsAlerted = false;
+            SetAlerted(false);
             if (Agent.isOnNavMesh)
             {
                 Agent.ResetPath();

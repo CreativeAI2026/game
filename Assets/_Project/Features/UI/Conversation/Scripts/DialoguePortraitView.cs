@@ -57,6 +57,10 @@ namespace CreativeAI.UI
         private float _rightAnchorX = 0.88f; // 会話相手など画面右側に立つキャラクター
 
         [SerializeField]
+        [Tooltip("左右の立ち絵すべての高さ補正(px)。プラスで上、マイナスで下")]
+        private float _portraitOffsetY;
+
+        [SerializeField]
         private float _activeScale = 1.03f;
 
         [SerializeField]
@@ -206,7 +210,8 @@ namespace CreativeAI.UI
                 portrait.enabled = visible && portrait.sprite != null;
         }
 
-        private void HideImmediate()
+        /// <summary>立ち絵をその場で消し、まだ誰も出ていない状態に戻す。</summary>
+        public void HideImmediate()
         {
             if (_left != null)
             {
@@ -260,7 +265,7 @@ namespace CreativeAI.UI
         /// <summary>その側の立ち絵に揺れ・跳ね・点滅の演出をかける。</summary>
         public IEnumerator PlayEffect(
             DialoguePortraitSide side,
-            ConversationView.PortraitEffect effect,
+            ConversationPanel.PortraitEffect effect,
             float duration
         )
         {
@@ -278,13 +283,13 @@ namespace CreativeAI.UI
             )
             {
                 float t = elapsed / duration;
-                if (effect == ConversationView.PortraitEffect.Shake)
+                if (effect == ConversationPanel.PortraitEffect.Shake)
                     rect.anchoredPosition =
                         basePosition + Vector2.right * (Mathf.Sin(t * Mathf.PI * 8f) * 10f);
-                else if (effect == ConversationView.PortraitEffect.Jump)
+                else if (effect == ConversationPanel.PortraitEffect.Jump)
                     rect.anchoredPosition =
                         basePosition + Vector2.up * (Mathf.Sin(t * Mathf.PI) * 28f);
-                else if (effect == ConversationView.PortraitEffect.Fade)
+                else if (effect == ConversationPanel.PortraitEffect.Fade)
                     portrait.color = new Color(
                         baseColor.r,
                         baseColor.g,
@@ -322,10 +327,8 @@ namespace CreativeAI.UI
                     );
                 yield return null;
             }
-            if (_left != null && _left.enabled)
-                _left.color = new Color(leftStart.r, leftStart.g, leftStart.b, 0f);
-            if (_right != null && _right.enabled)
-                _right.color = new Color(rightStart.r, rightStart.g, rightStart.b, 0f);
+            // 透明のまま有効にしておくと、次の会話で表示中とみなされて一瞬映るので、無効にする
+            HideImmediate();
         }
 
         private void EnsureSlots()
@@ -415,7 +418,7 @@ namespace CreativeAI.UI
             rect.anchorMin = new Vector2(anchorX, rect.anchorMin.y);
             rect.anchorMax = new Vector2(anchorX, rect.anchorMax.y);
             rect.pivot = new Vector2(rect.pivot.x, 1f);
-            rect.anchoredPosition = new Vector2(offset.x, baseTopY + offset.y);
+            rect.anchoredPosition = new Vector2(offset.x, baseTopY + offset.y + _portraitOffsetY);
         }
 
         private void SetScale(Image portrait, DialoguePortraitSide side, float magnitude)

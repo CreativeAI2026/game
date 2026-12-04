@@ -17,7 +17,7 @@ namespace CreativeAI.Tests.EditMode
     {
         private GameObject _canvas;
         private RectTransform _conversationRoot;
-        private DialogueBackdropPresenter _backdrop;
+        private DialogueBackdrop _backdrop;
         private DialogueStageCommands _stage;
 
         [SetUp]
@@ -27,7 +27,7 @@ namespace CreativeAI.Tests.EditMode
             var rootObject = new GameObject("ConversationRoot", typeof(RectTransform));
             _conversationRoot = (RectTransform)rootObject.transform;
             _conversationRoot.SetParent(_canvas.transform, false);
-            _backdrop = new DialogueBackdropPresenter(_conversationRoot);
+            _backdrop = new DialogueBackdrop(_conversationRoot);
             _stage = new DialogueStageCommands(_backdrop);
         }
 
@@ -130,13 +130,25 @@ namespace CreativeAI.Tests.EditMode
             Assert.IsFalse(Find("BackdropFill").gameObject.activeSelf);
         }
 
-        [TestCase("wait")]
-        [TestCase("window.hide")]
-        [TestCase("portrait.show")]
         [TestCase("camera.pan")]
-        public void Create_ReturnsNull_ForCommandsItDoesNotOwn(string command)
+        [TestCase("portrait.center.hide")]
+        [TestCase("")]
+        public void Create_ReturnsNull_ForUnknownCommands(string command)
         {
             Assert.IsNull(_stage.Create(command, "x"));
+        }
+
+        [Test]
+        public void WindowCommands_HideAndShowTheWindow()
+        {
+            bool? hidden = null;
+            var stage = new DialogueStageCommands(_backdrop, setWindowHidden: h => hidden = h);
+
+            Drive(stage.Create("window.hide", null));
+            Assert.AreEqual(true, hidden);
+
+            Drive(stage.Create("window.show", null));
+            Assert.AreEqual(false, hidden);
         }
 
         [TestCase("background.black")]
@@ -152,6 +164,8 @@ namespace CreativeAI.Tests.EditMode
         [TestCase("sound.se")]
         [TestCase("sound.bgm")]
         [TestCase("sound.bgm.stop")]
+        [TestCase("ending.caption")]
+        [TestCase("game.title")]
         public void Create_ReturnsRoutine_ForStageCommands(string command)
         {
             Assert.IsNotNull(_stage.Create(command, null));
@@ -207,6 +221,52 @@ namespace CreativeAI.Tests.EditMode
             LogAssert.Expect(LogType.Warning, new Regex("登録されていません"));
 
             Assert.DoesNotThrow(() => Drive(stage.Create("sound.se", "missing")));
+        }
+
+        [Test]
+        public void EndingCaption_ShowsTheText_ThenHidesItAfterTheFade()
+        {
+            var caption = new DialogueEndingCaption(_canvas.transform, null);
+            var stage = new DialogueStageCommands(_backdrop, endingCaption: caption);
+            IEnumerator routine = stage.Create("ending.caption", "0,END1「A, B」");
+
+            Drive(routine);
+
+            Transform label = _canvas.transform.Find("EndingCaption");
+            Assert.IsNotNull(label);
+            Assert.AreEqual("END1「A, B」", label.GetComponent<TMPro.TMP_Text>().text);
+            Assert.IsFalse(label.gameObject.activeSelf);
+        }
+
+        [Test]
+        public void GameTitle_WhenTheReturnStarts_KeepsWaitingInsteadOfFinishing()
+        {
+            int calls = 0;
+            var stage = new DialogueStageCommands(
+                _backdrop,
+                returnToTitle: () =>
+                {
+                    calls++;
+                    return true;
+                }
+            );
+            IEnumerator routine = stage.Create("game.title", null);
+
+            Assert.IsTrue(routine.MoveNext());
+            Assert.IsTrue(routine.MoveNext());
+
+            Assert.AreEqual(1, calls);
+        }
+
+        [Test]
+        public void GameTitle_WhenTheReturnCannotStart_WarnsAndFinishes()
+        {
+            var stage = new DialogueStageCommands(_backdrop, returnToTitle: () => false);
+            LogAssert.Expect(LogType.Warning, new Regex("タイトルへ戻れなかった"));
+
+            IEnumerator routine = stage.Create("game.title", null);
+
+            Assert.IsFalse(routine.MoveNext());
         }
     }
 }

@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 766c3419a3434274a4c1a87714a2bd3c, type: 3}
   m_Name: Kurage_RingLand
   m_EditorClassIdentifier: SoundKit::SoundKit.SoundCue
-  _clips: []
+  _clips:
+  - {fileID: 8300000, guid: cfa3af88a9a43634aa6f3e73e8ac60f3, type: 3}
   _volume: 1
   _loudnessOffsetDb: 0
   _allowClipping: 0

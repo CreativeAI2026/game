@@ -45,6 +45,7 @@ namespace CreativeAI.Tests.EditMode
         [TearDown]
         public void TearDown()
         {
+            EnemyStatus.OneHitKill = false;
             Object.DestroyImmediate(_go);
             Object.DestroyImmediate(_data);
         }
@@ -159,6 +160,20 @@ namespace CreativeAI.Tests.EditMode
             Assert.AreEqual(alertsAfterDeath, _alerts);
             Assert.AreEqual(flinchesAfterDeath, _flinches);
             Assert.AreEqual(1, _deaths, "死亡後に当たっても死亡イベントを再発火しない");
+        }
+
+        [Test]
+        public void TakeDamage_WithOneHitKill_KillsRegardlessOfDamageAndDefense()
+        {
+            LogAssert.Expect(LogType.Error, new Regex("Destroy may not be called from edit mode"));
+            _data.baseDefense = 100000f;
+            EnemyStatus.OneHitKill = true;
+
+            _status.TakeDamage(1f, false);
+
+            Assert.IsTrue(_status.IsDead);
+            Assert.AreEqual(0f, CurrentHp, 1e-4f);
+            Assert.AreEqual(1, _deaths);
         }
 
         [Test]

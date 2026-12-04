@@ -64,13 +64,13 @@ namespace CreativeAI.Gameplay
             _momentsPerFight = momentsPerFight;
 
             PanicReviewGate.Register(this);
-            _playerStatus.OnDied += ScheduleReview;
+            _playerStatus.Died += ScheduleReview;
 
             _gameMode = GameModeManager.Instance;
             if (_gameMode != null)
             {
-                _lastMode = _gameMode.CurrentMode;
-                _gameMode.OnModeChanged += OnModeChanged;
+                _lastMode = _gameMode.Mode;
+                _gameMode.Changed += OnModeChanged;
             }
             else
             {
@@ -86,9 +86,9 @@ namespace CreativeAI.Gameplay
         private void OnDestroy()
         {
             if (_playerStatus != null)
-                _playerStatus.OnDied -= ScheduleReview;
+                _playerStatus.Died -= ScheduleReview;
             if (_gameMode != null)
-                _gameMode.OnModeChanged -= OnModeChanged;
+                _gameMode.Changed -= OnModeChanged;
             Application.wantsToQuit -= OnWantsToQuit;
             PanicReviewGate.Unregister(this);
         }
@@ -109,9 +109,10 @@ namespace CreativeAI.Gameplay
                 PanicReviewGate.NotifyFightFinished();
         }
 
-        // 戦闘モードからフィールドモードへ戻った＝敵を全員倒した（倒れて戻った時は OnDied で扱う）
-        private void OnModeChanged(GameMode mode)
+        // 戦闘モードからフィールドモードへ戻った＝敵を全員倒した（倒れて戻った時は Died で扱う）
+        private void OnModeChanged()
         {
+            GameMode mode = _gameMode.Mode;
             bool wonFight =
                 _lastMode == GameMode.Battle && mode == GameMode.Field && !_playerStatus.IsDead;
             _lastMode = mode;

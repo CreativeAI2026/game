@@ -12,6 +12,7 @@ namespace CreativeAI.EditorTools
         private SerializedProperty _id;
         private SerializedProperty _itemName;
         private SerializedProperty _description;
+        private SerializedProperty _modelPrefab;
         private SerializedProperty _attack;
         private SerializedProperty _criticalRate;
         private SerializedProperty _criticalDamage;
@@ -22,6 +23,7 @@ namespace CreativeAI.EditorTools
             _id = serializedObject.FindProperty("id");
             _itemName = serializedObject.FindProperty("itemName");
             _description = serializedObject.FindProperty("description");
+            _modelPrefab = serializedObject.FindProperty("modelPrefab");
             _attack = serializedObject.FindProperty("attack");
             _criticalRate = serializedObject.FindProperty("criticalRate");
             _criticalDamage = serializedObject.FindProperty("criticalDamage");
@@ -47,6 +49,7 @@ namespace CreativeAI.EditorTools
             EditorGUILayout.PropertyField(_id, new GUIContent("ID"));
             EditorGUILayout.PropertyField(_itemName, new GUIContent("Name"));
             EditorGUILayout.PropertyField(_description, new GUIContent("Description"));
+            EditorGUILayout.PropertyField(_modelPrefab, new GUIContent("Model Prefab"));
 
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("武器ステータス", EditorStyles.boldLabel);

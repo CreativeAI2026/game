@@ -8,6 +8,8 @@ using UnityEngine.UI;
 [assembly: InternalsVisibleTo("CreativeAI.Tests.EditMode")]
 // Editor の DialogueDebugSkipHotkey が、会話の全スキップの旗(DialogueDebugSkip)を立てるため。
 [assembly: InternalsVisibleTo("CreativeAI.EditorTools")]
+// DevTools の DialogueSkipDebugLabel が、同じ旗を読んで画面に表示するため。
+[assembly: InternalsVisibleTo("CreativeAI.DevTools")]
 
 namespace CreativeAI.UI
 {
@@ -25,7 +27,6 @@ namespace CreativeAI.UI
         [SerializeField, Range(0f, 1f)]
         private float _emptyAlpha;
 
-        private bool _hasWarnedMissingImage;
         private Color _baseColor = Color.white;
         private bool _hasCachedBaseColor;
         private bool _layoutRefreshPending;
@@ -37,9 +38,7 @@ namespace CreativeAI.UI
 
         public void SetIcon(Sprite sprite)
         {
-            if (!ResolveImage())
-                return;
-
+            CacheBaseColor();
             _image.sprite = sprite;
             RefreshLayout();
             ApplyVisibility(sprite != null);
@@ -50,24 +49,19 @@ namespace CreativeAI.UI
         public void SetEmptyAlpha(float alpha)
         {
             _emptyAlpha = Mathf.Clamp01(alpha);
-            if (ResolveImage())
-                ApplyVisibility(_image.sprite != null);
+            CacheBaseColor();
+            ApplyVisibility(_image.sprite != null);
         }
 
         public void KillTween()
         {
-            if (_image == null)
-                return;
-
             _image.DOKill();
             _image.rectTransform.DOKill();
         }
 
         public void ResetVisual()
         {
-            if (!ResolveImage())
-                return;
-
+            CacheBaseColor();
             KillTween();
             _image.rectTransform.localScale = Vector3.one;
             ApplyVisibility(_image.sprite != null);
@@ -75,9 +69,7 @@ namespace CreativeAI.UI
 
         public void RefreshLayout()
         {
-            if (!ResolveImage())
-                return;
-
+            CacheBaseColor();
             if (_fitRect == null)
                 return;
 
@@ -93,25 +85,25 @@ namespace CreativeAI.UI
             iconRect.anchorMax = new Vector2(0.5f, 0.5f);
             iconRect.pivot = new Vector2(0.5f, 0.5f);
 
-            CalculateVisibleContentLayout(
-                _image.sprite,
-                fitSize * _fillRatio,
-                out Vector2 iconSize,
-                out Vector2 visibleCenterOffset
-            );
+            // PNG内で揃えた絵の面積と光学的な位置を保つため、キャンバス全体を基準にする。
+            Vector2 iconSize = fitSize * _fillRatio;
+            if (_image.sprite != null)
+            {
+                Vector2 spriteSize = _image.sprite.rect.size;
+                float scale = Mathf.Min(iconSize.x / spriteSize.x, iconSize.y / spriteSize.y);
+                iconSize = spriteSize * scale;
+            }
 
             var iconParent = iconRect.parent as RectTransform;
             if (iconParent != null)
             {
-                Vector3 fitCenterWorld = _fitRect.TransformPoint(
-                    _fitRect.rect.center + visibleCenterOffset
-                );
+                Vector3 fitCenterWorld = _fitRect.TransformPoint(_fitRect.rect.center);
                 Vector3 fitCenterLocal = iconParent.InverseTransformPoint(fitCenterWorld);
                 iconRect.localPosition = new Vector3(fitCenterLocal.x, fitCenterLocal.y, 0f);
             }
             else
             {
-                iconRect.anchoredPosition = visibleCenterOffset;
+                iconRect.anchoredPosition = Vector2.zero;
             }
 
             iconRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, iconSize.x);
@@ -120,80 +112,9 @@ namespace CreativeAI.UI
             _layoutRefreshPending = false;
         }
 
-        /// <summary>
-        /// Spriteの透明な余白ではなく、Tight Meshが示す可視領域を基準に表示サイズと中心を求める。
-        /// これにより元画像のキャンバス内で絵が偏っていても、スロット中央へ揃えて表示できる。
-        /// </summary>
-        internal static void CalculateVisibleContentLayout(
-            Sprite sprite,
-            Vector2 targetSize,
-            out Vector2 imageSize,
-            out Vector2 visibleCenterOffset
-        )
-        {
-            imageSize = targetSize;
-            visibleCenterOffset = Vector2.zero;
-            if (sprite == null || targetSize.x <= 0f || targetSize.y <= 0f)
-                return;
-
-            CalculateVisibleContentLayout(
-                sprite.rect,
-                sprite.pivot,
-                sprite.pixelsPerUnit,
-                sprite.vertices,
-                targetSize,
-                out imageSize,
-                out visibleCenterOffset
-            );
-        }
-
-        internal static void CalculateVisibleContentLayout(
-            Rect spriteRect,
-            Vector2 spritePivot,
-            float pixelsPerUnit,
-            Vector2[] vertices,
-            Vector2 targetSize,
-            out Vector2 imageSize,
-            out Vector2 visibleCenterOffset
-        )
-        {
-            imageSize = targetSize;
-            visibleCenterOffset = Vector2.zero;
-            if (
-                vertices == null
-                || vertices.Length == 0
-                || pixelsPerUnit <= 0f
-                || targetSize.x <= 0f
-                || targetSize.y <= 0f
-            )
-                return;
-
-            Vector2 contentMin = vertices[0];
-            Vector2 contentMax = vertices[0];
-            for (int i = 1; i < vertices.Length; i++)
-            {
-                contentMin = Vector2.Min(contentMin, vertices[i]);
-                contentMax = Vector2.Max(contentMax, vertices[i]);
-            }
-
-            Vector2 contentSize = contentMax - contentMin;
-            if (contentSize.x <= Mathf.Epsilon || contentSize.y <= Mathf.Epsilon)
-                return;
-
-            float scale = Mathf.Min(targetSize.x / contentSize.x, targetSize.y / contentSize.y);
-            Vector2 fullSize = spriteRect.size / pixelsPerUnit;
-            Vector2 fullCenter = (spriteRect.size * 0.5f - spritePivot) / pixelsPerUnit;
-            Vector2 contentCenter = (contentMin + contentMax) * 0.5f;
-
-            imageSize = fullSize * scale;
-            visibleCenterOffset = -(contentCenter - fullCenter) * scale;
-        }
-
         private void OnEnable()
         {
-            if (!ResolveImage())
-                return;
-
+            CacheBaseColor();
             RefreshLayout();
             ApplyVisibility(_image.sprite != null);
         }
@@ -212,21 +133,13 @@ namespace CreativeAI.UI
                 RefreshLayout();
         }
 
-        private bool ResolveImage()
+        // 元の色を一度だけ覚える(透明度だけを変えて戻すため)
+        private void CacheBaseColor()
         {
-            if (_image == null)
-            {
-                WarnMissingImageOnce();
-                return false;
-            }
-
-            if (!_hasCachedBaseColor)
-            {
-                _baseColor = _image.color;
-                _hasCachedBaseColor = true;
-            }
-
-            return true;
+            if (_hasCachedBaseColor)
+                return;
+            _baseColor = _image.color;
+            _hasCachedBaseColor = true;
         }
 
 #if UNITY_EDITOR
@@ -259,18 +172,6 @@ namespace CreativeAI.UI
             var color = _baseColor;
             color.a = alpha;
             _image.color = color;
-        }
-
-        private void WarnMissingImageOnce()
-        {
-            if (_hasWarnedMissingImage)
-                return;
-
-            _hasWarnedMissingImage = true;
-            Debug.LogWarning(
-                $"{nameof(SlotIconView)} '{name}' にIcon Imageがないため、Icon表示をスキップします。Prefab上で設定してください。",
-                this
-            );
         }
     }
 }

@@ -194,10 +194,11 @@ namespace CreativeAI.Gameplay
         /// <summary>
         /// 交戦中（Chase・Watch）用の捕捉判定。光円錐内に加え、至近距離で遮蔽物が無ければ光の外でも捕捉し続ける。
         /// 光円錐は細いため、これが無いと横に一歩ずれただけで見失い、目の前のプレイヤーを捜索し始めてしまう。
+        /// <see cref="TutorialBossController.KeepsPlayerTracked"/> の間は、見えていなくても捕捉中とする。
         /// </summary>
         public bool IsPlayerTracked()
         {
-            return IsPlayerVisible() || IsPlayerWithinCloseSense();
+            return _boss.KeepsPlayerTracked || IsPlayerVisible() || IsPlayerWithinCloseSense();
         }
 
         private void RememberPlayerPosition()
@@ -297,7 +298,7 @@ namespace CreativeAI.Gameplay
 
             Vector3 toPlayer = _boss.Player.transform.position - _boss.transform.position;
             toPlayer.y = 0f;
-            if (toPlayer.magnitude > _boss.CombatCloseSenseRadius)
+            if (toPlayer.magnitude > _boss.Sight.CombatCloseSenseRadius)
             {
                 return false;
             }
