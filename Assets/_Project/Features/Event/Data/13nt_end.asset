@@ -2895,6 +2895,75 @@ MonoBehaviour:
     _endOnWrong: 0
     _usedText: 
     _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: portrait.left.hide
+    _arg: 
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: portrait.right.hide
+    _arg: 
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: background.image
+    _arg: end_nt,1.5
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
   - _kind: 0
     _speaker: 
     _portrait: 
@@ -2919,8 +2988,8 @@ MonoBehaviour:
     _usedText: 
     _cancelText: 
   - _kind: 0
-    _speaker: 
-    _portrait: gramophone_normal
+    _speaker: "\u84C4\u97F3\u6A5F\u306E\u7D33\u58EB"
+    _portrait: 
     _text: "\u300C\u2026\u2026\u2026\u2026\u2026\u3067\u3059\u304C\u306D\u3001\u30A2\u30AA\u30A4\u3055\u3093\u3002\u300D"
     _flagKey: 
     _flagValue: 
@@ -2942,8 +3011,8 @@ MonoBehaviour:
     _usedText: 
     _cancelText: 
   - _kind: 0
-    _speaker: 
-    _portrait: gramophone_normal
+    _speaker: "\u84C4\u97F3\u6A5F\u306E\u7D33\u58EB"
+    _portrait: 
     _text: "\u300C\u79C1\u306F\u3001\u30C6\u30BB\u30A6\u30B9\u306E\u8239\u3092\u2015\u2015\u2015\u2015\u3002\u300D"
     _flagKey: 
     _flagValue: 
@@ -2965,8 +3034,8 @@ MonoBehaviour:
     _usedText: 
     _cancelText: 
   - _kind: 0
-    _speaker: 
-    _portrait: gramophone_normal
+    _speaker: "\u84C4\u97F3\u6A5F\u306E\u7D33\u58EB"
+    _portrait: 
     _text: "\u300C\u5225\u306E\u8239\u3060\u3068\u306F\u601D\u3048\u306A\u3044\u306E\u3067\u3059\u3002\u300D"
     _flagKey: 
     _flagValue: 
@@ -2976,6 +3045,144 @@ MonoBehaviour:
     _encounterId: 
     _message: 
     _command: 
+    _arg: 
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: wait
+    _arg: 1.5
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: window.hide
+    _arg: 
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: background.black.fill
+    _arg: 1.5
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: ending.caption
+    _arg: "4,END1「CLOSED SPACE, CLOSED MIND」"
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: wait
+    _arg: 1
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: game.title
     _arg: 
     _cases: []
     _thenTarget: 0

@@ -14,6 +14,10 @@ namespace CreativeAI.Session
     /// </summary>
     public static class GameStarter
     {
+        // 会話の演出コマンド(game.title)など、Session を参照できない側からタイトルへ戻れるようにする。
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void RegisterTitleReturn() => TitleReturn.Handler = ReturnToTitle;
+
         /// <summary>常駐を新しく作ってフィールドへ(所持品はまっさら)。ロード後に開始位置へ置く。</summary>
         public static bool StartNewGame(string sceneName)
         {

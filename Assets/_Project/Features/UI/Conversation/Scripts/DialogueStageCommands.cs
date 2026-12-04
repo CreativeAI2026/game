@@ -29,19 +29,25 @@ namespace CreativeAI.UI
         private readonly Func<IEnumerator> _close;
         private readonly Func<string, SoundCue> _findSound;
         private readonly Func<string, Sprite> _findBackground;
+        private readonly DialogueEndingCaption _endingCaption;
+        private readonly Func<bool> _returnToTitle;
 
         /// <param name="portraits">portrait.* の対象</param>
         /// <param name="setWindowHidden">window.hide / window.show で呼ぶ</param>
         /// <param name="close">conversation.close で呼ぶ</param>
         /// <param name="findSound">sound.se / sound.bgm のキーから SoundCue を引く。無ければ null。</param>
         /// <param name="findBackground">background.image のキーから背景画像を引く。無ければ null。</param>
+        /// <param name="endingCaption">ending.caption の表示先</param>
+        /// <param name="returnToTitle">game.title で呼ぶ。タイトルへ戻る処理を始められたら true を返す</param>
         public DialogueStageCommands(
             DialogueBackdrop backdrop,
             DialoguePortraitView portraits = null,
             Action<bool> setWindowHidden = null,
             Func<IEnumerator> close = null,
             Func<string, SoundCue> findSound = null,
-            Func<string, Sprite> findBackground = null
+            Func<string, Sprite> findBackground = null,
+            DialogueEndingCaption endingCaption = null,
+            Func<bool> returnToTitle = null
         )
         {
             _backdrop = backdrop;
@@ -50,6 +56,8 @@ namespace CreativeAI.UI
             _close = close;
             _findSound = findSound;
             _findBackground = findBackground;
+            _endingCaption = endingCaption;
+            _returnToTitle = returnToTitle;
         }
 
         /// <summary>コマンドの実行コルーチンを返す。知らないコマンドなら null。</summary>
@@ -151,6 +159,10 @@ namespace CreativeAI.UI
                     return _backdrop.ClearPicture(
                         ParseSeconds(Arg(args, 0), DefaultPictureFadeSeconds)
                     );
+                case "ending.caption":
+                    return ShowEndingCaption(argument);
+                case "game.title":
+                    return ReturnToTitle();
                 case "camera.shake":
                     return Run(() => ShakeCamera(ParseNumber(Arg(args, 0), DefaultShakeAmplitude)));
                 case "sound.se":
@@ -186,6 +198,30 @@ namespace CreativeAI.UI
                 yield break;
             }
             yield return _backdrop.ShowPicture(sprite, seconds);
+        }
+
+        // 引数は「秒数,題名」。題名にカンマを含められるよう、最初のカンマだけで分ける。
+        private IEnumerator ShowEndingCaption(string argument)
+        {
+            if (_endingCaption == null || string.IsNullOrWhiteSpace(argument))
+                yield break;
+            int comma = argument.IndexOf(',');
+            if (comma < 0)
+                yield break;
+            string text = argument[(comma + 1)..].Trim();
+            float seconds = ParseNumber(argument[..comma], DialogueEndingCaption.DefaultSeconds);
+            if (text.Length > 0)
+                yield return _endingCaption.Show(text, seconds);
+        }
+
+        // タイトルへ戻る処理が始まったら、シーンごと消えるまで待つ(続きの台詞や進行度の更新を流さない)。
+        private IEnumerator ReturnToTitle()
+        {
+            if (_returnToTitle != null && _returnToTitle())
+                while (true)
+                    yield return null;
+
+            Debug.LogWarning("[ConversationPanel] タイトルへ戻れなかったため、そのまま続けます。");
         }
 
         private static void ShakeCamera(float amplitude)

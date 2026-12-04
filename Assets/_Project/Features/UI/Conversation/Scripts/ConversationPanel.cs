@@ -159,6 +159,7 @@ namespace CreativeAI.UI
         private ConversationChrome _chrome;
         private DialogueStageCommands _commands;
         private DialogueBackdrop _backdrop;
+        private DialogueEndingCaption _endingCaption;
         private float _autoProgress; // AUTO 送りまでの進み具合(0〜1)。送り待ちの間だけ動く
         private bool _windowManuallyHidden;
         private readonly DialogueSessionState _sessionState = new();
@@ -201,13 +202,19 @@ namespace CreativeAI.UI
                 _autoModeLabel
             );
             _backdrop = new DialogueBackdrop(_root != null ? _root.transform : transform);
+            _endingCaption = new DialogueEndingCaption(
+                _backdrop.Parent,
+                _bodyText != null ? _bodyText.font : null
+            );
             _commands = new DialogueStageCommands(
                 _backdrop,
                 _portraits,
                 SetWindowHidden,
                 () => HideAnimated(),
                 FindSound,
-                FindBackground
+                FindBackground,
+                _endingCaption,
+                TitleReturn.Request
             );
             ConfigureTextOverflow();
         }
@@ -859,6 +866,7 @@ namespace CreativeAI.UI
         private void ResetTransientModes()
         {
             _backdrop?.Reset();
+            _endingCaption?.Reset();
             _rewardPresentationActive = false;
             _skipMode = false;
             _windowManuallyHidden = false;

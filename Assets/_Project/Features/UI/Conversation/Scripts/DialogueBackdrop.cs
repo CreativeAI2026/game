@@ -18,6 +18,9 @@ namespace CreativeAI.UI
         private Image _fill;
         private Image _flash;
 
+        /// <summary>背景の演出面を置く親(会話UIルートの親)。</summary>
+        public Transform Parent => _parent;
+
         /// <param name="anchor">
         /// 会話UIルート。会話UIは非会話中 alpha=0 なので、黒幕はその内側ではなく親の直下・ルートの背面に置く
         /// (内側だと会話UIの出現に合わせて黒もフェードインし、開始直後に背景が一瞬見えてしまう)。
