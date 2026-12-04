@@ -48,22 +48,17 @@ namespace CreativeAI.Gameplay
                 {
                     if (stack?.Data == null)
                         continue;
-                    int quickSlot = IndexOfSlot(quickFoodSlots, stack);
-                    int equipmentSlot = IndexOfSlot(equipmentSlots, stack);
                     data.items.Add(
                         new ItemEntry
                         {
-                            itemId = stack.Data.id,
                             itemKey = stack.Data.key,
                             count = stack.Count,
-                            equipped = equipmentSlot >= 0,
-                            equipmentSlot = equipmentSlot >= 0 ? equipmentSlot : 0,
                             rolledStats =
                                 stack.RolledStats != null
                                     ? new List<RolledStat>(stack.RolledStats)
                                     : null,
-                            inQuickFood = quickSlot >= 0,
-                            quickFoodSlot = quickSlot >= 0 ? quickSlot : 0,
+                            quickFoodSlot = IndexOfSlot(quickFoodSlots, stack),
+                            equipmentSlot = IndexOfSlot(equipmentSlots, stack),
                         }
                     );
                 }
@@ -84,7 +79,7 @@ namespace CreativeAI.Gameplay
             if (weapons != null)
                 data.ownedWeaponKeys.AddRange(weapons.CaptureOwnedWeaponKeys());
 
-            CapturePlayer(data);
+            CapturePlayer(data, PlayerRegistry.Current);
 
             SaveFile.Write(JsonUtility.ToJson(data, true));
             Debug.Log($"[SaveService] 保存しました: {SaveFile.FilePath}");
@@ -92,27 +87,22 @@ namespace CreativeAI.Gameplay
 
         /// <summary>
         /// 現在セーブしてよいか(探索中。そこから開いたセーブ画面などのメニュー中も含む)。戦闘中・会話イベント再生中は false。
-        /// マネージャ未生成(タイトル直後など)は Field 扱いで許可する。
+        /// プレイヤーが居ないと位置を保存できないので false。モード管理が未生成なら Field 扱いで許可する。
         /// </summary>
         private static bool CanSaveNow(out string blockedReason)
         {
-            var mode = GameModeManager.Current;
-            blockedReason = mode switch
+            blockedReason = GameModeManager.Current switch
             {
                 GameMode.Battle => "戦闘モード中",
                 GameMode.Dialogue => "会話イベント再生中",
-                _ => null,
+                _ => PlayerRegistry.Current == null ? "プレイヤーが居ない" : null,
             };
-            return mode == GameMode.Field;
+            return blockedReason == null;
         }
 
-        /// <summary>今のプレイヤーから座標・向き・現在HPを取り込む。リグ未生成なら hasPlayerState=false。</summary>
-        private static void CapturePlayer(SaveData data)
+        /// <summary>プレイヤーから座標・向き・現在HPを取り込む。</summary>
+        private static void CapturePlayer(SaveData data, PlayerController player)
         {
-            var player = PlayerRegistry.Current;
-            if (player == null)
-                return;
-
             var pos = player.transform.position;
             data.posX = pos.x;
             data.posY = pos.y;
@@ -122,8 +112,6 @@ namespace CreativeAI.Gameplay
             // 現在HPは PlayerStatus から取る。無ければ座標だけ保存。
             var status = player.GetComponentInChildren<PlayerStatus>();
             data.currentHp = status != null ? status.CaptureHp() : 0f;
-
-            data.hasPlayerState = true;
         }
 
         /// <summary>stack が入っている枠の番号を返す。無ければ -1。</summary>

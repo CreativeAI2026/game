@@ -172,7 +172,7 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void RestoreWeapons_EmptySave_RestoresZeroWeapons()
         {
-            // 旧セーブ(武器フィールドなし)は 0本・未選択で復元される。
+            // 武器を1本も持たないセーブは 0本・未選択で復元される。
             _weapons.RestoreWeapons(new List<string>(), 0);
 
             Assert.AreEqual(0, _weapons.OwnedCount);

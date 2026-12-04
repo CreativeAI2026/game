@@ -20,6 +20,7 @@ namespace CreativeAI.Tests.EditMode
         private readonly TestResidents _residents = new();
         private Button _yes;
         private Button _no;
+        private GameObject _player;
 
         [OneTimeSetUp]
         public void OneTimeSetUp()
@@ -45,6 +46,9 @@ namespace CreativeAI.Tests.EditMode
             foreach (var path in Directory.GetFiles(_saveDir, "save.json*"))
                 File.Delete(path);
 
+            // セーブはプレイヤーが居ないと止まるので、位置を取れるプレイヤーを置いておく。
+            _player = TestPlayer.Create("Player");
+
             _root = new GameObject("SaveDialog");
             _yes = new GameObject("Yes").AddComponent<Button>();
             _yes.transform.SetParent(_root.transform);
@@ -63,6 +67,7 @@ namespace CreativeAI.Tests.EditMode
         {
             _residents.Clear();
             Object.DestroyImmediate(_root);
+            TestPlayer.Destroy(_player);
             foreach (var path in Directory.GetFiles(_saveDir, "save.json*"))
                 File.Delete(path);
         }

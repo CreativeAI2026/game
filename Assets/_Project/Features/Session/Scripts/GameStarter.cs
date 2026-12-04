@@ -55,11 +55,8 @@ namespace CreativeAI.Session
                 sceneName,
                 onSceneActivated: () =>
                 {
-                    var player = SpawnRigs(config);
+                    SpawnRigs(config);
                     ShowUi();
-                    // プレイヤー状態を持たない古いセーブは、開始位置から再開する。
-                    if (!data.hasPlayerState)
-                        SpawnPoint.Place(player, SpawnPoint.StartId);
                     LoadService.RestorePlayerState(data);
                 }
             );

@@ -1,3 +1,4 @@
+using System.Linq;
 using CreativeAI.Gameplay;
 using NUnit.Framework;
 using UnityEditor;
@@ -68,8 +69,9 @@ namespace CreativeAI.Tests.EditMode
             foreach (var name in Names)
             {
                 var w = LoadRequired(name);
-                Assert.IsNull(
-                    ItemCatalog.Instance != null ? ItemCatalog.Instance.GetItemById(w.id) : null,
+                Assert.IsFalse(
+                    ItemCatalog.Instance != null
+                        && ItemCatalog.Instance.Items.Any(i => i != null && i.id == w.id),
                     $"{name} が ItemCatalog に載っている(武器は在庫外)"
                 );
             }

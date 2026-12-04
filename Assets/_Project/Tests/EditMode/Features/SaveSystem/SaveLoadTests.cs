@@ -145,6 +145,21 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void Save_WithoutPlayer_IsBlocked()
+        {
+            TestPlayer.Destroy(_playerGo);
+            _playerGo = null;
+            LogAssert.Expect(
+                LogType.Warning,
+                new System.Text.RegularExpressions.Regex("プレイヤーが居ない")
+            );
+
+            SaveService.Save();
+
+            Assert.IsFalse(LoadService.HasSave(), "位置を保存できないのでセーブファイルを作らない");
+        }
+
+        [Test]
         public void Save_InFieldMode_Writes()
         {
             SaveService.Save();
@@ -269,127 +284,6 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
-        public void SaveThenLoad_ItemKeyPreservesEquipmentWhenNumericIdChanges()
-        {
-            var gear = MakeEquipment(2101);
-            gear.key = "charger_earphones";
-            ItemCatalog.InjectForTests(new ItemData[] { gear });
-            _inv.AddInstance(gear, new List<RolledStat> { new("attackPct", 12.5f) });
-            _equipment.Set(0, _inv.GetAllItems()[0]);
-
-            SaveService.Save();
-
-            var saved = JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath));
-            Assert.AreEqual("charger_earphones", saved.items[0].itemKey);
-            Assert.AreEqual(2101, saved.items[0].itemId);
-
-            // 保存後に番号が別アイテムへ再利用されても、キーが同じ装備を復元する。
-            gear.id = 2501;
-            var unrelated = MakeEquipment(2101);
-            unrelated.key = "unrelated";
-            ItemCatalog.InjectForTests(new ItemData[] { gear, unrelated });
-            _inv.Clear();
-
-            LoadService.Load();
-
-            var restored = _inv.GetAllItems().Single();
-            Assert.AreSame(gear, restored.Data);
-            Assert.IsTrue(_inv.Equipment.Contains(restored));
-            Assert.AreEqual(12.5f, restored.RolledStats.Single().value);
-        }
-
-        [Test]
-        public void Load_RemovedItemKey_DoesNotFallBackToReusedNumericId()
-        {
-            var unrelated = MakeEquipment(2101);
-            unrelated.key = "charger_earphones";
-            ItemCatalog.InjectForTests(new ItemData[] { unrelated });
-            var data = new SaveData();
-            data.items.Add(
-                new ItemEntry
-                {
-                    itemId = 2101,
-                    itemKey = "removed_item",
-                    count = 1,
-                }
-            );
-            File.WriteAllText(SavePath, JsonUtility.ToJson(data));
-            LogAssert.Expect(
-                LogType.Warning,
-                new System.Text.RegularExpressions.Regex("ItemCatalog に無し")
-            );
-
-            LoadService.Load();
-
-            Assert.IsEmpty(_inv.GetAllItems());
-        }
-
-        [TestCase(2001)]
-        [TestCase(2003)]
-        [TestCase(2010)]
-        [TestCase(2101)]
-        [TestCase(2110)]
-        [TestCase(2145)]
-        public void Load_LegacyRemovedEquipment_DoesNotBecomeNewEquipment(int legacyId)
-        {
-            var unrelated = MakeEquipment(legacyId);
-            unrelated.key = "new_equipment";
-            ItemCatalog.InjectForTests(new ItemData[] { unrelated });
-            // itemKey が存在しない、入れ替え前の実際のセーブ形式。
-            File.WriteAllText(
-                SavePath,
-                "{\"items\":[{\"itemId\":" + legacyId + ",\"count\":1,\"equipped\":true}]}"
-            );
-            LogAssert.Expect(
-                LogType.Warning,
-                new System.Text.RegularExpressions.Regex("ItemCatalog に無し")
-            );
-
-            LoadService.Load();
-
-            Assert.IsEmpty(_inv.GetAllItems(), "旧装備の番号を新装備として読み替えない");
-        }
-
-        [Test]
-        public void Load_LegacySave_PreservesSurvivingItemsProgressAndPickedPlaces()
-        {
-            var glasses = MakeEquipment(2008);
-            glasses.key = "glasses";
-            var watch = MakeEquipment(2012);
-            watch.key = "watch";
-            var apple = MakeFood(3001);
-            apple.key = "apple";
-            var card = MakeAsset<ItemData>();
-            card.id = 4001;
-            card.key = "card_key";
-            card.category = ItemCategory.Important;
-            ItemCatalog.InjectForTests(new ItemData[] { glasses, watch, apple, card });
-            File.WriteAllText(
-                SavePath,
-                "{\"progress\":7,\"flags\":[{\"key\":\"route\",\"value\":\"together\"}],"
-                    + "\"pickedItemIds\":[\"Area/apple\"],\"items\":["
-                    + "{\"itemId\":2008,\"count\":1,\"equipped\":true},"
-                    + "{\"itemId\":2012,\"count\":1},"
-                    + "{\"itemId\":3001,\"count\":4,\"inQuickFood\":true,\"quickFoodSlot\":2},"
-                    + "{\"itemId\":4001,\"count\":1}]}"
-            );
-
-            LoadService.Load();
-
-            Assert.AreEqual(4, _inv.GetAllItems().Count);
-            Assert.IsTrue(
-                _inv.Equipment.Contains(_inv.GetAllItems().Single(s => s.Data == glasses))
-            );
-            Assert.AreEqual(1, _inv.GetItemCount(watch));
-            Assert.AreEqual(4, _inv.GetItemCount(apple));
-            Assert.AreSame(apple, _quickFood.GetSlots()[2].Data);
-            Assert.AreEqual(1, _inv.GetItemCount(card));
-            Assert.AreEqual(7, _pm.Progress);
-            Assert.AreEqual("together", _pm.GetFlag("route"));
-            Assert.IsTrue(_fieldItems.IsPicked("Area/apple"));
-        }
-
-        [Test]
         public void SaveThenRestorePlayerState_RestoresPositionHpAndWeapons()
         {
             var status = _playerGo.GetComponent<PlayerStatus>();
@@ -420,22 +314,6 @@ namespace CreativeAI.Tests.EditMode
                 _weapons.CaptureOwnedWeaponKeys().ToList()
             );
             Assert.AreEqual(2, _weapons.CurrentWeaponIndex, "選択中の武器も戻る");
-        }
-
-        [Test]
-        public void RestorePlayerState_WithoutPlayerState_DoesNothing()
-        {
-            var status = _playerGo.GetComponent<PlayerStatus>();
-            status.RestoreHp(500f);
-
-            LoadService.RestorePlayerState(new SaveData { hasPlayerState = false, currentHp = 1f });
-
-            Assert.AreEqual(
-                500f,
-                status.CurrentHp,
-                1e-2f,
-                "旧セーブ(リグ状態なし)は復元をスキップ"
-            );
         }
 
         [Test]
@@ -521,27 +399,6 @@ namespace CreativeAI.Tests.EditMode
             Assert.IsTrue(pearAgain.gameObject.activeSelf, "セーブ後に拾ったものは戻る");
             Assert.AreEqual(1, _inv.GetItemCount(apple));
             Assert.AreEqual(0, _inv.GetItemCount(pear));
-        }
-
-        [Test]
-        public void Load_OldSaveWithoutPickedItems_PlacesEverything()
-        {
-            var apple = MakeFood(3001);
-            ItemCatalog.InjectForTests(new ItemData[] { apple });
-            Assert.IsTrue(PlacePickup("Area/apple", apple).TryPickup());
-            SaveService.Save();
-
-            // 拾い済みの項目が無い旧セーブを模す。
-            var json = File.ReadAllText(SavePath);
-            var data = JsonUtility.FromJson<SaveData>(json);
-            data.pickedItemIds = null;
-            File.WriteAllText(SavePath, JsonUtility.ToJson(data));
-
-            LoadService.Load();
-
-            var again = PlacePickup("Area/apple", apple);
-            again.HideIfAlreadyPicked();
-            Assert.IsTrue(again.gameObject.activeSelf);
         }
 
         [Test]
