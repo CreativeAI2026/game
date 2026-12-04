@@ -94,7 +94,7 @@ namespace CreativeAI.UI
         private InventoryManager ActiveInventoryManager =>
             _subscribedInventoryManager != null
                 ? _subscribedInventoryManager
-                : InventoryManager.Instance;
+                : SessionState.Current?.Inventory;
 
         private void Awake()
         {
@@ -242,7 +242,7 @@ namespace CreativeAI.UI
 
         private void BindDataEvents()
         {
-            InventoryManager manager = InventoryManager.Instance;
+            InventoryManager manager = SessionState.Current?.Inventory;
             if (_subscribedInventoryManager != manager)
             {
                 UnbindInventoryEvents();
@@ -255,7 +255,7 @@ namespace CreativeAI.UI
                 _subscribedInventoryManager.Changed += OnInventoryChanged;
             }
 
-            var quickFood = InventoryManager.CurrentQuickFood;
+            var quickFood = SessionState.Current?.Inventory.QuickFood;
             if (_subscribedQuickFood != quickFood)
             {
                 if (_subscribedQuickFood != null)
@@ -265,7 +265,7 @@ namespace CreativeAI.UI
                     _subscribedQuickFood.Changed += OnQuickFoodChanged;
             }
 
-            var equipment = InventoryManager.CurrentEquipment;
+            var equipment = SessionState.Current?.Inventory.Equipment;
             if (_subscribedEquipment != equipment)
             {
                 if (_subscribedEquipment != null)

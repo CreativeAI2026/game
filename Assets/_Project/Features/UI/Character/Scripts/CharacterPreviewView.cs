@@ -35,7 +35,7 @@ namespace CreativeAI.UI
 
         [SerializeField]
         private GameObject _weaponChangeBar;
-        private WeaponManager _weapons; // 持っている武器と選択(セッション常駐)
+        private WeaponManager _weapons; // 持っている武器と選択(プレイの状態)
         private PlayerWeapons _playerWeapons; // 武器のモデル(プレイヤー)
         private PlayerController _player;
         private float _nextRefresh;
@@ -84,7 +84,7 @@ namespace CreativeAI.UI
                 _characterPreview.SetLiveTarget(null, null, default);
             _player = player;
             _playerWeapons = player != null ? player.GetComponent<PlayerWeapons>() : null;
-            _weapons = _playerWeapons != null ? WeaponManager.Instance : null;
+            _weapons = _playerWeapons != null ? SessionState.Current?.Weapons : null;
             if (_weapons != null)
             {
                 _weapons.OwnedChanged += OwnedChanged;

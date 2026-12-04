@@ -5,7 +5,7 @@ namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// ロード。<see cref="SaveService"/> が書いた <see cref="SaveData"/> を読み、進行度・フラグ・所持品・装備と食材の枠・
-    /// 拾い済みのフィールドアイテムを戻す(<see cref="Load"/>)。プレイヤー状態は対象シーンを読み込んでから戻す(<see cref="RestorePlayerState"/>)。
+    /// 拾い済みのフィールドアイテム・既読の会話行を戻す(<see cref="Load"/>)。プレイヤー状態は対象シーンを読み込んでから戻す(<see cref="RestorePlayerState"/>)。
     /// </summary>
     public static class LoadService
     {
@@ -23,37 +23,33 @@ namespace CreativeAI.Gameplay
             if (data == null)
                 return null;
 
-            var pm = ProgressManager.Instance;
-            if (pm != null)
+            var session = SessionState.Current;
+            if (session == null)
             {
-                var flags = new Dictionary<string, string>();
-                if (data.flags != null)
-                {
-                    foreach (var f in data.flags)
-                        if (!string.IsNullOrEmpty(f?.key))
-                            flags[f.key] = f.value;
-                }
-                pm.LoadState(data.progress, flags);
+                Debug.LogWarning(
+                    "[LoadService] プレイの状態(SessionState)が無いため、ロードしません。"
+                );
+                return null;
             }
 
-            var inv = InventoryManager.Instance;
-            if (inv != null)
-                RestoreItems(inv, ItemCatalog.Instance, data.items);
+            var flags = new Dictionary<string, string>();
+            if (data.flags != null)
+            {
+                foreach (var f in data.flags)
+                    if (!string.IsNullOrEmpty(f?.key))
+                        flags[f.key] = f.value;
+            }
+            session.Progress.LoadState(data.progress, flags);
+
+            RestoreItems(session.Inventory, ItemCatalog.Instance, data.items);
 
             // セーブ後に拾ったアイテムは所持品から消えるので、拾った記録もセーブ時点に戻して
             // フィールドにまた置かれるようにする。
-            var fieldItems = FieldItemManager.Instance;
-            if (fieldItems != null)
-                fieldItems.Restore(data.pickedItemIds);
+            session.PickedItems.Restore(data.pickedItemIds);
 
-            // 既読の会話行は、今の既読に足し合わせる(セーブ後に読んだ分を未読に戻さない)。
-            var dialogue = UIManager.Instance != null ? UIManager.Instance.DialogueView : null;
-            if (dialogue != null)
-                dialogue.RestoreReadLines(data.readLineIds);
+            session.ReadLines.Restore(data.readLineIds);
 
-            var weapons = WeaponManager.Instance;
-            if (weapons != null)
-                weapons.RestoreWeapons(data.ownedWeaponKeys, data.selectedWeaponKey);
+            session.Weapons.RestoreWeapons(data.ownedWeaponKeys, data.selectedWeaponKey);
 
             Debug.Log($"[LoadService] 復元しました: {SaveFile.FilePath}");
             return data;
@@ -78,7 +74,7 @@ namespace CreativeAI.Gameplay
                 Quaternion.Euler(0f, data.rotationY, 0f)
             );
 
-            // 武器は Load で常駐に戻してあるので、最終ステータス(最大HP等)は確定している。
+            // 武器は Load でプレイの状態に戻してあるので、最終ステータス(最大HP等)は確定している。
             var status = player.GetComponentInChildren<PlayerStatus>();
             if (status != null)
                 status.RestoreHp(data.currentHp);

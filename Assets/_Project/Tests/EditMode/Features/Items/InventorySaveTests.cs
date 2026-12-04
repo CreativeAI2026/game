@@ -19,7 +19,7 @@ namespace CreativeAI.Tests.EditMode
         [SetUp]
         public void SetUp()
         {
-            _inv = _residents.Add<InventoryManager>();
+            _inv = _residents.Session().Inventory;
             _equipment = _inv.Equipment;
             _quickFood = _inv.QuickFood;
             // Awake は EditMode で走らないためテスト品は入らない(_items は空から始まる)。
@@ -88,14 +88,6 @@ namespace CreativeAI.Tests.EditMode
 
             var all = _inv.GetAllItems();
             Assert.AreEqual(2, all.Count);
-        }
-
-        [Test]
-        public void Clear_EmptiesInventory()
-        {
-            _inv.AddItem(MakeItem(1), 1);
-            _inv.Clear();
-            Assert.AreEqual(0, _inv.GetAllItems().Count);
         }
 
         [Test]
@@ -178,21 +170,9 @@ namespace CreativeAI.Tests.EditMode
             var appleStack = _inv.GetAllItems().Find(s => s.Data == apple);
             _quickFood.Set(0, appleStack);
 
-            _inv.RemoveItem(apple, 1); // 使い切り → スタックが在庫から消える
+            _inv.ConsumeFromStack(appleStack); // 使い切り → スタックが在庫から消える
 
             Assert.IsNull(_quickFood.GetSlots()[0]); // スロットも自動でクリア
-        }
-
-        [Test]
-        public void Clear_AlsoClearsQuickFoodSlots()
-        {
-            var apple = MakeFood(1);
-            _inv.AddItem(apple, 1);
-            _quickFood.Set(0, _inv.GetAllItems().Find(s => s.Data == apple));
-
-            _inv.Clear();
-
-            Assert.IsNull(_quickFood.GetSlots()[0]);
         }
 
         [Test]
@@ -265,20 +245,12 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void ProgressManager_LoadState_RestoresProgressAndFlags()
         {
-            var pmGo = new GameObject(nameof(ProgressManager));
-            var pm = pmGo.AddComponent<ProgressManager>();
-            try
-            {
-                pm.LoadState(7, new Dictionary<string, string> { { "girl_choice", "together" } });
+            var pm = new ProgressManager();
+            pm.LoadState(7, new Dictionary<string, string> { { "girl_choice", "together" } });
 
-                Assert.AreEqual(7, pm.Progress);
-                Assert.AreEqual("together", pm.GetFlag("girl_choice"));
-                Assert.AreEqual(1, pm.Flags.Count);
-            }
-            finally
-            {
-                Object.DestroyImmediate(pmGo);
-            }
+            Assert.AreEqual(7, pm.Progress);
+            Assert.AreEqual("together", pm.GetFlag("girl_choice"));
+            Assert.AreEqual(1, pm.Flags.Count);
         }
     }
 }

@@ -4,7 +4,7 @@ namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// <see cref="PlayerAnimationEventRelay"/> から AnimationEvent を受け取る武器側の窓口。
-    /// WeaponManager に登録された武器のルートオブジェクトに付くコンポーネントが実装する。
+    /// 武器のルートオブジェクトに付くコンポーネントが実装する。
     /// </summary>
     public interface IWeaponAnimationEventHandler
     {

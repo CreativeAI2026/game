@@ -16,7 +16,6 @@ namespace CreativeAI.Gameplay
         /// <summary>開け閉めするパネルの種類。</summary>
         public enum UIId
         {
-            None,
             Character,
             Inventory,
             Save,
@@ -69,7 +68,7 @@ namespace CreativeAI.Gameplay
 
         /// <summary>
         /// UI 一式を1つだけ生成して常駐させる(既存ならそれを返す)。
-        /// GameSession から マネージャ・所持品の生成の後に呼ぶ(UI がそれらを購読するため)。
+        /// GameSession からプレイの状態を作った後に呼ぶ(UI がそれを購読するため)。
         /// </summary>
         public static UIManager EnsureResident(GameObject uiRootPrefab)
         {
@@ -145,20 +144,18 @@ namespace CreativeAI.Gameplay
 
         private void OnEnable()
         {
-            CraftStationInteractor.Requested += OpenCraft;
-            _gameMode = GameModeManager.Instance;
+            _gameMode = SessionState.Current?.GameMode;
             if (_gameMode != null)
                 _gameMode.Changed += OnModeChanged;
         }
 
         private void OnDisable()
         {
-            CraftStationInteractor.Requested -= OpenCraft;
             if (_gameMode != null)
                 _gameMode.Changed -= OnModeChanged;
             _gameMode = null;
             // 片付けで閉じるだけなので、閉じる音は鳴らさない
-            var mode = GameModeManager.Instance;
+            var mode = SessionState.Current?.GameMode;
             if (mode != null)
                 mode.CloseMenu();
         }
@@ -170,9 +167,6 @@ namespace CreativeAI.Gameplay
                 CloseAll();
         }
 
-        // 合成装置からの依頼。調合パネルが未割当のシーンでは Open が何もしない。
-        private void OpenCraft() => Open(UIId.Craft);
-
         // パネルを全部閉じたらメニューを閉じたと伝える(パネルが自分の戻るボタンで閉じたときもここを通る)。
         private void SyncOpenState()
         {
@@ -182,7 +176,7 @@ namespace CreativeAI.Gameplay
 
         private void LeaveMenu()
         {
-            var mode = GameModeManager.Instance;
+            var mode = SessionState.Current?.GameMode;
             if (mode == null || !mode.IsMenuOpen)
                 return;
             GameSounds.Play(s => s.MenuClose, this);
@@ -203,19 +197,14 @@ namespace CreativeAI.Gameplay
 
         /// <summary>
         /// 対象を開き、他を全て閉じる(排他)。探索中でなければ(会話・戦闘中)開かない。
-        /// <see cref="UIId.None"/> なら全て閉じる。それ以外で対象が未登録なら何もしない。
+        /// 対象が未登録なら何もしない。
         /// </summary>
         public void Open(UIId id)
         {
-            if (id == UIId.None)
-            {
-                CloseAll();
-                return;
-            }
             // 未登録の対象では開くものがないので、今のパネルを閉じたり音を鳴らしたりしない
             if (!_panels.TryGetValue(id, out var target))
                 return;
-            var mode = GameModeManager.Instance;
+            var mode = SessionState.Current?.GameMode;
             if (mode != null && !mode.TryOpenMenu())
                 return;
             // タブの切り替え(別のパネルが開いている)では鳴らさない

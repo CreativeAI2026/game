@@ -24,9 +24,9 @@ namespace CreativeAI.Tests.EditMode
         [SetUp]
         public void SetUp()
         {
-            _inv = _residents.Add<InventoryManager>();
+            _inv = _residents.Session().Inventory;
             _equipment = _inv.Equipment;
-            _weapons = _residents.Add<WeaponManager>();
+            _weapons = _residents.Session().Weapons;
 
             // 主人公の素の値。
             _data = ScriptableObject.CreateInstance<PlayerParameterData>();

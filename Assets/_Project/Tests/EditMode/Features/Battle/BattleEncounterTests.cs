@@ -11,7 +11,6 @@ namespace CreativeAI.Tests.EditMode
     /// </summary>
     public sealed class BattleEncounterTests
     {
-        private GameObject _gmmGo;
         private GameModeManager _gmm;
         private GameObject _enemy;
         private GameObject _encounterGo;
@@ -20,10 +19,7 @@ namespace CreativeAI.Tests.EditMode
         [SetUp]
         public void SetUp()
         {
-            _gmmGo = new GameObject("GMM");
-            _gmm = _gmmGo.AddComponent<GameModeManager>();
-            // EditMode では Awake が自動で走らず、DontDestroyOnLoad も使えないので、Instance だけ直接入れる。
-            TestReflection.SetStaticProperty<GameModeManager>("Instance", _gmm);
+            _gmm = SessionState.Begin().GameMode;
 
             _enemy = new GameObject("boss");
             _enemy.AddComponent<EnemyStatus>();
@@ -44,8 +40,6 @@ namespace CreativeAI.Tests.EditMode
             TestReflection.Invoke(_encounter, "OnDestroy");
             Object.DestroyImmediate(_encounterGo);
             Object.DestroyImmediate(_enemy);
-            Object.DestroyImmediate(_gmmGo);
-            TestReflection.SetStaticProperty<GameModeManager>("Instance", null);
         }
 
         [Test]

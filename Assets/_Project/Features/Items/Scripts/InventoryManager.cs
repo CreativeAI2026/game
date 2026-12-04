@@ -6,58 +6,29 @@ using UnityEngine;
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// セッション常駐の所持品。アイテムの束を持ち、追加・消費・検索を行う。
+    /// 1回のプレイの所持品(<see cref="SessionState"/> が持つ)。アイテムの束を持ち、追加・消費・検索を行う。
     /// 束に依存する装備の枠(<see cref="Equipment"/>)と即時食材の枠(<see cref="QuickFood"/>)もここが持ち、
     /// 束を所持品から消すときは、同じ操作の中で各枠からも外す(枠に消えた束が残ることはない)。
     /// 所持品と枠を両方変える操作では、すべて変え終えてから通知する(通知を受けた側が途中の状態を見ないように)。
     /// 食材を食べる処理は <see cref="FoodUse"/>、調合のルールは <see cref="CraftingService"/> 側に置く。
     /// </summary>
-    public sealed class InventoryManager : MonoBehaviour, IItemGiver
+    public sealed class InventoryManager : IItemGiver
     {
-        public static InventoryManager Instance { get; private set; }
-
         public event Action Changed;
 
         private readonly List<ItemStack> _items = new();
-        private EquipmentSlots _equipment;
-        private QuickFoodSlots _quickFood;
 
-        /// <summary>今の所持品の装備の枠。所持品がまだ無ければ null。</summary>
-        public static EquipmentSlots CurrentEquipment =>
-            Instance != null ? Instance.Equipment : null;
-
-        /// <summary>今の所持品の即時食材の枠。所持品がまだ無ければ null。</summary>
-        public static QuickFoodSlots CurrentQuickFood =>
-            Instance != null ? Instance.QuickFood : null;
+        public InventoryManager()
+        {
+            Equipment = new EquipmentSlots(this);
+            QuickFood = new QuickFoodSlots(this);
+        }
 
         /// <summary>装備の枠。所持品にある装備品だけを入れられる。</summary>
-        public EquipmentSlots Equipment => _equipment ??= new EquipmentSlots(this);
+        public EquipmentSlots Equipment { get; }
 
         /// <summary>即時食材の枠。所持品にある食材だけを入れられる。</summary>
-        public QuickFoodSlots QuickFood => _quickFood ??= new QuickFoodSlots(this);
-
-        /// <summary>
-        /// セッション常駐の Inventory を1つだけ生成する(既存ならそれを返す)。
-        /// GameSession から マネージャ生成の後・プレイヤー生成の前に呼ぶ。
-        /// </summary>
-        public static InventoryManager EnsureResident()
-        {
-            if (Instance != null)
-                return Instance;
-            return new GameObject(nameof(InventoryManager)).AddComponent<InventoryManager>();
-        }
-
-        private void Awake()
-        {
-            if (Instance != null)
-            {
-                Destroy(gameObject);
-                return;
-            }
-
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-        }
+        public QuickFoodSlots QuickFood { get; }
 
         /// <summary>count 個を既存スタックへ積み、溢れた分は新しいスタックにする。最後に積んだスタックを返す。</summary>
         public ItemStack AddItem(ItemData data, int count = 1)
@@ -105,18 +76,6 @@ namespace CreativeAI.Gameplay
             _items.Add(stack);
             Changed?.Invoke();
             return stack;
-        }
-
-        /// <summary>所持品を全消去する(はじめから)。装備と即時食材の枠も空になる。</summary>
-        public void Clear()
-        {
-            if (_items.Count == 0)
-                return;
-
-            var removed = new SlotsChange();
-            foreach (var stack in _items.ToList())
-                removed.Add(RemoveStack(stack));
-            NotifyChanged(removed);
         }
 
         /// <summary>
@@ -268,33 +227,6 @@ namespace CreativeAI.Gameplay
             return true;
         }
 
-        public void RemoveItem(ItemData data, int count = 1)
-        {
-            if (data == null || count <= 0)
-                return;
-
-            int remaining = count;
-            bool removedAny = false;
-            var removed = new SlotsChange();
-            for (int i = _items.Count - 1; i >= 0 && remaining > 0; i--)
-            {
-                var stack = _items[i];
-                if (stack.Data != data)
-                    continue;
-
-                int removeCount = Math.Min(stack.Count, remaining);
-                stack.Count -= removeCount;
-                remaining -= removeCount;
-                removedAny = true;
-
-                if (stack.Count <= 0)
-                    removed.Add(RemoveStack(stack));
-            }
-
-            if (removedAny)
-                NotifyChanged(removed);
-        }
-
         // 束を所持品から消し、同じ操作の中で装備と即時食材の枠からも外す。通知はしない(呼んだ側が最後にまとめて通知する)。
         private SlotsChange RemoveStack(ItemStack stack)
         {
@@ -321,12 +253,6 @@ namespace CreativeAI.Gameplay
         {
             public bool Equipment;
             public bool QuickFood;
-
-            public void Add(SlotsChange other)
-            {
-                Equipment |= other.Equipment;
-                QuickFood |= other.QuickFood;
-            }
         }
 
         public bool HasItem(ItemData data, int count = 1)

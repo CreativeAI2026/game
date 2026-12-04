@@ -109,7 +109,7 @@ namespace CreativeAI.UI
         // 並べ直しのたびに増やし、古いアニメーションを止めるための番号
         private int _layoutVersion;
 
-        // 依存。持っている武器と選択はセッション常駐の WeaponManager、アイコンは WeaponCatalog から読む(プレイヤーの見た目には頼らない)。
+        // 依存。持っている武器と選択はプレイの状態の WeaponManager、アイコンは WeaponCatalog から読む(プレイヤーの見た目には頼らない)。
         private WeaponManager _weaponManager;
 
         private void Awake()
@@ -137,7 +137,7 @@ namespace CreativeAI.UI
 
         private void OnEnable()
         {
-            _weaponManager = WeaponManager.Instance;
+            _weaponManager = SessionState.Current?.Weapons;
             if (_weaponManager != null) // セッション開始前は null
             {
                 _weaponManager.SelectionChanged += HandleWeaponSwitched;
@@ -182,7 +182,7 @@ namespace CreativeAI.UI
 
         /// <summary>
         /// 武器1本につき1枚、雛形からパネルを作り直し、アイコンを武器のデータから設定する。
-        /// 雛形が未設定(EditMode テスト等)・武器の常駐が無いときは作らない。Start で1回だけ呼ぶ。
+        /// 雛形が未設定(EditMode テスト等)・プレイの状態が無いときは作らない。Start で1回だけ呼ぶ。
         /// </summary>
         private void BuildPanels()
         {

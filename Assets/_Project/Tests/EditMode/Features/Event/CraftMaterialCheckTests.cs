@@ -15,25 +15,13 @@ namespace CreativeAI.Tests.EditMode
         private readonly TestResidents _residents = new();
         private readonly List<ItemData> _created = new();
         private InventoryManager _inventory;
-        private MemoryProgress _progress;
-
-        private sealed class MemoryProgress : IEventProgress
-        {
-            public readonly Dictionary<string, string> Flags = new();
-
-            public string GetFlag(string key) =>
-                Flags.TryGetValue(key, out var value) ? value : string.Empty;
-
-            public void SetFlag(string key, string value) => Flags[key] = value;
-
-            public void AdvanceTo(int progress) { }
-        }
+        private ProgressManager _progress;
 
         [SetUp]
         public void SetUp()
         {
-            _inventory = _residents.Add<InventoryManager>();
-            _progress = new MemoryProgress();
+            _inventory = _residents.Session().Inventory;
+            _progress = new ProgressManager();
         }
 
         [TearDown]

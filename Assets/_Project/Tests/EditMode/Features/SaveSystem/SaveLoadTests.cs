@@ -9,7 +9,7 @@ using UnityEngine.TestTools;
 namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
-    /// セーブ(SaveService)とロード(LoadService)の往復(マネージャから取り込み→書き→読み→戻す)と、セーブ可否のゲートの検証。
+    /// セーブ(SaveService)とロード(LoadService)の往復(プレイの状態から取り込み→書き→読み→戻す)と、セーブ可否のゲートの検証。
     /// 保存先は一時フォルダに差し替え、開発者の手元のセーブには触れない。
     /// </summary>
     public class SaveLoadTests
@@ -59,13 +59,13 @@ namespace CreativeAI.Tests.EditMode
         {
             DeleteSaveFiles();
 
-            _pm = _residents.Add<ProgressManager>();
-            _inv = _residents.Add<InventoryManager>();
+            _pm = _residents.Session().Progress;
+            _inv = _residents.Session().Inventory;
             _equipment = _inv.Equipment;
             _quickFood = _inv.QuickFood;
-            _gmm = _residents.Add<GameModeManager>();
-            _fieldItems = _residents.Add<FieldItemManager>();
-            _weapons = _residents.Add<WeaponManager>();
+            _gmm = _residents.Session().GameMode;
+            _fieldItems = _residents.Session().PickedItems;
+            _weapons = _residents.Session().Weapons;
 
             _playerData = MakeAsset<PlayerParameterData>();
             _playerData.baseMaxLife = 1000f;
@@ -157,6 +157,22 @@ namespace CreativeAI.Tests.EditMode
             SaveService.Save();
 
             Assert.IsFalse(LoadService.HasSave(), "位置を保存できないのでセーブファイルを作らない");
+        }
+
+        [Test]
+        public void Save_OutsideAPlay_DoesNotOverwriteTheSave()
+        {
+            SaveService.Save();
+            var before = File.ReadAllText(SavePath);
+            SessionState.End();
+            LogAssert.Expect(
+                LogType.Warning,
+                new System.Text.RegularExpressions.Regex("プレイ中でない")
+            );
+
+            SaveService.Save();
+
+            Assert.AreEqual(before, File.ReadAllText(SavePath), "空のデータで上書きしない");
         }
 
         [Test]
@@ -261,7 +277,7 @@ namespace CreativeAI.Tests.EditMode
             _quickFood.Set(1, appleStack);
 
             SaveService.Save();
-            _inv.Clear();
+            _inv.Restore(null, null, null);
             Assert.AreEqual(0, _inv.GetAllItems().Count); // 前提: 消えている
 
             LoadService.Load();
@@ -326,7 +342,7 @@ namespace CreativeAI.Tests.EditMode
 
             // カタログから消えた状態で復元する(アセット削除を模す)。
             ItemCatalog.InjectForTests(new ItemData[] { });
-            _inv.Clear();
+            _inv.Restore(null, null, null);
             LogAssert.Expect(
                 LogType.Warning,
                 new System.Text.RegularExpressions.Regex("ItemCatalog に無し")
@@ -359,6 +375,19 @@ namespace CreativeAI.Tests.EditMode
                 if (go != null)
                     Object.DestroyImmediate(go);
             _pickupGos.Clear();
+        }
+
+        [Test]
+        public void ReadLines_SaveThenLoad_ComeBackAsSaved()
+        {
+            var readLines = _residents.Session().ReadLines;
+            readLines.Add("line_a");
+            SaveService.Save();
+            readLines.Add("line_after_save");
+
+            LoadService.Load();
+
+            CollectionAssert.AreEqual(new[] { "line_a" }, readLines.Snapshot());
         }
 
         [Test]

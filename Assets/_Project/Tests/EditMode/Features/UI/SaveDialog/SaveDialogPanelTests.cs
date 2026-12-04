@@ -46,7 +46,8 @@ namespace CreativeAI.Tests.EditMode
             foreach (var path in Directory.GetFiles(_saveDir, "save.json*"))
                 File.Delete(path);
 
-            // セーブはプレイヤーが居ないと止まるので、位置を取れるプレイヤーを置いておく。
+            // セーブはプレイ中でプレイヤーが居ないと止まるので、プレイを始めて位置を取れるプレイヤーを置いておく。
+            _residents.Session();
             _player = TestPlayer.Create("Player");
 
             _root = new GameObject("SaveDialog");
@@ -93,7 +94,7 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void Yes_InBattleMode_DoesNotWriteSaveFile_ButStillClosesDialog()
         {
-            var gmm = _residents.Add<GameModeManager>();
+            var gmm = _residents.Session().GameMode;
             gmm.TryStartBattle();
             LogAssert.Expect(LogType.Warning, new Regex("戦闘モード中"));
 

@@ -22,9 +22,9 @@ namespace CreativeAI.Gameplay
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void ResetState() => Playing = null;
 
-        // 渡されたものがあればそれを、無ければ本番の窓口・常駐を毎回見る。
-        private readonly IEventProgress _progress;
-        private readonly IEventGameMode _gameMode;
+        // 渡されたものがあればそれを、無ければ本番のプレイの状態を毎回見る。
+        private readonly ProgressManager _progress;
+        private readonly GameModeManager _gameMode;
         private readonly IDialogueView _view;
         private readonly IItemGiver _items;
         private readonly IWeaponGiver _weapons;
@@ -33,11 +33,11 @@ namespace CreativeAI.Gameplay
         private string _playingId; // 再生中のイベントの ID(二重発火の警告に出す)
 
         /// <summary>
-        /// 依存を指定して作る(プレビュー / テスト用)。null の依存は本番の窓口・常駐を使う。
+        /// 依存を指定して作る(プレビュー / テスト用)。null の依存は本番のプレイの状態を使う。
         /// </summary>
         public EventPlayer(
-            IEventProgress progress = null,
-            IEventGameMode gameMode = null,
+            ProgressManager progress = null,
+            GameModeManager gameMode = null,
             IDialogueView view = null,
             IItemGiver items = null,
             IWeaponGiver weapons = null,
@@ -54,10 +54,10 @@ namespace CreativeAI.Gameplay
 
         private IDialogueView View =>
             _view ?? (UIManager.Instance != null ? UIManager.Instance.DialogueView : null);
-        private IItemGiver Items => _items ?? InventoryManager.Instance;
-        private IWeaponGiver Weapons => _weapons ?? WeaponManager.Instance;
-        private IEventProgress Progress => _progress ?? ProgressManager.Instance;
-        private IEventGameMode GameModes => _gameMode ?? GameModeManager.Instance;
+        private IItemGiver Items => _items ?? SessionState.Current?.Inventory;
+        private IWeaponGiver Weapons => _weapons ?? SessionState.Current?.Weapons;
+        private ProgressManager Progress => _progress ?? SessionState.Current?.Progress;
+        private GameModeManager GameModes => _gameMode ?? SessionState.Current?.GameMode;
 
         // 持ち物から選ばせ、正解なら true で返る。やめた・間違えて終了(EndOnWrong)・UI が無いときは false。
         // 間違いは消費せずセリフを出し、既定では選び直させる。
@@ -225,7 +225,7 @@ namespace CreativeAI.Gameplay
                             if (Weapons == null)
                                 Debug.LogWarning(
                                     $"[EventPlayer] 武器の届け先が無い (event={ev.Id}). giveWeapon '{step.WeaponKey}' をスキップ。"
-                                        + " 武器の常駐(WeaponManager)が無いシーンでは武器は渡されません。"
+                                        + " プレイの状態(SessionState)が無いシーンでは武器は渡されません。"
                                 );
                             else
                                 Weapons.GiveWeapon(step.WeaponKey);

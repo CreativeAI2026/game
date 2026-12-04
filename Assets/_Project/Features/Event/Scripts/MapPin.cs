@@ -29,16 +29,6 @@ namespace CreativeAI.Gameplay
         /// <summary>今ある(作られて消えていない)ピン。HUD が距離や方向の表示に使う。</summary>
         public static IReadOnlyList<MapPin> Active => s_active;
 
-        /// <summary>プレイヤー。居なければ null。</summary>
-        public static Transform PlayerTransform
-        {
-            get
-            {
-                var player = PlayerRegistry.Current;
-                return player != null ? player.transform : null;
-            }
-        }
-
         /// <summary>ピンの先端の位置(浮き沈みを除く)。</summary>
         public Vector3 Anchor => _basePosition;
 
@@ -113,14 +103,13 @@ namespace CreativeAI.Gameplay
         }
 
         /// <summary>指定位置にピンを作る。画像が無ければ null。</summary>
-        public static MapPin Create(Vector3 position, Transform parent = null)
+        public static MapPin Create(Vector3 position)
         {
             var visuals = MapPinVisuals.Instance;
             if (visuals == null || visuals.PinSprite == null)
                 return null;
 
             var root = new GameObject("MapPin");
-            root.transform.SetParent(parent, false);
             root.transform.position = position;
 
             var face = new GameObject("Face");

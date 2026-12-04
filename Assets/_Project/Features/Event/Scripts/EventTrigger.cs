@@ -63,10 +63,10 @@ namespace CreativeAI.Gameplay
 
         private void OnEnable()
         {
-            _gameMode = GameModeManager.Instance;
+            _gameMode = SessionState.Current?.GameMode;
             if (_gameMode != null)
                 _gameMode.Changed += OnModeChanged;
-            _progress = ProgressManager.Instance;
+            _progress = SessionState.Current?.Progress;
             if (_progress != null)
                 _progress.Changed += OnProgressChanged;
             _recheckPending = true; // 初回のピン表示も次フレームの見直しで決める
@@ -187,11 +187,11 @@ namespace CreativeAI.Gameplay
             if (EventPlayer.Playing != null || !GameModeManager.PlayerCanAct)
                 return;
 
-            var progress = ProgressManager.Instance;
+            var progress = SessionState.Current?.Progress;
             if (progress == null)
             {
                 Debug.LogWarning(
-                    $"[EventTrigger] '{name}': ProgressManager.Instance が無いため条件評価不可 (event={_event.Id})."
+                    $"[EventTrigger] '{name}': プレイの状態(SessionState)が無いため条件評価不可 (event={_event.Id})."
                 );
                 return;
             }

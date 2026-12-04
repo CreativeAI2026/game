@@ -53,7 +53,7 @@ namespace CreativeAI.Gameplay
             {
                 if (_unlockEvent == null)
                     return false;
-                var progress = ProgressManager.Instance;
+                var progress = SessionState.Current?.Progress;
                 return progress == null || progress.Progress < _unlockEvent.NextProgress;
             }
         }

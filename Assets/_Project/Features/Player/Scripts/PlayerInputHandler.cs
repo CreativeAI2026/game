@@ -48,7 +48,7 @@ namespace CreativeAI.Gameplay
 
         private void OnEnable()
         {
-            _gameMode = GameModeManager.Instance;
+            _gameMode = SessionState.Current?.GameMode;
             if (_gameMode != null)
                 _gameMode.Changed += OnModeChanged;
             OnControlStateChanged();
@@ -71,18 +71,7 @@ namespace CreativeAI.Gameplay
         private void OnControlStateChanged()
         {
             if (Blocked)
-                ClearInputs();
-        }
-
-        private void ClearInputs()
-        {
-            move = Vector2.zero;
-            look = Vector2.zero;
-            sprint = false;
-            subAction = false;
-            weaponNext = false;
-            weaponPrev = false;
-            _attackPending = false;
+                ClearAllInput();
         }
 
         private static bool Blocked =>

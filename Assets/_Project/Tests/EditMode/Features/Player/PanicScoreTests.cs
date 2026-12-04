@@ -33,8 +33,6 @@ namespace CreativeAI.Tests.EditMode
             public override string RawValueUnit => "値";
 
             public override void Tick(PanicContext context, float deltaTime) { }
-
-            public override void ResetState() => CurrentScore = 0f;
         }
 
         private static void Settle(

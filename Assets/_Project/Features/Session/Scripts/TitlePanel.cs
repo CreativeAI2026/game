@@ -1,9 +1,8 @@
-using CreativeAI.Gameplay;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-namespace CreativeAI.Session
+namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// タイトルの「はじめから / 続きから」。上下キー・十字キー・スティックで選び、決定キー・決定ボタンで押す。

@@ -213,25 +213,6 @@ namespace CreativeAI.Gameplay
             _flight.SetEnabled(enabled);
         }
 
-        /// <summary>
-        /// 敵が死亡したり戦闘が終了したときなど、外部からリセットを呼べる公開メソッド。
-        /// </summary>
-        public void ResetAllScores()
-        {
-            foreach (PanicSignal signal in _signals)
-            {
-                signal.ResetState();
-            }
-            _scoreCalculator.Reset();
-            bool wasCalm = _levelTracker.Level == PanicLevel.Calm;
-            _levelTracker.Reset();
-            if (!wasCalm)
-            {
-                PanicLevelChanged?.Invoke(PanicLevel.Calm);
-            }
-            _engagement.Clear();
-        }
-
         /// <summary>今フレームの交戦状況とプレイヤーの状態を観測値に詰める。</summary>
         private void RefreshContext()
         {

@@ -95,7 +95,7 @@ namespace CreativeAI.UI
             if (item == null)
                 return 0;
 
-            InventoryManager inventory = InventoryManager.Instance;
+            InventoryManager inventory = SessionState.Current?.Inventory;
             var stack =
                 inventory != null ? inventory.GetAllItems().Find(s => s.Data == item) : null;
             return stack?.Count ?? 1;

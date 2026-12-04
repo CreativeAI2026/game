@@ -23,7 +23,7 @@ namespace CreativeAI.Tests.EditMode
         [SetUp]
         public void SetUp()
         {
-            _gmm = _residents.Add<GameModeManager>();
+            _gmm = _residents.Session().GameMode;
 
             _doorGo = new GameObject("Door", typeof(SphereCollider));
             _leafGo = new GameObject(SwingDoor.DefaultLeafName);
@@ -139,11 +139,11 @@ namespace CreativeAI.Tests.EditMode
             _gmm.TryStartBattle();
             Assert.IsFalse(_interactor.TryInteract(), "戦闘中は開けない");
 
-            _gmm.ResetToField();
+            _gmm.EndBattle();
             _gmm.TryStartDialogue();
             Assert.IsFalse(_interactor.TryInteract(), "会話イベント中は開けない");
 
-            _gmm.ResetToField();
+            _gmm.EndDialogue();
             Assert.IsTrue(_interactor.TryInteract(), "移動中に戻れば開ける");
         }
 

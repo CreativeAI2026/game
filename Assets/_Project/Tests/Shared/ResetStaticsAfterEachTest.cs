@@ -31,11 +31,11 @@ namespace CreativeAI.Tests
         public static void ResetAll()
         {
             InteractPromptService.ResetState();
-            CraftStationInteractor.ResetState();
             NoiseEventBus.ResetState();
             EventPlayer.ResetState();
             ItemCatalog.InjectForTests(null);
             WeaponCatalog.InjectForTests(null);
+            SessionState.End();
         }
     }
 }

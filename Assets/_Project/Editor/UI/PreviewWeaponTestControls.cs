@@ -34,6 +34,6 @@ namespace CreativeAI.EditorTools
         }
 
         private static WeaponManager Manager =>
-            Application.isPlaying ? WeaponManager.Instance : null;
+            Application.isPlaying ? Gameplay.SessionState.Current?.Weapons : null;
     }
 }

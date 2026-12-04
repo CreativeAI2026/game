@@ -181,8 +181,7 @@ namespace CreativeAI.Gameplay
         {
             StopThrustEffect();
 
-            if (CameraShakeManager.Instance != null)
-                CameraShakeManager.Instance.Shake(1f);
+            CameraShakeManager.Shake(1f);
 
             // 判定はハンマーヘッドに置くが、衝撃エフェクトは地面に出したいので高さだけ足元に合わせる
             Vector3 impactPoint = _slamHitbox.transform.position;

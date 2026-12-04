@@ -6,7 +6,7 @@ using UnityEngine.Assertions;
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// プレイヤーに武器を持たせる(実行時の見た目と動き)。セッション常駐の <see cref="WeaponManager"/> で選ばれている1本のモデルを出し、
+    /// プレイヤーに武器を持たせる(実行時の見た目と動き)。プレイの状態の <see cref="WeaponManager"/> で選ばれている1本のモデルを出し、
     /// Animator をその武器用に差し替える。切り替えの入力は WeaponManager への切り替え要求にする。
     /// 武器ごとのモデルと Animator はリグの Prefab に配線するので、ここで持つ。補正の値などの定義は <see cref="WeaponCatalog"/> 側。
     ///
@@ -81,11 +81,11 @@ namespace CreativeAI.Gameplay
 
         private void Awake()
         {
-            // 武器の常駐は、プレイヤーを出す前に GameSession.EnsureResidents が作っておく。
-            _weapons = WeaponManager.Instance;
+            // 武器の持ち物(プレイの状態)は、プレイヤーを出す前に GameSession.EnsureResidents が作っておく。
+            _weapons = SessionState.Current?.Weapons;
             Assert.IsNotNull(
                 _weapons,
-                $"{name}: WeaponManager がありません。プレイヤーより先に常駐を作ってください"
+                $"{name}: WeaponManager がありません。プレイヤーより先にプレイの状態(SessionState)を作ってください"
             );
             TryGetComponent(out _input);
             // EditMode テストでは PlayerWeapons 単体で生成されモデル層が無いため、無ければ Animator 操作をしない
