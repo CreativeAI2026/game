@@ -157,7 +157,10 @@ namespace CreativeAI.Gameplay
             if (_gameMode != null)
                 _gameMode.Changed -= OnModeChanged;
             _gameMode = null;
-            LeaveMenu();
+            // 片付けで閉じるだけなので、閉じる音は鳴らさない
+            var mode = GameModeManager.Instance;
+            if (mode != null)
+                mode.CloseMenu();
         }
 
         // メニューが閉じられた(戦闘が始まった等)のにパネルが開いていれば閉じる。
@@ -167,12 +170,8 @@ namespace CreativeAI.Gameplay
                 CloseAll();
         }
 
-        // 合成装置からの依頼。調合パネルが未割当のシーンでは、他のパネルまで閉じないよう何もしない。
-        private void OpenCraft()
-        {
-            if (_panels.ContainsKey(UIId.Craft))
-                Open(UIId.Craft);
-        }
+        // 合成装置からの依頼。調合パネルが未割当のシーンでは Open が何もしない。
+        private void OpenCraft() => Open(UIId.Craft);
 
         // パネルを全部閉じたらメニューを閉じたと伝える(パネルが自分の戻るボタンで閉じたときもここを通る)。
         private void SyncOpenState()
@@ -181,11 +180,13 @@ namespace CreativeAI.Gameplay
                 LeaveMenu();
         }
 
-        private static void LeaveMenu()
+        private void LeaveMenu()
         {
             var mode = GameModeManager.Instance;
-            if (mode != null)
-                mode.CloseMenu();
+            if (mode == null || !mode.IsMenuOpen)
+                return;
+            GameSounds.Play(s => s.MenuClose, this);
+            mode.CloseMenu();
         }
 
         private void Register(UIId id, GameObject panel)
@@ -200,15 +201,28 @@ namespace CreativeAI.Gameplay
             relay.Changed += SyncOpenState;
         }
 
-        /// <summary>対象を開き、他を全て閉じる(排他)。探索中でなければ(会話・戦闘中)開かない。</summary>
+        /// <summary>
+        /// 対象を開き、他を全て閉じる(排他)。探索中でなければ(会話・戦闘中)開かない。
+        /// <see cref="UIId.None"/> なら全て閉じる。それ以外で対象が未登録なら何もしない。
+        /// </summary>
         public void Open(UIId id)
         {
+            if (id == UIId.None)
+            {
+                CloseAll();
+                return;
+            }
+            // 未登録の対象では開くものがないので、今のパネルを閉じたり音を鳴らしたりしない
+            if (!_panels.TryGetValue(id, out var target))
+                return;
             var mode = GameModeManager.Instance;
             if (mode != null && !mode.TryOpenMenu())
                 return;
+            // タブの切り替え(別のパネルが開いている)では鳴らさない
+            if (!IsAnyPanelOpen)
+                GameSounds.Play(s => s.MenuOpen, this);
             // 開く先を先に出してから他を閉じる。逆だと切り替えの途中で全部閉じた瞬間ができ、メニューが閉じた扱いになる
-            if (_panels.TryGetValue(id, out var target))
-                target.SetActive(true);
+            target.SetActive(true);
             foreach (var kv in _panels)
             {
                 if (kv.Key != id)

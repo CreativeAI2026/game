@@ -15,7 +15,7 @@ namespace CreativeAI.EditorTools
     /// 音素材ごとにバラバラな音量を、聞こえ方の大きさ（ラウドネス）でそろえる。音声ファイルそのものを書き換える。
     /// 素材を足したら、メニューから実行し直せばよい。処理済みの素材は飛ばすので、何度実行してもよい。
     ///
-    /// ・対象：ビルドに入るシーン・Resources・全 SoundCue / UISoundSet から使われている音素材（またはプロジェクトで選んだ音素材）
+    /// ・対象：ビルドに入るシーン・Resources・全 SoundCue / SoundSet から使われている音素材（またはプロジェクトで選んだ音素材）
     /// ・やること：音量を上げ下げするだけ。音色は変えない（大きい瞬間を抑える処理はしない）
     /// ・そろえる大きさは基準（TargetLufs）に、その素材を入れた SoundCue の「素材の大きさ（dB）」を足したもの
     /// ・上げると音割れする素材は、SoundCue の「音割れしても上げる」がオフなら音割れの手前で止め、オンなら目標まで上げる
@@ -98,19 +98,19 @@ namespace CreativeAI.EditorTools
             }
         }
 
-        [MenuItem("Tools/SoundKit/ゲームで使う音素材の音量をそろえる")]
+        [MenuItem("Tools/CreativeAI/Sound/ゲームで使う音素材の音量をそろえる")]
         private static void NormalizeUsedClips()
         {
             Normalize(CollectUsedClipPaths(), askConfirmation: true);
         }
 
-        [MenuItem("Assets/SoundKit/選択した音素材の音量をそろえる")]
+        [MenuItem("Assets/CreativeAI/Sound/選択した音素材の音量をそろえる")]
         private static void NormalizeSelectedClips()
         {
             Normalize(CollectSelectedClipPaths(), askConfirmation: true);
         }
 
-        [MenuItem("Assets/SoundKit/選択した音素材の音量をそろえる", true)]
+        [MenuItem("Assets/CreativeAI/Sound/選択した音素材の音量をそろえる", true)]
         private static bool CanNormalizeSelectedClips() => CollectSelectedClipPaths().Count > 0;
 
         /// <summary>指定した素材だけをそろえる（SoundCue のインスペクタの「反映」ボタン用）。確認画面は出さない。</summary>
@@ -182,7 +182,7 @@ namespace CreativeAI.EditorTools
                 EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path)
             );
             roots.AddRange(FindAssetPaths("t:SoundCue"));
-            roots.AddRange(FindAssetPaths("t:UISoundSet"));
+            roots.AddRange(FindAssetPaths("t:SoundSet"));
             // Resources は名前で読み込まれるため、シーンから参照されていなくても鳴る
             roots.AddRange(
                 AssetDatabase
@@ -234,7 +234,7 @@ namespace CreativeAI.EditorTools
                 const string message =
                     "対象の音素材が見つからないため、何もしませんでした。\n\n"
                     + "対象は「SoundCue に入っている素材」「ビルドに入るシーンが参照している素材」「Resources 内の素材」です。\n"
-                    + "それ以外の素材は、Project ウィンドウで選んで右クリック > SoundKit > 選択した音素材の音量をそろえる で処理できます。";
+                    + "それ以外の素材は、Project ウィンドウで選んで右クリック > CreativeAI > Sound > 選択した音素材の音量をそろえる で処理できます。";
                 Debug.Log("[音量をそろえる] " + message);
                 if (askConfirmation)
                     EditorUtility.DisplayDialog("音量をそろえる", message, "OK");

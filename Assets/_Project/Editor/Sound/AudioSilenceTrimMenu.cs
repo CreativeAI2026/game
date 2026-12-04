@@ -15,7 +15,7 @@ namespace CreativeAI.EditorTools
     {
         private const string Title = "前後の無音を削る";
 
-        [MenuItem("Assets/SoundKit/選択した音素材の前後の無音を削る")]
+        [MenuItem("Assets/CreativeAI/Sound/選択した音素材の前後の無音を削る")]
         private static void TrimSelected()
         {
             List<string> paths = CollectSelectedPaths();
@@ -102,7 +102,7 @@ namespace CreativeAI.EditorTools
             );
         }
 
-        [MenuItem("Assets/SoundKit/選択した音素材の前後の無音を削る", true)]
+        [MenuItem("Assets/CreativeAI/Sound/選択した音素材の前後の無音を削る", true)]
         private static bool CanTrimSelected() => CollectSelectedPaths().Count > 0;
 
         private static string TrimClip(

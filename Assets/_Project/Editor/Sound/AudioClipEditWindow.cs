@@ -35,17 +35,17 @@ namespace CreativeAI.EditorTools
 
         private Vector2 _scroll;
 
-        [MenuItem("Tools/SoundKit/音声エディタ")]
+        [MenuItem("Tools/CreativeAI/Sound/音声エディタ")]
         private static void Open() => GetWindow<AudioClipEditWindow>(Title);
 
-        [MenuItem("Assets/SoundKit/音声エディタで開く")]
+        [MenuItem("Assets/CreativeAI/Sound/音声エディタで開く")]
         private static void OpenSelected()
         {
             var window = GetWindow<AudioClipEditWindow>(Title);
             window.TrySwitchTo(Selection.activeObject as AudioClip);
         }
 
-        [MenuItem("Assets/SoundKit/音声エディタで開く", true)]
+        [MenuItem("Assets/CreativeAI/Sound/音声エディタで開く", true)]
         private static bool CanOpenSelected() =>
             Selection.activeObject is AudioClip clip
             && AudioClipEditing.IsSupported(AssetDatabase.GetAssetPath(clip));
@@ -454,7 +454,7 @@ namespace CreativeAI.EditorTools
                 EditorUtility.DisplayDialog(
                     Title,
                     "この素材は音量をそろえ済みでした。編集したため、音量をそろえ直してください"
-                        + "（Tools > SoundKit > ゲームで使う音素材の音量をそろえる、または SoundCue の「設定を素材に反映」）。",
+                        + "（Tools > CreativeAI > Sound > ゲームで使う音素材の音量をそろえる、または SoundCue の「設定を素材に反映」）。",
                     "OK"
                 );
             }

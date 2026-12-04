@@ -113,6 +113,7 @@ namespace CreativeAI.Gameplay
 
             // 装備品は拾った瞬間にロールし、1個ずつ別スタックになる。
             inventory.AddAcquired(_item, _count);
+            GameSounds.Play(s => s.ItemGet, this);
 
             _picked = true;
             fieldItems.MarkPicked(_pickupId);

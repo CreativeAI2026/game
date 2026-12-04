@@ -886,7 +886,7 @@ namespace CreativeAI.UI
 
     /// <summary>
     /// 演出コマンド(sound.se / sound.bgm)のキーと SoundCue の対応。ConversationPanel に登録する。
-    /// SoundCue 自体は Audio/SoundCue に置いたまま Inspector で割り当てる(SoundKit の使い方と同じ)。
+    /// SoundCue 自体は Audio/SoundCue に置いたまま Inspector で割り当てる(他の音と同じ)。
     /// </summary>
     [Serializable]
     public struct DialogueSoundEntry

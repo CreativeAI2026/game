@@ -17,11 +17,29 @@ namespace CreativeAI.Gameplay
         /// <summary>どれかの合成装置で「合成する」が押されたとき。UIManager が購読して合成画面を開く。</summary>
         public static event Action Requested;
 
+        private LoopingSound _hum;
+
         protected override bool HasTarget => true;
 
         protected override string ActionLabel => _label;
 
         protected override void Perform() => Requested?.Invoke();
+
+        // 無効にしてから戻したときも鳴り直すよう、Start ではなく有効になるたびに鳴らす
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            if (!GameSounds.TryPick(s => s.CraftStationHum, out SoundCue cue))
+                return;
+            _hum ??= new LoopingSound(gameObject);
+            _hum.Play(cue, this);
+        }
+
+        protected override void OnDisable()
+        {
+            _hum?.StopImmediately();
+            base.OnDisable();
+        }
 
         // Domain Reload を切った Editor で Play を繰り返したとき、前回の Play の購読を持ち越さないよう、Play 開始時に戻す
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

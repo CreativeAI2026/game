@@ -10,7 +10,7 @@ namespace CreativeAI.Gameplay
     /// 鳴らす側はこれを受け取るだけにし、AudioSource の設定をあちこちに散らさない。
     /// 同じ音は1つの SoundCue を複数の物で使い回してよい。
     /// </summary>
-    [CreateAssetMenu(menuName = "SoundKit/SoundCue", fileName = "NewSoundCue")]
+    [CreateAssetMenu(menuName = "CreativeAI/Sound/SoundCue", fileName = "NewSoundCue")]
     public class SoundCue : ScriptableObject
     {
         [Tooltip("鳴らす音。複数入れると毎回ランダムに選ぶ（同じ音が続かないようにする）")]
@@ -24,7 +24,7 @@ namespace CreativeAI.Gameplay
         [Tooltip(
             "素材そのものの大きさを、そろえる基準から何 dB 上げ下げするか。Volume は 1 より上げられないため、"
                 + "他より大きく聞かせたい音はここで上げる。"
-                + "変えたら Tools > SoundKit > ゲームで使う音素材の音量をそろえる（またはこの画面の「設定を素材に反映」）で素材に反映される"
+                + "変えたら Tools > CreativeAI > Sound > ゲームで使う音素材の音量をそろえる（またはこの画面の「設定を素材に反映」）で素材に反映される"
         )]
         [SerializeField]
         [Range(-20f, 15f)]

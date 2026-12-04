@@ -696,6 +696,7 @@ namespace CreativeAI.UI
             if (!_slots.AssignEquipment(_selectedStack))
                 return;
 
+            GameSounds.Play(s => s.Equip, this);
             ShowDetail(_selectedStack, LoadoutDetailView.ButtonAction.RemoveEquipment);
         }
 

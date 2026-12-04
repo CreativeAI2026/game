@@ -53,6 +53,7 @@ namespace CreativeAI.UI
         private void OnYes()
         {
             SaveService.Save();
+            GameSounds.Play(s => s.Save, this);
             Close();
         }
 

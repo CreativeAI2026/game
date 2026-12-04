@@ -3,7 +3,7 @@ using UnityEngine;
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// 1曲ずつループで鳴らし、曲の切り替えをクロスフェードで行う再生口。BGM と場所全体の環境音が使う。
+    /// 1曲ずつループで鳴らし、曲の切り替えをクロスフェードで行う再生口。BGM（GameBgm）が使う。
     /// クロスフェードのため AudioSource を2つ持ち、交互に使う。
     ///
     /// フェードは時間の停止（Time.timeScale = 0）の影響を受けない。
