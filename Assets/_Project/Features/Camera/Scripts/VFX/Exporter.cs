@@ -16,17 +16,22 @@ namespace CreativeAI.VisualTeam
 
         private static Exporter instance;
 
-        [Tooltip("記録の保存先の親フォルダ。ChangePath のたびに、この下に <日時> フォルダを作り、その中に joined.csv を作る")]
-        [SerializeField] private string directory = @"Assets/_Project/Features/Camera/Data/VFX/Dataset";
+        [Tooltip(
+            "記録の保存先の親フォルダ。ChangePath のたびに、この下に <日時> フォルダを作り、その中に joined.csv を作る"
+        )]
+        [SerializeField]
+        private string directory = @"Assets/_Project/Features/Camera/Data/VFX/Dataset";
 
-        [SerializeField] private Sight sight;
+        [SerializeField]
+        private Sight sight;
 
-        private string currentPath;     // いま Append している先
+        private string currentPath; // いま Append している先
 
         /// <summary>いまの Sight と、渡された valence / arousal（学習用のラベル）を、1行追記する</summary>
         public static void Request(float valence, float arousal)
         {
-            if (instance == null) return;
+            if (instance == null)
+                return;
 
             if (File.Exists(instance.currentPath))
                 instance.Append(valence, arousal);
@@ -38,7 +43,8 @@ namespace CreativeAI.VisualTeam
         /// </summary>
         public static string ChangePath()
         {
-            if (instance == null) return null;
+            if (instance == null)
+                return null;
 
             return instance.CreateNewFile();
         }
@@ -94,7 +100,8 @@ namespace CreativeAI.VisualTeam
             var row = new StringBuilder();
             row.Append(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
 
-            foreach (float value in sightAsArray) row.Append(',').Append(Format(value));
+            foreach (float value in sightAsArray)
+                row.Append(',').Append(Format(value));
 
             row.Append(',').Append(Format(valence));
             row.Append(',').Append(Format(arousal));
@@ -103,7 +110,8 @@ namespace CreativeAI.VisualTeam
             writer.WriteLine(row.ToString());
         }
 
-        private static string Format(float value) => value.ToString("G6", CultureInfo.InvariantCulture);
+        private static string Format(float value) =>
+            value.ToString("G6", CultureInfo.InvariantCulture);
 
         void Start()
         {

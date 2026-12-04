@@ -8,11 +8,17 @@ namespace CreativeAI.VisualTeam
     /// </summary>
     public class WebCamRecorder : MonoBehaviour
     {
-        [SerializeField] private int width = 640;
-        [SerializeField] private int height = 480;
-        [SerializeField] private int fps = 30;
+        [SerializeField]
+        private int width = 640;
 
-        [SerializeField] private RawImage display;
+        [SerializeField]
+        private int height = 480;
+
+        [SerializeField]
+        private int fps = 30;
+
+        [SerializeField]
+        private RawImage display;
 
         private WebCamTexture texture;
 

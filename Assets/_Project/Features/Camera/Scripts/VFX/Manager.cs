@@ -5,17 +5,28 @@ namespace CreativeAI.VisualTeam
 {
     public class Manager : MonoBehaviour
     {
-        [SerializeField] private Mode mode = Mode.Exaggerate;
+        [SerializeField]
+        private Mode mode = Mode.Exaggerate;
 
         [Tooltip("プレイヤーの視界に対応するカメラで初期化すること")]
-        [SerializeField] private Camera view;
+        [SerializeField]
+        private Camera view;
 
         [Header("Module")]
-        [SerializeField] SceneRecorder sceneRecorder;
-        [SerializeField] WebCamRecorder webCamRecorder;
-        [SerializeField] Inferer inferer;
-        [SerializeField] PostProcessor postProcessor;
-        [SerializeField] Exporter exporter;
+        [SerializeField]
+        SceneRecorder sceneRecorder;
+
+        [SerializeField]
+        WebCamRecorder webCamRecorder;
+
+        [SerializeField]
+        Inferer inferer;
+
+        [SerializeField]
+        PostProcessor postProcessor;
+
+        [SerializeField]
+        Exporter exporter;
 
         private MonoBehaviour[] modules;
 
@@ -26,12 +37,13 @@ namespace CreativeAI.VisualTeam
 
         void Awake()
         {
-            this.modules = new MonoBehaviour[] {
+            this.modules = new MonoBehaviour[]
+            {
                 this.sceneRecorder,
                 this.webCamRecorder,
                 this.inferer,
                 this.postProcessor,
-                this.exporter
+                this.exporter,
             };
 
             ForEachModule(arg => arg.enabled = false);

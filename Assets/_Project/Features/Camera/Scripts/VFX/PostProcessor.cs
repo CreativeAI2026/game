@@ -1,6 +1,6 @@
-using Cysharp.Threading.Tasks;
 using System;
 using System.Threading;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -60,10 +60,7 @@ namespace CreativeAI.VisualTeam
                 curve: (arg) => Mathf.Min(0.38f, 0.4f * arg) * this.pulse.Value
             );
 
-            anxiety.Affect(
-                parameter: ref depth,
-                curve: (arg) => 15f * arg * this.pulse.Value
-            );
+            anxiety.Affect(parameter: ref depth, curve: (arg) => 15f * arg * this.pulse.Value);
 
             valence.Affect(
                 parameter: ref saturation,

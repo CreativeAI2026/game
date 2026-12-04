@@ -12,8 +12,8 @@ namespace CreativeAI.VisualTeam
     /// </summary>
     public class SceneWindow
     {
-        private readonly FieldInfo[] fields;    // モデルが使う列。モデルの入力と同じ並び
-        private readonly float[] data;          // span × 列数。古い行が先頭
+        private readonly FieldInfo[] fields; // モデルが使う列。モデルの入力と同じ並び
+        private readonly float[] data; // span × 列数。古い行が先頭
         private readonly int span;
         private readonly float period;
 
@@ -34,8 +34,11 @@ namespace CreativeAI.VisualTeam
             {
                 string name = cols[i];
 
-                this.fields[i] = Array.Find(all, f => f.Name == name)
-                    ?? throw new ArgumentException($"Sight に、モデルが使う列 '{name}' がありません");
+                this.fields[i] =
+                    Array.Find(all, f => f.Name == name)
+                    ?? throw new ArgumentException(
+                        $"Sight に、モデルが使う列 '{name}' がありません"
+                    );
             }
 
             this.span = span;
@@ -46,11 +49,13 @@ namespace CreativeAI.VisualTeam
         /// <summary>毎フレーム呼ぶ。hz の間隔で、1行だけ溜める</summary>
         public void Sample(Sight sight)
         {
-            if (sight == null || Time.time < this.next) return;
+            if (sight == null || Time.time < this.next)
+                return;
 
             // 周期のずれを積み上げない。大きく遅れたときは、今に合わせ直す
             this.next += this.period;
-            if (this.next <= Time.time) this.next = Time.time + this.period;
+            if (this.next <= Time.time)
+                this.next = Time.time + this.period;
 
             int width = this.fields.Length;
 
@@ -64,7 +69,8 @@ namespace CreativeAI.VisualTeam
                 this.data[last + i] = (float)this.fields[i].GetValue(sight);
             }
 
-            if (this.count < this.span) this.count++;
+            if (this.count < this.span)
+                this.count++;
         }
 
         /// <summary>モデルの入力 (1, span, 列数)。使い終わったら Dispose する</summary>

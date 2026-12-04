@@ -35,9 +35,11 @@ namespace CreativeAI.VisualTeam
 
             float length = vector.Length();
 
-            if (!float.IsFinite(length)) return (0f, 0f);
+            if (!float.IsFinite(length))
+                return (0f, 0f);
 
-            if (length > 1f) vector /= length;
+            if (length > 1f)
+                vector /= length;
 
             return (vector.X, vector.Y);
         }

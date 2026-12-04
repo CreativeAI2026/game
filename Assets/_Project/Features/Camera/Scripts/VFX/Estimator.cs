@@ -14,9 +14,9 @@ namespace CreativeAI.VisualTeam
         private const int SIZE = 224;
 
         private readonly Worker worker;
-        private readonly Tensor<float> input = new(new TensorShape(1, 3, SIZE, SIZE));   // NCHW。使い回す
+        private readonly Tensor<float> input = new(new TensorShape(1, 3, SIZE, SIZE)); // NCHW。使い回す
 
-        private Texture2D buffer;     // Color32[,] を渡されたときの変換用
+        private Texture2D buffer; // Color32[,] を渡されたときの変換用
         private Color32[] flat;
         private bool disposed;
 
@@ -37,7 +37,7 @@ namespace CreativeAI.VisualTeam
             this.Run(face);
 
             var output = this.worker.PeekOutput() as Tensor<float>;
-            float[] values = output.DownloadToArray();        // GPUからの読み出し。完了まで待つ
+            float[] values = output.DownloadToArray(); // GPUからの読み出し。完了まで待つ
 
             return Pick(values);
         }
@@ -71,7 +71,8 @@ namespace CreativeAI.VisualTeam
         }
 
         // 末尾の2つが valence, arousal（出力が (1,2) でも (1,10) でも同じ）
-        private static (float valence, float arousal) Pick(float[] values) => (values[^2], values[^1]);
+        private static (float valence, float arousal) Pick(float[] values) =>
+            (values[^2], values[^1]);
 
         private Texture2D ToTexture(Color32[,] face)
         {
@@ -80,7 +81,8 @@ namespace CreativeAI.VisualTeam
 
             if (this.buffer == null || this.buffer.width != width || this.buffer.height != height)
             {
-                if (this.buffer != null) UnityEngine.Object.Destroy(this.buffer);
+                if (this.buffer != null)
+                    UnityEngine.Object.Destroy(this.buffer);
 
                 this.buffer = new Texture2D(width, height, TextureFormat.RGBA32, false);
                 this.flat = new Color32[width * height];
@@ -104,7 +106,8 @@ namespace CreativeAI.VisualTeam
 
         public void Dispose()
         {
-            if (this.disposed) return;
+            if (this.disposed)
+                return;
             this.disposed = true;
 
             this.worker.Dispose();
