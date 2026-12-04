@@ -48,22 +48,17 @@ namespace CreativeAI.Gameplay
                 {
                     if (stack?.Data == null)
                         continue;
-                    int quickSlot = IndexOfSlot(quickFoodSlots, stack);
-                    int equipmentSlot = IndexOfSlot(equipmentSlots, stack);
                     data.items.Add(
                         new ItemEntry
                         {
-                            itemId = stack.Data.id,
                             itemKey = stack.Data.key,
                             count = stack.Count,
-                            equipped = equipmentSlot >= 0,
-                            equipmentSlot = equipmentSlot >= 0 ? equipmentSlot : 0,
                             rolledStats =
                                 stack.RolledStats != null
                                     ? new List<RolledStat>(stack.RolledStats)
                                     : null,
-                            inQuickFood = quickSlot >= 0,
-                            quickFoodSlot = quickSlot >= 0 ? quickSlot : 0,
+                            quickFoodSlot = IndexOfSlot(quickFoodSlots, stack),
+                            equipmentSlot = IndexOfSlot(equipmentSlots, stack),
                         }
                     );
                 }
