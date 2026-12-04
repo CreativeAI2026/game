@@ -56,10 +56,6 @@ namespace CreativeAI.Gameplay
             return Array.Find(_weapons, weapon => weapon != null && weapon.key == key);
         }
 
-        /// <summary>切り替える順での位置。一覧に無ければ -1。</summary>
-        public int IndexOf(WeaponData weapon) =>
-            weapon != null ? Array.IndexOf(_weapons, weapon) : -1;
-
 #if UNITY_EDITOR
         /// <summary>キーの未設定・重複は、events.json やセーブから引けなくなるので編集時に警告する。</summary>
         private void OnValidate()

@@ -96,6 +96,33 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void Give_WeaponNotInCatalog_IsIgnored()
+        {
+            var stray = Make("axe", 0, 0f, 0f);
+            LogAssert.Expect(
+                LogType.Warning,
+                new System.Text.RegularExpressions.Regex("WeaponCatalog")
+            );
+
+            _weapons.Give(stray);
+
+            Assert.AreEqual(0, _weapons.Owned.Count);
+            Assert.IsNull(_weapons.Selected);
+        }
+
+        [Test]
+        public void PositionOf_IsTheIndexInSwitchOrder()
+        {
+            _weapons.GiveWeapon("bow");
+            _weapons.GiveWeapon("sword");
+
+            Assert.AreEqual(0, _weapons.PositionOf(_sword));
+            Assert.AreEqual(1, _weapons.PositionOf(_bow));
+            Assert.AreEqual(-1, _weapons.PositionOf(_scythe), "未所持は -1");
+            Assert.AreEqual(-1, _weapons.PositionOf(null));
+        }
+
+        [Test]
         public void GiveWeapon_RaisesOwnedChanged_ForUIVisibility()
         {
             var counts = new List<int>();

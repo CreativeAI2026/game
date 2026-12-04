@@ -64,6 +64,9 @@ namespace CreativeAI.Gameplay
         /// <summary>入手ずみか。</summary>
         public bool IsOwned(WeaponData weapon) => weapon != null && _owned.Contains(weapon);
 
+        /// <summary><see cref="Owned"/> の中で何番目か(切り替える順)。未所持・null なら -1。</summary>
+        public int PositionOf(WeaponData weapon) => weapon != null ? _owned.IndexOf(weapon) : -1;
+
         /// <summary>
         /// IWeaponGiver。キー(<see cref="WeaponData.key"/>)の武器を1本入手する。既に所持なら何もしない。
         /// 最初の1本なら選択する。
@@ -81,14 +84,20 @@ namespace CreativeAI.Gameplay
             Give(weapon);
         }
 
-        /// <summary>武器を1本入手する。null・既に所持なら何もしない。最初の1本なら選択する。</summary>
+        /// <summary>武器を1本入手する。null・既に所持・WeaponCatalog に無いなら何もしない。最初の1本なら選択する。</summary>
         public void Give(WeaponData weapon)
         {
-            if (weapon == null || _owned.Contains(weapon))
+            if (weapon == null || IsOwned(weapon))
                 return;
 
-            _owned.Add(weapon);
-            SortByCatalogOrder();
+            SetOwned(new HashSet<WeaponData>(_owned) { weapon });
+            if (!IsOwned(weapon))
+            {
+                Debug.LogWarning(
+                    $"[WeaponManager] 武器「{weapon.name}」は WeaponCatalog に無いため入手できません。"
+                );
+                return;
+            }
 
             bool isFirst = _owned.Count == 1;
             if (isFirst)
@@ -122,17 +131,17 @@ namespace CreativeAI.Gameplay
         /// </summary>
         public void RestoreWeapons(IReadOnlyList<string> ownedWeaponKeys, string selectedWeaponKey)
         {
-            _owned.Clear();
+            var owned = new HashSet<WeaponData>();
             if (ownedWeaponKeys != null)
             {
                 foreach (var key in ownedWeaponKeys)
                 {
                     var weapon = Find(key);
-                    if (weapon != null && !_owned.Contains(weapon))
-                        _owned.Add(weapon);
+                    if (weapon != null)
+                        owned.Add(weapon);
                 }
             }
-            SortByCatalogOrder();
+            SetOwned(owned);
 
             var selected = Find(selectedWeaponKey);
             Selected =
@@ -156,7 +165,7 @@ namespace CreativeAI.Gameplay
             if (_owned.Count <= 1)
                 return false;
 
-            int position = Mathf.Max(0, _owned.IndexOf(Selected));
+            int position = Mathf.Max(0, PositionOf(Selected));
             var next = _owned[(position + direction + _owned.Count) % _owned.Count];
             if (next == Selected)
                 return false;
@@ -172,19 +181,18 @@ namespace CreativeAI.Gameplay
             return catalog != null ? catalog.Find(key) : null;
         }
 
-        // 切り替える順 = WeaponCatalog の並び。カタログに無い武器は末尾に回す。
-        private void SortByCatalogOrder()
+        // 入手ずみを、WeaponCatalog の並び(切り替える順)で持ち直す。カタログに無い武器は持てない。
+        private void SetOwned(HashSet<WeaponData> owned)
         {
+            _owned.Clear();
             var catalog = WeaponCatalog.Instance;
             if (catalog == null)
                 return;
-            _owned.Sort((a, b) => OrderOf(catalog, a).CompareTo(OrderOf(catalog, b)));
-        }
-
-        private static int OrderOf(WeaponCatalog catalog, WeaponData weapon)
-        {
-            int index = catalog.IndexOf(weapon);
-            return index >= 0 ? index : int.MaxValue;
+            foreach (var weapon in catalog.Weapons)
+            {
+                if (weapon != null && owned.Contains(weapon))
+                    _owned.Add(weapon);
+            }
         }
     }
 }

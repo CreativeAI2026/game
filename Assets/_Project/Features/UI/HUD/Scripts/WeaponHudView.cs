@@ -19,9 +19,7 @@ namespace CreativeAI.UI
     ///
     /// ■ 配置は「状態」から毎回決める
     ///   入手ずみ武器(WeaponManager.Owned)と選択中(Selected)から各パネルの位置を計算する。
-    ///   以前は「切り替わった」通知のたびに1枠ずつ回していたため、未入手の武器を飛ばした切替・入手・セーブ復元・
-    ///   アニメーション中の連打で、表示と実際の武器がずれていた。
-    ///   通知は「いつ並べ直すか」と「どちら回りに動かすか」にしか使わない。
+    ///   通知は「いつ並べ直すか」と「どちら回りに動かすか」にしか使わない(1枠ずつ回すと表示と実際がずれる)。
     ///
     /// ■ 出し分け
     ///   武器の所持本数: 0本で非表示・1本以上で表示。未入手の武器のパネルは出さない。
@@ -68,7 +66,11 @@ namespace CreativeAI.UI
         )]
         private float panelSpacingY = 100f;
 
-        [Header("アイコンの見え方")]
+        [Header("選択中以外のパネルの見え方")]
+        [Tooltip("選択中以外のパネルの背景の色(選択中は白)")]
+        [SerializeField]
+        private Color _unselectedBackground = new Color(0.5f, 0.5f, 0.5f, 1f);
+
         [Tooltip(
             "選択中以外のパネルのアイコンに掛ける色。RGB を下げると暗く、A を下げると薄くなる。"
         )]
@@ -103,8 +105,6 @@ namespace CreativeAI.UI
 
         private readonly List<WeaponPanel> _panels = new();
         private readonly List<WeaponPanel> _depthOrderBuffer = new(); // 描画順の並べ替え用(毎フレームの確保を避ける)
-        private readonly Color darkColor = new Color(0.5f, 0.5f, 0.5f, 1f);
-        private readonly Color lightColor = Color.white;
 
         // 並べ直しのたびに増やし、古いアニメーションを止めるための番号
         private int _layoutVersion;
@@ -138,37 +138,29 @@ namespace CreativeAI.UI
         private void OnEnable()
         {
             _weaponManager = WeaponManager.Instance;
-            SubscribeWeaponManager();
+            if (_weaponManager != null) // セッション開始前は null
+            {
+                _weaponManager.SelectionChanged += HandleWeaponSwitched;
+                _weaponManager.OwnedChanged += HandleOwnedChanged;
+            }
             // Start より先に来ても効くように、購読と同時に現状を反映する。
-            ApplyOwnedCount();
+            ApplyVisibility();
         }
 
         private void OnDisable()
         {
-            UnsubscribeWeaponManager();
+            if (_weaponManager != null)
+            {
+                _weaponManager.SelectionChanged -= HandleWeaponSwitched;
+                _weaponManager.OwnedChanged -= HandleOwnedChanged;
+            }
             _weaponManager = null;
-        }
-
-        private void SubscribeWeaponManager()
-        {
-            if (_weaponManager == null)
-                return; // セッション開始前
-            _weaponManager.SelectionChanged += HandleWeaponSwitched;
-            _weaponManager.OwnedChanged += HandleOwnedChanged;
-        }
-
-        private void UnsubscribeWeaponManager()
-        {
-            if (_weaponManager == null)
-                return;
-            _weaponManager.SelectionChanged -= HandleWeaponSwitched;
-            _weaponManager.OwnedChanged -= HandleOwnedChanged;
         }
 
         /// <summary>所持本数が変わったとき(giveWeapon / セーブ復元)に出し入れし、アニメーションなしで並べ直す。</summary>
         private void HandleOwnedChanged()
         {
-            ApplyOwnedCount();
+            ApplyVisibility();
             Layout(animate: false, clockwise: true);
         }
 
@@ -178,30 +170,22 @@ namespace CreativeAI.UI
             Layout(animate: true, clockwise: isLeftRotation);
         }
 
-        private void ApplyOwnedCount() =>
-            ApplyVisibility(_weaponManager != null ? _weaponManager.Owned.Count : 0);
-
         /// <summary>
         /// 武器0本=非表示 / 1本以上=表示(モードでは変えない)。
         /// GameObject ごと止めると WeaponManager の購読が切れて戻れないため CanvasGroup で隠すだけにする。
         /// </summary>
-        private void ApplyVisibility(int ownedCount)
+        private void ApplyVisibility()
         {
-            bool show = ownedCount > 0;
             if (_group != null)
-                _group.SetShown(show);
+                _group.SetShown(_weaponManager != null && _weaponManager.Owned.Count > 0);
         }
 
         /// <summary>
         /// 武器1本につき1枚、雛形からパネルを作り直し、アイコンを武器のデータから設定する。
-        /// 雛形が未設定(EditMode テスト等)・武器の常駐が無いときは作らない。
+        /// 雛形が未設定(EditMode テスト等)・武器の常駐が無いときは作らない。Start で1回だけ呼ぶ。
         /// </summary>
         private void BuildPanels()
         {
-            foreach (var panel in _panels)
-                Destroy(panel.rect.gameObject);
-            _panels.Clear();
-
             var catalog = WeaponCatalog.Instance;
             if (_panelTemplate == null || _weaponManager == null || catalog == null)
                 return;
@@ -231,7 +215,7 @@ namespace CreativeAI.UI
                 );
             }
 
-            ApplyOwnedCount();
+            ApplyVisibility();
             Layout(animate: false, clockwise: true);
         }
 
@@ -245,9 +229,8 @@ namespace CreativeAI.UI
             if (_panels.Count == 0 || _weaponManager == null)
                 return;
 
-            IReadOnlyList<WeaponData> owned = _weaponManager.Owned;
-            int count = owned.Count;
-            int selectedPosition = Mathf.Max(0, IndexOf(owned, _weaponManager.Selected));
+            int count = _weaponManager.Owned.Count;
+            int selectedPosition = Mathf.Max(0, _weaponManager.PositionOf(_weaponManager.Selected));
 
             if (switchUI != null)
                 switchUI.SetActive(count >= 2);
@@ -258,7 +241,7 @@ namespace CreativeAI.UI
             for (int i = 0; i < _panels.Count; i++)
             {
                 var panel = _panels[i];
-                int position = IndexOf(owned, panel.weapon);
+                int position = _weaponManager.PositionOf(panel.weapon);
                 bool shown = position >= 0;
                 panel.rect.gameObject.SetActive(shown);
                 if (!shown)
@@ -276,9 +259,11 @@ namespace CreativeAI.UI
                 endAngles[i] = UnwrapToward(start, target, clockwise);
                 panel.wasShown = true;
 
+                // 選択中はそのまま、それ以外は暗くする
                 if (panel.background != null)
-                    panel.background.color = slot == 0 ? lightColor : darkColor;
-                ApplyIconLook(panel, slot);
+                    panel.background.color = slot == 0 ? Color.white : _unselectedBackground;
+                panel.icon.color =
+                    slot == 0 ? _templateIcon.color : _templateIcon.color * _unselectedIconTint;
             }
 
             _layoutVersion++;
@@ -291,15 +276,6 @@ namespace CreativeAI.UI
             {
                 SetAngles(endAngles);
             }
-        }
-
-        /// <summary>
-        /// 選択中はそのまま、それ以外は暗く(_unselectedIconTint)する。
-        /// </summary>
-        private void ApplyIconLook(WeaponPanel panel, int slot)
-        {
-            panel.icon.color =
-                slot == 0 ? _templateIcon.color : _templateIcon.color * _unselectedIconTint;
         }
 
         private async UniTaskVoid AnimatePanels(
@@ -402,16 +378,6 @@ namespace CreativeAI.UI
 
             if (switchUI != null)
                 switchUI.transform.SetAsLastSibling();
-        }
-
-        private static int IndexOf(IReadOnlyList<WeaponData> list, WeaponData value)
-        {
-            for (int i = 0; i < list.Count; i++)
-            {
-                if (list[i] == value)
-                    return i;
-            }
-            return -1;
         }
 
         /// <summary>root から見た target の相対パス(Transform.Find 用)。</summary>

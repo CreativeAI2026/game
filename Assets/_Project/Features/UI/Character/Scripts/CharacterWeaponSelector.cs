@@ -149,10 +149,7 @@ namespace CreativeAI.UI
             if (owned == null || owned.Count <= 1)
                 return;
 
-            int position = 0;
-            for (int i = 0; i < owned.Count; i++)
-                if (owned[i] == SelectedWeapon)
-                    position = i;
+            int position = Mathf.Max(0, _ownership.PositionOf(SelectedWeapon));
             Select(owned[(position + step + owned.Count) % owned.Count]);
         }
 

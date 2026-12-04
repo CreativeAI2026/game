@@ -15,7 +15,7 @@ namespace CreativeAI.Gameplay
     /// </summary>
     public sealed class PlayerWeapons : MonoBehaviour
     {
-        /// <summary>武器1本分の設定。以前は3本の配列に分かれていて、並びを揃え損ねると別の武器の値が使われていた。</summary>
+        /// <summary>武器1本分の設定(定義・モデル・Animator の組)。</summary>
         [Serializable]
         private struct WeaponSlot
         {
