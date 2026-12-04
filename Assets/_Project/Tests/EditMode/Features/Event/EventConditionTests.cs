@@ -185,7 +185,6 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void Availability_FollowsProgressManager_AndStopsAfterOnceIsSeen()
         {
-            var pm = new ProgressManager();
             var def = EventDefinition.Create(
                 "drawer_once",
                 new[] { EventCondition.Progress(6) },
@@ -195,14 +194,15 @@ namespace CreativeAI.Tests.EditMode
                 advancesProgress: false,
                 activation: EventActivation.Interact
             );
+            Assert.IsFalse(EventAvailability.IsMet(def), "プレイ中でなければ出ない");
 
-            Assert.IsFalse(EventAvailability.IsMet(def, pm), "進行度が違う");
+            var pm = SessionState.Begin().Progress;
+            Assert.IsFalse(EventAvailability.IsMet(def), "進行度が違う");
             pm.AdvanceTo(6);
-            Assert.IsTrue(EventAvailability.IsMet(def, pm));
+            Assert.IsTrue(EventAvailability.IsMet(def));
             pm.SetFlag(ProgressFlags.Seen("drawer_once"), ProgressFlags.SeenValue);
-            Assert.IsFalse(EventAvailability.IsMet(def, pm), "見終えたら出ない");
-            Assert.IsFalse(EventAvailability.IsMet(null, pm));
-            Assert.IsFalse(EventAvailability.IsMet(def, null), "進行度の管理が無ければ出ない");
+            Assert.IsFalse(EventAvailability.IsMet(def), "見終えたら出ない");
+            Assert.IsFalse(EventAvailability.IsMet(null));
         }
 
         [Test]

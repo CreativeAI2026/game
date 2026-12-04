@@ -31,7 +31,7 @@ namespace CreativeAI.Gameplay
             return requiredKeys.Where(key => !heldFoodKeys.Contains(key)).ToList();
         }
 
-        /// <summary>command を実行する。持ち物か進行度の常駐が無ければ、警告して何も書かない。</summary>
+        /// <summary>command を実行する。持ち物か進行度が無ければ、警告して何も書かない。</summary>
         public static void Run(string arg, InventoryManager inventory, ProgressManager progress)
         {
             if (inventory == null || progress == null)

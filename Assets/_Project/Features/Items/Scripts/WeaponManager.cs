@@ -98,7 +98,7 @@ namespace CreativeAI.Gameplay
         }
 
         /// <summary>
-        /// 入手ずみ武器と選択中の武器をキーでまとめて差し替える(ロード・はじめから)。
+        /// 入手ずみ武器と選択中の武器をキーでまとめて差し替える(ロード・開発用の開始状態)。
         /// 選択が未所持・未知なら所持の先頭に寄せる。
         /// </summary>
         public void RestoreWeapons(IReadOnlyList<string> ownedWeaponKeys, string selectedWeaponKey)
@@ -125,7 +125,7 @@ namespace CreativeAI.Gameplay
             SelectionChanged?.Invoke(false);
         }
 
-        /// <summary>1本も持たない状態に戻す(はじめから)。</summary>
+        /// <summary>1本も持たない状態に戻す(体験版のシーン切り替え)。</summary>
         public void Clear() => RestoreWeapons(Array.Empty<string>(), null);
 
         /// <summary>

@@ -17,14 +17,18 @@ namespace CreativeAI.Gameplay
         public event Action Changed;
 
         private readonly List<ItemStack> _items = new();
-        private EquipmentSlots _equipment;
-        private QuickFoodSlots _quickFood;
+
+        public InventoryManager()
+        {
+            Equipment = new EquipmentSlots(this);
+            QuickFood = new QuickFoodSlots(this);
+        }
 
         /// <summary>装備の枠。所持品にある装備品だけを入れられる。</summary>
-        public EquipmentSlots Equipment => _equipment ??= new EquipmentSlots(this);
+        public EquipmentSlots Equipment { get; }
 
         /// <summary>即時食材の枠。所持品にある食材だけを入れられる。</summary>
-        public QuickFoodSlots QuickFood => _quickFood ??= new QuickFoodSlots(this);
+        public QuickFoodSlots QuickFood { get; }
 
         /// <summary>count 個を既存スタックへ積み、溢れた分は新しいスタックにする。最後に積んだスタックを返す。</summary>
         public ItemStack AddItem(ItemData data, int count = 1)
@@ -223,33 +227,6 @@ namespace CreativeAI.Gameplay
             return true;
         }
 
-        public void RemoveItem(ItemData data, int count = 1)
-        {
-            if (data == null || count <= 0)
-                return;
-
-            int remaining = count;
-            bool removedAny = false;
-            var removed = new SlotsChange();
-            for (int i = _items.Count - 1; i >= 0 && remaining > 0; i--)
-            {
-                var stack = _items[i];
-                if (stack.Data != data)
-                    continue;
-
-                int removeCount = Math.Min(stack.Count, remaining);
-                stack.Count -= removeCount;
-                remaining -= removeCount;
-                removedAny = true;
-
-                if (stack.Count <= 0)
-                    removed.Add(RemoveStack(stack));
-            }
-
-            if (removedAny)
-                NotifyChanged(removed);
-        }
-
         // 束を所持品から消し、同じ操作の中で装備と即時食材の枠からも外す。通知はしない(呼んだ側が最後にまとめて通知する)。
         private SlotsChange RemoveStack(ItemStack stack)
         {
@@ -276,12 +253,6 @@ namespace CreativeAI.Gameplay
         {
             public bool Equipment;
             public bool QuickFood;
-
-            public void Add(SlotsChange other)
-            {
-                Equipment |= other.Equipment;
-                QuickFood |= other.QuickFood;
-            }
         }
 
         public bool HasItem(ItemData data, int count = 1)

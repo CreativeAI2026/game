@@ -35,7 +35,7 @@ namespace CreativeAI.UI
 
         [SerializeField]
         private GameObject _weaponChangeBar;
-        private WeaponManager _weapons; // 持っている武器と選択(セッション常駐)
+        private WeaponManager _weapons; // 持っている武器と選択(プレイの状態)
         private PlayerWeapons _playerWeapons; // 武器のモデル(プレイヤー)
         private PlayerController _player;
         private float _nextRefresh;

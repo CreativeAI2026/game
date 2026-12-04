@@ -170,7 +170,7 @@ namespace CreativeAI.Tests.EditMode
             var appleStack = _inv.GetAllItems().Find(s => s.Data == apple);
             _quickFood.Set(0, appleStack);
 
-            _inv.RemoveItem(apple, 1); // 使い切り → スタックが在庫から消える
+            _inv.ConsumeFromStack(appleStack); // 使い切り → スタックが在庫から消える
 
             Assert.IsNull(_quickFood.GetSlots()[0]); // スロットも自動でクリア
         }

@@ -1,6 +1,5 @@
 // セットアップ: 任意の GameObject にアタッチし、CinemachineImpulseSource を追加して _impulseSource に割り当てる。
 //   揺らしたいカメラ（メイン・AimCamera 両方）に CinemachineImpulseListener を追加し、ChannelMask を揃える（デフォルト: 1）。
-// Cinemachine 2.x（Unity 2022 以前）は using Cinemachine;、3.x（Unity 6 以降）は using Unity.Cinemachine; を使う。
 
 using Unity.Cinemachine;
 using UnityEngine;

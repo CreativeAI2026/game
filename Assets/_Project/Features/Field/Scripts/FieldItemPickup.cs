@@ -89,7 +89,7 @@ namespace CreativeAI.Gameplay
                 return false;
             }
 
-            // 探索中でメニューも開いていないときだけ。プレイの状態が無い(開発シーン直 Play)ときは許可する。
+            // 探索中でメニューも開いていないときだけ。
             if (!GameModeManager.PlayerCanAct)
                 return false;
 

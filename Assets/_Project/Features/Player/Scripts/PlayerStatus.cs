@@ -49,7 +49,7 @@ namespace CreativeAI.Gameplay
 
         private PlayerHitInvincibility _invincible;
 
-        // 購読している装備の枠(所持品の一部)と武器の常駐(補正の計算し直しの合図を受ける)。
+        // 購読している装備の枠(所持品の一部)と武器の持ち物(補正の計算し直しの合図を受ける)。
         private EquipmentSlots _equipmentSlots;
         private WeaponManager _weaponManager;
 

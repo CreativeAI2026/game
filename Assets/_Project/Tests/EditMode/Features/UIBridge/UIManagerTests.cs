@@ -85,15 +85,6 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
-        public void Open_None_ClosesAll()
-        {
-            _router.Open(UIManager.UIId.Craft);
-            _router.Open(UIManager.UIId.None);
-
-            Assert.IsFalse(_router.IsAnyPanelOpen);
-        }
-
-        [Test]
         public void CloseAll_ClosesEveryPanel()
         {
             _router.Open(UIManager.UIId.Character);

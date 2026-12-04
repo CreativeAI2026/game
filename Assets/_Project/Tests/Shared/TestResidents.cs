@@ -28,19 +28,6 @@ namespace CreativeAI.Tests
         }
 
         /// <summary>
-        /// <see cref="Add{T}"/> と同じく立てたうえで OnEnable も呼び、片付けで OnDisable を呼ぶ。
-        /// 有効になったときに他の常駐を購読するもの(装備・即時食材の枠など)に使う。購読先より後に立てること。
-        /// </summary>
-        public T AddEnabled<T>()
-            where T : UnityEngine.MonoBehaviour
-        {
-            var resident = Add<T>();
-            TestReflection.Invoke(resident, "OnEnable");
-            _cleanups.Add(() => TestReflection.Invoke(resident, "OnDisable"));
-            return resident;
-        }
-
-        /// <summary>
         /// パネルを1つ(セーブ)だけ持つ <see cref="CreativeAI.Gameplay.UIManager"/> を立てる。
         /// 会話UI を差し込むときは <c>_dialogueView</c> を書き換える。
         /// </summary>

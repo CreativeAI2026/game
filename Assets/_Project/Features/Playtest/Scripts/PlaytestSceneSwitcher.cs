@@ -108,7 +108,7 @@ namespace CreativeAI.Playtest
 
         private void Load(string sceneName)
         {
-            // 武器の持ち物は常駐なので、次のシーンでもプレイヤーと一緒に初期の持ち方から始め直す
+            // 武器の持ち物はプレイの状態としてシーンをまたいで残るので、次のシーンでは初期の持ち方から始め直す
             SessionState.Current?.Weapons.Clear();
             if (SceneLoader.CanLoad(sceneName))
             {

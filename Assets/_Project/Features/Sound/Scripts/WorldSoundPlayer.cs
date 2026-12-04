@@ -19,9 +19,6 @@ namespace CreativeAI.Gameplay
         /// </summary>
         private const int MaxSources = 32;
 
-        /// <summary>音の長さを音程で割るときの下限。音程 0 付近での割り算の発散を防ぐ。</summary>
-        private const float MinPitchForDuration = 0.01f;
-
         private static readonly List<AudioSource> _sources = new List<AudioSource>();
         private static Transform _root;
         private static bool _exhaustedReported;
@@ -34,17 +31,11 @@ namespace CreativeAI.Gameplay
             _exhaustedReported = false;
         }
 
+        /// <summary>指定した位置で音を1回鳴らす。</summary>
         /// <param name="cue">鳴らす音。null や素材なしでもよい（初回だけ警告を出して鳴らさない）</param>
         /// <param name="position">鳴らす位置（ワールド座標）</param>
         /// <param name="owner">どこから鳴らしたか。未設定の警告に使う</param>
-        /// <param name="volumeScale">SoundCue の音量に掛ける倍率（ぶつかった強さで大きさを変える等）</param>
-        /// <returns>鳴らした音の長さ（秒）。鳴らさなかったら 0。続けて別の音を鳴らす時刻を決めるのに使う</returns>
-        public static float Play(
-            SoundCue cue,
-            Vector3 position,
-            Object owner,
-            float volumeScale = 1f
-        )
+        public static void Play(SoundCue cue, Vector3 position, Object owner)
         {
             if (cue == null || !cue.HasClip)
             {
@@ -52,7 +43,7 @@ namespace CreativeAI.Gameplay
                     owner,
                     cue == null ? null : $"音「{cue.name}」の素材"
                 );
-                return 0f;
+                return;
             }
 
             AudioSource source = FindIdleSource();
@@ -66,15 +57,13 @@ namespace CreativeAI.Gameplay
                         owner
                     );
                 }
-                return 0f;
+                return;
             }
 
             source.transform.position = position;
             cue.ApplyTo(source);
-            source.volume *= Mathf.Clamp01(volumeScale);
             source.clip = cue.PickClip();
             source.Play();
-            return source.clip.length / Mathf.Max(MinPitchForDuration, source.pitch);
         }
 
         private static AudioSource FindIdleSource()

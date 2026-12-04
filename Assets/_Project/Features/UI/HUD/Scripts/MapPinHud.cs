@@ -122,8 +122,8 @@ namespace CreativeAI.UI
             var margin = Mathf.Min(width, height) * EdgeMargin;
             var arrowSize = height * ArrowSizeRatio;
 
-            var player = MapPin.PlayerTransform;
-            var origin = player != null ? player.position : cam.transform.position;
+            var player = PlayerRegistry.Current;
+            var origin = player != null ? player.transform.position : cam.transform.position;
             var meters = Vector3.Distance(origin, pin.Anchor);
 
             var screenTop = cam.WorldToScreenPoint(pin.Top);

@@ -113,7 +113,7 @@ namespace CreativeAI.Tests.EditMode
             var gear = AddItem(ItemCategory.Equipment);
             _equipment.Set(1, gear);
 
-            _inv.RemoveItem(gear.Data);
+            _inv.ConsumeFromStack(gear);
 
             Assert.IsNull(_equipment.GetSlots()[1]);
             Assert.IsFalse(_inv.Equipment.Contains(gear));

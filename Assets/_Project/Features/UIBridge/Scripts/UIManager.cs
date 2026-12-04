@@ -16,7 +16,6 @@ namespace CreativeAI.Gameplay
         /// <summary>開け閉めするパネルの種類。</summary>
         public enum UIId
         {
-            None,
             Character,
             Inventory,
             Save,
@@ -198,15 +197,10 @@ namespace CreativeAI.Gameplay
 
         /// <summary>
         /// 対象を開き、他を全て閉じる(排他)。探索中でなければ(会話・戦闘中)開かない。
-        /// <see cref="UIId.None"/> なら全て閉じる。それ以外で対象が未登録なら何もしない。
+        /// 対象が未登録なら何もしない。
         /// </summary>
         public void Open(UIId id)
         {
-            if (id == UIId.None)
-            {
-                CloseAll();
-                return;
-            }
             // 未登録の対象では開くものがないので、今のパネルを閉じたり音を鳴らしたりしない
             if (!_panels.TryGetValue(id, out var target))
                 return;
