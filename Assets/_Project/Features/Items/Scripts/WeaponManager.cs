@@ -6,7 +6,7 @@ namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// セッション常駐の武器の持ち物。どの武器を入手したかと、選んでいる1本を持つ。
-    /// 武器の定義(補正の値・アイコン)は <see cref="WeaponCatalog"/>、プレイヤーに持たせる見た目は <see cref="PlayerWeapons"/> が受け持つ。
+    /// 武器の定義(補正の値・アイコン)と切り替える順は <see cref="WeaponCatalog"/>、プレイヤーに持たせる見た目は <see cref="PlayerWeapons"/> が受け持つ。
     ///
     /// 仕様:
     /// - 主人公は最初1本も持たない。イベントの giveWeapon(<see cref="IWeaponGiver"/>)で入手する。
@@ -15,28 +15,6 @@ namespace CreativeAI.Gameplay
     /// </summary>
     public sealed class WeaponManager : MonoBehaviour, IWeaponGiver
     {
-        /// <summary>武器が1本も選ばれていない状態の index。</summary>
-        public const int NoWeapon = -1;
-
-        /// <summary>
-        /// events.json の weaponKey(documents/ScenarioCatalog.md「武器カタログ」)と武器の index の対応。
-        /// 並び順がセーブ・events.json・<see cref="PlayerWeapons"/> の武器の一覧との契約。
-        /// </summary>
-        public static readonly IReadOnlyList<string> WeaponKeys = new[]
-        {
-            "sword",
-            "bow",
-            "scythe",
-            "hammer",
-        };
-
-        /// <summary>
-        /// 切り替えの順番(E = 次の武器 で進む向き)。Q はこの逆順。
-        /// WeaponKeys の番号はセーブ・events.json との契約なので並べ替えず、切り替え順はここで別に持つ。
-        /// 武器切替 HUD の輪の並びもこの順(選択中を上に置き、反時計回りに次の武器)。
-        /// </summary>
-        private static readonly string[] SwitchOrderKeys = { "sword", "scythe", "hammer", "bow" };
-
         /// <summary>セッション常駐のインスタンス。セッション開始前は null。</summary>
         public static WeaponManager Instance { get; private set; }
 
@@ -46,28 +24,17 @@ namespace CreativeAI.Gameplay
         /// <summary>入手ずみの武器が変わったとき。武器切替 UI が 0本→非表示 / 1本以上→表示 に使う。</summary>
         public event Action OwnedChanged;
 
-        // 入手ずみ武器の index。切り替え順(SwitchOrderKeys = 剣→鎌→ハンマー→弓)に並べておく。
-        private readonly List<int> _owned = new();
+        // 入手ずみの武器。WeaponCatalog の並び(切り替える順)に並べておく。
+        private readonly List<WeaponData> _owned = new();
 
-        /// <summary>選択中の武器 index。1本も持っていなければ <see cref="NoWeapon"/>。</summary>
-        public int CurrentWeaponIndex { get; private set; } = NoWeapon;
+        /// <summary>入手ずみの武器。切り替える順(E で進む順)に並んでいる。</summary>
+        public IReadOnlyList<WeaponData> Owned => _owned;
 
-        /// <summary>選んでいる武器の定義。1本も持っていない・定義が無ければ null。</summary>
-        public WeaponData SelectedWeapon =>
-            WeaponCatalog.Instance != null ? WeaponCatalog.Instance.Get(CurrentWeaponIndex) : null;
+        /// <summary>選んでいる武器。1本も持っていなければ null。</summary>
+        public WeaponData Selected { get; private set; }
 
         /// <summary>選んでいる武器の補正。最終ステータスに乗るのは選択中の1本だけで、0本なら 0。</summary>
-        public EquipmentBonus GetSelectedBonus()
-        {
-            var weapon = SelectedWeapon;
-            return weapon != null ? weapon.Bonus : default;
-        }
-
-        /// <summary>入手ずみの本数。</summary>
-        public int OwnedCount => _owned.Count;
-
-        /// <summary>入手ずみ武器の index。切り替え順(E で進む順)に並んでいる。</summary>
-        public IReadOnlyList<int> OwnedIndices => _owned;
+        public EquipmentBonus GetSelectedBonus() => Selected != null ? Selected.Bonus : default;
 
         /// <summary>セッション常駐の武器の持ち物を1つだけ生成する(既存ならそれを返す)。</summary>
         public static WeaponManager EnsureResident()
@@ -94,63 +61,42 @@ namespace CreativeAI.Gameplay
                 Instance = null;
         }
 
-        public bool IsOwned(int index) => _owned.Contains(index);
-
-        public bool IsOwned(string weaponKey) => IsOwned(IndexOfKey(weaponKey));
-
-        /// <summary>weaponKey → index。未知のキーは -1。</summary>
-        public static int IndexOfKey(string weaponKey)
-        {
-            if (string.IsNullOrEmpty(weaponKey))
-                return -1;
-            for (int i = 0; i < WeaponKeys.Count; i++)
-            {
-                if (WeaponKeys[i] == weaponKey)
-                    return i;
-            }
-            return -1;
-        }
+        /// <summary>入手ずみか。</summary>
+        public bool IsOwned(WeaponData weapon) => weapon != null && _owned.Contains(weapon);
 
         /// <summary>
-        /// IWeaponGiver。weaponKey(WeaponKeys のいずれか)の武器を1本入手する。既に所持なら何もしない。
+        /// IWeaponGiver。キー(<see cref="WeaponData.key"/>)の武器を1本入手する。既に所持なら何もしない。
         /// 最初の1本なら選択する。
         /// </summary>
         public void GiveWeapon(string weaponKey)
         {
-            int index = IndexOfKey(weaponKey);
-            if (index < 0)
+            var weapon = Find(weaponKey);
+            if (weapon == null)
             {
                 Debug.LogWarning(
-                    $"[WeaponManager] 未知の weaponKey '{weaponKey}'({string.Join(" / ", WeaponKeys)} のみ)。入手をスキップしました。"
+                    $"[WeaponManager] 未知の weaponKey '{weaponKey}'(WeaponCatalog に無い)。入手をスキップしました。"
                 );
                 return;
             }
-            Give(index);
+            Give(weapon);
         }
 
-        /// <summary>index の武器を1本入手する。範囲外・既に所持なら何もしない。最初の1本なら選択する。</summary>
-        public void Give(int index)
+        /// <summary>武器を1本入手する。null・既に所持なら何もしない。最初の1本なら選択する。</summary>
+        public void Give(WeaponData weapon)
         {
-            if (index < 0 || index >= WeaponKeys.Count || _owned.Contains(index))
+            if (weapon == null || _owned.Contains(weapon))
                 return;
 
-            _owned.Add(index);
-            SortOwnedBySwitchOrder();
+            _owned.Add(weapon);
+            SortByCatalogOrder();
 
             bool isFirst = _owned.Count == 1;
             if (isFirst)
-                CurrentWeaponIndex = index;
+                Selected = weapon;
 
             OwnedChanged?.Invoke();
             if (isFirst)
                 SelectionChanged?.Invoke(false);
-        }
-
-        /// <summary>持ったまま、どの武器も選んでいない状態にする(素手)。</summary>
-        public void Unequip()
-        {
-            CurrentWeaponIndex = NoWeapon;
-            SelectionChanged?.Invoke(false);
         }
 
         /// <summary>入手ずみ武器の並びで次の1本へ。切り替わったら true。</summary>
@@ -161,42 +107,45 @@ namespace CreativeAI.Gameplay
 
         // --- セーブ(SaveService・LoadService から呼ばれる) ---
 
-        /// <summary>保存用に入手ずみ武器のキーを返す(index ではなくキーで持つ = 並び替えに強い)。</summary>
+        /// <summary>保存用に入手ずみ武器のキーを返す。</summary>
         public IReadOnlyList<string> CaptureOwnedWeaponKeys()
         {
             var keys = new List<string>(_owned.Count);
-            foreach (int i in _owned)
-                keys.Add(WeaponKeys[i]);
+            foreach (var weapon in _owned)
+                keys.Add(weapon.key);
             return keys;
         }
 
         /// <summary>
-        /// 入手ずみ武器と選択中の武器をまとめて差し替える(ロード・はじめから)。選択が未所持・範囲外なら所持の先頭に寄せる。
+        /// 入手ずみ武器と選択中の武器をキーでまとめて差し替える(ロード・はじめから)。
+        /// 選択が未所持・未知なら所持の先頭に寄せる。
         /// </summary>
-        public void RestoreWeapons(IReadOnlyList<string> ownedWeaponKeys, int selectedWeaponIndex)
+        public void RestoreWeapons(IReadOnlyList<string> ownedWeaponKeys, string selectedWeaponKey)
         {
             _owned.Clear();
             if (ownedWeaponKeys != null)
             {
                 foreach (var key in ownedWeaponKeys)
                 {
-                    int index = IndexOfKey(key);
-                    if (index >= 0 && !_owned.Contains(index))
-                        _owned.Add(index);
+                    var weapon = Find(key);
+                    if (weapon != null && !_owned.Contains(weapon))
+                        _owned.Add(weapon);
                 }
             }
-            SortOwnedBySwitchOrder();
+            SortByCatalogOrder();
 
-            CurrentWeaponIndex = _owned.Contains(selectedWeaponIndex)
-                ? selectedWeaponIndex
-                : (_owned.Count > 0 ? _owned[0] : NoWeapon);
+            var selected = Find(selectedWeaponKey);
+            Selected =
+                IsOwned(selected) ? selected
+                : _owned.Count > 0 ? _owned[0]
+                : null;
 
             OwnedChanged?.Invoke();
             SelectionChanged?.Invoke(false);
         }
 
         /// <summary>1本も持たない状態に戻す(はじめから)。</summary>
-        public void Clear() => RestoreWeapons(Array.Empty<string>(), NoWeapon);
+        public void Clear() => RestoreWeapons(Array.Empty<string>(), null);
 
         /// <summary>
         /// 入手ずみ武器の並びの中で1つ進む/戻る。0本・1本のときは変化しない
@@ -207,27 +156,35 @@ namespace CreativeAI.Gameplay
             if (_owned.Count <= 1)
                 return false;
 
-            int position = _owned.IndexOf(CurrentWeaponIndex);
-            if (position < 0)
-                position = 0;
-
-            int next = (position + direction + _owned.Count) % _owned.Count;
-            if (_owned[next] == CurrentWeaponIndex)
+            int position = Mathf.Max(0, _owned.IndexOf(Selected));
+            var next = _owned[(position + direction + _owned.Count) % _owned.Count];
+            if (next == Selected)
                 return false;
 
-            CurrentWeaponIndex = _owned[next];
+            Selected = next;
             SelectionChanged?.Invoke(towardPrevious);
             return true;
         }
 
-        private void SortOwnedBySwitchOrder() =>
-            _owned.Sort((a, b) => SwitchOrderOf(a).CompareTo(SwitchOrderOf(b)));
-
-        private static int SwitchOrderOf(int weaponIndex)
+        private static WeaponData Find(string key)
         {
-            int order = Array.IndexOf(SwitchOrderKeys, WeaponKeys[weaponIndex]);
-            // 切り替え順に載っていない武器は末尾(番号順)に回す
-            return order >= 0 ? order : SwitchOrderKeys.Length + weaponIndex;
+            var catalog = WeaponCatalog.Instance;
+            return catalog != null ? catalog.Find(key) : null;
+        }
+
+        // 切り替える順 = WeaponCatalog の並び。カタログに無い武器は末尾に回す。
+        private void SortByCatalogOrder()
+        {
+            var catalog = WeaponCatalog.Instance;
+            if (catalog == null)
+                return;
+            _owned.Sort((a, b) => OrderOf(catalog, a).CompareTo(OrderOf(catalog, b)));
+        }
+
+        private static int OrderOf(WeaponCatalog catalog, WeaponData weapon)
+        {
+            int index = catalog.IndexOf(weapon);
+            return index >= 0 ? index : int.MaxValue;
         }
     }
 }

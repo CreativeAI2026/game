@@ -301,7 +301,7 @@ namespace CreativeAI.Tests.EditMode
             // 位置・HP・武器を崩してから復元する。
             _playerGo.transform.position = Vector3.zero;
             status.RestoreHp(1f);
-            _weapons.RestoreWeapons(new List<string>(), WeaponManager.NoWeapon);
+            _weapons.Clear();
 
             var data = LoadService.Load();
             LoadService.RestorePlayerState(data);
@@ -313,7 +313,7 @@ namespace CreativeAI.Tests.EditMode
                 new[] { "sword", "scythe" },
                 _weapons.CaptureOwnedWeaponKeys().ToList()
             );
-            Assert.AreEqual(2, _weapons.CurrentWeaponIndex, "選択中の武器も戻る");
+            Assert.AreEqual("scythe", _weapons.Selected.key, "選択中の武器も戻る");
         }
 
         [Test]

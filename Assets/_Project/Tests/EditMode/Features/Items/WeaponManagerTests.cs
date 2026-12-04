@@ -15,10 +15,24 @@ namespace CreativeAI.Tests.EditMode
     {
         private GameObject _go;
         private WeaponManager _weapons;
+        private readonly List<WeaponData> _createdWeapons = new();
+
+        // カタログの並び = 切り替える順(剣 → 鎌 → ハンマー → 弓)
+        private WeaponData _sword;
+        private WeaponData _scythe;
+        private WeaponData _hammer;
+        private WeaponData _bow;
 
         [SetUp]
         public void SetUp()
         {
+            // 剣(攻撃%+25/会心ダメ+50) / 鎌(会心率+50/会心ダメ+50) / ハンマー(攻撃%+50) / 弓(攻撃%+25/会心率+50)
+            _sword = Make("sword", 25, 0f, 50f);
+            _scythe = Make("scythe", 0, 50f, 50f);
+            _hammer = Make("hammer", 50, 0f, 0f);
+            _bow = Make("bow", 25, 50f, 0f);
+            WeaponCatalog.InjectForTests(new[] { _sword, _scythe, _hammer, _bow });
+
             _go = new GameObject(nameof(WeaponManager));
             _weapons = _go.AddComponent<WeaponManager>();
         }
@@ -27,14 +41,29 @@ namespace CreativeAI.Tests.EditMode
         public void TearDown()
         {
             Object.DestroyImmediate(_go);
+            WeaponCatalog.InjectForTests(null);
+            foreach (var d in _createdWeapons)
+                Object.DestroyImmediate(d);
+            _createdWeapons.Clear();
+        }
+
+        private WeaponData Make(string key, int attack, float critRate, float critDamage)
+        {
+            var d = ScriptableObject.CreateInstance<WeaponData>();
+            d.key = key;
+            d.attack = attack;
+            d.criticalRate = critRate;
+            d.criticalDamage = critDamage;
+            _createdWeapons.Add(d);
+            return d;
         }
 
         [Test]
         public void Initially_NoWeaponOwned()
         {
             // 主人公は最初1本も持たない。
-            Assert.AreEqual(0, _weapons.OwnedCount);
-            Assert.AreEqual(WeaponManager.NoWeapon, _weapons.CurrentWeaponIndex);
+            Assert.AreEqual(0, _weapons.Owned.Count);
+            Assert.IsNull(_weapons.Selected);
         }
 
         [Test]
@@ -42,9 +71,9 @@ namespace CreativeAI.Tests.EditMode
         {
             _weapons.GiveWeapon("scythe");
 
-            Assert.AreEqual(1, _weapons.OwnedCount);
-            Assert.IsTrue(_weapons.IsOwned("scythe"));
-            Assert.AreEqual(2, _weapons.CurrentWeaponIndex, "最初の1本は自動で選択される");
+            Assert.AreEqual(1, _weapons.Owned.Count);
+            Assert.IsTrue(_weapons.IsOwned(_scythe));
+            Assert.AreSame(_scythe, _weapons.Selected, "最初の1本は自動で選択される");
         }
 
         [Test]
@@ -53,7 +82,7 @@ namespace CreativeAI.Tests.EditMode
             _weapons.GiveWeapon("sword");
             _weapons.GiveWeapon("sword");
 
-            Assert.AreEqual(1, _weapons.OwnedCount);
+            Assert.AreEqual(1, _weapons.Owned.Count);
         }
 
         [Test]
@@ -63,14 +92,14 @@ namespace CreativeAI.Tests.EditMode
 
             _weapons.GiveWeapon("axe");
 
-            Assert.AreEqual(0, _weapons.OwnedCount);
+            Assert.AreEqual(0, _weapons.Owned.Count);
         }
 
         [Test]
         public void GiveWeapon_RaisesOwnedChanged_ForUIVisibility()
         {
             var counts = new List<int>();
-            _weapons.OwnedChanged += () => counts.Add(_weapons.OwnedCount);
+            _weapons.OwnedChanged += () => counts.Add(_weapons.Owned.Count);
 
             _weapons.GiveWeapon("sword");
             _weapons.GiveWeapon("sword"); // 重複は通知しない
@@ -82,59 +111,56 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void Select_OnlyCyclesOwnedWeapons()
         {
-            // 剣と鎌だけ所持。弓(index 1)は未入手なのでスキップされる。
+            // 剣とハンマーだけ所持。間の鎌は未入手なのでスキップされる。
             _weapons.GiveWeapon("sword");
-            _weapons.GiveWeapon("scythe");
-            Assert.AreEqual(0, _weapons.CurrentWeaponIndex);
+            _weapons.GiveWeapon("hammer");
+            Assert.AreSame(_sword, _weapons.Selected);
 
             Assert.IsTrue(_weapons.SelectNext());
-            Assert.AreEqual(2, _weapons.CurrentWeaponIndex, "未入手の弓を飛ばして鎌へ");
+            Assert.AreSame(_hammer, _weapons.Selected, "未入手の鎌を飛ばしてハンマーへ");
 
             Assert.IsTrue(_weapons.SelectNext());
-            Assert.AreEqual(0, _weapons.CurrentWeaponIndex, "一周して剣へ戻る");
+            Assert.AreSame(_sword, _weapons.Selected, "一周して剣へ戻る");
 
             Assert.IsTrue(_weapons.SelectPrevious());
-            Assert.AreEqual(2, _weapons.CurrentWeaponIndex);
+            Assert.AreSame(_hammer, _weapons.Selected);
         }
 
         [Test]
-        public void Select_FollowsSwitchOrder_NotKeyIndexOrder()
+        public void Select_FollowsCatalogOrder_NotGivenOrder()
         {
-            // 切り替え順は E = 剣→鎌→ハンマー→弓(Q はその逆)。WeaponKeys の番号順(剣/弓/鎌/ハンマー)ではない。
-            _weapons.GiveWeapon("sword");
+            // 切り替える順はカタログの並び(E = 剣→鎌→ハンマー→弓、Q はその逆)。
             _weapons.GiveWeapon("bow");
-            _weapons.GiveWeapon("scythe");
             _weapons.GiveWeapon("hammer");
+            _weapons.GiveWeapon("sword");
+            _weapons.GiveWeapon("scythe");
 
             CollectionAssert.AreEqual(
-                new[] { 0, 2, 3, 1 },
-                _weapons.OwnedIndices,
-                "入手順に関係なく切り替え順に並ぶ"
+                new[] { _sword, _scythe, _hammer, _bow },
+                _weapons.Owned,
+                "入手順に関係なくカタログの並びになる"
             );
+            Assert.AreSame(_bow, _weapons.Selected, "最初に入手した弓が選ばれている");
 
             _weapons.SelectNext();
-            Assert.AreEqual(2, _weapons.CurrentWeaponIndex, "E: 剣 → 鎌");
+            Assert.AreSame(_sword, _weapons.Selected, "E: 弓 → 剣");
             _weapons.SelectNext();
-            Assert.AreEqual(3, _weapons.CurrentWeaponIndex, "E: 鎌 → ハンマー");
-            _weapons.SelectNext();
-            Assert.AreEqual(1, _weapons.CurrentWeaponIndex, "E: ハンマー → 弓");
-            _weapons.SelectNext();
-            Assert.AreEqual(0, _weapons.CurrentWeaponIndex, "E: 弓 → 剣");
+            Assert.AreSame(_scythe, _weapons.Selected, "E: 剣 → 鎌");
 
             _weapons.SelectPrevious();
-            Assert.AreEqual(1, _weapons.CurrentWeaponIndex, "Q: 剣 → 弓");
+            Assert.AreSame(_sword, _weapons.Selected, "Q: 鎌 → 剣");
         }
 
         [Test]
         public void Select_DoesNothing_WhenZeroOrOneWeapon()
         {
             Assert.IsFalse(_weapons.SelectNext(), "0本なら切り替わらない");
-            Assert.AreEqual(WeaponManager.NoWeapon, _weapons.CurrentWeaponIndex);
+            Assert.IsNull(_weapons.Selected);
 
             _weapons.GiveWeapon("bow");
 
             Assert.IsFalse(_weapons.SelectPrevious(), "1本なら押しても変化なし");
-            Assert.AreEqual(1, _weapons.CurrentWeaponIndex);
+            Assert.AreSame(_bow, _weapons.Selected);
         }
 
         // --- セーブ復元 ---
@@ -147,9 +173,9 @@ namespace CreativeAI.Tests.EditMode
             _weapons.SelectNext(); // 鎌を選択
 
             var ownedKeys = _weapons.CaptureOwnedWeaponKeys().ToList();
-            int selected = _weapons.CurrentWeaponIndex;
+            string selected = _weapons.Selected.key;
             CollectionAssert.AreEqual(new[] { "sword", "scythe" }, ownedKeys);
-            Assert.AreEqual(2, selected);
+            Assert.AreEqual("scythe", selected);
 
             var restoredGo = new GameObject("restored");
             try
@@ -157,11 +183,11 @@ namespace CreativeAI.Tests.EditMode
                 var restored = restoredGo.AddComponent<WeaponManager>();
                 restored.RestoreWeapons(ownedKeys, selected);
 
-                Assert.AreEqual(2, restored.OwnedCount);
-                Assert.IsTrue(restored.IsOwned("sword"));
-                Assert.IsTrue(restored.IsOwned("scythe"));
-                Assert.IsFalse(restored.IsOwned("bow"));
-                Assert.AreEqual(2, restored.CurrentWeaponIndex);
+                Assert.AreEqual(2, restored.Owned.Count);
+                Assert.IsTrue(restored.IsOwned(_sword));
+                Assert.IsTrue(restored.IsOwned(_scythe));
+                Assert.IsFalse(restored.IsOwned(_bow));
+                Assert.AreSame(_scythe, restored.Selected);
             }
             finally
             {
@@ -170,21 +196,21 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
-        public void RestoreWeapons_EmptySave_RestoresZeroWeapons()
+        public void RestoreWeapons_Empty_RestoresZeroWeapons()
         {
             // 武器を1本も持たないセーブは 0本・未選択で復元される。
-            _weapons.RestoreWeapons(new List<string>(), 0);
+            _weapons.RestoreWeapons(new List<string>(), "sword");
 
-            Assert.AreEqual(0, _weapons.OwnedCount);
-            Assert.AreEqual(WeaponManager.NoWeapon, _weapons.CurrentWeaponIndex);
+            Assert.AreEqual(0, _weapons.Owned.Count);
+            Assert.IsNull(_weapons.Selected);
         }
 
         [Test]
         public void RestoreWeapons_SelectedNotOwned_FallsBackToFirstOwned()
         {
-            _weapons.RestoreWeapons(new List<string> { "bow" }, selectedWeaponIndex: 0);
+            _weapons.RestoreWeapons(new List<string> { "bow", "hammer" }, "sword");
 
-            Assert.AreEqual(1, _weapons.CurrentWeaponIndex);
+            Assert.AreSame(_hammer, _weapons.Selected, "所持の先頭(カタログの並びで先のハンマー)");
         }
 
         [Test]
@@ -194,63 +220,24 @@ namespace CreativeAI.Tests.EditMode
 
             _weapons.Clear();
 
-            Assert.AreEqual(0, _weapons.OwnedCount);
-            Assert.AreEqual(WeaponManager.NoWeapon, _weapons.CurrentWeaponIndex);
+            Assert.AreEqual(0, _weapons.Owned.Count);
+            Assert.IsNull(_weapons.Selected);
         }
 
         [Test]
         public void RestoreWeapons_UnknownKeysAreDropped()
         {
-            _weapons.RestoreWeapons(new List<string> { "axe", "bow", "bow" }, 1);
+            _weapons.RestoreWeapons(new List<string> { "axe", "bow", "bow" }, "bow");
 
-            Assert.AreEqual(1, _weapons.OwnedCount);
-            Assert.IsTrue(_weapons.IsOwned("bow"));
+            Assert.AreEqual(1, _weapons.Owned.Count);
+            Assert.IsTrue(_weapons.IsOwned(_bow));
         }
 
-        [Test]
-        public void WeaponKeys_MatchScenarioCatalogOrder()
-        {
-            CollectionAssert.AreEqual(
-                new[] { "sword", "bow", "scythe", "hammer" },
-                WeaponManager.WeaponKeys
-            );
-        }
-
-        // --- 選択中の武器の補正(定義は WeaponCatalog から引く) ---
-
-        private void InjectWeapons()
-        {
-            // 剣(攻撃%+25/会心ダメ+50) / 弓(攻撃%+25/会心率+50) / 鎌(会心率+50/会心ダメ+50)
-            WeaponData Make(int attack, float critRate, float critDamage)
-            {
-                var d = ScriptableObject.CreateInstance<WeaponData>();
-                d.attack = attack;
-                d.criticalRate = critRate;
-                d.criticalDamage = critDamage;
-                _createdWeapons.Add(d);
-                return d;
-            }
-            WeaponCatalog.InjectForTests(
-                new[] { Make(25, 0f, 50f), Make(25, 50f, 0f), Make(0, 50f, 50f) }
-            );
-        }
-
-        private readonly List<WeaponData> _createdWeapons = new();
-
-        [TearDown]
-        public void DestroyWeapons()
-        {
-            WeaponCatalog.InjectForTests(null);
-            foreach (var d in _createdWeapons)
-                Object.DestroyImmediate(d);
-            _createdWeapons.Clear();
-        }
+        // --- 選択中の武器の補正 ---
 
         [Test]
         public void NoWeapon_BonusIsZero()
         {
-            InjectWeapons();
-
             var b = _weapons.GetSelectedBonus();
 
             Assert.AreEqual(0f, b.attackPct);
@@ -261,7 +248,6 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void SelectedWeapon_BonusComesFromItsDefinition()
         {
-            InjectWeapons();
             _weapons.GiveWeapon("sword");
             _weapons.GiveWeapon("bow");
 

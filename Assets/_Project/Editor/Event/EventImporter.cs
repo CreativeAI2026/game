@@ -921,12 +921,17 @@ namespace CreativeAI.EditorTools
                         report.Error(id, $"{location} giveWeapon は weaponKey が必須。");
                         return null;
                     }
-                    // 武器は WeaponManager.WeaponKeys の4種で固定。それ以外は打ち間違いとして弾く。
-                    if (!WeaponManager.WeaponKeys.Contains(weaponKey))
+                    // 武器は WeaponCatalog に載っているものだけ。それ以外は打ち間違いとして弾く。
+                    var weapons = WeaponCatalog.Instance;
+                    if (weapons == null || weapons.Find(weaponKey) == null)
                     {
+                        var keys =
+                            weapons != null
+                                ? weapons.Weapons.Where(w => w != null).Select(w => w.key)
+                                : Enumerable.Empty<string>();
                         report.Error(
                             id,
-                            $"{location} giveWeapon の weaponKey '{weaponKey}' は不正({string.Join(" / ", WeaponManager.WeaponKeys)} のみ)。"
+                            $"{location} giveWeapon の weaponKey '{weaponKey}' は不正({string.Join(" / ", keys)} のみ)。"
                         );
                         return null;
                     }

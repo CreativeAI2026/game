@@ -10,8 +10,8 @@ namespace CreativeAI.UI
     // Isolated render rig; only its own Animator and PlayableGraph drive preview poses.
     internal sealed class CharacterPreviewPose : IDisposable
     {
-        /// <summary>弓の武器 ID。持つ手のソケットと攻撃の流し方が他の武器と違う。</summary>
-        public const int BowWeaponId = 1002;
+        /// <summary>弓のキー。持つ手のソケットと攻撃の流し方が他の武器と違う。</summary>
+        public const string BowKey = "bow";
 
         private readonly Dictionary<Transform, Transform> _transforms = new();
         private readonly List<(Renderer source, Renderer copy)> _body = new();
@@ -166,7 +166,9 @@ namespace CreativeAI.UI
         /// 描画対象のコピー。同じリストを使い回し、中身だけ <see cref="SynchronizeAppearance"/> で更新する。
         /// </summary>
         public IReadOnlyList<Renderer> Renderers => _renderers;
-        public int WeaponId { get; private set; } = -1;
+
+        /// <summary>持たせている武器。素手なら null。</summary>
+        public WeaponData Weapon { get; private set; }
 
         /// <summary>
         /// 画面に収める範囲(<see cref="Root"/> のローカル座標)。素手の立ち姿の体だけから1回決める。
@@ -191,10 +193,9 @@ namespace CreativeAI.UI
             foreach (var source in model.GetComponentsInChildren<Renderer>(true))
             {
                 bool weapon = false;
-                for (int i = 0; i < weapons.WeaponCount; i++)
+                foreach (var root in weapons.WeaponObjects)
                 {
-                    var root = weapons.GetWeaponObject(i);
-                    if (root != null && source.transform.IsChildOf(root.transform))
+                    if (source.transform.IsChildOf(root.transform))
                     {
                         weapon = true;
                         break;
@@ -360,7 +361,7 @@ namespace CreativeAI.UI
             _renderers.AddRange(_weaponRenderers);
         }
 
-        public void SetWeapon(GameObject source, int id)
+        public void SetWeapon(GameObject source, WeaponData weapon)
         {
             if (_weapon != null)
             {
@@ -370,7 +371,7 @@ namespace CreativeAI.UI
             }
             _weaponRenderers.Clear();
             StopIdle();
-            WeaponId = source != null ? id : -1;
+            Weapon = source != null ? weapon : null;
             if (source == null)
             {
                 StartIdle(_unarmedIdle);
@@ -378,17 +379,17 @@ namespace CreativeAI.UI
                 return;
             }
             StartIdle(_weaponIdle);
-            PlayerSocketId socketId = id switch
+            PlayerSocketId socketId = (weapon != null ? weapon.key : null) switch
             {
-                BowWeaponId => PlayerSocketId.BowGrip,
-                1003 => PlayerSocketId.ScytheGrip,
-                1004 => PlayerSocketId.HammerGrip,
+                BowKey => PlayerSocketId.BowGrip,
+                "scythe" => PlayerSocketId.ScytheGrip,
+                "hammer" => PlayerSocketId.HammerGrip,
                 _ => PlayerSocketId.SwordGrip,
             };
             var sourceSocket = _source.GetSocket(socketId);
             if (sourceSocket == null || !_transforms.TryGetValue(sourceSocket, out var socket))
                 return;
-            _weapon = new GameObject("Preview Weapon " + id);
+            _weapon = new GameObject("Preview Weapon " + (weapon != null ? weapon.key : ""));
             _weapon.transform.SetParent(socket, false);
             _weapon.transform.localScale = source.transform.localScale;
             var map = new Dictionary<Transform, Transform>(_transforms);

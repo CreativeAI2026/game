@@ -26,10 +26,10 @@ namespace CreativeAI.Gameplay
         public float currentHp;
 
         /// <summary>
-        /// 選択中の武器 index。実体は WeaponManager。
+        /// 選択中の武器のキー。実体は WeaponManager。1本も持っていなければ空。
         /// <see cref="ownedWeaponKeys"/> に含まれない値なら所持の先頭へ寄せて復元される。
         /// </summary>
-        public int selectedWeaponIndex;
+        public string selectedWeaponKey;
 
         /// <summary>
         /// 入手ずみ武器のキー(sword/bow/scythe/hammer)。主人公は初期0本でイベント入手なので、

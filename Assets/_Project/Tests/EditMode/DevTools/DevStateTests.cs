@@ -95,7 +95,7 @@ namespace CreativeAI.Tests.EditMode
                     new[] { "sword", "scythe" },
                     weapons.CaptureOwnedWeaponKeys().ToList()
                 );
-                Assert.AreEqual(WeaponManager.IndexOfKey("scythe"), weapons.CurrentWeaponIndex);
+                Assert.AreEqual("scythe", weapons.Selected.key);
                 Assert.AreEqual(300f, status.CurrentHp, 1e-2f);
             }
             finally

@@ -82,6 +82,7 @@ namespace CreativeAI.Tests.EditMode
         private void HoldWeapon(int attack = 0, float criticalRate = 0f, float criticalDamage = 0f)
         {
             var weapon = ScriptableObject.CreateInstance<WeaponData>();
+            weapon.key = "sword";
             weapon.attack = attack;
             weapon.criticalRate = criticalRate;
             weapon.criticalDamage = criticalDamage;

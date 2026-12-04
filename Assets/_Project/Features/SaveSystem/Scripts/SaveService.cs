@@ -74,10 +74,12 @@ namespace CreativeAI.Gameplay
 
             // 入手ずみ武器と選択武器。WeaponManager が無ければ「0本・未選択」。
             var weapons = WeaponManager.Instance;
-            data.selectedWeaponIndex =
-                weapons != null ? weapons.CurrentWeaponIndex : WeaponManager.NoWeapon;
             if (weapons != null)
+            {
                 data.ownedWeaponKeys.AddRange(weapons.CaptureOwnedWeaponKeys());
+                if (weapons.Selected != null)
+                    data.selectedWeaponKey = weapons.Selected.key;
+            }
 
             CapturePlayer(data, PlayerRegistry.Current);
 

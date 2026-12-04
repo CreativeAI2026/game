@@ -15,10 +15,10 @@ namespace CreativeAI.UI
     ///   パネルは <b>武器1本につき1枚</b>、雛形(<see cref="_panelTemplate"/>)から武器の数だけ複製して作る。
     ///   アイコンはその武器の定義(WeaponCatalog の WeaponData の Icon)から設定する。
     ///   パネルとアイコンは常に同じ武器の組で、回転してもパネル同士でアイコンが入れ替わることはない。
-    ///   武器が増えても WeaponManager.WeaponKeys と WeaponCatalog に足すだけでパネルも増える(Inspector でパネルを並べ直さなくてよい)。
+    ///   武器が増えても WeaponCatalog に足すだけでパネルも増える(Inspector でパネルを並べ直さなくてよい)。
     ///
     /// ■ 配置は「状態」から毎回決める
-    ///   入手ずみ武器(WeaponManager.OwnedIndices)と選択中(CurrentWeaponIndex)から各パネルの位置を計算する。
+    ///   入手ずみ武器(WeaponManager.Owned)と選択中(Selected)から各パネルの位置を計算する。
     ///   以前は「切り替わった」通知のたびに1枠ずつ回していたため、未入手の武器を飛ばした切替・入手・セーブ復元・
     ///   アニメーション中の連打で、表示と実際の武器がずれていた。
     ///   通知は「いつ並べ直すか」と「どちら回りに動かすか」にしか使わない。
@@ -86,10 +86,10 @@ namespace CreativeAI.UI
         )]
         private GameObject switchUI;
 
-        /// <summary>武器1本分のパネル。weaponIndex は WeaponManager の武器の並び(WeaponKeys)の番号。</summary>
+        /// <summary>武器1本分のパネル。</summary>
         private sealed class WeaponPanel
         {
-            public int weaponIndex;
+            public WeaponData weapon;
             public RectTransform rect;
             public Image background;
             public Image icon;
@@ -179,7 +179,7 @@ namespace CreativeAI.UI
         }
 
         private void ApplyOwnedCount() =>
-            ApplyVisibility(_weaponManager != null ? _weaponManager.OwnedCount : 0);
+            ApplyVisibility(_weaponManager != null ? _weaponManager.Owned.Count : 0);
 
         /// <summary>
         /// 武器0本=非表示 / 1本以上=表示(モードでは変えない)。
@@ -202,30 +202,28 @@ namespace CreativeAI.UI
                 Destroy(panel.rect.gameObject);
             _panels.Clear();
 
-            if (_panelTemplate == null || _weaponManager == null)
+            var catalog = WeaponCatalog.Instance;
+            if (_panelTemplate == null || _weaponManager == null || catalog == null)
                 return;
 
-            var catalog = WeaponCatalog.Instance;
             string iconPath = RelativePath(_templateIcon.transform, _panelTemplate);
-            for (int i = 0; i < WeaponManager.WeaponKeys.Count; i++)
+            foreach (WeaponData weapon in catalog.Weapons)
             {
+                if (weapon == null)
+                    continue;
                 RectTransform rect = Instantiate(_panelTemplate, _panelTemplate.parent);
-                rect.name =
-                    i < WeaponManager.WeaponKeys.Count
-                        ? $"Panel_{WeaponManager.WeaponKeys[i]}"
-                        : $"Panel_{i}";
+                rect.name = $"Panel_{weapon.key}";
 
                 // 複製したパネルの中で、雛形のアイコンと同じ位置にある Image にこの武器のアイコンを入れる
                 Image icon = rect.Find(iconPath).GetComponent<Image>();
-                WeaponData weapon = catalog != null ? catalog.Get(i) : null;
-                Sprite sprite = weapon != null ? weapon.icon : null;
+                Sprite sprite = weapon.icon;
                 icon.sprite = sprite;
                 icon.enabled = sprite != null; // アイコン未設定の武器は空のパネルにする
 
                 _panels.Add(
                     new WeaponPanel
                     {
-                        weaponIndex = i,
+                        weapon = weapon,
                         rect = rect,
                         background = rect.GetComponent<Image>(),
                         icon = icon,
@@ -247,9 +245,9 @@ namespace CreativeAI.UI
             if (_panels.Count == 0 || _weaponManager == null)
                 return;
 
-            IReadOnlyList<int> owned = _weaponManager.OwnedIndices;
+            IReadOnlyList<WeaponData> owned = _weaponManager.Owned;
             int count = owned.Count;
-            int selectedPosition = Mathf.Max(0, IndexOf(owned, _weaponManager.CurrentWeaponIndex));
+            int selectedPosition = Mathf.Max(0, IndexOf(owned, _weaponManager.Selected));
 
             if (switchUI != null)
                 switchUI.SetActive(count >= 2);
@@ -257,9 +255,10 @@ namespace CreativeAI.UI
             var startAngles = new float[_panels.Count];
             var endAngles = new float[_panels.Count];
 
-            foreach (var panel in _panels)
+            for (int i = 0; i < _panels.Count; i++)
             {
-                int position = IndexOf(owned, panel.weaponIndex);
+                var panel = _panels[i];
+                int position = IndexOf(owned, panel.weapon);
                 bool shown = position >= 0;
                 panel.rect.gameObject.SetActive(shown);
                 if (!shown)
@@ -273,8 +272,8 @@ namespace CreativeAI.UI
                 float target = SlotAngle(slot, count);
 
                 float start = panel.wasShown ? panel.angle : target;
-                startAngles[panel.weaponIndex] = start;
-                endAngles[panel.weaponIndex] = UnwrapToward(start, target, clockwise);
+                startAngles[i] = start;
+                endAngles[i] = UnwrapToward(start, target, clockwise);
                 panel.wasShown = true;
 
                 if (panel.background != null)
@@ -290,12 +289,7 @@ namespace CreativeAI.UI
             }
             else
             {
-                foreach (var panel in _panels)
-                {
-                    if (panel.wasShown)
-                        SetAngle(panel, endAngles[panel.weaponIndex]);
-                }
-                ApplyDepthOrder();
+                SetAngles(endAngles);
             }
         }
 
@@ -326,17 +320,10 @@ namespace CreativeAI.UI
                 float t = Mathf.Clamp01(elapsed / duration);
                 float smoothT = t * t * (3f - 2f * t);
 
-                foreach (var panel in _panels)
+                for (int i = 0; i < _panels.Count; i++)
                 {
-                    if (panel.wasShown)
-                        SetAngle(
-                            panel,
-                            Mathf.Lerp(
-                                startAngles[panel.weaponIndex],
-                                endAngles[panel.weaponIndex],
-                                smoothT
-                            )
-                        );
+                    if (_panels[i].wasShown)
+                        SetAngle(_panels[i], Mathf.Lerp(startAngles[i], endAngles[i], smoothT));
                 }
                 ApplyDepthOrder();
 
@@ -345,10 +332,16 @@ namespace CreativeAI.UI
 
             if (version != _layoutVersion)
                 return;
-            foreach (var panel in _panels)
+            SetAngles(endAngles);
+        }
+
+        /// <summary>表示中のパネルを angles(_panels と同じ並び)の角度に置き、描画順を整える。</summary>
+        private void SetAngles(float[] angles)
+        {
+            for (int i = 0; i < _panels.Count; i++)
             {
-                if (panel.wasShown)
-                    SetAngle(panel, endAngles[panel.weaponIndex]);
+                if (_panels[i].wasShown)
+                    SetAngle(_panels[i], angles[i]);
             }
             ApplyDepthOrder();
         }
@@ -386,10 +379,16 @@ namespace CreativeAI.UI
         /// </summary>
         private void ApplyDepthOrder()
         {
+            WeaponData selected = _weaponManager.Selected;
+            WeaponPanel selectedPanel = null;
             _depthOrderBuffer.Clear();
             foreach (var panel in _panels)
             {
-                if (panel.wasShown && panel.weaponIndex != _weaponManager.CurrentWeaponIndex)
+                if (!panel.wasShown)
+                    continue;
+                if (panel.weapon == selected)
+                    selectedPanel = panel;
+                else
                     _depthOrderBuffer.Add(panel);
             }
 
@@ -398,15 +397,14 @@ namespace CreativeAI.UI
             foreach (var panel in _depthOrderBuffer)
                 panel.rect.SetAsLastSibling();
 
-            int selected = _weaponManager.CurrentWeaponIndex;
-            if (selected >= 0 && selected < _panels.Count && _panels[selected].wasShown)
-                _panels[selected].rect.SetAsLastSibling();
+            if (selectedPanel != null)
+                selectedPanel.rect.SetAsLastSibling();
 
             if (switchUI != null)
                 switchUI.transform.SetAsLastSibling();
         }
 
-        private static int IndexOf(IReadOnlyList<int> list, int value)
+        private static int IndexOf(IReadOnlyList<WeaponData> list, WeaponData value)
         {
             for (int i = 0; i < list.Count; i++)
             {
