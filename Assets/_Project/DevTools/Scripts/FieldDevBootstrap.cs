@@ -50,7 +50,7 @@ namespace CreativeAI.DevTools
             // Title 経由で既に常駐が生成済みなら何もしない(UIManager の有無で判定)。
             if (
                 UIManager.Instance != null
-                && InventoryManager.Instance != null
+                && SessionState.Current != null
                 && (!_spawnPlayerRig || PlayerRegistry.Current != null)
             )
                 return;
@@ -96,9 +96,9 @@ namespace CreativeAI.DevTools
 
             // 開発用: テスト品を積む(本番 Title フローでは呼ばれない = まっさら)。
             if (_seedTestItems)
-                DevTestItems.Seed(InventoryManager.Instance);
+                DevTestItems.Seed(SessionState.Current.Inventory);
 
-            _devState?.Apply(ProgressManager.Instance, InventoryManager.Instance);
+            _devState?.Apply(SessionState.Current.Progress, SessionState.Current.Inventory);
         }
 
         // UI のクリックを受ける EventSystem は Title にしか置いていないので、直接 Play では無ければ作る(UI 確認シーンは自前で持つ)。
@@ -122,7 +122,7 @@ namespace CreativeAI.DevTools
             var player = GameObject.FindWithTag("Player");
             if (player != null)
                 _devState.ApplyPlayer(
-                    WeaponManager.Instance,
+                    SessionState.Current?.Weapons,
                     player.GetComponentInChildren<PlayerStatus>()
                 );
         }

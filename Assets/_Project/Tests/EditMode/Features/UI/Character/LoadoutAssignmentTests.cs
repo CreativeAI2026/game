@@ -22,7 +22,7 @@ namespace CreativeAI.Tests.EditMode
         [SetUp]
         public void SetUp()
         {
-            _inventory = _residents.Add<InventoryManager>();
+            _inventory = _residents.Session().Inventory;
             _equipment = _inventory.Equipment;
             _quickFood = _inventory.QuickFood;
 

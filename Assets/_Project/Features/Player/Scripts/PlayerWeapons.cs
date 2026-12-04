@@ -81,11 +81,11 @@ namespace CreativeAI.Gameplay
 
         private void Awake()
         {
-            // 武器の常駐は、プレイヤーを出す前に GameSession.EnsureResidents が作っておく。
-            _weapons = WeaponManager.Instance;
+            // 武器の持ち物(プレイの状態)は、プレイヤーを出す前に GameSession.EnsureResidents が作っておく。
+            _weapons = SessionState.Current?.Weapons;
             Assert.IsNotNull(
                 _weapons,
-                $"{name}: WeaponManager がありません。プレイヤーより先に常駐を作ってください"
+                $"{name}: WeaponManager がありません。プレイヤーより先にプレイの状態(SessionState)を作ってください"
             );
             TryGetComponent(out _input);
             // EditMode テストでは PlayerWeapons 単体で生成されモデル層が無いため、無ければ Animator 操作をしない

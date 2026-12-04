@@ -59,13 +59,13 @@ namespace CreativeAI.Tests.EditMode
         {
             DeleteSaveFiles();
 
-            _pm = _residents.Add<ProgressManager>();
-            _inv = _residents.Add<InventoryManager>();
+            _pm = _residents.Session().Progress;
+            _inv = _residents.Session().Inventory;
             _equipment = _inv.Equipment;
             _quickFood = _inv.QuickFood;
             _gmm = _residents.Add<GameModeManager>();
-            _fieldItems = _residents.Add<FieldItemManager>();
-            _weapons = _residents.Add<WeaponManager>();
+            _fieldItems = _residents.Session().PickedItems;
+            _weapons = _residents.Session().Weapons;
 
             _playerData = MakeAsset<PlayerParameterData>();
             _playerData.baseMaxLife = 1000f;
@@ -261,7 +261,7 @@ namespace CreativeAI.Tests.EditMode
             _quickFood.Set(1, appleStack);
 
             SaveService.Save();
-            _inv.Clear();
+            _inv.Restore(null, null, null);
             Assert.AreEqual(0, _inv.GetAllItems().Count); // 前提: 消えている
 
             LoadService.Load();
@@ -326,7 +326,7 @@ namespace CreativeAI.Tests.EditMode
 
             // カタログから消えた状態で復元する(アセット削除を模す)。
             ItemCatalog.InjectForTests(new ItemData[] { });
-            _inv.Clear();
+            _inv.Restore(null, null, null);
             LogAssert.Expect(
                 LogType.Warning,
                 new System.Text.RegularExpressions.Regex("ItemCatalog に無し")

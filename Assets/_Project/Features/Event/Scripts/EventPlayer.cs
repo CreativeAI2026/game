@@ -54,9 +54,9 @@ namespace CreativeAI.Gameplay
 
         private IDialogueView View =>
             _view ?? (UIManager.Instance != null ? UIManager.Instance.DialogueView : null);
-        private IItemGiver Items => _items ?? InventoryManager.Instance;
-        private IWeaponGiver Weapons => _weapons ?? WeaponManager.Instance;
-        private IEventProgress Progress => _progress ?? ProgressManager.Instance;
+        private IItemGiver Items => _items ?? SessionState.Current?.Inventory;
+        private IWeaponGiver Weapons => _weapons ?? SessionState.Current?.Weapons;
+        private IEventProgress Progress => _progress ?? SessionState.Current?.Progress;
         private IEventGameMode GameModes => _gameMode ?? GameModeManager.Instance;
 
         // 持ち物から選ばせ、正解なら true で返る。やめた・間違えて終了(EndOnWrong)・UI が無いときは false。

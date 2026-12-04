@@ -1,47 +1,16 @@
 using System.Collections.Generic;
 using System.Linq;
-using UnityEngine;
 
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// フィールドで拾い済みのアイテム(<see cref="FieldItemPickup.PickupId"/>)を覚えておくセッション常駐。
+    /// フィールドで拾い済みのアイテム(<see cref="FieldItemPickup.PickupId"/>)の記録(<see cref="SessionState"/> が持つ)。
     /// シーンを移ってもフィールドに戻さず、セーブでは SaveService が保存し LoadService が復元する
     /// (「続きから」はセーブ時点に戻すので、セーブ後に拾ったものはまた置かれる)。
-    /// 「はじめから」は常駐ごと作り直されるので空から始まる。
     /// </summary>
-    public sealed class FieldItemManager : MonoBehaviour
+    public sealed class FieldItemManager
     {
-        /// <summary>セッション常駐のインスタンス。セッション開始前は null。</summary>
-        public static FieldItemManager Instance { get; private set; }
-
-        /// <summary>セッション常駐の拾い済みの記録を1つだけ生成する(既存ならそれを返す)。</summary>
-        public static FieldItemManager EnsureResident()
-        {
-            if (Instance != null)
-                return Instance;
-            return new GameObject(nameof(FieldItemManager)).AddComponent<FieldItemManager>();
-        }
-
         private readonly HashSet<string> _pickedIds = new();
-
-        private void Awake()
-        {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-        }
-
-        private void OnDestroy()
-        {
-            if (Instance == this)
-                Instance = null;
-        }
 
         /// <summary>拾い済みか。識別子が空(未採番)なら常に false。</summary>
         public bool IsPicked(string pickupId) =>

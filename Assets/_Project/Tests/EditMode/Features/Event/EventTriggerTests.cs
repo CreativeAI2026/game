@@ -63,9 +63,9 @@ namespace CreativeAI.Tests.EditMode
         [SetUp]
         public void SetUp()
         {
-            _pm = _residents.Add<ProgressManager>();
+            _pm = _residents.Session().Progress;
             _gmm = _residents.Add<GameModeManager>();
-            _inventory = _residents.Add<InventoryManager>();
+            _inventory = _residents.Session().Inventory;
             _ui = _residents.AddUIManager();
 
             _player = new RecordingView();

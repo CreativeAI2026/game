@@ -29,7 +29,7 @@ namespace CreativeAI.Tests.EditMode
                 var status = playerGo.AddComponent<PlayerStatus>();
                 TestReflection.SetField(status, "_playerData", parameters);
                 status.RestoreHp(100);
-                var manager = _residents.Add<InventoryManager>();
+                var manager = _residents.Session().Inventory;
                 manager.AddItem(food, 3);
                 var stack = manager.GetAllItems().Find(item => item.Data == food);
                 var screen = root.GetComponent<InventoryPanel>();

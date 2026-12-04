@@ -115,7 +115,6 @@ namespace CreativeAI.Tests.EditMode
             }
         }
 
-        private GameObject _pmGo;
         private ProgressManager _pm;
         private EventPlayer _player;
         private FakeDialogueView _view;
@@ -124,17 +123,10 @@ namespace CreativeAI.Tests.EditMode
         [SetUp]
         public void SetUp()
         {
-            _pmGo = new GameObject("PM");
-            _pm = _pmGo.AddComponent<ProgressManager>();
+            _pm = new ProgressManager();
             _view = new FakeDialogueView();
             _items = new FakeItemGiver();
             _player = new EventPlayer(_pm, view: _view, items: _items);
-        }
-
-        [TearDown]
-        public void TearDown()
-        {
-            UnityEngine.Object.DestroyImmediate(_pmGo);
         }
 
         private static EventDefinition OneLineEvent(

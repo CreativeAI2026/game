@@ -53,7 +53,7 @@ namespace CreativeAI.Tests.PlayMode
                 "UI_Sandbox を直接再生すると、テスト側で生成しなくてもプレイヤーが立つ"
             );
             _player = PlayerRegistry.Current.gameObject;
-            _manager = WeaponManager.Instance;
+            _manager = SessionState.Current.Weapons;
             _router = UIManager.Instance;
             Assert.NotNull(_router);
             _router.Open(UIManager.UIId.Character);

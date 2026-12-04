@@ -39,23 +39,12 @@ namespace CreativeAI.Gameplay
     }
 
     /// <summary>
-    /// メインストーリーの進行度(整数1つ)とフラグ(key→値)を保持する常駐 SSOT。
+    /// メインストーリーの進行度(整数1つ)とフラグ(key→値)を保持する(<see cref="SessionState"/> が持つ)。
     /// 状態を持つだけで、イベントの中身は知らない。進行度・フラグを読ませ／書かせ、
     /// 変わったら通知する。
     /// </summary>
-    [DefaultExecutionOrder(-100)]
-    public sealed class ProgressManager : MonoBehaviour, IEventProgress
+    public sealed class ProgressManager : IEventProgress
     {
-        public static ProgressManager Instance { get; private set; }
-
-        /// <summary>セッション常駐の進行度を1つだけ生成する(既存ならそれを返す)。</summary>
-        public static ProgressManager EnsureResident()
-        {
-            if (Instance != null)
-                return Instance;
-            return new GameObject(nameof(ProgressManager)).AddComponent<ProgressManager>();
-        }
-
         /// <summary>メイン進行度。イベントの発火条件(EventAvailability)と分岐が読む。</summary>
         public int Progress { get; private set; }
 
@@ -82,23 +71,6 @@ namespace CreativeAI.Gameplay
             }
             Progress = progress;
             Changed?.Invoke();
-        }
-
-        private void Awake()
-        {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-        }
-
-        private void OnDestroy()
-        {
-            if (Instance == this)
-                Instance = null;
         }
 
         /// <summary>choice で書いた分岐結果を読む。未設定キーは空文字を返す。</summary>

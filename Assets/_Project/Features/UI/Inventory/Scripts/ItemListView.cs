@@ -176,7 +176,7 @@ namespace CreativeAI.UI
             if (ItemsProvider != null)
                 return ItemsProvider();
 
-            var inventory = InventoryManager.Instance;
+            var inventory = SessionState.Current?.Inventory;
             if (inventory == null)
                 return null;
 

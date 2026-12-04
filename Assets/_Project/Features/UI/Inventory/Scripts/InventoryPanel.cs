@@ -47,8 +47,8 @@ namespace CreativeAI.UI
             _tabs.OnTabDefinitionSelected += OnTabSelected;
             _useButton.onClick.AddListener(UseSelected);
 
-            // 所持品は UI より先に常駐生成される
-            _manager = InventoryManager.Instance;
+            // プレイの状態(所持品)は UI より先に作られる
+            _manager = SessionState.Current?.Inventory;
             if (_manager != null)
                 _manager.Changed += OnInventoryChanged;
             StartCoroutine(RefreshCountsNextFrame());

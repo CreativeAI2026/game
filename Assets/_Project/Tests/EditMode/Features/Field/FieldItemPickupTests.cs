@@ -23,8 +23,7 @@ namespace CreativeAI.Tests.EditMode
         public void SetUp()
         {
             _gmm = _residents.Add<GameModeManager>();
-            _inventory = _residents.Add<InventoryManager>();
-            _residents.Add<FieldItemManager>();
+            _inventory = _residents.Session().Inventory;
 
             _pickupGo = new GameObject("FieldItem", typeof(BoxCollider));
             _pickup = _pickupGo.AddComponent<FieldItemPickup>();

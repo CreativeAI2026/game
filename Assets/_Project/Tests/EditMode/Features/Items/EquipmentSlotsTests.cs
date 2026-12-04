@@ -18,7 +18,7 @@ namespace CreativeAI.Tests.EditMode
         [SetUp]
         public void SetUp()
         {
-            _inv = _residents.Add<InventoryManager>();
+            _inv = _residents.Session().Inventory;
             _equipment = _inv.Equipment;
         }
 
@@ -113,7 +113,7 @@ namespace CreativeAI.Tests.EditMode
             var gear = AddItem(ItemCategory.Equipment);
             _equipment.Set(1, gear);
 
-            _inv.Clear();
+            _inv.RemoveItem(gear.Data);
 
             Assert.IsNull(_equipment.GetSlots()[1]);
             Assert.IsFalse(_inv.Equipment.Contains(gear));

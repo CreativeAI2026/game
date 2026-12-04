@@ -39,9 +39,7 @@ namespace CreativeAI.Tests.PlayMode
         {
             if (_root != null)
                 Object.Destroy(_root.gameObject);
-            DestroyResident<ProgressManager>();
             DestroyResident<GameModeManager>();
-            DestroyResident<InventoryManager>();
             yield return null; // Destroy の反映を待つ(次のテストへ持ち越さない)
         }
 

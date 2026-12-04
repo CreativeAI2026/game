@@ -109,8 +109,7 @@ namespace CreativeAI.Playtest
         private void Load(string sceneName)
         {
             // 武器の持ち物は常駐なので、次のシーンでもプレイヤーと一緒に初期の持ち方から始め直す
-            if (WeaponManager.Instance != null)
-                WeaponManager.Instance.Clear();
+            SessionState.Current?.Weapons.Clear();
             if (SceneLoader.CanLoad(sceneName))
             {
                 // タイトルを通らない体験用ビルドには SceneLoader(暗転つきの遷移)が無いので、無ければそのまま読む。

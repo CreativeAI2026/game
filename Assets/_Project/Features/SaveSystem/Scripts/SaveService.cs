@@ -25,7 +25,7 @@ namespace CreativeAI.Gameplay
 
             var data = new SaveData();
 
-            var pm = ProgressManager.Instance;
+            var pm = SessionState.Current?.Progress;
             if (pm != null)
             {
                 data.progress = pm.Progress;
@@ -33,17 +33,11 @@ namespace CreativeAI.Gameplay
                     data.flags.Add(new FlagEntry { key = kv.Key, value = kv.Value });
             }
 
-            var inv = InventoryManager.Instance;
+            var inv = SessionState.Current?.Inventory;
             if (inv != null)
             {
-                var quickFoodSlots =
-                    InventoryManager.CurrentQuickFood != null
-                        ? InventoryManager.CurrentQuickFood.GetSlots()
-                        : System.Array.Empty<ItemStack>();
-                var equipmentSlots =
-                    InventoryManager.CurrentEquipment != null
-                        ? InventoryManager.CurrentEquipment.GetSlots()
-                        : System.Array.Empty<ItemStack>();
+                var quickFoodSlots = inv.QuickFood.GetSlots();
+                var equipmentSlots = inv.Equipment.GetSlots();
                 foreach (var stack in inv.GetAllItems())
                 {
                     if (stack?.Data == null)
@@ -64,7 +58,7 @@ namespace CreativeAI.Gameplay
                 }
             }
 
-            var fieldItems = FieldItemManager.Instance;
+            var fieldItems = SessionState.Current?.PickedItems;
             if (fieldItems != null)
                 data.pickedItemIds.AddRange(fieldItems.Snapshot());
 
@@ -73,7 +67,7 @@ namespace CreativeAI.Gameplay
                 data.readLineIds.AddRange(dialogue.CaptureReadLines());
 
             // 入手ずみ武器と選択武器。WeaponManager が無ければ「0本・未選択」。
-            var weapons = WeaponManager.Instance;
+            var weapons = SessionState.Current?.Weapons;
             if (weapons != null)
             {
                 data.ownedWeaponKeys.AddRange(weapons.CaptureOwnedWeaponKeys());

@@ -15,7 +15,8 @@ namespace CreativeAI.UI
         [SerializeField]
         private List<EquipmentSlot> _slots = new();
 
-        private bool _subscribed;
+        // 購読中の所持品。未購読なら null
+        private InventoryManager _inventory;
         private CanvasGroup _group;
         private GameModeManager _gameMode;
 
@@ -104,7 +105,7 @@ namespace CreativeAI.UI
         {
             if (index < 0)
                 return null;
-            var quickFood = InventoryManager.CurrentQuickFood;
+            var quickFood = SessionState.Current?.Inventory.QuickFood;
             var data = quickFood != null ? quickFood.GetSlots() : null;
             return data != null && index < data.Count ? data[index] : null;
         }
@@ -112,7 +113,7 @@ namespace CreativeAI.UI
         /// <summary>データ側(最大3)の内容を各枠へ反映。単一ソースはデータ側。</summary>
         private void RefreshSlots()
         {
-            var quickFood = InventoryManager.CurrentQuickFood;
+            var quickFood = SessionState.Current?.Inventory.QuickFood;
             var data = quickFood != null ? quickFood.GetSlots() : null;
             for (int i = 0; i < _slots.Count; i++)
             {
@@ -128,28 +129,23 @@ namespace CreativeAI.UI
 
         private void TryBind()
         {
-            if (
-                _subscribed
-                || InventoryManager.Instance == null
-                || InventoryManager.CurrentQuickFood == null
-            )
+            if (_inventory != null)
                 return;
-            InventoryManager.CurrentQuickFood.Changed -= OnQuickFoodChanged;
-            InventoryManager.CurrentQuickFood.Changed += OnQuickFoodChanged;
-            InventoryManager.Instance.Changed -= OnInventoryChanged;
-            InventoryManager.Instance.Changed += OnInventoryChanged;
-            _subscribed = true;
+            _inventory = SessionState.Current?.Inventory;
+            if (_inventory == null)
+                return;
+            _inventory.QuickFood.Changed += OnQuickFoodChanged;
+            _inventory.Changed += OnInventoryChanged;
         }
 
+        // 購読した相手から外す(プレイが変わって SessionState.Current が別物になっていても、購読先を取り違えない)。
         private void Unbind()
         {
-            if (!_subscribed)
+            if (_inventory == null)
                 return;
-            if (InventoryManager.CurrentQuickFood != null)
-                InventoryManager.CurrentQuickFood.Changed -= OnQuickFoodChanged;
-            if (InventoryManager.Instance != null)
-                InventoryManager.Instance.Changed -= OnInventoryChanged;
-            _subscribed = false;
+            _inventory.QuickFood.Changed -= OnQuickFoodChanged;
+            _inventory.Changed -= OnInventoryChanged;
+            _inventory = null;
         }
 
         private void OnQuickFoodChanged() => RefreshSlots();

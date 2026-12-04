@@ -118,13 +118,12 @@ namespace CreativeAI.Tests.EditMode
             var ev = Import(
                 @"{""kind"":""branch"",""flag"":""answer"",""cases"":{""yes"":[{""kind"":""line"",""text"":""yes""}],""no"":[{""kind"":""line"",""text"":""no""}]}},{""kind"":""line"",""text"":""joined""}"
             );
-            var go = new GameObject("BranchPlayer");
             var view = new View();
             try
             {
                 var copy = ScriptableObject.CreateInstance<EventDefinition>();
                 EditorJsonUtility.FromJsonOverwrite(EditorJsonUtility.ToJson(ev), copy);
-                var progress = go.AddComponent<ProgressManager>();
+                var progress = new ProgressManager();
                 progress.SetFlag("answer", value);
                 var player = new EventPlayer(progress, view: view, items: new Items());
                 Drive(player.Play(copy));
@@ -137,7 +136,6 @@ namespace CreativeAI.Tests.EditMode
             finally
             {
                 UnityEngine.Object.DestroyImmediate(ev);
-                UnityEngine.Object.DestroyImmediate(go);
             }
         }
 
@@ -148,12 +146,11 @@ namespace CreativeAI.Tests.EditMode
             var ev = Import(
                 @"{""kind"":""branch"",""hasItem"":""card_key"",""then"":[{""kind"":""line"",""text"":""owned""}],""else"":[{""kind"":""line"",""text"":""missing""}]} ,{""kind"":""line"",""text"":""joined""}"
             );
-            var go = new GameObject("BranchPlayer");
             var view = new View();
             try
             {
                 var player = new EventPlayer(
-                    go.AddComponent<ProgressManager>(),
+                    new ProgressManager(),
                     view: view,
                     items: new Items { Owned = owned }
                 );
@@ -163,7 +160,6 @@ namespace CreativeAI.Tests.EditMode
             finally
             {
                 UnityEngine.Object.DestroyImmediate(ev);
-                UnityEngine.Object.DestroyImmediate(go);
             }
         }
 
@@ -173,9 +169,8 @@ namespace CreativeAI.Tests.EditMode
             var ev = Import(
                 @"{""kind"":""choice"",""flag"":""answer"",""options"":[{""text"":""Yes"",""value"":""yes""},{""text"":""No"",""value"":""no""}]},{""kind"":""branch"",""flag"":""answer"",""cases"":{""yes"":[{""kind"":""line"",""text"":""picked""}],""no"":[]}},{""kind"":""branch"",""hasItem"":""card_key""},{""kind"":""line"",""text"":""joined""}"
             );
-            var go = new GameObject("BranchPlayer");
             var view = new View();
-            var progress = go.AddComponent<ProgressManager>();
+            var progress = new ProgressManager();
             try
             {
                 var player = new EventPlayer(progress, view: view, items: new Items());
@@ -186,7 +181,6 @@ namespace CreativeAI.Tests.EditMode
             finally
             {
                 UnityEngine.Object.DestroyImmediate(ev);
-                UnityEngine.Object.DestroyImmediate(go);
             }
         }
 
@@ -296,7 +290,7 @@ namespace CreativeAI.Tests.EditMode
             var go = new GameObject("会話プレビューテスト");
             try
             {
-                var progress = go.AddComponent<ProgressManager>();
+                var progress = new ProgressManager();
                 progress.SetFlag("answer", "本番の値");
                 var originalView = new View();
                 var player = new EventPlayer(progress, view: originalView, items: new Items());
@@ -327,7 +321,7 @@ namespace CreativeAI.Tests.EditMode
             var go = new GameObject("注入状態のテスト");
             try
             {
-                var production = go.AddComponent<ProgressManager>();
+                var production = new ProgressManager();
                 production.SetFlag("answer", "本番の値");
                 var state = new MemoryProgress();
                 var view = new View();
@@ -355,7 +349,7 @@ namespace CreativeAI.Tests.EditMode
             var go = new GameObject("戦闘プレビューのテスト");
             try
             {
-                var progress = go.AddComponent<ProgressManager>();
+                var progress = new ProgressManager();
                 var mode = go.AddComponent<GameModeManager>();
                 mode.TryStartBattle();
                 int modeChanges = 0;

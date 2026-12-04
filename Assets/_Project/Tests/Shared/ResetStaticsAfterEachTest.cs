@@ -36,6 +36,7 @@ namespace CreativeAI.Tests
             EventPlayer.ResetState();
             ItemCatalog.InjectForTests(null);
             WeaponCatalog.InjectForTests(null);
+            SessionState.End();
         }
     }
 }

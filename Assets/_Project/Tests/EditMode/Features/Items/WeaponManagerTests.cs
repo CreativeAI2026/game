@@ -13,7 +13,6 @@ namespace CreativeAI.Tests.EditMode
     /// </summary>
     public class WeaponManagerTests
     {
-        private GameObject _go;
         private WeaponManager _weapons;
         private readonly List<WeaponData> _createdWeapons = new();
 
@@ -33,14 +32,12 @@ namespace CreativeAI.Tests.EditMode
             _bow = Make("bow", 25, 50f, 0f);
             WeaponCatalog.InjectForTests(new[] { _sword, _scythe, _hammer, _bow });
 
-            _go = new GameObject(nameof(WeaponManager));
-            _weapons = _go.AddComponent<WeaponManager>();
+            _weapons = new WeaponManager();
         }
 
         [TearDown]
         public void TearDown()
         {
-            Object.DestroyImmediate(_go);
             WeaponCatalog.InjectForTests(null);
             foreach (var d in _createdWeapons)
                 Object.DestroyImmediate(d);
@@ -204,22 +201,14 @@ namespace CreativeAI.Tests.EditMode
             CollectionAssert.AreEqual(new[] { "sword", "scythe" }, ownedKeys);
             Assert.AreEqual("scythe", selected);
 
-            var restoredGo = new GameObject("restored");
-            try
-            {
-                var restored = restoredGo.AddComponent<WeaponManager>();
-                restored.RestoreWeapons(ownedKeys, selected);
+            var restored = new WeaponManager();
+            restored.RestoreWeapons(ownedKeys, selected);
 
-                Assert.AreEqual(2, restored.Owned.Count);
-                Assert.IsTrue(restored.IsOwned(_sword));
-                Assert.IsTrue(restored.IsOwned(_scythe));
-                Assert.IsFalse(restored.IsOwned(_bow));
-                Assert.AreSame(_scythe, restored.Selected);
-            }
-            finally
-            {
-                Object.DestroyImmediate(restoredGo);
-            }
+            Assert.AreEqual(2, restored.Owned.Count);
+            Assert.IsTrue(restored.IsOwned(_sword));
+            Assert.IsTrue(restored.IsOwned(_scythe));
+            Assert.IsFalse(restored.IsOwned(_bow));
+            Assert.AreSame(_scythe, restored.Selected);
         }
 
         [Test]

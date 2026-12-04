@@ -23,7 +23,7 @@ namespace CreativeAI.Tests.EditMode
         {
             _go = new GameObject("WeaponSwitchUI");
             _group = _go.AddComponent<CanvasGroup>();
-            _weapons = _residents.Add<WeaponManager>();
+            _weapons = _residents.Session().Weapons;
             _hud = _go.AddComponent<WeaponHudView>();
 
             // EditMode では Awake/OnEnable が走らないので、Awake が解決する参照を入れて OnEnable を叩く。

@@ -11,7 +11,7 @@ namespace CreativeAI.Gameplay
         /// </summary>
         public static bool TryEat(PlayerStatus status, ItemStack stack)
         {
-            var inventory = InventoryManager.Instance;
+            var inventory = SessionState.Current?.Inventory;
             if (
                 status == null
                 || status.IsDead

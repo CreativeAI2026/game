@@ -5,7 +5,7 @@ using UnityEngine;
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// セッション常駐の武器の持ち物。どの武器を入手したかと、選んでいる1本を持つ。
+    /// 1回のプレイの武器の持ち物(<see cref="SessionState"/> が持つ)。どの武器を入手したかと、選んでいる1本を持つ。
     /// 武器の定義(補正の値・アイコン)と切り替える順は <see cref="WeaponCatalog"/>、プレイヤーに持たせる見た目は <see cref="PlayerWeapons"/> が受け持つ。
     ///
     /// 仕様:
@@ -13,11 +13,8 @@ namespace CreativeAI.Gameplay
     /// - 切り替えられるのは<b>入手ずみの武器だけ</b>。未入手はスキップされる(押しても変化なし)。
     /// - 最初の1本を入手したら、それを選ぶ。
     /// </summary>
-    public sealed class WeaponManager : MonoBehaviour, IWeaponGiver
+    public sealed class WeaponManager : IWeaponGiver
     {
-        /// <summary>セッション常駐のインスタンス。セッション開始前は null。</summary>
-        public static WeaponManager Instance { get; private set; }
-
         /// <summary>選んでいる武器が変わったとき。true: 前へ(左回転) / false: 次へ(右回転)。入手・復元で選び直したときも false。</summary>
         public event Action<bool> SelectionChanged;
 
@@ -35,31 +32,6 @@ namespace CreativeAI.Gameplay
 
         /// <summary>選んでいる武器の補正。最終ステータスに乗るのは選択中の1本だけで、0本なら 0。</summary>
         public EquipmentBonus GetSelectedBonus() => Selected != null ? Selected.Bonus : default;
-
-        /// <summary>セッション常駐の武器の持ち物を1つだけ生成する(既存ならそれを返す)。</summary>
-        public static WeaponManager EnsureResident()
-        {
-            if (Instance != null)
-                return Instance;
-            return new GameObject(nameof(WeaponManager)).AddComponent<WeaponManager>();
-        }
-
-        private void Awake()
-        {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-        }
-
-        private void OnDestroy()
-        {
-            if (Instance == this)
-                Instance = null;
-        }
 
         /// <summary>入手ずみか。</summary>
         public bool IsOwned(WeaponData weapon) => weapon != null && _owned.Contains(weapon);

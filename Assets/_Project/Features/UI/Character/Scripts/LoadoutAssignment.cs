@@ -123,7 +123,7 @@ namespace CreativeAI.UI
             if (SelectedQuick < 0 || SelectedQuick >= _quickSlots.Length)
                 return false;
 
-            var quickFood = InventoryManager.CurrentQuickFood;
+            var quickFood = SessionState.Current?.Inventory.QuickFood;
             if (quickFood == null || !quickFood.Set(SelectedQuick, stack))
                 return false;
 
@@ -137,7 +137,7 @@ namespace CreativeAI.UI
             if (SelectedEquipment < 0 || SelectedEquipment >= _equipmentSlots.Length)
                 return false;
 
-            var equipment = InventoryManager.CurrentEquipment;
+            var equipment = SessionState.Current?.Inventory.Equipment;
             if (equipment == null || !equipment.Set(SelectedEquipment, stack))
                 return false;
 
@@ -151,7 +151,7 @@ namespace CreativeAI.UI
             if (SelectedQuick < 0 || SelectedQuick >= _quickSlots.Length)
                 return false;
 
-            var quickFood = InventoryManager.CurrentQuickFood;
+            var quickFood = SessionState.Current?.Inventory.QuickFood;
             if (quickFood != null)
                 quickFood.Clear(SelectedQuick);
             RefreshQuick();
@@ -164,7 +164,7 @@ namespace CreativeAI.UI
             if (SelectedEquipment < 0 || SelectedEquipment >= _equipmentSlots.Length)
                 return false;
 
-            var equipment = InventoryManager.CurrentEquipment;
+            var equipment = SessionState.Current?.Inventory.Equipment;
             if (equipment != null)
                 equipment.Clear(SelectedEquipment);
             RefreshEquipment();
@@ -174,7 +174,7 @@ namespace CreativeAI.UI
         /// <summary>食材の枠どうしを入れ替える。入れ替えられたら true。</summary>
         public bool SwapQuick(int from, int to)
         {
-            var quickFood = InventoryManager.CurrentQuickFood;
+            var quickFood = SessionState.Current?.Inventory.QuickFood;
             if (quickFood == null || !quickFood.Swap(from, to))
                 return false;
 
@@ -185,7 +185,7 @@ namespace CreativeAI.UI
         /// <summary>装備の枠どうしを入れ替える(装備の状態は変わらない)。入れ替えられたら true。</summary>
         public bool SwapEquipment(int from, int to)
         {
-            var equipment = InventoryManager.CurrentEquipment;
+            var equipment = SessionState.Current?.Inventory.Equipment;
             if (equipment == null || !equipment.Swap(from, to))
                 return false;
 
@@ -196,7 +196,7 @@ namespace CreativeAI.UI
         /// <summary>食材の枠を、持ち物の登録に合わせて描き直す。</summary>
         public void RefreshQuick()
         {
-            var quickFood = InventoryManager.CurrentQuickFood;
+            var quickFood = SessionState.Current?.Inventory.QuickFood;
             IReadOnlyList<ItemStack> assigned = quickFood != null ? quickFood.GetSlots() : null;
             for (int i = 0; i < _quickSlots.Length; i++)
             {
@@ -208,7 +208,7 @@ namespace CreativeAI.UI
         /// <summary>装備の枠を、装備の登録に合わせて描き直す。</summary>
         public void RefreshEquipment()
         {
-            var equipment = InventoryManager.CurrentEquipment;
+            var equipment = SessionState.Current?.Inventory.Equipment;
             IReadOnlyList<ItemStack> assigned = equipment != null ? equipment.GetSlots() : null;
             for (int i = 0; i < _equipmentSlots.Length; i++)
             {

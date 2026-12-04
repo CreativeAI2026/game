@@ -9,7 +9,7 @@ namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
     /// タイトルの「はじめる / 続きから」で常駐一式を正しい順に生成するかの検証。
-    /// 生成順はマネージャ → Inventory → UI(UIManager) → プレイヤー。
+    /// 生成順はプレイの状態(SessionState) → モード → UI(UIManager) → プレイヤー。
     /// シーンロードは SceneLoadPlayModeTests、二重生成しないことは SessionResidencyPlayModeTests 側。
     /// </summary>
     public class TitleFlowTests
@@ -26,9 +26,7 @@ namespace CreativeAI.Tests.EditMode
         public void TearDown()
         {
             _residents.Clear();
-            DestroyResident<ProgressManager>();
             DestroyResident<GameModeManager>();
-            DestroyResident<InventoryManager>();
             DestroyResident<UIManager>();
         }
 
@@ -40,55 +38,43 @@ namespace CreativeAI.Tests.EditMode
             TestReflection.SetStaticProperty<T>("Instance", null);
         }
 
-        private static bool EnsureSession() => GameStarter.EnsureSession(out _);
+        private static bool BeginSession() => GameStarter.BeginSession(out _);
 
         private static int CountOf<T>()
             where T : MonoBehaviour =>
             Object.FindObjectsByType<T>(FindObjectsInactive.Exclude).Length;
 
         [Test]
-        public void ResetForNewGame_ClearsProgressAndFlagsFromThePreviousPlay()
+        public void BeginSession_WhilePlaying_IsRejected_AndKeepsTheCurrentPlay()
         {
-            Assert.IsTrue(EnsureSession());
-            // EditMode では Awake が走らず Instance が入らないので、生成された進行度管理を直接入れる。
-            TestReflection.SetStaticProperty(
-                "Instance",
-                Object.FindAnyObjectByType<ProgressManager>()
-            );
-            ProgressManager.Instance.LoadState(
-                5,
-                new System.Collections.Generic.Dictionary<string, string>
-                {
-                    ["hero_choice"] = "same",
-                }
-            );
+            Assert.IsTrue(BeginSession());
+            var current = SessionState.Current;
+            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("プレイ中"));
 
-            GameStarter.ResetForNewGame();
+            Assert.IsFalse(BeginSession(), "連打などで始め直すと、UI が古い状態を見たまま残る");
 
-            Assert.AreEqual(0, ProgressManager.Instance.Progress);
-            Assert.AreEqual(string.Empty, ProgressManager.Instance.GetFlag("hero_choice"));
+            Assert.AreSame(current, SessionState.Current);
         }
 
         [Test]
-        public void EnsureSession_MarksTheSessionAsStartedFromTitle()
+        public void BeginSession_MarksTheSessionAsStartedFromTitle()
         {
-            Assert.IsTrue(EnsureSession());
+            Assert.IsTrue(BeginSession());
 
             Assert.IsTrue(GameSession.StartedFromTitle);
         }
 
         [Test]
-        public void EnsureSession_CreatesEveryResidentSystem()
+        public void BeginSession_CreatesEveryResidentSystem()
         {
-            Assert.IsTrue(EnsureSession());
+            Assert.IsTrue(BeginSession());
 
-            Assert.AreEqual(1, CountOf<ProgressManager>(), "① 進行度");
-            Assert.AreEqual(1, CountOf<GameModeManager>(), "① モード");
-            Assert.AreEqual(1, CountOf<InventoryManager>(), "② 所持品");
+            Assert.IsNotNull(SessionState.Current, "① プレイの状態");
+            Assert.AreEqual(1, CountOf<GameModeManager>(), "② モード");
         }
 
         [Test]
-        public void EnsureSession_WithoutSceneLoader_FailsWithoutCreatingAnything()
+        public void BeginSession_WithoutSceneLoader_FailsWithoutCreatingAnything()
         {
             TestReflection.SetStaticProperty<SceneLoader>("Instance", null);
             LogAssert.Expect(
@@ -96,10 +82,10 @@ namespace CreativeAI.Tests.EditMode
                 new System.Text.RegularExpressions.Regex("SceneLoader.Instance is null")
             );
 
-            Assert.IsFalse(EnsureSession());
+            Assert.IsFalse(BeginSession());
 
-            Assert.AreEqual(0, CountOf<ProgressManager>(), "遷移できないなら常駐も作らない");
-            Assert.AreEqual(0, CountOf<InventoryManager>());
+            Assert.IsNull(SessionState.Current, "遷移できないならプレイの状態も作らない");
+            Assert.AreEqual(0, CountOf<GameModeManager>(), "常駐も作らない");
         }
 
         // --- プレイヤーリグ ---

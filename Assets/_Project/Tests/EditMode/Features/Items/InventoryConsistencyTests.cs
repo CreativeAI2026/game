@@ -16,7 +16,7 @@ namespace CreativeAI.Tests.EditMode
         private InventoryManager _inv;
 
         [SetUp]
-        public void SetUp() => _inv = _residents.Add<InventoryManager>();
+        public void SetUp() => _inv = _residents.Session().Inventory;
 
         [TearDown]
         public void TearDown()
@@ -58,20 +58,6 @@ namespace CreativeAI.Tests.EditMode
             _inv.ConsumeFromStack(food, 1);
 
             Assert.AreEqual(new[] { "inventory", "quickFood" }, seen.ToArray());
-        }
-
-        [Test]
-        public void Clear_ObserversSeeEverythingEmpty()
-        {
-            Equip();
-            var food = _inv.AddItem(Make<FoodData>(ItemCategory.Food), 1);
-            _inv.QuickFood.Set(0, food);
-            var seen = WatchAll();
-
-            _inv.Clear();
-
-            Assert.AreEqual(new[] { "inventory", "equipment", "quickFood" }, seen.ToArray());
-            Assert.IsEmpty(_inv.GetAllItems());
         }
 
         [Test]

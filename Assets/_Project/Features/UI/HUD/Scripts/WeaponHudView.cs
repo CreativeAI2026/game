@@ -137,7 +137,7 @@ namespace CreativeAI.UI
 
         private void OnEnable()
         {
-            _weaponManager = WeaponManager.Instance;
+            _weaponManager = SessionState.Current?.Weapons;
             if (_weaponManager != null) // セッション開始前は null
             {
                 _weaponManager.SelectionChanged += HandleWeaponSwitched;

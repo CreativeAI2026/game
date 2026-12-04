@@ -84,7 +84,7 @@ namespace CreativeAI.UI
                 _characterPreview.SetLiveTarget(null, null, default);
             _player = player;
             _playerWeapons = player != null ? player.GetComponent<PlayerWeapons>() : null;
-            _weapons = _playerWeapons != null ? WeaponManager.Instance : null;
+            _weapons = _playerWeapons != null ? SessionState.Current?.Weapons : null;
             if (_weapons != null)
             {
                 _weapons.OwnedChanged += OwnedChanged;

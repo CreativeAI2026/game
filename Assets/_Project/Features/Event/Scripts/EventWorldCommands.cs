@@ -17,7 +17,7 @@ namespace CreativeAI.Gameplay
         {
             [SwingDoor.CloseCommand] = (arg, _) => SwingDoor.CloseByName(arg),
             [CraftMaterialCheck.Command] = (arg, progress) =>
-                CraftMaterialCheck.Run(arg, InventoryManager.Instance, progress),
+                CraftMaterialCheck.Run(arg, SessionState.Current?.Inventory, progress),
         };
 
         /// <summary>command がここで扱うものか。</summary>

@@ -23,7 +23,7 @@ namespace CreativeAI.Gameplay
             if (data == null)
                 return null;
 
-            var pm = ProgressManager.Instance;
+            var pm = SessionState.Current?.Progress;
             if (pm != null)
             {
                 var flags = new Dictionary<string, string>();
@@ -36,13 +36,13 @@ namespace CreativeAI.Gameplay
                 pm.LoadState(data.progress, flags);
             }
 
-            var inv = InventoryManager.Instance;
+            var inv = SessionState.Current?.Inventory;
             if (inv != null)
                 RestoreItems(inv, ItemCatalog.Instance, data.items);
 
             // セーブ後に拾ったアイテムは所持品から消えるので、拾った記録もセーブ時点に戻して
             // フィールドにまた置かれるようにする。
-            var fieldItems = FieldItemManager.Instance;
+            var fieldItems = SessionState.Current?.PickedItems;
             if (fieldItems != null)
                 fieldItems.Restore(data.pickedItemIds);
 
@@ -51,7 +51,7 @@ namespace CreativeAI.Gameplay
             if (dialogue != null)
                 dialogue.RestoreReadLines(data.readLineIds);
 
-            var weapons = WeaponManager.Instance;
+            var weapons = SessionState.Current?.Weapons;
             if (weapons != null)
                 weapons.RestoreWeapons(data.ownedWeaponKeys, data.selectedWeaponKey);
 

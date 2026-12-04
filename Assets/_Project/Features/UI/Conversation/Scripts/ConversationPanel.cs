@@ -377,7 +377,7 @@ namespace CreativeAI.UI
             // 選ぶ前に(前回選んだ物に合ったカーソルのまま)選び終わってしまう。送った次のフレームから出す。
             yield return null;
 
-            var inventory = InventoryManager.Instance;
+            var inventory = SessionState.Current?.Inventory;
             var entries = inventory != null ? inventory.GetUsableItemCounts() : null;
 
             bool hasPicked = false;

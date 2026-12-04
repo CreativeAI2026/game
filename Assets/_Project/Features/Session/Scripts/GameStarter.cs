@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using CreativeAI.Gameplay;
 using UnityEngine;
@@ -18,14 +17,11 @@ namespace CreativeAI.Session
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void RegisterTitleReturn() => TitleReturn.Handler = ReturnToTitle;
 
-        /// <summary>常駐を新しく作ってフィールドへ(所持品はまっさら)。ロード後に開始位置へ置く。</summary>
+        /// <summary>新しいプレイを始めてフィールドへ(所持品はまっさら)。ロード後に開始位置へ置く。</summary>
         public static bool StartNewGame(string sceneName)
         {
-            if (!EnsureSession(out var config))
+            if (!BeginSession(out var config))
                 return false;
-
-            // はじめから: 前回のプレイの状態(進行度・フラグ・所持品・拾った記録・プレイヤー)を持ち越さない。
-            ResetForNewGame();
 
             SceneLoader.Instance.LoadScene(
                 sceneName,
@@ -39,16 +35,20 @@ namespace CreativeAI.Session
             return true;
         }
 
-        /// <summary>常駐を作り、セーブを戻してフィールドへ。ロード後にプレイヤーを保存座標へ置く。</summary>
+        /// <summary>新しいプレイを始め、セーブを戻してフィールドへ。ロード後にプレイヤーを保存座標へ置く。</summary>
         public static bool ContinueGame(string sceneName)
         {
-            if (!EnsureSession(out var config))
+            if (!BeginSession(out var config))
                 return false;
 
             // 進行度・フラグ・所持品はここで同期復元される(ItemCatalog は Resources 経由でシーン非依存)。
             var data = LoadService.Load();
             if (data == null)
+            {
+                // 読めなければタイトルに留まるので、作りかけのプレイを捨てる(次の開始で UI が古い状態を見ないように)。
+                LeaveSession();
                 return false;
+            }
 
             // 座標・現在HP はシーンロード後でないと配置できないため、完了コールバックで復元する。
             SceneLoader.Instance.LoadScene(
@@ -82,46 +82,23 @@ namespace CreativeAI.Session
             return true;
         }
 
-        // 倒れたプレイヤーは次の開始に持ち越せないので消す。カメラはタイトルのカメラと重なるので消し、
-        // どちらも次の開始で SpawnRigs が作り直す。常駐 UI はタイトルの上に出ないよう隠す。
+        // プレイの状態を捨て、それを見ている UI・プレイヤーも消す(次の開始で作り直す)。
+        // カメラはタイトルのカメラと重なるので消し、次の開始で SpawnRigs が作り直す。
         private static void LeaveSession()
-        {
-            DestroyPlayer();
-            var cameraRig = Object.FindAnyObjectByType<CameraRig>();
-            if (cameraRig != null)
-                Object.Destroy(cameraRig.gameObject);
-            if (GameModeManager.Instance != null)
-                GameModeManager.Instance.ResetToField();
-            if (UIManager.Instance != null)
-                UIManager.Instance.SetVisible(false);
-            // プレイ中はカーソルを固定しているので、タイトルのボタンを押せるように戻す。
-            Cursor.lockState = CursorLockMode.None;
-        }
-
-        private static void DestroyPlayer()
         {
             var player = PlayerRegistry.Current;
             if (player != null)
                 Object.Destroy(player.gameObject);
-        }
-
-        // 常駐物は同じプレイの間ずっと残るので、タイトルへ戻ってからの「はじめから」では前のプレイの状態が残っている。
-        // 進行度・フラグ・所持品・武器・拾った記録を空に戻し、プレイヤーは作り直す(HP・死亡状態などをまとめて初期化するため)。
-        // プレイヤーはロード後に SpawnRigs が新しく作る。カメラは PlayerRegistry 経由で新しいプレイヤーを追う。
-        internal static void ResetForNewGame()
-        {
-            if (ProgressManager.Instance != null)
-                ProgressManager.Instance.LoadState(0, new Dictionary<string, string>());
-            if (InventoryManager.Instance != null)
-                InventoryManager.Instance.Clear();
-            if (FieldItemManager.Instance != null)
-                FieldItemManager.Instance.Restore(null);
-            if (WeaponManager.Instance != null)
-                WeaponManager.Instance.Clear();
+            var cameraRig = Object.FindAnyObjectByType<CameraRig>();
+            if (cameraRig != null)
+                Object.Destroy(cameraRig.gameObject);
+            if (UIManager.Instance != null)
+                Object.Destroy(UIManager.Instance.gameObject);
             if (GameModeManager.Instance != null)
                 GameModeManager.Instance.ResetToField();
-
-            DestroyPlayer();
+            SessionState.End();
+            // プレイ中はカーソルを固定しているので、タイトルのボタンを押せるように戻す。
+            Cursor.lockState = CursorLockMode.None;
         }
 
         // 常駐 UI はタイトルの上に出てしまうので、暗転が降りている間は隠し、読み込みが終わったらここで戻す。
@@ -137,8 +114,11 @@ namespace CreativeAI.Session
                 ? SpawnPoint.NewGameId
                 : SpawnPoint.StartId;
 
-        /// <summary>SceneLoader が居るか確かめ、セッション常駐を作る。居なければ何も作らず false。</summary>
-        internal static bool EnsureSession(out ResidentBootstrapConfig config)
+        /// <summary>
+        /// 空のプレイの状態で新しいプレイを始め、常駐を作る。SceneLoader が居ないか、プレイ中(タイトルへ戻っていない)なら
+        /// 何も作らず false。プレイ中に始め直すと、今の UI が古いプレイの状態を見たまま残ってしまうため。
+        /// </summary>
+        internal static bool BeginSession(out ResidentBootstrapConfig config)
         {
             config = null;
             if (SceneLoader.Instance == null)
@@ -148,8 +128,14 @@ namespace CreativeAI.Session
                 );
                 return false;
             }
+            if (SessionState.Current != null)
+            {
+                Debug.LogWarning("[GameStarter] プレイ中のため、新しいプレイを始めません。");
+                return false;
+            }
 
             config = ResidentBootstrapConfig.Load();
+            SessionState.Begin();
             GameSession.EnsureResidents(config != null ? config.uiRootPrefab : null);
             GameSession.MarkStartedFromTitle();
             if (UIManager.Instance != null)

@@ -54,6 +54,13 @@ namespace CreativeAI.Tests
             return ui;
         }
 
+        /// <summary>
+        /// プレイの状態(<see cref="CreativeAI.Gameplay.SessionState"/>)を立てて返す。既に立っていればそれを返す
+        /// (所持品と進行度を別々に取っても同じプレイになるように)。片付けは <see cref="ResetStaticsAfterEachTest"/> が行う。
+        /// </summary>
+        public CreativeAI.Gameplay.SessionState Session() =>
+            CreativeAI.Gameplay.SessionState.Current ?? CreativeAI.Gameplay.SessionState.Begin();
+
         public void Clear()
         {
             for (int i = _cleanups.Count - 1; i >= 0; i--)
