@@ -23,9 +23,6 @@ namespace CreativeAI.Gameplay
         // 後退する区間(Parriedステートの正規化時間)。元クリップの腰は先頭から約8割の時点でほぼ止まる
         private const float RecoilEndNormalizedTime = 0.8f;
 
-        private static readonly int ParriedStateHash = Animator.StringToHash("Parried");
-        private static readonly int ParriedTriggerHash = Animator.StringToHash("Parried");
-
         private float _timer;
 
         public TBossParriedState(TutorialBossController controller)
@@ -48,7 +45,7 @@ namespace CreativeAI.Gameplay
 
             if (boss.Animator != null)
             {
-                boss.Animator.SetTrigger(ParriedTriggerHash);
+                boss.Animator.SetTrigger(TBossAnimatorParams.Parried);
             }
         }
 
@@ -65,13 +62,19 @@ namespace CreativeAI.Gameplay
             UpdateRecoil();
 
             AnimatorStateInfo stateInfo = boss.Animator.GetCurrentAnimatorStateInfo(0);
-            if (stateInfo.IsName("Parried") && stateInfo.normalizedTime >= 1.0f)
+            if (
+                stateInfo.shortNameHash == TBossAnimatorParams.Parried
+                && stateInfo.normalizedTime >= 1.0f
+            )
             {
                 ReturnToCombat();
                 return;
             }
 
-            if (!stateInfo.IsName("Parried") && _timer >= ParriedStateTimeout)
+            if (
+                stateInfo.shortNameHash != TBossAnimatorParams.Parried
+                && _timer >= ParriedStateTimeout
+            )
             {
                 Debug.LogWarning(
                     "[TutorialBoss] Parriedステートに入れませんでした。タイムアウトで復帰します。"
@@ -99,7 +102,7 @@ namespace CreativeAI.Gameplay
                 ? boss.Animator.GetNextAnimatorStateInfo(0)
                 : boss.Animator.GetCurrentAnimatorStateInfo(0);
             if (
-                recoilState.shortNameHash != ParriedStateHash
+                recoilState.shortNameHash != TBossAnimatorParams.Parried
                 || recoilState.normalizedTime >= RecoilEndNormalizedTime
             )
                 return;

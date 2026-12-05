@@ -10,8 +10,6 @@ namespace CreativeAI.Gameplay
     /// </summary>
     public class TBossNormalAttack2State : TBossBaseState
     {
-        private static readonly int Attack2TriggerHash = Animator.StringToHash("Attack2");
-
         // Attack2ステートに入れないまま経過したら、トリガー取りこぼしとみなして復帰する
         private const float AttackStateTimeout = 3f;
 
@@ -88,7 +86,7 @@ namespace CreativeAI.Gameplay
 
             if (boss.Animator != null)
             {
-                boss.Animator.SetTrigger(Attack2TriggerHash);
+                boss.Animator.SetTrigger(TBossAnimatorParams.Attack2);
             }
 
             // プレイヤー方向へ向く
@@ -127,7 +125,7 @@ namespace CreativeAI.Gameplay
             }
 
             AnimatorStateInfo stateInfo = boss.Animator.GetCurrentAnimatorStateInfo(0);
-            if (!stateInfo.IsName("Attack2"))
+            if (stateInfo.shortNameHash != TBossAnimatorParams.Attack2)
             {
                 // Attack2トリガーの取りこぼしや遷移の中断で無限待機するのを防ぐ
                 _attackStateTimer += Time.deltaTime;

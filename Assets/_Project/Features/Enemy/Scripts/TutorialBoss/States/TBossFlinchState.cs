@@ -7,8 +7,6 @@ namespace CreativeAI.Gameplay
     /// </summary>
     public class TBossFlinchState : TBossBaseState
     {
-        private static readonly int FlinchTriggerHash = Animator.StringToHash("Flinch");
-
         // Flinchステートに入れないまま経過したら、トリガー取りこぼしとみなして復帰する
         private const float FlinchStateTimeout = 3f;
 
@@ -34,7 +32,7 @@ namespace CreativeAI.Gameplay
 
             if (boss.Animator != null)
             {
-                boss.Animator.SetTrigger(FlinchTriggerHash);
+                boss.Animator.SetTrigger(TBossAnimatorParams.Flinch);
             }
         }
 
@@ -50,7 +48,10 @@ namespace CreativeAI.Gameplay
 
             AnimatorStateInfo stateInfo = boss.Animator.GetCurrentAnimatorStateInfo(0);
 
-            if (stateInfo.IsName("Flinch") && stateInfo.normalizedTime >= 1.0f)
+            if (
+                stateInfo.shortNameHash == TBossAnimatorParams.Flinch
+                && stateInfo.normalizedTime >= 1.0f
+            )
             {
                 ReturnToCombat();
                 return;

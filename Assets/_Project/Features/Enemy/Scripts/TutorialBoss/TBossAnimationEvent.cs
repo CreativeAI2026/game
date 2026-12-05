@@ -2,7 +2,7 @@ namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// チュートリアルボスのクリップに置くアニメーションイベントの種類。
-    /// クリップからはコントローラの同名メソッド（TriggerEnableHitbox など）が呼ばれ、今のステートへこの値で渡される。
+    /// クリップからは <see cref="TBossAnimationEventRelay"/> の同名メソッド（TriggerEnableHitbox など）が呼ばれ、今のステートへこの値で渡される。
     /// </summary>
     public enum TBossAnimationEvent
     {

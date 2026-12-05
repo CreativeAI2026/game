@@ -10,10 +10,6 @@ namespace CreativeAI.Gameplay
     /// </summary>
     public class TutorialBossController : EnemyBaseController
     {
-        private static readonly int VelocityXHash = Animator.StringToHash("VelocityX");
-        private static readonly int VelocityZHash = Animator.StringToHash("VelocityZ");
-        private static readonly int IsRunningHash = Animator.StringToHash("IsRunning");
-
         // 同じ攻撃が何回連続で選ばれたら次は避けるか（3回目の選択をブロックする）。
         private const int MaxAttackRepeatBeforeAvoid = 2;
 
@@ -26,16 +22,6 @@ namespace CreativeAI.Gameplay
         private const float RunAnimationExitSpeedRatio = 0.4f;
 
         // ステートが変わる時に捨てる、行動モーション用のトリガー（死亡は捨てない）
-        private static readonly string[] ActionTriggers =
-        {
-            "Attack",
-            "Attack2",
-            "SpecialAttack",
-            "Flinch",
-            "Parried",
-            "Look",
-            "Repel",
-        };
 
         [Header("懐中電灯（視界）設定")]
         [Tooltip("懐中電灯オブジェクトのTransform。回転制御に使用する。")]
@@ -148,8 +134,7 @@ namespace CreativeAI.Gameplay
         private float _normalAttackReadyTime;
         private float _normalAttack2ReadyTime;
         private float _specialAttackReadyTime;
-        private TBossAttackType? _lastAttackType;
-        private int _lastAttackRepeatCount;
+        private readonly AttackRepeatHistory<TBossAttackType> _attackHistory = new();
 
         // 交戦中の攻撃タイミング。追跡・様子見の往復で待ち時間がやり直しにならないよう、ステートではなくここで持つ
         private readonly TBossCombatTempo _combatTempo = new TBossCombatTempo();
@@ -341,7 +326,7 @@ namespace CreativeAI.Gameplay
                 return;
             }
 
-            foreach (string trigger in ActionTriggers)
+            foreach (int trigger in TBossAnimatorParams.ActionTriggers)
             {
                 Animator.ResetTrigger(trigger);
             }
@@ -842,8 +827,8 @@ namespace CreativeAI.Gameplay
                 return;
             }
             Vector3 localVelocity = transform.InverseTransformDirection(Agent.velocity);
-            Animator.SetFloat(VelocityXHash, localVelocity.x);
-            Animator.SetFloat(VelocityZHash, localVelocity.z);
+            Animator.SetFloat(TBossAnimatorParams.VelocityX, localVelocity.x);
+            Animator.SetFloat(TBossAnimatorParams.VelocityZ, localVelocity.z);
             UpdateRunAnimation();
         }
 
@@ -869,7 +854,7 @@ namespace CreativeAI.Gameplay
             if (shouldRun != _isRunAnimationActive)
             {
                 _isRunAnimationActive = shouldRun;
-                Animator.SetBool(IsRunningHash, shouldRun);
+                Animator.SetBool(TBossAnimatorParams.IsRunning, shouldRun);
             }
         }
 
@@ -935,57 +920,9 @@ namespace CreativeAI.Gameplay
             ChangeState(new TBossParriedState(this));
         }
 
-        // ────────────────────────────────────────────
-        //  アニメーションイベント（クリップから関数名で呼ばれる。今のステートへ渡すだけ）
-        // ────────────────────────────────────────────
-
-        private void HandleAnimationEvent(TBossAnimationEvent animationEvent) =>
+        /// <summary>アニメーションイベントを今のステートへ渡す（<see cref="TBossAnimationEventRelay"/> が呼ぶ）。</summary>
+        internal void HandleAnimationEvent(TBossAnimationEvent animationEvent) =>
             State?.OnAnimationEvent(animationEvent);
-
-        /// <summary>通常攻撃の当たり判定を入れるAnimationEvent。</summary>
-        public void TriggerEnableHitbox() =>
-            HandleAnimationEvent(TBossAnimationEvent.MeleeHitStart);
-
-        /// <summary>通常攻撃の当たり判定を切るAnimationEvent。</summary>
-        public void TriggerDisableHitbox() => HandleAnimationEvent(TBossAnimationEvent.MeleeHitEnd);
-
-        /// <summary>鎌の軌跡を出し始めるAnimationEvent。</summary>
-        public void ShowScytheTrail() => HandleAnimationEvent(TBossAnimationEvent.ScytheTrailShow);
-
-        /// <summary>鎌の軌跡を止めるAnimationEvent。</summary>
-        public void HideScytheTrail() => HandleAnimationEvent(TBossAnimationEvent.ScytheTrailHide);
-
-        /// <summary>特殊攻撃のアニメーション中、一番ワイヤーを射出するのに適したポーズで呼ばれるAnimationEvent。</summary>
-        public void OnSpecialAttackPoseReady() =>
-            HandleAnimationEvent(TBossAnimationEvent.SpecialAttackPoseReady);
-
-        /// <summary>通常攻撃2で、腕を伸ばして振りに入る箇所で呼ばれるAnimationEvent。1クリップ内で複数回呼んでよい。</summary>
-        public void OnAttack2ReachExtend() =>
-            HandleAnimationEvent(TBossAnimationEvent.Attack2ReachExtend);
-
-        /// <summary>通常攻撃2で、腕を戻し終えた箇所で呼ばれるAnimationEvent。1クリップ内で複数回呼んでよい。</summary>
-        public void OnAttack2ReachRetract() =>
-            HandleAnimationEvent(TBossAnimationEvent.Attack2ReachRetract);
-
-        /// <summary>通常攻撃2で、伸びた腕全体の攻撃判定を始めるAnimationEvent。振り始めに置く。</summary>
-        public void EnableArmSweepHitbox() =>
-            HandleAnimationEvent(TBossAnimationEvent.Attack2ArmSweepStart);
-
-        /// <summary>通常攻撃2で、伸びた腕全体の攻撃判定を止めるAnimationEvent。振り切った直後に置く。</summary>
-        public void DisableArmSweepHitbox() =>
-            HandleAnimationEvent(TBossAnimationEvent.Attack2ArmSweepEnd);
-
-        /// <summary>通常攻撃2で、振り下ろした鎌が地面に刺さった瞬間に呼ばれるAnimationEvent。</summary>
-        public void OnAttack2GroundImpact() =>
-            HandleAnimationEvent(TBossAnimationEvent.Attack2GroundImpact);
-
-        /// <summary>通常攻撃2で、地面に刺した鎌を引きずり始める箇所で呼ばれるAnimationEvent。</summary>
-        public void OnAttack2GroundDragStart() =>
-            HandleAnimationEvent(TBossAnimationEvent.Attack2GroundDragStart);
-
-        /// <summary>通常攻撃2で、鎌が地面から離れる箇所で呼ばれるAnimationEvent。</summary>
-        public void OnAttack2GroundDragEnd() =>
-            HandleAnimationEvent(TBossAnimationEvent.Attack2GroundDragEnd);
 
         /// <summary>
         /// 攻撃を仕掛けてみて、仕掛けられなければ追跡へ戻して間合いを詰め直す。様子見から使う。
@@ -1069,12 +1006,15 @@ namespace CreativeAI.Gameplay
             ref bool specialEligible
         )
         {
-            if (_lastAttackRepeatCount < MaxAttackRepeatBeforeAvoid || _lastAttackType == null)
+            if (
+                _attackHistory.Last is not { } last
+                || _attackHistory.RepeatCount < MaxAttackRepeatBeforeAvoid
+            )
             {
                 return;
             }
 
-            switch (_lastAttackType.Value)
+            switch (last)
             {
                 case TBossAttackType.Normal when normal2Eligible || specialEligible:
                     normalEligible = false;
@@ -1123,18 +1063,15 @@ namespace CreativeAI.Gameplay
                 return TBossAttackType.Normal;
             }
 
-            float roll = Random.value * total;
-
-            if (roll < specialWeight)
+            return WeightedChoice.Pick(
+                stackalloc float[] { specialWeight, normal2Weight, normalWeight },
+                Random.value
+            ) switch
             {
-                return TBossAttackType.Special;
-            }
-            roll -= specialWeight;
-            if (roll < normal2Weight)
-            {
-                return TBossAttackType.Normal2;
-            }
-            return TBossAttackType.Normal;
+                0 => TBossAttackType.Special,
+                1 => TBossAttackType.Normal2,
+                _ => TBossAttackType.Normal,
+            };
         }
 
         /// <summary>
@@ -1145,15 +1082,7 @@ namespace CreativeAI.Gameplay
             // 次の攻撃までの待ち時間はここで決め直す（様子見・追跡のどちらから仕掛けても同じ時計で数える）
             _combatTempo.Schedule(CurrentAttackInterval);
 
-            if (_lastAttackType == type)
-            {
-                _lastAttackRepeatCount++;
-            }
-            else
-            {
-                _lastAttackType = type;
-                _lastAttackRepeatCount = 1;
-            }
+            _attackHistory.Record(type);
 
             switch (type)
             {

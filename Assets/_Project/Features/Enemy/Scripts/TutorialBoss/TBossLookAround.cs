@@ -11,9 +11,6 @@ namespace CreativeAI.Gameplay
     /// </summary>
     public class TBossLookAround
     {
-        private const string LookTrigger = "Look";
-        private const string LookStateName = "Look";
-
         // 見渡しに入れなかった場合などに、止めっぱなしにしないための保険（クリップ長＋遷移の余裕。秒）
         private const float HoldTimeout = 6f;
 
@@ -38,7 +35,7 @@ namespace CreativeAI.Gameplay
 
             if (!IsInLookState())
             {
-                _animator.SetTrigger(LookTrigger);
+                _animator.SetTrigger(TBossAnimatorParams.Look);
             }
             IsHolding = true;
             _holdTimer = 0f;
@@ -58,7 +55,7 @@ namespace CreativeAI.Gameplay
             _holdTimer += deltaTime;
             // トリガーを引いた直後は、Animator がまだ Look へ切り替わり始めていない。
             // その間はトリガーが使われずに残っているので、それも見渡し中とみなす（時間で待つとフレームが重い時に外れる）
-            bool stillLooking = IsInLookState() || _animator.GetBool(LookTrigger);
+            bool stillLooking = IsInLookState() || _animator.GetBool(TBossAnimatorParams.Look);
             if (lookAllowed && stillLooking && _holdTimer < HoldTimeout)
             {
                 return false;
@@ -70,8 +67,9 @@ namespace CreativeAI.Gameplay
 
         private bool IsInLookState()
         {
-            return _animator.GetCurrentAnimatorStateInfo(0).IsName(LookStateName)
-                || _animator.GetNextAnimatorStateInfo(0).IsName(LookStateName);
+            return _animator.GetCurrentAnimatorStateInfo(0).shortNameHash
+                    == TBossAnimatorParams.Look
+                || _animator.GetNextAnimatorStateInfo(0).shortNameHash == TBossAnimatorParams.Look;
         }
     }
 }

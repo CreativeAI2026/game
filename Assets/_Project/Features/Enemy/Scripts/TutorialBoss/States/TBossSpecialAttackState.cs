@@ -9,10 +9,6 @@ namespace CreativeAI.Gameplay
     /// </summary>
     public class TBossSpecialAttackState : TBossBaseState
     {
-        private static readonly int SpecialAttackTriggerHash = Animator.StringToHash(
-            "SpecialAttack"
-        );
-
         // 先端の当たり判定用バッファ（NonAlloc）
         private static readonly IComparer<RaycastHit> HitDistanceComparer =
             Comparer<RaycastHit>.Create((a, b) => a.distance.CompareTo(b.distance));
@@ -90,7 +86,7 @@ namespace CreativeAI.Gameplay
 
             if (boss.Animator != null)
             {
-                boss.Animator.SetTrigger(SpecialAttackTriggerHash);
+                boss.Animator.SetTrigger(TBossAnimatorParams.SpecialAttack);
             }
 
             if (boss.WireBone != null)
@@ -399,7 +395,8 @@ namespace CreativeAI.Gameplay
 
             AnimatorStateInfo stateInfo = boss.Animator.GetCurrentAnimatorStateInfo(0);
             bool clipFinished =
-                stateInfo.IsName("SpecialAttack") && stateInfo.normalizedTime >= 1.0f;
+                stateInfo.shortNameHash == TBossAnimatorParams.SpecialAttack
+                && stateInfo.normalizedTime >= 1.0f;
 
             // 別ステートへ差し替わった場合や、何らかの理由で進行しない場合の保険
             if (clipFinished || _timer >= FinishTimeout)

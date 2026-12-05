@@ -11,8 +11,6 @@ namespace CreativeAI.Gameplay
     /// </summary>
     public class TBossNormalAttackState : TBossBaseState
     {
-        private static readonly int AttackTriggerHash = Animator.StringToHash("Attack");
-
         // プレイヤーへ向き直る区間の終わり（クリップの正規化時間）。
         // 計測では振りが前へ出てくるのが0.46付近のため、その直前まで向き直り、振り始めてからは追わない（避けられるようにする）
         private const float HomingEndTime = 0.44f;
@@ -73,7 +71,7 @@ namespace CreativeAI.Gameplay
 
             if (boss.Animator != null)
             {
-                boss.Animator.SetTrigger(AttackTriggerHash);
+                boss.Animator.SetTrigger(TBossAnimatorParams.Attack);
             }
 
             _hasPlannedStepIn = false;
@@ -114,7 +112,7 @@ namespace CreativeAI.Gameplay
             }
 
             AnimatorStateInfo stateInfo = boss.Animator.GetCurrentAnimatorStateInfo(0);
-            if (!stateInfo.IsName("Attack"))
+            if (stateInfo.shortNameHash != TBossAnimatorParams.Attack)
             {
                 // Attackトリガーの取りこぼしや遷移の中断でAgentを止めたまま無限待機するのを防ぐ
                 _attackTimer += Time.deltaTime;

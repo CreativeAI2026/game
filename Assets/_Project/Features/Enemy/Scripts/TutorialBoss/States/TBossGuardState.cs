@@ -9,8 +9,6 @@ namespace CreativeAI.Gameplay
     /// </summary>
     public sealed class TBossGuardState : TBossBaseState
     {
-        private static readonly int IsGuardingHash = Animator.StringToHash("IsGuarding");
-
         // 構えたままプレイヤーへ向き直る補間速度。様子見（8）より遅くし、素早く横へ回り込めば背後を取れるようにする
         private const float RotateSpeed = 4f;
 
@@ -52,7 +50,7 @@ namespace CreativeAI.Gameplay
                 boss.Agent.updateRotation = false;
             }
 
-            boss.Animator.SetBool(IsGuardingHash, true);
+            boss.Animator.SetBool(TBossAnimatorParams.IsGuarding, true);
         }
 
         public override void Update()
@@ -84,7 +82,7 @@ namespace CreativeAI.Gameplay
         public override void Exit()
         {
             boss.Guard.IsGuarding = false;
-            boss.Animator.SetBool(IsGuardingHash, false);
+            boss.Animator.SetBool(TBossAnimatorParams.IsGuarding, false);
 
             if (boss.Agent != null)
             {

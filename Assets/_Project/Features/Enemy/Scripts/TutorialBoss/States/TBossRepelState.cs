@@ -11,9 +11,6 @@ namespace CreativeAI.Gameplay
     /// </summary>
     public sealed class TBossRepelState : TBossBaseState
     {
-        private static readonly int RepelTriggerHash = Animator.StringToHash("Repel");
-        private static readonly int RepelStateHash = Animator.StringToHash("Repel");
-
         // Repel ステートに入れないまま経過したら、トリガー取りこぼしとみなして復帰する
         private const float RepelStateTimeout = 2f;
 
@@ -50,7 +47,7 @@ namespace CreativeAI.Gameplay
 
             FacePlayerImmediately();
             boss.SetScytheTrailVisible(true);
-            boss.Animator.SetTrigger(RepelTriggerHash);
+            boss.Animator.SetTrigger(TBossAnimatorParams.Repel);
 
             if (_repelledKind == PlayerAttackKind.Melee)
             {
@@ -106,7 +103,7 @@ namespace CreativeAI.Gameplay
                 ? boss.Animator.GetNextAnimatorStateInfo(0)
                 : boss.Animator.GetCurrentAnimatorStateInfo(0);
             progress = state.normalizedTime;
-            return state.shortNameHash == RepelStateHash;
+            return state.shortNameHash == TBossAnimatorParams.Repel;
         }
 
         /// <summary>はじかれたプレイヤーをのけぞらせて下がらせ、設定によってはダメージも与える。</summary>

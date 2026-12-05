@@ -112,8 +112,7 @@ namespace CreativeAI.Gameplay
         private float _nextRingTime;
 
         // 直前の攻撃と、それが何回続いたか。同じ攻撃の偏りを防ぐのに使う
-        private KurageAttackKind? _lastAttack;
-        private int _repeatCount;
+        private readonly AttackRepeatHistory<KurageAttackKind> _attackHistory = new();
 
         /// <summary>今の攻撃が終わった後に、もう1回攻撃を続けるか。</summary>
         private bool _followUpPending;
@@ -259,7 +258,7 @@ namespace CreativeAI.Gameplay
             // 2回目はクールダウンを無視する。ただし、わっかは1つしかないので頭上にある時だけ投げられる。
             // 触手を2回続けると地面が触手で埋まって避け場所が無くなるため、触手の後に触手は出さない
             StartWeightedAttack(
-                canTentacle: _lastAttack != KurageAttackKind.Tentacles,
+                canTentacle: _attackHistory.Last != KurageAttackKind.Tentacles,
                 canRing: Halo.IsOnHead
             );
         }
@@ -275,41 +274,39 @@ namespace CreativeAI.Gameplay
             // 使える攻撃が続けて出した突きしか無い時は、偏りを防ぐより攻撃が止まらないことを優先する
             if (stab + tentacle + ring <= 0f)
                 stab = _stabWeight;
-            float pick = Random.value * (stab + tentacle + ring);
+            int picked = WeightedChoice.Pick(
+                stackalloc float[] { tentacle, ring, stab },
+                Random.value
+            );
 
-            if ((pick -= tentacle) < 0f)
+            if (picked == 0)
             {
                 _nextTentacleTime = Time.time + _tentacleCooldown;
-                RecordAttack(KurageAttackKind.Tentacles);
+                _attackHistory.Record(KurageAttackKind.Tentacles);
                 ChangeState(new KurageTentacleSummonState(this));
                 return;
             }
-            if ((pick -= ring) < 0f)
+            if (picked == 1)
             {
                 _nextRingTime = Time.time + _ringCooldown;
                 // わっかは投げた後も飛び続け、捕まえるのが次の攻撃の最中になりうる。
                 // その時に出した地面の触手が拘束中のプレイヤーに当たらないよう、わっかの後は続けない
                 _followUpPending = false;
-                RecordAttack(KurageAttackKind.Ring);
+                _attackHistory.Record(KurageAttackKind.Ring);
                 ChangeState(new KurageRingThrowState(this));
                 return;
             }
-            RecordAttack(KurageAttackKind.Stab);
+            _attackHistory.Record(KurageAttackKind.Stab);
             ChangeState(new KurageStabState(this));
         }
 
         /// <summary>直前に続けて出した攻撃ほど重みを下げる。2回続いた攻撃は0にする。</summary>
         private float RepeatAdjustedWeight(KurageAttackKind kind, float weight)
         {
-            if (kind != _lastAttack)
+            int repeats = _attackHistory.RepeatsOf(kind);
+            if (repeats == 0)
                 return weight;
-            return _repeatCount >= 2 ? 0f : weight * _repeatWeightScale;
-        }
-
-        private void RecordAttack(KurageAttackKind kind)
-        {
-            _repeatCount = kind == _lastAttack ? _repeatCount + 1 : 1;
-            _lastAttack = kind;
+            return repeats >= 2 ? 0f : weight * _repeatWeightScale;
         }
 
         /// <summary>周回の後に自分で攻撃を選ぶか。デバッグで攻撃を1つずつ確かめる時は止める。</summary>

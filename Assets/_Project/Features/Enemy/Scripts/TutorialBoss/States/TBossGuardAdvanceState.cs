@@ -17,13 +17,6 @@ namespace CreativeAI.Gameplay
         // 一瞬見えないだけで戻すと構えた直後に追跡へ戻ってしまう。撃たれるたびに猶予はやり直す（OnPlayerRangedAttack）
         private const float LostSightGraceBeforeChase = 2f;
 
-        private static readonly int IsGuardAdvancingHash = Animator.StringToHash(
-            "IsGuardAdvancing"
-        );
-        private static readonly int GuardAdvanceSpeedHash = Animator.StringToHash(
-            "GuardAdvanceSpeed"
-        );
-
         private float _timer;
         private float _duration;
 
@@ -48,7 +41,7 @@ namespace CreativeAI.Gameplay
             DevLog.Log($"[TutorialBoss] 構えてにじり寄る（{_duration:0.0}秒）");
 
             boss.Guard.IsGuarding = true;
-            boss.Animator.SetBool(IsGuardAdvancingHash, true);
+            boss.Animator.SetBool(TBossAnimatorParams.IsGuardAdvancing, true);
 
             if (boss.Agent != null && boss.Agent.isOnNavMesh)
             {
@@ -107,8 +100,8 @@ namespace CreativeAI.Gameplay
         public override void Exit()
         {
             boss.Guard.IsGuarding = false;
-            boss.Animator.SetBool(IsGuardAdvancingHash, false);
-            boss.Animator.SetFloat(GuardAdvanceSpeedHash, 1f);
+            boss.Animator.SetBool(TBossAnimatorParams.IsGuardAdvancing, false);
+            boss.Animator.SetFloat(TBossAnimatorParams.GuardAdvanceSpeed, 1f);
 
             if (boss.Agent != null)
             {
@@ -125,7 +118,7 @@ namespace CreativeAI.Gameplay
             Vector3 velocity = boss.Agent.velocity;
             velocity.y = 0f;
             boss.Animator.SetFloat(
-                GuardAdvanceSpeedHash,
+                TBossAnimatorParams.GuardAdvanceSpeed,
                 velocity.magnitude / boss.Guard.Settings.GuardAdvanceClipSpeed
             );
         }
