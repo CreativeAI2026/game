@@ -182,7 +182,7 @@ namespace CreativeAI.Gameplay
         /// <summary>3段コンボで武器を振る音を、攻撃判定の位置で鳴らす。</summary>
         public void PlaySwingSound()
         {
-            WorldSoundPlayer.Play(_swingSound, _hitbox.transform.position, this);
+            GameAudio.PlaySe(_swingSound, _hitbox.transform.position, this);
         }
 
         /// <summary>

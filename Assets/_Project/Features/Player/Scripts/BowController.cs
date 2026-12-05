@@ -222,7 +222,7 @@ namespace CreativeAI.Gameplay
             IsArrowNocked = true;
             _stringPull.Apply();
             PlaceNockedArrow();
-            WorldSoundPlayer.Play(_drawSound, transform.position, this);
+            GameAudio.PlaySe(_drawSound, transform.position, this);
         }
 
         /// <summary>つがえた矢の尾を弦の引き点に掛け、弓の矢の通り道へ向ける。</summary>
@@ -254,7 +254,7 @@ namespace CreativeAI.Gameplay
             Fired?.Invoke();
 
             Animator.SetTrigger(PlayerAnimatorParams.Fire);
-            WorldSoundPlayer.Play(_shootSound, transform.position, this);
+            GameAudio.PlaySe(_shootSound, transform.position, this);
         }
 
         public void DestroyArrow()

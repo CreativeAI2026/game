@@ -44,7 +44,7 @@ namespace CreativeAI.Gameplay
 
         [Tooltip("どの音量設定に従うか")]
         [SerializeField]
-        private SoundCategory _category = SoundCategory.Effect;
+        private SoundCategory _category = SoundCategory.Se;
 
         [Header("立体音（BGM・UI ではオフ）")]
         [Tooltip(
@@ -109,7 +109,7 @@ namespace CreativeAI.Gameplay
         /// </summary>
         public void ApplyTo(AudioSource source)
         {
-            source.outputAudioMixerGroup = AudioMixerRouting.GetGroup(_category);
+            source.outputAudioMixerGroup = SoundSet.GroupFor(_category);
             source.volume = _volume;
             source.pitch = 1f + Random.Range(-_pitchVariation, _pitchVariation);
             source.spatialBlend = _is3D ? 1f : 0f;

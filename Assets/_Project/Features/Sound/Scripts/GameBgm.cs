@@ -1,10 +1,11 @@
 using System.Collections.Generic;
+using DG.Tweening;
 using UnityEngine;
 
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// BGM の入口。今の状況から流す曲を1つ選んで鳴らす常駐役で、曲の切り替えはクロスフェードで行う。
+    /// BGM。今の状況から流す曲を1つ選び、切り替えはクロスフェードで行う。<see cref="GameAudio"/> と同じ常駐に付く。
     /// 曲そのものは <see cref="SoundSet"/> の BGM 欄が持つ。
     /// 優先順: 敵に追われている → 追跡の曲 / 戦闘中 → 戦闘の曲 / プレイヤーがいる → フィールドの曲 / それ以外（タイトル）→ 止める。
     /// 追跡・戦闘の曲が空ならフィールドの曲にする。
@@ -22,27 +23,44 @@ namespace CreativeAI.Gameplay
         private const float ToCalmFadeSeconds = 3f;
 
         private static readonly HashSet<Object> Chasers = new();
-        private static CrossfadeLoopTrack _track;
+
+        private static GameBgm _instance;
 
         // 会話イベントが曲を直接変えたか。会話が終わったら状況から選び直す
         private static bool _overriddenByEvent;
 
+        // クロスフェードのため2つを交互に使う
+        private readonly AudioSource[] _sources = new AudioSource[2];
+        private int _activeIndex;
+        private SoundCue _currentCue;
         private SoundCue _picked;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState()
         {
             Chasers.Clear();
-            _track = null;
+            _instance = null;
             _overriddenByEvent = false;
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void Create()
+        private void Awake()
         {
-            var go = new GameObject(nameof(GameBgm));
-            DontDestroyOnLoad(go);
-            go.AddComponent<GameBgm>();
+            _instance = this;
+            for (int i = 0; i < _sources.Length; i++)
+            {
+                var go = new GameObject($"Bgm_{i}");
+                go.transform.SetParent(transform, false);
+                var source = go.AddComponent<AudioSource>();
+                source.playOnAwake = false;
+                source.loop = true;
+                _sources[i] = source;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (_instance == this)
+                _instance = null;
         }
 
         /// <summary>
@@ -61,53 +79,22 @@ namespace CreativeAI.Gameplay
         public static void Play(SoundCue cue, float fadeDuration = DefaultFadeDuration)
         {
             _overriddenByEvent = true;
-            PlayTrack(cue, fadeDuration);
+            if (_instance != null)
+                _instance.PlayTrack(cue, fadeDuration);
         }
 
         /// <summary>曲を止める（会話イベント用）。会話が終わると状況の曲へ戻る。</summary>
         public static void Stop(float fadeDuration = DefaultFadeDuration)
         {
             _overriddenByEvent = true;
-            StopTrack(fadeDuration);
-        }
-
-        private static void PlayTrack(SoundCue cue, float fadeDuration)
-        {
-            if (cue == null || !cue.HasClip)
-            {
-                UnassignedSoundWarning.WarnOnce(
-                    null,
-                    cue == null ? "BGM" : $"BGM「{cue.name}」の素材"
-                );
-                return;
-            }
-            Track.Play(cue, fadeDuration);
-        }
-
-        private static void StopTrack(float fadeDuration)
-        {
-            if (_track != null)
-                _track.Stop(fadeDuration);
-        }
-
-        // シーンをまたいで鳴らし続けられるよう、シーン外に置く
-        private static CrossfadeLoopTrack Track
-        {
-            get
-            {
-                if (_track == null)
-                {
-                    var root = new GameObject("Bgm");
-                    DontDestroyOnLoad(root);
-                    _track = new CrossfadeLoopTrack(root.transform, "Bgm");
-                }
-                return _track;
-            }
+            if (_instance != null)
+                _instance.StopTrack(fadeDuration);
         }
 
         private void Update()
         {
             Chasers.RemoveWhere(chaser => chaser == null);
+
             var soundSet = SoundSet.Instance;
             if (soundSet == null)
                 return;
@@ -129,6 +116,7 @@ namespace CreativeAI.Gameplay
             );
             if (next == _picked && !repick)
                 return;
+
             float fade = Chasers.Count > 0 ? ToChaseFadeSeconds : ToCalmFadeSeconds;
             _picked = next;
             if (next != null)
@@ -147,6 +135,56 @@ namespace CreativeAI.Gameplay
             if (inBattle && soundSet.BattleBgm != null)
                 return soundSet.BattleBgm;
             return soundSet.FieldBgm;
+        }
+
+        // 今の曲をフェードアウトしながら、もう1つの AudioSource で次の曲をフェードインする。
+        // 同じ曲が鳴っていれば何もしない（同じ場所に入り直しても頭から戻らない）。
+        // フェードは時間の停止（Time.timeScale = 0）の影響を受けない。
+        private void PlayTrack(SoundCue cue, float fadeDuration)
+        {
+            if (cue == null || !cue.HasClip)
+            {
+                UnassignedSoundWarning.WarnOnce(
+                    this,
+                    cue == null ? "BGM" : $"BGM「{cue.name}」の素材"
+                );
+                return;
+            }
+            if (cue == _currentCue && _sources[_activeIndex].isPlaying)
+                return;
+
+            FadeOutAndStop(_sources[_activeIndex], fadeDuration);
+            _activeIndex = 1 - _activeIndex;
+            _currentCue = cue;
+
+            var next = _sources[_activeIndex];
+            next.DOKill();
+            cue.ApplyTo(next);
+            // 聞く位置に関係なく同じ大きさで聞かせる
+            next.spatialBlend = 0f;
+            next.clip = cue.PickClip();
+            next.volume = 0f;
+            next.Play();
+            next.DOFade(cue.Volume, fadeDuration).SetUpdate(true).SetLink(next.gameObject);
+        }
+
+        private void StopTrack(float fadeDuration)
+        {
+            _currentCue = null;
+            foreach (var source in _sources)
+                FadeOutAndStop(source, fadeDuration);
+        }
+
+        private static void FadeOutAndStop(AudioSource source, float fadeDuration)
+        {
+            source.DOKill();
+            if (!source.isPlaying)
+                return;
+            source
+                .DOFade(0f, fadeDuration)
+                .SetUpdate(true)
+                .SetLink(source.gameObject)
+                .OnComplete(source.Stop);
         }
     }
 }

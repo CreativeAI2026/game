@@ -87,7 +87,7 @@ namespace CreativeAI.Gameplay
                     if (_parryTimer > 0f)
                     {
                         SpawnParryEffect(hitPoint);
-                        WorldSoundPlayer.Play(_parrySound, hitPoint, this);
+                        GameAudio.PlaySe(_parrySound, hitPoint, this);
 
                         CameraShakeManager.Shake(0.4f);
 
@@ -109,7 +109,7 @@ namespace CreativeAI.Gameplay
                     }
 
                     SpawnGuardEffect(hitPoint);
-                    WorldSoundPlayer.Play(_guardSound, hitPoint, this);
+                    GameAudio.PlaySe(_guardSound, hitPoint, this);
 
                     CameraShakeManager.Shake(0.2f);
 

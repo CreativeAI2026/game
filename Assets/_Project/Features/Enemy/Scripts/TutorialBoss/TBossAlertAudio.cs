@@ -40,7 +40,7 @@ namespace CreativeAI.Gameplay
         private void OnAlertedChanged(bool isAlerted)
         {
             if (isAlerted)
-                SoundEffectPlayer.Play(_discoverySound, this);
+                GameAudio.PlaySe(_discoverySound, this);
             GameBgm.SetChasing(this, isAlerted);
         }
     }

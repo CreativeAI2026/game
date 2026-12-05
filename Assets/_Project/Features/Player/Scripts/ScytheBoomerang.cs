@@ -275,14 +275,14 @@ namespace CreativeAI.Gameplay
 
             if (Vector3.Distance(transform.position, target) <= _catchDistance)
             {
-                WorldSoundPlayer.Play(_catchSound, target, this);
+                GameAudio.PlaySe(_catchSound, target, this);
                 Catch();
             }
         }
 
         private void BounceOffObstacle()
         {
-            WorldSoundPlayer.Play(_obstacleHitSound, transform.position, this);
+            GameAudio.PlaySe(_obstacleHitSound, transform.position, this);
             BeginReturn();
         }
 

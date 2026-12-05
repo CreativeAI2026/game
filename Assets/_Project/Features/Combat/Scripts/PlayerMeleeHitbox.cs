@@ -93,7 +93,7 @@ namespace CreativeAI.Gameplay
                 CameraShakeManager.Shake(0.3f);
 
                 SpawnHitEffect(hitPoint, hitNormal);
-                WorldSoundPlayer.Play(_hitSound, hitPoint, this);
+                GameAudio.PlaySe(_hitSound, hitPoint, this);
             }
         }
 

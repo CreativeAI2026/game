@@ -227,7 +227,7 @@ namespace CreativeAI.UI
         {
             var cue = LoadCue(key);
             if (cue != null)
-                SoundEffectPlayer.Play(cue, null);
+                GameAudio.PlaySe(cue, null);
         }
 
         private void PlayBgm(string key, float fadeSeconds)

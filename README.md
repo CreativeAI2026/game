@@ -27,7 +27,7 @@ game/                          ← リポジトリルート
 │   │   │   ├── Field/         フィールドに置く拾えるアイテムと拾い済みの記録
 │   │   │   ├── SaveSystem/    セーブ・ロード
 │   │   │   ├── Camera/        カメラリグ・ズーム・揺れ
-│   │   │   ├── Sound/         音を鳴らす部品（効果音・BGM・UI 音・音量設定）。使い方は Sound/README.md
+│   │   │   ├── Sound/         音の常駐（GameAudio＝BGM と効果音）・音の定義（SoundCue）・共通の音の一覧（SoundSet）
 │   │   │   ├── Session/       タイトル画面とゲームの開始、常駐一式の生成
 │   │   │   ├── UI/            各機能の画面
 │   │   │   │   ├── Root/          UIRoot Prefab・暗転の表示・EventSystem

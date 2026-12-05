@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bdb243476d384d899b308086c5dfc603, type: 3}
   m_Name: SoundSet
   m_EditorClassIdentifier: 
+  _bgmGroup: {fileID: -356783755667799727, guid: aa34e8bb6552d6140a6e7f284952826a, type: 2}
+  _seGroup: {fileID: -6209370822001320787, guid: aa34e8bb6552d6140a6e7f284952826a, type: 2}
   _fieldBgm: {fileID: 11400000, guid: 157bab767f9b9914b8db4ab0afb2ddaf, type: 2}
   _battleBgm: {fileID: 0}
   _chaseBgm: {fileID: 11400000, guid: b4ad27f013810b04dae3c737eacbfc61, type: 2}
