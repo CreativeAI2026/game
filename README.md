@@ -43,7 +43,6 @@ game/                          ← リポジトリルート
 │   │   │   │   ├── Conversation/  会話
 │   │   │   │   ├── Map/           ミニマップ・全画面マップ
 │   │   │   │   └── SaveDialog/    セーブ確認
-│   │   │   └── Playtest/      試遊会用の舞台（独自のアセンブリ）
 │   │   ├── DevTools/          開発でだけ使うもの（フィールドを直接 Play したときの起動・Data/dev_state.json・UI 確認シーンの動かし役・デバッグ表示）。一番上の独自のアセンブリ
 │   │   ├── Art/               素材を種類ごとに（Models / Textures / Materials / Animations / Shaders / VFX / UI）。VFX は見た目だけのエフェクト。当たり判定・取得などゲームのルールを持つ物は各機能の Prefabs/ へ
 │   │   ├── Audio/             BGM / SE（音源）・SoundCue（鳴らし方の設定）・AudioMixer。SE と SoundCue は同じ分け方（Player/武器・Enemy/敵・NPC・Environment・UI）にする。複数の物で使い回す音源は SE/Common に置く。
@@ -60,8 +59,7 @@ game/                          ← リポジトリルート
 │   │   │   ├── Panic/         焦り度ログの集計
 │   │   │   ├── Sound/         音素材の音量そろえ（ffmpeg）・SoundCue の Inspector
 │   │   │   ├── Art/           エフェクトの生成・アニメーションの書き出し・取り込み時の処理
-│   │   │   ├── UI/            HUD の確認用 Inspector・プレビュー操作・フォントの掃除・会話スキップ
-│   │   │   └── Playtest/      ボス体験用ビルド
+│   │   │   └── UI/            HUD の確認用 Inspector・プレビュー操作・フォントの掃除・会話スキップ
 │   │   └── Tests/             EditMode / PlayMode テストと共通ヘルパー（Shared）。EditMode は確かめるクラスと同じ構成のフォルダに置く（例: Features/UI/HUD のテストは EditMode/Features/UI/HUD。Editor/ のテストは Unity の特別なフォルダ名を避けて EditMode/EditorTools/）
 │   ├── Plugins/               外部アセット（DOTween・Unity 用アナライザ）
 │   ├── Resources/             DOTween の設定（DOTween がこの場所を前提にしているので動かさない）
@@ -90,5 +88,5 @@ game/                          ← リポジトリルート
 
 ★ は `.gitignore` で除外されています。
 
-アセンブリはフォルダで決まる: `Features/UI` の下は UI、`Playtest`・`DevTools` はそれぞれ独自、それ以外の `Features` は Gameplay。
-UI・Playtest は Gameplay だけを参照し、DevTools はすべてを参照する（本番のコードは DevTools を使わない）。Gameplay から UI は見えないので、UI と受け渡すものは `UIBridge` に置く。
+アセンブリはフォルダで決まる: `Features/UI` の下は UI、`DevTools` は独自、それ以外の `Features` は Gameplay。
+UI は Gameplay だけを参照し、DevTools はすべてを参照する（本番のコードは DevTools を使わない）。Gameplay から UI は見えないので、UI と受け渡すものは `UIBridge` に置く。
