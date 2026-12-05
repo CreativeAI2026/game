@@ -1836,7 +1836,7 @@
         {"kind":"command","command":"wait","arg":"1.5"},
         {"kind":"command","command":"window.hide"},
         {"kind":"command","command":"background.black.fill","arg":"1.5"},
-        {"kind":"command","command":"ending.caption","arg":"4,END1「CLOSED SPACE, CLOSED MIND」"},
+        {"kind":"command","command":"ending.caption","arg":"4,End B 『CLOSED SPACE, CLOSED MIND』"},
         {"kind":"command","command":"wait","arg":"1"},
         {"kind":"command","command":"game.title"}
       ],
