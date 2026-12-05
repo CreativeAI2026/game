@@ -1,9 +1,10 @@
 using UnityEngine;
+using UnityEngine.Audio;
 
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// ゲーム全体で共通の音の一覧表（BGM・UI・システム・アイテム・仕掛け）。
+    /// ゲーム全体で共通の音の一覧表（BGM・UI・システム・アイテム・仕掛け）と、音の種類ごとの流し先（ミキサーグループ）。
     /// シーンに置いた物ごとに音を割り当てさせないため、1か所にまとめる。鳴らすときは <see cref="GameSounds"/> を使う。
     /// ファイルはどこかの Resources フォルダ直下に SoundSet という名前で置く（シーンをまたいで static から読むため）。
     /// ボスや武器などプレハブ固有の音は、そのプレハブのスクリプトが SoundCue を持つ。
@@ -17,6 +18,15 @@ namespace CreativeAI.Gameplay
     public sealed class SoundSet : ScriptableObject
     {
         private const string ResourcePath = "SoundSet";
+
+        [Header(
+            "流し先（ミキサーを展開すると出てくる子要素を入れる。種類ごとの音量はミキサーで調整する）"
+        )]
+        [SerializeField]
+        private AudioMixerGroup _bgmGroup;
+
+        [SerializeField]
+        private AudioMixerGroup _seGroup;
 
         [Header("BGM")]
         [Tooltip("フィールドにいる間の曲")]
@@ -97,12 +107,14 @@ namespace CreativeAI.Gameplay
 
         private static SoundSet _instance;
         private static bool _loadAttempted;
+        private static bool _missingGroupReported;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState()
         {
             _instance = null;
             _loadAttempted = false;
+            _missingGroupReported = false;
         }
 
         /// <summary>読み込めなかった場合は null（エラーは1度だけ出す）。</summary>
@@ -120,6 +132,26 @@ namespace CreativeAI.Gameplay
                     );
                 return _instance;
             }
+        }
+
+        /// <summary>
+        /// 指定した種類の流し先。SoundSet か流し先が未設定なら null（AudioSource は null だとミキサーを通らずそのまま鳴る）。
+        /// </summary>
+        public static AudioMixerGroup GroupFor(SoundCategory category)
+        {
+            var soundSet = Instance;
+            if (soundSet == null)
+                return null;
+            var group = category == SoundCategory.Bgm ? soundSet._bgmGroup : soundSet._seGroup;
+            if (group == null && !_missingGroupReported)
+            {
+                _missingGroupReported = true;
+                Debug.LogError(
+                    $"[音] SoundSet の {category} の流し先が未設定。その種類の音はミキサーの音量調整が効かない。",
+                    soundSet
+                );
+            }
+            return group;
         }
 
         /// <summary>フィールドにいる間の曲。</summary>

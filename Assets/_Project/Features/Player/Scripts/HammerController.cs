@@ -158,7 +158,7 @@ namespace CreativeAI.Gameplay
         public void PlayThrustSound()
         {
             Vector3 position = PlayerTransform.position;
-            WorldSoundPlayer.Play(_thrustSound, position, this);
+            GameAudio.PlaySe(_thrustSound, position, this);
             NoiseEventBus.Emit(
                 new NoiseEvent(NoiseType.HammerThrust, position, _thrustNoiseRadius)
             );
@@ -167,7 +167,7 @@ namespace CreativeAI.Gameplay
         /// <summary>跳躍の音を鳴らす(LeapStart)。</summary>
         public void PlayLeapSound()
         {
-            WorldSoundPlayer.Play(_leapSound, PlayerTransform.position, this);
+            GameAudio.PlaySe(_leapSound, PlayerTransform.position, this);
         }
 
         /// <summary>噴射の放出だけを止める(出ている粒子は寿命まで残して自然に消す)。</summary>
@@ -188,7 +188,7 @@ namespace CreativeAI.Gameplay
             impactPoint.y = PlayerTransform.position.y;
             EffectPool.Play(_impactEffectPrefab, impactPoint, PlayerTransform.rotation);
 
-            WorldSoundPlayer.Play(_slamSound, impactPoint, this);
+            GameAudio.PlaySe(_slamSound, impactPoint, this);
             NoiseEventBus.Emit(new NoiseEvent(NoiseType.HammerSlam, impactPoint, _slamNoiseRadius));
 
             _slamHitbox.EnableHitbox();

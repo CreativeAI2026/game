@@ -123,7 +123,7 @@ namespace CreativeAI.Gameplay
             Vector3 bodyPoint = new Vector3(playerPosition.x, origin.y, playerPosition.z);
             _heldModel.SetActive(false);
             _boomerang.Launch(bodyPoint, origin, ResolveThrowDirection(target, origin), transform);
-            WorldSoundPlayer.Play(_throwSound, origin, this);
+            GameAudio.PlaySe(_throwSound, origin, this);
             Thrown?.Invoke();
         }
 

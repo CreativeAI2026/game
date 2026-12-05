@@ -122,22 +122,21 @@ namespace CreativeAI.Gameplay
 
         /// <summary>攻撃を受け止めた音を、受け止めた位置から鳴らす。</summary>
         public void PlayGuardBlock(Vector3 position) =>
-            WorldSoundPlayer.Play(_guardBlockSound, position, this);
+            GameAudio.PlaySe(_guardBlockSound, position, this);
 
         /// <summary>はじき返した音を、はじいた攻撃が当たった位置から鳴らす。</summary>
-        public void PlayRepel(Vector3 position) =>
-            WorldSoundPlayer.Play(_repelSound, position, this);
+        public void PlayRepel(Vector3 position) => GameAudio.PlaySe(_repelSound, position, this);
 
         /// <summary>追い込み開始の合図の音を、目の位置から鳴らす。</summary>
         public void PlayPressureCue(Vector3 position) =>
-            WorldSoundPlayer.Play(_pressureCueSound, position, this);
+            GameAudio.PlaySe(_pressureCueSound, position, this);
 
         public void PlayFallDownSound() =>
-            WorldSoundPlayer.Play(_fallDownSound, transform.position, this);
+            GameAudio.PlaySe(_fallDownSound, transform.position, this);
 
         private void PlayAtSelf(SoundCue cue)
         {
-            WorldSoundPlayer.Play(cue, transform.position, this);
+            GameAudio.PlaySe(cue, transform.position, this);
         }
     }
 }

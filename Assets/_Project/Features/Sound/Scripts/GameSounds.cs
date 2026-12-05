@@ -20,14 +20,14 @@ namespace CreativeAI.Gameplay
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState() => LastPlayedFrame = -1;
 
-        /// <summary>画面の音として鳴らす（ポーズ中も聞こえる）。</summary>
+        /// <summary>画面の音として、聞く位置に関係なく同じ大きさで鳴らす（ポーズ中も聞こえる）。</summary>
         /// <param name="pick">SoundSet のどの音か</param>
         /// <param name="owner">どこから鳴らそうとしたか。未設定の警告に使う</param>
         public static void Play(Func<SoundSet, SoundCue> pick, Object owner)
         {
             if (!TryPick(pick, out SoundCue cue))
                 return;
-            SoundEffectPlayer.Play(cue, owner);
+            GameAudio.PlaySe(cue, owner);
             LastPlayedFrame = Time.frameCount;
         }
 
@@ -38,7 +38,7 @@ namespace CreativeAI.Gameplay
         public static void PlayAt(Func<SoundSet, SoundCue> pick, Vector3 position, Object owner)
         {
             if (TryPick(pick, out SoundCue cue))
-                WorldSoundPlayer.Play(cue, position, owner);
+                GameAudio.PlaySe(cue, position, owner);
         }
 
         /// <summary>

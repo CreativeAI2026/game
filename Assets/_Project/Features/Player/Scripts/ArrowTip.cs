@@ -109,7 +109,7 @@ namespace CreativeAI.Gameplay
             }
 
             SpawnEffect(_hitEffect, contact.point, contact.normal);
-            WorldSoundPlayer.Play(_enemyHitSound, contact.point, this);
+            GameAudio.PlaySe(_enemyHitSound, contact.point, this);
 
             _projectile.ReturnToPool();
         }
@@ -123,7 +123,7 @@ namespace CreativeAI.Gameplay
             _projectile.StickAt(impactPoint);
 
             SpawnEffect(_stickEffect, impactPoint, contact.normal);
-            WorldSoundPlayer.Play(_stickSound, impactPoint, this);
+            GameAudio.PlaySe(_stickSound, impactPoint, this);
 
             // 着弾位置をNoiseEventBusで敵AIに通知する
             NoiseEventBus.Emit(new NoiseEvent(NoiseType.ArrowHit, impactPoint, _impactRadius));

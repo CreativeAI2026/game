@@ -27,7 +27,7 @@ game/                          ← リポジトリルート
 │   │   │   ├── Field/         フィールドに置く拾えるアイテムと拾い済みの記録
 │   │   │   ├── SaveSystem/    セーブ・ロード
 │   │   │   ├── Camera/        カメラリグ・ズーム・揺れ
-│   │   │   ├── Sound/         音を鳴らす部品（効果音・BGM・UI 音・音量設定）。使い方は Sound/README.md
+│   │   │   ├── Sound/         音の常駐（GameAudio＝BGM と効果音）・音の定義（SoundCue）・共通の音の一覧（SoundSet）
 │   │   │   ├── Session/       タイトル画面とゲームの開始、常駐一式の生成
 │   │   │   ├── UI/            各機能の画面
 │   │   │   │   ├── Root/          UIRoot Prefab・暗転の表示・EventSystem
@@ -58,7 +58,7 @@ game/                          ← リポジトリルート
 │   │   │   ├── Map/           マップ生成・NavMesh / オクルージョン / ミニマップの焼き込み・小物シーン・アイテム配置
 │   │   │   ├── Player/        弓の構えの調整・射程の編集・武器データの Inspector
 │   │   │   ├── Panic/         焦り度ログの集計
-│   │   │   ├── Sound/         音素材の音量そろえ・音声エディタ（ffmpeg）
+│   │   │   ├── Sound/         音素材の音量そろえ（ffmpeg）・SoundCue の Inspector
 │   │   │   ├── Art/           エフェクトの生成・アニメーションの書き出し・取り込み時の処理
 │   │   │   ├── UI/            HUD の確認用 Inspector・プレビュー操作・フォントの掃除・会話スキップ
 │   │   │   └── Playtest/      ボス体験用ビルド

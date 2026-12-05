@@ -447,20 +447,6 @@ namespace CreativeAI.EditorTools
         }
 
         /// <summary>
-        /// 今のファイルがこのツールで音量をそろえたものなら、そろえる前の元の素材の場所を返す（音声エディタが、
-        /// そろえた後の素材をさらに書き出し直して劣化を重ねないよう、元の素材から編集するために使う）。
-        /// </summary>
-        internal static bool TryGetNormalizedOriginal(string assetPath, out string originalPath)
-        {
-            originalPath = Path.GetFullPath(Path.Combine(OriginalsFolder, assetPath));
-            var importer = AssetImporter.GetAtPath(assetPath) as AudioImporter;
-            return importer != null
-                && TryGetMarkerMd5(importer.userData, out string markerMd5)
-                && markerMd5 == ComputeMd5(Path.GetFullPath(assetPath))
-                && File.Exists(originalPath);
-        }
-
-        /// <summary>
         /// 素材の名前変更・移動に合わせて、保存してある元の素材を新しいパスの場所へ移す（AudioBackupFollower が呼ぶ）。
         /// 処理済みの印は素材の .meta にあり素材と一緒に動くため、元の素材さえ移せば引き続き元から作り直せる。
         /// </summary>
