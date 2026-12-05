@@ -7,7 +7,7 @@ namespace CreativeAI.Gameplay
     /// TutorialBossControllerのInspectorに直接並べて調整する。
     /// </summary>
     [System.Serializable]
-    public class TutorialBossLimbChainSettings
+    public sealed class TutorialBossLimbChainSettings
     {
         [Tooltip(
             "根元から先端の順に並べたボーン連鎖。\n"
@@ -68,7 +68,7 @@ namespace CreativeAI.Gameplay
     /// しなりは各ボーンをアニメ姿勢へバネで追従させ、先端ほど硬さを落として遅れを増やすことで、アニメの弧を壊さずに出す。
     /// 伸長はメートル指定。階層途中に 0.1 倍のスケール補正ノードがあるため、親のワールドスケールで割ってローカル単位へ変換する。
     /// </summary>
-    public class TutorialBossLimbChainDriver
+    public sealed class TutorialBossLimbChainDriver
     {
         // フレーム落ち時にバネが発散するのを防ぐための上限
         private const float MaxDeltaTime = 0.05f;

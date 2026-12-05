@@ -14,7 +14,7 @@ namespace CreativeAI.Gameplay
     /// Animator は毎フレームポーズを書き直すため、上書きが積み重なることはない。
     /// クラス名は Rig 方式の名残だが、シーン上の参照を壊さないため変えていない。
     /// </summary>
-    public class TutorialBossAimRigController : MonoBehaviour
+    public sealed class TutorialBossAimRigController : MonoBehaviour
     {
         [Header("参照")]
         [SerializeField]

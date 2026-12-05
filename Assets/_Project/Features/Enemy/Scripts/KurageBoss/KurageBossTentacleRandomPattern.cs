@@ -11,7 +11,7 @@ namespace CreativeAI.Gameplay
         fileName = "KurageTentacleRandomPattern",
         menuName = "creativeAI/Kurage/Tentacle Pattern (Random)"
     )]
-    public class KurageBossTentacleRandomPattern : KurageBossTentaclePattern
+    public sealed class KurageBossTentacleRandomPattern : KurageBossTentaclePattern
     {
         // 他の触手から離れた位置が見つからない時に選び直す回数の上限(狭いステージで止まらないように)
         private const int MaxPlacementAttempts = 10;

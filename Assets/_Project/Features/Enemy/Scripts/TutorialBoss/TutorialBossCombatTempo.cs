@@ -8,7 +8,7 @@ namespace CreativeAI.Gameplay
     /// 走って逃げ続けるだけで一度も攻撃されなくなるため、交戦全体で1本の時計として持つ。
     /// TutorialBossPerception と同じく TutorialBossController が所有するプレーンなクラス。
     /// </summary>
-    public class TutorialBossCombatTempo
+    public sealed class TutorialBossCombatTempo
     {
         // 攻撃間隔にランダム幅を持たせ、読まれやすい一定間隔での攻撃を避ける（基準間隔に対する倍率）
         private const float IntervalMinScale = 0.6f;

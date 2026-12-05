@@ -9,7 +9,7 @@ namespace CreativeAI.Gameplay
     /// 触手が伸びる間は先端に付いて進み(<see cref="Follow"/>)、届いたら少し留まってから細くなって消える(<see cref="Release"/>)。
     /// 形と光り方はシェーダー(CreativeAI/KurageHolyLance)が持ち、ここは位置・大きさ・濃さだけを動かす。
     /// </summary>
-    public class KurageBossStabLance : MonoBehaviour
+    public sealed class KurageBossStabLance : MonoBehaviour
     {
         private static readonly int StrengthId = Shader.PropertyToID("_Strength");
 

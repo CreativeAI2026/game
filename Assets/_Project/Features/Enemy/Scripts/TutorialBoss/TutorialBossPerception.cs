@@ -7,7 +7,7 @@ namespace CreativeAI.Gameplay
     /// TutorialBoss の知覚（懐中電灯での視認判定・発見度 Awareness の管理・直近のプレイヤー位置の記憶）を担当する。
     /// Prefab の再構成や参照破損を避けるため MonoBehaviour にせず、TutorialBossController が所有するプレーンなクラスにしている。
     /// </summary>
-    public class TutorialBossPerception
+    public sealed class TutorialBossPerception
     {
         private readonly TutorialBossController _boss;
 

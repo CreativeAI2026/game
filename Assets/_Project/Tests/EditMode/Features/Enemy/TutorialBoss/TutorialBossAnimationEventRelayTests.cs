@@ -21,6 +21,7 @@ namespace CreativeAI.Tests.EditMode
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
             Assert.IsNotNull(prefab, PrefabPath);
             var animator = prefab.GetComponent<Animator>();
+            Assert.IsNotNull(animator, "ルートに Animator がありません");
             Assert.IsNotNull(
                 animator.runtimeAnimatorController,
                 "Animator に Controller がありません"

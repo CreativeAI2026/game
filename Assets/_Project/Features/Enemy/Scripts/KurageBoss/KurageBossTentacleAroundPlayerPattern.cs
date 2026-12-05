@@ -11,7 +11,7 @@ namespace CreativeAI.Gameplay
         fileName = "KurageTentacleAroundPlayerPattern",
         menuName = "creativeAI/Kurage/Tentacle Pattern (Around Player)"
     )]
-    public class KurageBossTentacleAroundPlayerPattern : KurageBossTentaclePattern
+    public sealed class KurageBossTentacleAroundPlayerPattern : KurageBossTentaclePattern
     {
         [Tooltip("周りに出す本数(足元の1本は別)")]
         [SerializeField]

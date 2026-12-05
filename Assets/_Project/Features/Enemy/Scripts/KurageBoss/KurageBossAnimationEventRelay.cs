@@ -30,7 +30,7 @@ namespace CreativeAI.Gameplay
     /// クラゲはモデル(FBX)の子に Animator があるため、ここで受けて親の <see cref="KurageBossController"/> へ渡す。
     /// クリップのイベントは関数名 OnKurageEvent、引数(Int)に <see cref="KurageBossAnimationEvent"/> の値を入れる。
     /// </summary>
-    public class KurageBossAnimationEventRelay : MonoBehaviour
+    public sealed class KurageBossAnimationEventRelay : MonoBehaviour
     {
         private KurageBossController _controller;
 

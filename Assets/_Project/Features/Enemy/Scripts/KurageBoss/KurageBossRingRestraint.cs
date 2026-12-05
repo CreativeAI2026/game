@@ -13,7 +13,7 @@ namespace CreativeAI.Gameplay
     /// わっかの見た目の動きは <see cref="KurageBossHaloRing"/> の担当。
     /// </summary>
     [RequireComponent(typeof(EnemyStatus))]
-    public class KurageBossRingRestraint : MonoBehaviour
+    public sealed class KurageBossRingRestraint : MonoBehaviour
     {
         [Header("レバガチャ")]
         [Tooltip("抜け出すのに必要なゲージの量")]

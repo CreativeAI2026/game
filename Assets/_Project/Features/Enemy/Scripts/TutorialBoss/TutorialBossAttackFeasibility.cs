@@ -8,7 +8,7 @@ namespace CreativeAI.Gameplay
     /// 距離とクールダウンだけで攻撃を選ぶと、壁越しの空振りや段差の上への鎌振りなど、環境を無視した行動になるため切り出している。
     /// TutorialBossPerception と同じく TutorialBossController が所有するプレーンなクラス。
     /// </summary>
-    public class TutorialBossAttackFeasibility
+    public sealed class TutorialBossAttackFeasibility
     {
         private readonly TutorialBossController _boss;
         private readonly TutorialBossPerception _perception;

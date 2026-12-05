@@ -5,13 +5,13 @@ using UnityEngine.Assertions;
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// クラゲボスの突きの軌道に出す光。突きエフェクトのプレハブ(KurageBossStabThrust)のルートに置く。
+    /// クラゲボスの突きの軌道に出す光。突きエフェクトのプレハブ(KurageStabThrust)のルートに置く。
     /// 槍の穂先(<see cref="KurageBossStabLance"/>)には、先端の進みと届いたことを伝えるだけで、動かし方は任せる。
     /// 突きの長さは毎回変わるため、軌道に沿って並べるもの(光の輪・光の筋・光の粒・芯の線)は
     /// パーティクルの放出設定ではなく、ここで触手の先端の進みに合わせて1つずつ置く。
     /// 届いた先で広がる輪と散るオーブ(_impact)は位置を変えるだけで、中身はプレハブ側のパーティクルが持つ。
     /// </summary>
-    public class KurageBossStabThrustEffect : MonoBehaviour
+    public sealed class KurageBossStabThrustEffect : MonoBehaviour
     {
         [Header("軌道に並べる光の輪")]
         [Tooltip("軌道に垂直な光の輪。放出はせず、ここから1つずつ置く")]

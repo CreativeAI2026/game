@@ -8,7 +8,7 @@ namespace CreativeAI.Gameplay
     /// 経路が引けない・到達不能な地点の手前で止まった・何かに引っかかって進まない、をまとめて「詰まり」として検出する。
     /// 到着判定は各ステートが持つため、ここでは「移動したいのに進んでいない」ことだけを見る。
     /// </summary>
-    public class TutorialBossStuckDetector
+    public sealed class TutorialBossStuckDetector
     {
         // 移動量を確認する間隔（秒）
         private const float CheckInterval = 1f;

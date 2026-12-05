@@ -9,7 +9,7 @@ namespace CreativeAI.Gameplay
     /// 一定間隔で OverlapBox を使い、エリア内のプレイヤーに毒を付与し続ける。
     /// 持続時間終了後は当たり判定のみ先に無効化し、Decal Projectorをフェードアウトしてから中ボスのプールへ返す。
     /// </summary>
-    public class HakanageBossPoisonArea : MonoBehaviour
+    public sealed class HakanageBossPoisonArea : MonoBehaviour
     {
         [Header("判定設定")]
         [Tooltip("毒エリアの半径")]

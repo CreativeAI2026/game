@@ -321,14 +321,9 @@ namespace CreativeAI.Gameplay
             // ここではまだ currentState が切り替わる前のステート。様子見の入り方（攻撃の後か等）の判断に使う
             _previousState = State;
 
-            if (Animator == null)
+            if (Animator != null)
             {
-                return;
-            }
-
-            foreach (int trigger in TutorialBossAnimatorParams.ActionTriggers)
-            {
-                Animator.ResetTrigger(trigger);
+                TutorialBossAnimatorParams.ResetActionTriggers(Animator);
             }
         }
 

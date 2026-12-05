@@ -8,7 +8,7 @@ namespace CreativeAI.Gameplay
     /// 判断そのものは <see cref="TutorialBossPanicPressure"/> が行う。
     /// </summary>
     [Serializable]
-    public class TutorialBossPanicPressureSettings
+    public sealed class TutorialBossPanicPressureSettings
     {
         [Header("動揺（軽い追い込み）")]
         [Tooltip("動揺している相手への攻撃間隔の倍率")]

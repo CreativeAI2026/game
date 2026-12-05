@@ -11,7 +11,7 @@ namespace CreativeAI.Gameplay
         fileName = "KurageTentacleTrackingPattern",
         menuName = "creativeAI/Kurage/Tentacle Pattern (Tracking)"
     )]
-    public class KurageBossTentacleTrackingPattern : KurageBossTentaclePattern
+    public sealed class KurageBossTentacleTrackingPattern : KurageBossTentaclePattern
     {
         [Tooltip("出す本数")]
         [SerializeField, Min(1)]

@@ -6,7 +6,7 @@ namespace CreativeAI.Gameplay
     /// HakanageBoss 特殊攻撃の手下弾。Rising は Sin/Cos による魚のような揺らぎ上昇（回転なし・進行方向へ LookRotation）。
     /// その後 Aiming（プレイヤーへ向く）→ Firing（前方へ直線飛翔）。
     /// </summary>
-    public class HakanageBossMinionProjectile : MonoBehaviour
+    public sealed class HakanageBossMinionProjectile : MonoBehaviour
     {
         [SerializeField]
         private float _waveFrequency = 3f;

@@ -16,7 +16,7 @@ namespace CreativeAI.Gameplay
     /// 触手モデルはどんな姿勢で置いてもよい。起動時に、根元が出現位置に来て先端が真上を向くよう合わせる。
     /// 地面より下に隠した部分はステージ(不透明な高台)に隠れて見えない。
     /// </summary>
-    public class KurageBossGroundTentacle : MonoBehaviour
+    public sealed class KurageBossGroundTentacle : MonoBehaviour
     {
         private enum Phase
         {

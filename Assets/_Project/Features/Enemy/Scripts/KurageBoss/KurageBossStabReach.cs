@@ -18,7 +18,7 @@ namespace CreativeAI.Gameplay
     /// Animator はこの触手のボーンを毎フレーム書き戻すとは限らない(再生して確かめたところ、足した分が積み重なって触手が飛んでいった)。
     /// そのため、前のフレームに自分が回した・足した分が残っていれば、取り除いてから掛け直す。
     /// </summary>
-    public class KurageBossStabReach : MonoBehaviour
+    public sealed class KurageBossStabReach : MonoBehaviour
     {
         [Tooltip("突きの触手のボーン(根元から先端の順)。それぞれが1つ前のボーンの子であること")]
         [SerializeField]

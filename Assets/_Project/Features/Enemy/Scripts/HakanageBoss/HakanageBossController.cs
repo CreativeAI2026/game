@@ -9,7 +9,7 @@ namespace CreativeAI.Gameplay
     /// 常に発見状態で行動し、ステートマシンで各行動を制御する。
     /// アニメーションは未実装のため、Transform直接操作で表現する。
     /// </summary>
-    public class HakanageBossController : EnemyBaseController
+    public sealed class HakanageBossController : EnemyBaseController
     {
         [Header("移動設定")]
         [Tooltip("追跡ステートの移動速度。")]
@@ -157,11 +157,11 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private Transform liquidFirePos;
 
-        [Tooltip("液体弾プレハブ。HakanageLiquidProjectileを持つ球オブジェクト。")]
+        [Tooltip("液体弾プレハブ。HakanageBossLiquidProjectileを持つ球オブジェクト。")]
         [SerializeField]
         private GameObject liquidPrefab;
 
-        [Tooltip("着弾ダメージエリアプレハブ。HakanageDamageAreaを持つオブジェクト。")]
+        [Tooltip("着弾ダメージエリアプレハブ。HakanageBossPoisonAreaを持つオブジェクト。")]
         [SerializeField]
         private GameObject damageAreaPrefab;
 
@@ -205,7 +205,7 @@ namespace CreativeAI.Gameplay
         private float poisonTickInterval = 1.0f;
 
         [Header("特殊攻撃（手下生成）設定")]
-        [Tooltip("手下プレハブ。HakanageMinionProjectileを持つオブジェクト。")]
+        [Tooltip("手下プレハブ。HakanageBossMinionProjectileを持つオブジェクト。")]
         [SerializeField]
         private GameObject minionPrefab;
 

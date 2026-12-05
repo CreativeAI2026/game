@@ -8,7 +8,7 @@ namespace CreativeAI.Gameplay
     /// 移動の向きに合わせて左移動・右移動のアニメーションを切り替える(Animator の MoveDirection)。
     /// どちらへ・どれだけ動くかはステートが毎フレーム指示する。
     /// </summary>
-    public class KurageBossOrbitMover : MonoBehaviour
+    public sealed class KurageBossOrbitMover : MonoBehaviour
     {
         [Tooltip("周回路")]
         [SerializeField]

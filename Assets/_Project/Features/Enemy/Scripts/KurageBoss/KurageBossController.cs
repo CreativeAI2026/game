@@ -20,7 +20,7 @@ namespace CreativeAI.Gameplay
     [RequireComponent(typeof(KurageBossRingRestraint))]
     [RequireComponent(typeof(KurageBossStabReach))]
     [RequireComponent(typeof(KurageBossStabEffects))]
-    public class KurageBossController : EnemyBaseController
+    public sealed class KurageBossController : EnemyBaseController
     {
         [Header("周回")]
         [SerializeField]

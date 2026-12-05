@@ -14,7 +14,7 @@ namespace CreativeAI.Gameplay
     /// わっかのメッシュは原点が輪の中心に無いため、動かす間は輪の中心に置いた Pivot の子にして扱う。
     /// </summary>
     [RequireComponent(typeof(KurageBossSounds))]
-    public class KurageBossHaloRing : MonoBehaviour
+    public sealed class KurageBossHaloRing : MonoBehaviour
     {
         private enum Phase
         {

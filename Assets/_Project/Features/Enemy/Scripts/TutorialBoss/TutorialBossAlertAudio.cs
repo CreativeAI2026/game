@@ -9,7 +9,7 @@ namespace CreativeAI.Gameplay
     /// 変化は <see cref="EnemyBaseController.AlertedChanged"/> で受け取る。
     /// </summary>
     [RequireComponent(typeof(TutorialBossController))]
-    public class TutorialBossAlertAudio : MonoBehaviour
+    public sealed class TutorialBossAlertAudio : MonoBehaviour
     {
         [Header("発見音")]
         [Tooltip("見つかった瞬間の演出音。立体音はオフにしておく")]

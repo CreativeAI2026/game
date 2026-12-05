@@ -7,7 +7,7 @@ namespace CreativeAI.Gameplay
     /// 中ボスのプールで使い回すので、消える時は破棄せず中ボスへ返す。
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
-    public class HakanageBossLiquidProjectile : MonoBehaviour
+    public sealed class HakanageBossLiquidProjectile : MonoBehaviour
     {
         private Rigidbody _rb;
         private HakanageBossController _owner;

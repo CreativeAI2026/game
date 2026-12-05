@@ -52,10 +52,8 @@ namespace CreativeAI.Gameplay
         /// <summary>死亡。</summary>
         public static readonly int Die = Animator.StringToHash("Die");
 
-        /// <summary>
-        /// 行動のトリガー。使われずに残ると後で状況と無関係に再生されるため、ステートが変わるたびに戻す。
-        /// </summary>
-        public static readonly int[] ActionTriggers =
+        // 行動のトリガー。使われずに残ると後で状況と無関係に再生されるため、ステートが変わるたびに戻す
+        private static readonly int[] ActionTriggers =
         {
             Attack,
             Attack2,
@@ -65,5 +63,14 @@ namespace CreativeAI.Gameplay
             Look,
             Repel,
         };
+
+        /// <summary>行動のトリガーをすべて戻す。</summary>
+        public static void ResetActionTriggers(Animator animator)
+        {
+            foreach (int trigger in ActionTriggers)
+            {
+                animator.ResetTrigger(trigger);
+            }
+        }
     }
 }

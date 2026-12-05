@@ -18,7 +18,7 @@ namespace CreativeAI.Gameplay
     /// 突きのたびに作って消さないよう、集まる光と閃きは <see cref="EffectPool"/>、軌道はここのプールで使い回す。
     /// </summary>
     [RequireComponent(typeof(KurageBossStabReach))]
-    public class KurageBossStabEffects : MonoBehaviour
+    public sealed class KurageBossStabEffects : MonoBehaviour
     {
         [Tooltip("溜めの間、触手の先端へ光が集まり続けるエフェクト(ループ)")]
         [SerializeField]

@@ -12,7 +12,7 @@ namespace CreativeAI.Gameplay
         fileName = "KurageTentacleCirclePlayerPattern",
         menuName = "creativeAI/Kurage/Tentacle Pattern (Circle Player)"
     )]
-    public class KurageBossTentacleCirclePlayerPattern : KurageBossTentaclePattern
+    public sealed class KurageBossTentacleCirclePlayerPattern : KurageBossTentaclePattern
     {
         [Tooltip("囲む本数")]
         [SerializeField, Min(1)]

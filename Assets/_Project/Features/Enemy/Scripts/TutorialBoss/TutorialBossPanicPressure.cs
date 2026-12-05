@@ -18,7 +18,7 @@ namespace CreativeAI.Gameplay
     /// 最大時間と命中数の上限で必ず息継ぎを挟む（当たる→焦る→さらに攻める、のハメにしない）。
     /// 時間は Tick に渡された経過時間で数えるので、テストから時間を進められる。
     /// </summary>
-    public class TutorialBossPanicPressure
+    public sealed class TutorialBossPanicPressure
     {
         private readonly TutorialBossPanicPressureSettings _settings;
 

@@ -9,7 +9,7 @@ namespace CreativeAI.Gameplay
     /// ここでは足止めを解くだけにする。
     /// TutorialBossPerception と同じく TutorialBossController が所有するプレーンなクラス。
     /// </summary>
-    public class TutorialBossLookAround
+    public sealed class TutorialBossLookAround
     {
         // 見渡しに入れなかった場合などに、止めっぱなしにしないための保険（クリップ長＋遷移の余裕。秒）
         private const float HoldTimeout = 6f;

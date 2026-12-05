@@ -10,7 +10,7 @@ namespace CreativeAI.Gameplay
     /// 位置は「周回路に沿った距離 s(0〜Length)」で表す。s が増える向きは上から見て反時計回り。
     /// 正式なステージができたら、そのコライダーを割り当てれば同じ仕組みで回れる。
     /// </summary>
-    public class KurageBossOrbitPath : MonoBehaviour
+    public sealed class KurageBossOrbitPath : MonoBehaviour
     {
         private const int CornerCount = 4;
 

@@ -6,7 +6,7 @@ namespace CreativeAI.Gameplay
     /// 近接攻撃（通常攻撃・鎌）の前に、振れる間合いまで走り込む処理。
     /// 様子見の間合いの外から直接仕掛けられるようにするためのもので、各攻撃ステートが所有して使う。
     /// </summary>
-    public class TutorialBossMeleeApproach
+    public sealed class TutorialBossMeleeApproach
     {
         public enum Result
         {

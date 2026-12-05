@@ -8,7 +8,7 @@ namespace CreativeAI.Gameplay
     /// TutorialBossPanicPressureSettings が系統ごとに1つずつ持つ。
     /// </summary>
     [Serializable]
-    public class TutorialBossPressureProfile
+    public sealed class TutorialBossPressureProfile
     {
         [Tooltip("攻撃と攻撃の間隔に掛ける倍率。小さいほど畳みかける")]
         [SerializeField]
