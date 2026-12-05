@@ -33,7 +33,7 @@ namespace CreativeAI.UI
         private float _iconSpinDuration = 1f;
 
         [SerializeField, Min(1f)]
-        private float _charactersPerSecond = 24f;
+        private float _charactersPerSecond = 60f;
 
         private ItemStack _displayedStack;
         private bool _hasDisplayedContent;
