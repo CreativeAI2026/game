@@ -18076,53 +18076,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -3910990755373119420, guid: 93388943c3bc37d4d929ecb227914f37, type: 3}
   m_PrefabInstance: {fileID: 27392591}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &469582491
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 469582493}
-  - component: {fileID: 469582492}
-  m_Layer: 0
-  m_Name: ObjectPoolManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &469582492
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 469582491}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fbc1ba787ae25a84d989b056f60fc624, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.ArrowPool
-  _arrowPrefab: {fileID: 2859334256637459657, guid: 2c88ff77d91f73a41ac43ebbdf2b54b2, type: 3}
-  _defaultCapacity: 5
-  _maxSize: 20
---- !u!4 &469582493
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 469582491}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &469743999
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -93430,14 +93383,6 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: -0.12581992
       objectReference: {fileID: 0}
-    - target: {fileID: 3992504625198873444, guid: 4d30f9d77d1f9c64bb9fe22315f2c5c2, type: 3}
-      propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3992504625198873444, guid: 4d30f9d77d1f9c64bb9fe22315f2c5c2, type: 3}
-      propertyPath: m_StreamingVersion
-      value: 20241001
-      objectReference: {fileID: 0}
     - target: {fileID: 3996521651543615110, guid: 4d30f9d77d1f9c64bb9fe22315f2c5c2, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.00000003173947
@@ -94229,10 +94174,6 @@ PrefabInstance:
     - target: {fileID: 7959556990148029769, guid: 4d30f9d77d1f9c64bb9fe22315f2c5c2, type: 3}
       propertyPath: m_LocalRotation.z
       value: 0.62637097
-      objectReference: {fileID: 0}
-    - target: {fileID: 8457278659484452282, guid: 4d30f9d77d1f9c64bb9fe22315f2c5c2, type: 3}
-      propertyPath: m_Name
-      value: PlayerArmature
       objectReference: {fileID: 0}
     - target: {fileID: 8471035304495258172, guid: 4d30f9d77d1f9c64bb9fe22315f2c5c2, type: 3}
       propertyPath: m_LocalPosition.x
@@ -95307,7 +95248,6 @@ SceneRoots:
   - {fileID: 1590281810}
   - {fileID: 1214110399}
   - {fileID: 1945854054}
-  - {fileID: 469582493}
   - {fileID: 917239321}
   - {fileID: 1987625099}
   - {fileID: 1405349297}
