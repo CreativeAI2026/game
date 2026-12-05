@@ -16,10 +16,10 @@ namespace CreativeAI.EditorTools
     public static class MinimapBaker
     {
         /// <summary>書き出し先。</summary>
-        public const string AssetPath = "Assets/_Project/Features/UI/Map/Data/MinimapLayout.asset";
+        public const string AssetPath = "Assets/_Project/UI/Map/Data/MinimapLayout.asset";
 
         /// <summary>テクスチャ(PNG)の書き出し先のフォルダ。</summary>
-        public const string TextureFolder = "Assets/_Project/Features/UI/Map/Data/Fields";
+        public const string TextureFolder = "Assets/_Project/UI/Map/Data/Fields";
 
         /// <summary>テクスチャの合計の大きさの目安(バイト)。超えたら警告する。</summary>
         private const long TextureBudgetBytes = 15L * 1024 * 1024;
