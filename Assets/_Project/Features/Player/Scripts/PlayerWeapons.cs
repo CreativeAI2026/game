@@ -36,14 +36,6 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private WeaponSlot[] _slots = Array.Empty<WeaponSlot>();
 
-        [Header("プロトタイプ用")]
-        [Tooltip(
-            "ON にすると開始時に全武器を入手ずみにする。戦闘検証シーン専用の抜け道で、"
-                + "仕様(初期0本・イベントで入手)は OFF 側。製品フローでは OFF のままにすること。"
-        )]
-        [SerializeField]
-        private bool _startWithAllWeapons;
-
         private WeaponManager _weapons;
         private PlayerInputHandler _input;
         private Animator _animator;
@@ -115,15 +107,6 @@ namespace CreativeAI.Gameplay
 
         private void Start()
         {
-            if (_startWithAllWeapons)
-            {
-                // モデルが配線されている武器だけを持たせる(未配線の枠を選ぶと武器が消えて見えるため)。
-                foreach (var slot in _slots)
-                {
-                    if (slot.weapon != null)
-                        _weapons.Give(slot.data);
-                }
-            }
             // 作り直されたプレイヤーにも、今の選択(0本ならどれも出さない)を反映する。
             ApplySelection(_weapons.Selected);
         }
