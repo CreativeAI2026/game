@@ -26,7 +26,7 @@ namespace CreativeAI.Tests.EditMode
                 float hp = 1f,
                 string level = "平常",
                 float flight = 0f,
-                string bossState = "TBossWatchState"
+                string bossState = "TutorialBossWatchState"
             )
             {
                 _time += 0.1f;
@@ -44,7 +44,7 @@ namespace CreativeAI.Tests.EditMode
             {
                 _time += 0.1f;
                 _lines.Add(
-                    $"{_time:0.0},marker,1,{(inCombat ? 1 : 0)},0,{hp},0,平常,逃げ腰,0,TBossWatchState,KeyboardMouse"
+                    $"{_time:0.0},marker,1,{(inCombat ? 1 : 0)},0,{hp},0,平常,逃げ腰,0,TutorialBossWatchState,KeyboardMouse"
                 );
                 return this;
             }
@@ -58,9 +58,9 @@ namespace CreativeAI.Tests.EditMode
         {
             PanicLogAnalysis analysis = new LogBuilder()
                 .Sample()
-                .Sample(attacking: true, bossState: "TBossNormalAttack2State")
-                .Sample(attacking: true, hp: 0.8f, bossState: "TBossNormalAttack2State")
-                .Sample(bossState: "TBossCapturedState")
+                .Sample(attacking: true, bossState: "TutorialBossNormalAttack2State")
+                .Sample(attacking: true, hp: 0.8f, bossState: "TutorialBossNormalAttack2State")
+                .Sample(bossState: "TutorialBossCapturedState")
                 .Analyze();
 
             CollectionAssert.AreEqual(

@@ -93,7 +93,7 @@ namespace CreativeAI.Gameplay
             string state = _boss.CurrentStateName;
             if (state != _previousBossState)
             {
-                if (state == "TBossCapturedState")
+                if (state == "TutorialBossCapturedState")
                 {
                     _lastGrabTime = Time.time;
                 }

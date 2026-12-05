@@ -7,7 +7,7 @@ namespace CreativeAI.Gameplay
     /// TutorialBossController と同じ GameObject(Animator のある GameObject)に置く。
     ///
     /// 足音は移動クリップ(歩き・走り・横歩き・後ろ歩き)の AnimationEvent「OnFootstep」で鳴らす。
-    /// 他の音はステートから呼ばれる。発見音と BGM の切り替えは <see cref="TBossAlertAudio"/> が持つ。
+    /// 他の音はステートから呼ばれる。発見音と BGM の切り替えは <see cref="TutorialBossAlertAudio"/> が持つ。
     /// </summary>
     public class TutorialBossSounds : MonoBehaviour
     {
