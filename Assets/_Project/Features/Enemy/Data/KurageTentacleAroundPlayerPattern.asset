@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 74c5dd9358adde943b3fabdb3bf5dd51, type: 3}
   m_Name: KurageTentacleAroundPlayerPattern
-  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.KurageTentacleAroundPlayerPattern
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.KurageBossTentacleAroundPlayerPattern
   _ringCount: 3
   _ringRadius: 6
   _interval: 0.35

@@ -205,12 +205,12 @@ namespace CreativeAI.DevTools
                 return;
             }
 
-            TBossPanicPressure pressure = _boss.PanicPressure;
+            TutorialBossPanicPressure pressure = _boss.PanicPressure;
             string status = pressure.Mode switch
             {
-                TBossPressureMode.Pressing =>
+                TutorialBossPressureMode.Pressing =>
                     $"{pressure.Mode.ToDisplayName()} {pressure.Category.ToDisplayName()}（残り{pressure.PressureRemaining:F1}秒）",
-                TBossPressureMode.Breather =>
+                TutorialBossPressureMode.Breather =>
                     $"{pressure.Mode.ToDisplayName()}（残り{pressure.BreatherRemaining:F1}秒）",
                 _ => pressure.Mode.ToDisplayName(),
             };

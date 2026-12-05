@@ -18,7 +18,7 @@ game/                          ← リポジトリルート
 │   │   │   ├── UIBridge/      Gameplay 側に置く UI との境目（UI 一式の常駐とパネルの開け閉め＝UIManager・会話UIの契約・暗転・操作表示）
 │   │   │   ├── Event/         会話イベントの定義・再生、他機能との窓口、目的地のマップピン。Data/events.json が台本
 │   │   │   ├── Player/        プレイヤー・能力値。武器は Scripts/Weapons と Data/Weapons、焦り度の判定は Scripts/Panic
-│   │   │   ├── Enemy/         敵・ボス（TutorialBoss / KurageBoss / HakanageBoss）と敵の能力値
+│   │   │   ├── Enemy/         敵・ボス（TutorialBoss / KurageBoss / HakanageBoss）と敵の能力値。ボスごとのフォルダに Controller・States/・AnimatorParams（Animator の名前）・AnimationEventRelay（アニメーションイベントの受け口）・Settings（調整値）を置く。クラス名はボスのフォルダ名（TutorialBoss / KurageBoss / HakanageBoss）で始める
 │   │   │   ├── Combat/        当たり判定・ダメージ計算・敵に聞こえる物音・ヒット演出の使い回し・戦闘の始まりと終わり（シーンに置く戦闘エリア・会話イベントの戦闘）
 │   │   │   ├── Items/         アイテムの定義・一覧（ItemCatalog）・能力値と抽選、所持品・装備・即時食材の枠・調合、フィールドに置く拾えるアイテムと拾い済みの記録。Data/items.json が元データ
 │   │   │   ├── Interaction/   近づいて E で操作するもの（扉・合成装置・調べる）と共通部分（ProximityInteractor）

@@ -10,10 +10,6 @@ namespace CreativeAI.Gameplay
     /// </summary>
     public class TutorialBossController : EnemyBaseController
     {
-        private static readonly int VelocityXHash = Animator.StringToHash("VelocityX");
-        private static readonly int VelocityZHash = Animator.StringToHash("VelocityZ");
-        private static readonly int IsRunningHash = Animator.StringToHash("IsRunning");
-
         // 同じ攻撃が何回連続で選ばれたら次は避けるか（3回目の選択をブロックする）。
         private const int MaxAttackRepeatBeforeAvoid = 2;
 
@@ -24,18 +20,6 @@ namespace CreativeAI.Gameplay
         // 入りと戻りの閾値をずらし、閾値付近の速度で走り⇔歩きがチラつくのを防ぐ。
         private const float RunAnimationEnterSpeedRatio = 0.6f;
         private const float RunAnimationExitSpeedRatio = 0.4f;
-
-        // ステートが変わる時に捨てる、行動モーション用のトリガー（死亡は捨てない）
-        private static readonly string[] ActionTriggers =
-        {
-            "Attack",
-            "Attack2",
-            "SpecialAttack",
-            "Flinch",
-            "Parried",
-            "Look",
-            "Repel",
-        };
 
         [Header("懐中電灯（視界）設定")]
         [Tooltip("懐中電灯オブジェクトのTransform。回転制御に使用する。")]
@@ -48,7 +32,7 @@ namespace CreativeAI.Gameplay
 
         [Tooltip("プレイヤーを捕捉し続ける・見失うまでの設定。")]
         [SerializeField]
-        private TBossSightSettings _sight = new();
+        private TutorialBossSightSettings _sight = new();
 
         [Header("エフェクト")]
         [Tooltip("鎌のTrailEffect")]
@@ -57,15 +41,15 @@ namespace CreativeAI.Gameplay
 
         [Header("移動")]
         [SerializeField]
-        private TBossMovementSettings _movement = new();
+        private TutorialBossMovementSettings _movement = new();
 
         [Header("交戦（間合い・攻撃の間隔）")]
         [SerializeField]
-        private TBossEngagementSettings _engagement = new();
+        private TutorialBossEngagementSettings _engagement = new();
 
         [Header("通常攻撃（踏み込み）")]
         [SerializeField]
-        private TBossNormalAttackSettings _normalAttack = new();
+        private TutorialBossNormalAttackSettings _normalAttack = new();
 
         [Tooltip(
             "Attack/Attack2共通で使う近接ヒットボックス。ヒット確定演出（引き寄せ）の判定にも使う。"
@@ -75,7 +59,7 @@ namespace CreativeAI.Gameplay
 
         [Header("通常攻撃2（鎌）")]
         [SerializeField]
-        private TBossNormalAttack2Settings _normalAttack2 = new();
+        private TutorialBossNormalAttack2Settings _normalAttack2 = new();
 
         [Tooltip("通常攻撃2で使う、伸びた腕全体の攻撃判定。")]
         [SerializeField]
@@ -83,11 +67,11 @@ namespace CreativeAI.Gameplay
 
         [Tooltip("通常攻撃2で、地面に刺した鎌を引きずる時の火花。")]
         [SerializeField]
-        private TBossGroundDragSparks groundDragSparks;
+        private TutorialBossGroundDragSparks groundDragSparks;
 
         [Header("特殊攻撃（ワイヤー）")]
         [SerializeField]
-        private TBossSpecialAttackSettings _specialAttack = new();
+        private TutorialBossSpecialAttackSettings _specialAttack = new();
 
         [Tooltip("ワイヤーとして伸ばすボーン。")]
         [SerializeField]
@@ -108,7 +92,8 @@ namespace CreativeAI.Gameplay
         [Header("しなやかな腕（ボーン連鎖）設定")]
         [Tooltip("特殊攻撃（ワイヤー）側の腕の連鎖。根元→先端の順に設定する。")]
         [SerializeField]
-        private TBossLimbChainSettings wireChainSettings = new TBossLimbChainSettings();
+        private TutorialBossLimbChainSettings wireChainSettings =
+            new TutorialBossLimbChainSettings();
 
         [Header("障害物設定")]
         [SerializeField]
@@ -116,7 +101,7 @@ namespace CreativeAI.Gameplay
 
         [Header("掴み（捕獲）")]
         [SerializeField]
-        private TBossGrabSettings _grab = new();
+        private TutorialBossGrabSettings _grab = new();
 
         [Tooltip(
             "電撃エフェクトのプレハブ。ワイヤーの付け根からプレイヤーの首元までの間に電流を流す。"
@@ -133,7 +118,8 @@ namespace CreativeAI.Gameplay
             "プレイヤーの焦り（PanicDetector）に応じて攻めを強める設定。段階・系統ごとの補正値と歯止め。"
         )]
         [SerializeField]
-        private TBossPanicPressureSettings panicPressureSettings = new TBossPanicPressureSettings();
+        private TutorialBossPanicPressureSettings panicPressureSettings =
+            new TutorialBossPanicPressureSettings();
 
         //  内部状態（ステートから読み書き）
         /// <summary>最後に聴取した音源のワールド座標。SoundInvestigateStateの目標地点として使う。</summary>
@@ -148,14 +134,13 @@ namespace CreativeAI.Gameplay
         private float _normalAttackReadyTime;
         private float _normalAttack2ReadyTime;
         private float _specialAttackReadyTime;
-        private TBossAttackType? _lastAttackType;
-        private int _lastAttackRepeatCount;
+        private readonly AttackRepeatHistory<TutorialBossAttackType> _attackHistory = new();
 
         // 交戦中の攻撃タイミング。追跡・様子見の往復で待ち時間がやり直しにならないよう、ステートではなくここで持つ
-        private readonly TBossCombatTempo _combatTempo = new TBossCombatTempo();
+        private readonly TutorialBossCombatTempo _combatTempo = new TutorialBossCombatTempo();
 
         // 見渡しモーションの再生と、その間の足止め。Awake で生成する（Animator が必要なため）
-        private TBossLookAround _lookAround;
+        private TutorialBossLookAround _lookAround;
 
         // 各ステートが要求している「NavMeshAgent を止めるか」。見渡し中はこれに関係なく止める
         private bool _agentStopRequested;
@@ -166,7 +151,7 @@ namespace CreativeAI.Gameplay
         private PanicDetector _playerPanic;
 
         // 追い込み開始の合図（目の光）。無ければ音だけで合図する
-        private TBossEyeGlint _eyeGlint;
+        private TutorialBossEyeGlint _eyeGlint;
 
         // プレイヤー死亡時の交戦終了を一度だけ行うためのフラグ（復活した場合は解除する）
         private bool _hasDisengagedFromDeadPlayer;
@@ -175,7 +160,7 @@ namespace CreativeAI.Gameplay
         private bool _hasCountedCurrentCapture;
 
         // 今のステートの1つ前のステート。様子見に入った時に、攻撃の後か・防御の後かを見分けるのに使う
-        private TBossBaseState _previousState;
+        private TutorialBossBaseState _previousState;
 
         // プレイヤーの攻撃ボタンの入力。押された瞬間に反応して防御するのに使う
         private PlayerInputHandler _playerInput;
@@ -195,25 +180,25 @@ namespace CreativeAI.Gameplay
         public Light FlashlightLight => flashlightLight;
 
         /// <summary>プレイヤーを捕捉し続ける・見失うまでの設定。</summary>
-        public TBossSightSettings Sight => _sight;
+        public TutorialBossSightSettings Sight => _sight;
 
         /// <summary>移動の速さの設定。</summary>
-        public TBossMovementSettings Movement => _movement;
+        public TutorialBossMovementSettings Movement => _movement;
 
         /// <summary>交戦中の間合いと攻撃の間隔の設定。</summary>
-        public TBossEngagementSettings Engagement => _engagement;
+        public TutorialBossEngagementSettings Engagement => _engagement;
 
         /// <summary>通常攻撃（踏み込み）の設定。</summary>
-        public TBossNormalAttackSettings NormalAttack => _normalAttack;
+        public TutorialBossNormalAttackSettings NormalAttack => _normalAttack;
 
         /// <summary>通常攻撃2（鎌）の設定。</summary>
-        public TBossNormalAttack2Settings NormalAttack2 => _normalAttack2;
+        public TutorialBossNormalAttack2Settings NormalAttack2 => _normalAttack2;
 
         /// <summary>特殊攻撃（ワイヤー）の設定。</summary>
-        public TBossSpecialAttackSettings SpecialAttack => _specialAttack;
+        public TutorialBossSpecialAttackSettings SpecialAttack => _specialAttack;
 
         /// <summary>掴み（捕獲）の設定。</summary>
-        public TBossGrabSettings Grab => _grab;
+        public TutorialBossGrabSettings Grab => _grab;
 
         /// <summary>プレイヤーが光から外れてから見失うまでの時間（秒）。焦りへの追い込み（逃げ腰）で長くなる。</summary>
         public float EffectiveLostSightDuration =>
@@ -266,10 +251,10 @@ namespace CreativeAI.Gameplay
         public BoneChainHitbox ArmSweepHitbox => armSweepHitbox;
 
         /// <summary>通常攻撃2で、地面に刺した鎌を引きずる時の火花。</summary>
-        public TBossGroundDragSparks GroundDragSparks => groundDragSparks;
+        public TutorialBossGroundDragSparks GroundDragSparks => groundDragSparks;
 
         /// <summary>ワイヤー側の腕をしなやかに動かすドライバ。Awakeで生成される。</summary>
-        public TBossLimbChainDriver WireChainDriver { get; private set; }
+        public TutorialBossLimbChainDriver WireChainDriver { get; private set; }
 
         /// <summary>行動に合わせて鳴らす音。同じ GameObject の TutorialBossSounds をAwakeで取得する。</summary>
         public TutorialBossSounds Sounds { get; private set; }
@@ -277,7 +262,7 @@ namespace CreativeAI.Gameplay
         /// <summary>
         /// TransitionToAttackが選択しうる攻撃ステートの種別。
         /// </summary>
-        private enum TBossAttackType
+        private enum TutorialBossAttackType
         {
             Normal,
             Normal2,
@@ -285,10 +270,10 @@ namespace CreativeAI.Gameplay
         }
 
         /// <summary>視界判定・発見度・既知のプレイヤー位置を受け持つ。Awakeで生成される。</summary>
-        public TBossPerception Perception { get; private set; }
+        public TutorialBossPerception Perception { get; private set; }
 
         /// <summary>地形・障害物から攻撃や直線接近が成立するかを判定する。Awakeで生成される。</summary>
-        public TBossAttackFeasibility AttackFeasibility { get; private set; }
+        public TutorialBossAttackFeasibility AttackFeasibility { get; private set; }
 
         /// <summary>
         /// NavMeshAgent を止める／動かす。各ステートは Agent.isStopped を直接書かずにこれを使う。
@@ -336,14 +321,9 @@ namespace CreativeAI.Gameplay
             // ここではまだ currentState が切り替わる前のステート。様子見の入り方（攻撃の後か等）の判断に使う
             _previousState = State;
 
-            if (Animator == null)
+            if (Animator != null)
             {
-                return;
-            }
-
-            foreach (string trigger in ActionTriggers)
-            {
-                Animator.ResetTrigger(trigger);
+                TutorialBossAnimatorParams.ResetActionTriggers(Animator);
             }
         }
 
@@ -368,7 +348,7 @@ namespace CreativeAI.Gameplay
             _combatTempo.IsScheduled ? Mathf.Max(0f, _combatTempo.NextAttackTime - Time.time) : -1f;
 
         // 今のステート。開始前（Start より前）は null
-        private TBossBaseState State => currentState as TBossBaseState;
+        private TutorialBossBaseState State => currentState as TutorialBossBaseState;
 
         /// <summary>今のステートの名前（デバッグ表示・ログ用）。</summary>
         public string CurrentStateName =>
@@ -385,10 +365,10 @@ namespace CreativeAI.Gameplay
         public void EndCombatTempo() => _combatTempo.Clear();
 
         /// <summary>プレイヤーの焦りに応じた追い込みの判断。Awakeで生成される。</summary>
-        public TBossPanicPressure PanicPressure { get; private set; }
+        public TutorialBossPanicPressure PanicPressure { get; private set; }
 
         /// <summary>防御の判断と、プレイヤーの攻撃の受け止め。Awakeで同じ GameObject から取得する。</summary>
-        public TBossGuard Guard { get; private set; }
+        public TutorialBossGuard Guard { get; private set; }
 
         /// <summary>プレイヤーが倒れているか。倒れたプレイヤーは知覚・攻撃の対象にしない。</summary>
         public bool IsPlayerDead => _playerStatus != null && _playerStatus.IsDead;
@@ -427,11 +407,11 @@ namespace CreativeAI.Gameplay
                 $"{name}: 引きずりの火花（groundDragSparks）が未設定です"
             );
 
-            WireChainDriver = new TBossLimbChainDriver(wireChainSettings);
+            WireChainDriver = new TutorialBossLimbChainDriver(wireChainSettings);
 
-            Perception = new TBossPerception(this);
-            _lookAround = new TBossLookAround(Animator);
-            AttackFeasibility = new TBossAttackFeasibility(this, Perception);
+            Perception = new TutorialBossPerception(this);
+            _lookAround = new TutorialBossLookAround(Animator);
+            AttackFeasibility = new TutorialBossAttackFeasibility(this, Perception);
 
             if (Player != null)
             {
@@ -459,29 +439,29 @@ namespace CreativeAI.Gameplay
                 }
             }
 
-            PanicPressure = new TBossPanicPressure(panicPressureSettings);
+            PanicPressure = new TutorialBossPanicPressure(panicPressureSettings);
             PanicPressure.PressureStarted += OnPressureStarted;
             PanicPressure.PressureEnded += OnPressureEnded;
 
             if (!TryGetComponent(out _eyeGlint))
             {
                 Debug.LogWarning(
-                    $"{name}: TBossEyeGlint が無いため、追い込み開始の合図は音だけになります"
+                    $"{name}: TutorialBossEyeGlint が無いため、追い込み開始の合図は音だけになります"
                 );
             }
 
             Sounds = TryGetComponent(out TutorialBossSounds sounds) ? sounds : null;
             Assert.IsNotNull(Sounds, $"{name}: TutorialBossSounds が同じ GameObject にありません");
 
-            Guard = TryGetComponent(out TBossGuard guard) ? guard : null;
-            Assert.IsNotNull(Guard, $"{name}: TBossGuard が同じ GameObject にありません");
+            Guard = TryGetComponent(out TutorialBossGuard guard) ? guard : null;
+            Assert.IsNotNull(Guard, $"{name}: TutorialBossGuard が同じ GameObject にありません");
         }
 
         protected override void Start()
         {
             base.Start();
             SetScytheTrailVisible(false);
-            ChangeState(new TBossPatrolState(this));
+            ChangeState(new TutorialBossPatrolState(this));
         }
 
         protected override void OnEnable()
@@ -527,7 +507,7 @@ namespace CreativeAI.Gameplay
             }
 
             ChangeState(
-                new TBossGuardState(
+                new TutorialBossGuardState(
                     this,
                     Guard.Settings.ReactiveGuardDuration,
                     attackWhenDone: false
@@ -555,7 +535,7 @@ namespace CreativeAI.Gameplay
                     return false;
                 }
                 ChangeState(
-                    new TBossGuardState(
+                    new TutorialBossGuardState(
                         this,
                         Guard.Settings.PostAttackGuardDuration,
                         attackWhenDone: false
@@ -568,7 +548,7 @@ namespace CreativeAI.Gameplay
             {
                 return false;
             }
-            ChangeState(new TBossGuardState(this, duration, attackWhenDone: true));
+            ChangeState(new TutorialBossGuardState(this, duration, attackWhenDone: true));
             return true;
         }
 
@@ -631,14 +611,14 @@ namespace CreativeAI.Gameplay
             _nextRangedGuardRollTime = Time.time + Guard.Settings.RangedGuardRollInterval;
             if (Guard.RollRangedGuard())
             {
-                ChangeState(new TBossGuardAdvanceState(this));
+                ChangeState(new TutorialBossGuardAdvanceState(this));
             }
         }
 
         /// <summary>連打の最後の一撃が当たったその瞬間に、払いを始める（プレイヤーののけぞりも同じフレームで始まる）。</summary>
         private void OnRepelled(PlayerAttackKind kind, Vector3 hitPoint)
         {
-            ChangeState(new TBossRepelState(this, kind));
+            ChangeState(new TutorialBossRepelState(this, kind));
         }
 
         /// <summary>
@@ -760,7 +740,7 @@ namespace CreativeAI.Gameplay
             DevLog.Log("[TutorialBoss] プレイヤーが倒れたため交戦を終了");
             SetAlerted(false);
             Perception.ForgetPlayer();
-            ChangeState(new TBossPatrolState(this));
+            ChangeState(new TutorialBossPatrolState(this));
         }
 
         /// <summary>鎌の軌跡を出す／止める。</summary>
@@ -842,8 +822,8 @@ namespace CreativeAI.Gameplay
                 return;
             }
             Vector3 localVelocity = transform.InverseTransformDirection(Agent.velocity);
-            Animator.SetFloat(VelocityXHash, localVelocity.x);
-            Animator.SetFloat(VelocityZHash, localVelocity.z);
+            Animator.SetFloat(TutorialBossAnimatorParams.VelocityX, localVelocity.x);
+            Animator.SetFloat(TutorialBossAnimatorParams.VelocityZ, localVelocity.z);
             UpdateRunAnimation();
         }
 
@@ -869,7 +849,7 @@ namespace CreativeAI.Gameplay
             if (shouldRun != _isRunAnimationActive)
             {
                 _isRunAnimationActive = shouldRun;
-                Animator.SetBool(IsRunningHash, shouldRun);
+                Animator.SetBool(TutorialBossAnimatorParams.IsRunning, shouldRun);
             }
         }
 
@@ -882,7 +862,7 @@ namespace CreativeAI.Gameplay
             {
                 return;
             }
-            ChangeState(new TBossFlinchState(this));
+            ChangeState(new TutorialBossFlinchState(this));
         }
 
         /// <summary>
@@ -907,7 +887,7 @@ namespace CreativeAI.Gameplay
                 // 見えているなら交戦する。既に追跡・様子見中ならそのまま続ける
                 if (State is not { IsEngaging: true })
                 {
-                    ChangeState(new TBossChaseState(this));
+                    ChangeState(new TutorialBossChaseState(this));
                 }
                 return;
             }
@@ -915,13 +895,13 @@ namespace CreativeAI.Gameplay
             // 光の外・背後・物陰から撃たれた。EnemyStatusは攻撃者の座標を渡してこないため、
             // 現在のプレイヤー位置を推定攻撃元として既知位置に入れ、追跡（見失い中の挙動＝そこへ走る）で向かわせる
             Perception.NotifyDamageFrom(Player.transform.position);
-            ChangeState(new TBossChaseState(this));
+            ChangeState(new TutorialBossChaseState(this));
         }
 
         public override void ForceDeath()
         {
             base.ForceDeath();
-            ChangeState(new TBossDeathState(this));
+            ChangeState(new TutorialBossDeathState(this));
         }
 
         /// <summary>近接攻撃（通常攻撃・鎌）をジャストパリィされた時に剣側から呼ばれ、大きく崩れる。</summary>
@@ -932,60 +912,12 @@ namespace CreativeAI.Gameplay
             {
                 return;
             }
-            ChangeState(new TBossParriedState(this));
+            ChangeState(new TutorialBossParriedState(this));
         }
 
-        // ────────────────────────────────────────────
-        //  アニメーションイベント（クリップから関数名で呼ばれる。今のステートへ渡すだけ）
-        // ────────────────────────────────────────────
-
-        private void HandleAnimationEvent(TBossAnimationEvent animationEvent) =>
+        /// <summary>アニメーションイベントを今のステートへ渡す（<see cref="TutorialBossAnimationEventRelay"/> が呼ぶ）。</summary>
+        internal void HandleAnimationEvent(TutorialBossAnimationEvent animationEvent) =>
             State?.OnAnimationEvent(animationEvent);
-
-        /// <summary>通常攻撃の当たり判定を入れるAnimationEvent。</summary>
-        public void TriggerEnableHitbox() =>
-            HandleAnimationEvent(TBossAnimationEvent.MeleeHitStart);
-
-        /// <summary>通常攻撃の当たり判定を切るAnimationEvent。</summary>
-        public void TriggerDisableHitbox() => HandleAnimationEvent(TBossAnimationEvent.MeleeHitEnd);
-
-        /// <summary>鎌の軌跡を出し始めるAnimationEvent。</summary>
-        public void ShowScytheTrail() => HandleAnimationEvent(TBossAnimationEvent.ScytheTrailShow);
-
-        /// <summary>鎌の軌跡を止めるAnimationEvent。</summary>
-        public void HideScytheTrail() => HandleAnimationEvent(TBossAnimationEvent.ScytheTrailHide);
-
-        /// <summary>特殊攻撃のアニメーション中、一番ワイヤーを射出するのに適したポーズで呼ばれるAnimationEvent。</summary>
-        public void OnSpecialAttackPoseReady() =>
-            HandleAnimationEvent(TBossAnimationEvent.SpecialAttackPoseReady);
-
-        /// <summary>通常攻撃2で、腕を伸ばして振りに入る箇所で呼ばれるAnimationEvent。1クリップ内で複数回呼んでよい。</summary>
-        public void OnAttack2ReachExtend() =>
-            HandleAnimationEvent(TBossAnimationEvent.Attack2ReachExtend);
-
-        /// <summary>通常攻撃2で、腕を戻し終えた箇所で呼ばれるAnimationEvent。1クリップ内で複数回呼んでよい。</summary>
-        public void OnAttack2ReachRetract() =>
-            HandleAnimationEvent(TBossAnimationEvent.Attack2ReachRetract);
-
-        /// <summary>通常攻撃2で、伸びた腕全体の攻撃判定を始めるAnimationEvent。振り始めに置く。</summary>
-        public void EnableArmSweepHitbox() =>
-            HandleAnimationEvent(TBossAnimationEvent.Attack2ArmSweepStart);
-
-        /// <summary>通常攻撃2で、伸びた腕全体の攻撃判定を止めるAnimationEvent。振り切った直後に置く。</summary>
-        public void DisableArmSweepHitbox() =>
-            HandleAnimationEvent(TBossAnimationEvent.Attack2ArmSweepEnd);
-
-        /// <summary>通常攻撃2で、振り下ろした鎌が地面に刺さった瞬間に呼ばれるAnimationEvent。</summary>
-        public void OnAttack2GroundImpact() =>
-            HandleAnimationEvent(TBossAnimationEvent.Attack2GroundImpact);
-
-        /// <summary>通常攻撃2で、地面に刺した鎌を引きずり始める箇所で呼ばれるAnimationEvent。</summary>
-        public void OnAttack2GroundDragStart() =>
-            HandleAnimationEvent(TBossAnimationEvent.Attack2GroundDragStart);
-
-        /// <summary>通常攻撃2で、鎌が地面から離れる箇所で呼ばれるAnimationEvent。</summary>
-        public void OnAttack2GroundDragEnd() =>
-            HandleAnimationEvent(TBossAnimationEvent.Attack2GroundDragEnd);
 
         /// <summary>
         /// 攻撃を仕掛けてみて、仕掛けられなければ追跡へ戻して間合いを詰め直す。様子見から使う。
@@ -994,7 +926,7 @@ namespace CreativeAI.Gameplay
         {
             if (!TryStartAttack())
             {
-                ChangeState(new TBossChaseState(this));
+                ChangeState(new TutorialBossChaseState(this));
             }
         }
 
@@ -1069,20 +1001,23 @@ namespace CreativeAI.Gameplay
             ref bool specialEligible
         )
         {
-            if (_lastAttackRepeatCount < MaxAttackRepeatBeforeAvoid || _lastAttackType == null)
+            if (
+                _attackHistory.Last is not { } last
+                || _attackHistory.RepeatCount < MaxAttackRepeatBeforeAvoid
+            )
             {
                 return;
             }
 
-            switch (_lastAttackType.Value)
+            switch (last)
             {
-                case TBossAttackType.Normal when normal2Eligible || specialEligible:
+                case TutorialBossAttackType.Normal when normal2Eligible || specialEligible:
                     normalEligible = false;
                     break;
-                case TBossAttackType.Normal2 when normalEligible || specialEligible:
+                case TutorialBossAttackType.Normal2 when normalEligible || specialEligible:
                     normal2Eligible = false;
                     break;
-                case TBossAttackType.Special when normalEligible || normal2Eligible:
+                case TutorialBossAttackType.Special when normalEligible || normal2Eligible:
                     specialEligible = false;
                     break;
             }
@@ -1094,7 +1029,7 @@ namespace CreativeAI.Gameplay
         /// 焦っているプレイヤーには、焦りの系統に合わせて重みに倍率を掛ける（例: 逃げ腰には触手を選びやすく）。
         /// 間合い・射線・クールダウンで候補を絞った後に掛けるので、届かない攻撃を無理に選ぶことは無い。
         /// </summary>
-        private TBossAttackType ChooseWeightedAttack(
+        private TutorialBossAttackType ChooseWeightedAttack(
             bool normalEligible,
             bool normal2Eligible,
             bool specialEligible
@@ -1114,60 +1049,49 @@ namespace CreativeAI.Gameplay
                 // 確率スライダーが0でも、間合いが合っている攻撃自体は選択できなければならない
                 if (specialEligible)
                 {
-                    return TBossAttackType.Special;
+                    return TutorialBossAttackType.Special;
                 }
                 if (normal2Eligible)
                 {
-                    return TBossAttackType.Normal2;
+                    return TutorialBossAttackType.Normal2;
                 }
-                return TBossAttackType.Normal;
+                return TutorialBossAttackType.Normal;
             }
 
-            float roll = Random.value * total;
-
-            if (roll < specialWeight)
+            return WeightedChoice.Pick(
+                stackalloc float[] { specialWeight, normal2Weight, normalWeight },
+                Random.value
+            ) switch
             {
-                return TBossAttackType.Special;
-            }
-            roll -= specialWeight;
-            if (roll < normal2Weight)
-            {
-                return TBossAttackType.Normal2;
-            }
-            return TBossAttackType.Normal;
+                0 => TutorialBossAttackType.Special,
+                1 => TutorialBossAttackType.Normal2,
+                _ => TutorialBossAttackType.Normal,
+            };
         }
 
         /// <summary>
         /// 選択した攻撃のクールダウンを開始し、連続選択カウントを更新してステート遷移する。
         /// </summary>
-        private void CommitAttack(TBossAttackType type)
+        private void CommitAttack(TutorialBossAttackType type)
         {
             // 次の攻撃までの待ち時間はここで決め直す（様子見・追跡のどちらから仕掛けても同じ時計で数える）
             _combatTempo.Schedule(CurrentAttackInterval);
 
-            if (_lastAttackType == type)
-            {
-                _lastAttackRepeatCount++;
-            }
-            else
-            {
-                _lastAttackType = type;
-                _lastAttackRepeatCount = 1;
-            }
+            _attackHistory.Record(type);
 
             switch (type)
             {
-                case TBossAttackType.Special:
+                case TutorialBossAttackType.Special:
                     _specialAttackReadyTime = Time.time + _specialAttack.Cooldown;
-                    ChangeState(new TBossSpecialAttackState(this));
+                    ChangeState(new TutorialBossSpecialAttackState(this));
                     break;
-                case TBossAttackType.Normal2:
+                case TutorialBossAttackType.Normal2:
                     _normalAttack2ReadyTime = Time.time + _normalAttack2.Cooldown;
-                    ChangeState(new TBossNormalAttack2State(this));
+                    ChangeState(new TutorialBossNormalAttack2State(this));
                     break;
                 default:
                     _normalAttackReadyTime = Time.time + _normalAttack.Cooldown;
-                    ChangeState(new TBossNormalAttackState(this));
+                    ChangeState(new TutorialBossNormalAttackState(this));
                     break;
             }
         }

@@ -154,7 +154,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b23134d722494824db234d3ad7680353, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.MidBossMinionProjectile
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.HakanageBossMinionProjectile
   _waveFrequency: 5
   _waveAmplitude: 0.5
   _flySpeed: 30
