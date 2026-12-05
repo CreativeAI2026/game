@@ -7,7 +7,7 @@ namespace CreativeAI.Gameplay
     /// プレイヤーが倒れたら、倒れる動きを見せてからゲームオーバー画面へ移す。
     /// どこで倒れても同じ流れにする。倒れたときの動き・操作停止は PlayerDeathHandler が受け持つ。
     /// Prefab には付けず、タイトルから始めたプレイでだけ <see cref="GameStarter"/> が生成したプレイヤーに付ける
-    /// (開発用の直接 Play・体験用ビルドでは倒れたままにする)。
+    /// (開発用の直接 Play では倒れたままにする)。
     /// </summary>
     [RequireComponent(typeof(PlayerStatus))]
     public sealed class GameOverOnDeath : MonoBehaviour
