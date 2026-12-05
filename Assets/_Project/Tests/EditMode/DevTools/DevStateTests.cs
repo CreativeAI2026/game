@@ -25,18 +25,10 @@ namespace CreativeAI.Tests.EditMode
             public bool Consume(string itemKey, int count) => false;
         }
 
-        private GameObject _pmGo;
         private ProgressManager _pm;
 
         [SetUp]
-        public void SetUp()
-        {
-            _pmGo = new GameObject("ProgressManager");
-            _pm = _pmGo.AddComponent<ProgressManager>();
-        }
-
-        [TearDown]
-        public void TearDown() => Object.DestroyImmediate(_pmGo);
+        public void SetUp() => _pm = new ProgressManager();
 
         [Test]
         public void Apply_SetsProgressFlagsAndGivesImportantItems()
@@ -95,7 +87,7 @@ namespace CreativeAI.Tests.EditMode
                     new[] { "sword", "scythe" },
                     weapons.CaptureOwnedWeaponKeys().ToList()
                 );
-                Assert.AreEqual(WeaponManager.IndexOfKey("scythe"), weapons.CurrentWeaponIndex);
+                Assert.AreEqual("scythe", weapons.Selected.key);
                 Assert.AreEqual(300f, status.CurrentHp, 1e-2f);
             }
             finally
@@ -141,7 +133,7 @@ namespace CreativeAI.Tests.EditMode
             var go = new GameObject("Player");
             var status = go.AddComponent<PlayerStatus>();
             TestReflection.SetField(status, "_playerData", data);
-            var weapons = go.AddComponent<WeaponManager>();
+            var weapons = new WeaponManager();
             return (go, status, weapons, data);
         }
 

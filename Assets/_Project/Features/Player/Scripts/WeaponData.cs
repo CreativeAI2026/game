@@ -9,7 +9,8 @@ namespace CreativeAI.Gameplay
         [Header("基本情報")]
         public Sprite icon;
 
-        public int id;
+        [Tooltip("events.json の weaponKey とセーブで使う識別子(sword / bow / scythe / hammer)")]
+        public string key;
         public string itemName;
 
         [TextArea]

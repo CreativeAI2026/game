@@ -1,12 +1,11 @@
 using UnityEngine;
 
-namespace CreativeAI.Gameplay
+namespace CreativeAI.VisualTeam
 {
     /// <summary>
-    /// カメラから見た敵の状況を、画像ではなく幾何計算（視錐台・ビューポート座標・Linecast）で求めて、
-    /// Sight に書き込む。
+    /// 幾何計算によってシーンの状況を計算、Sightに割り当てる
     /// </summary>
-    public class Observer : MonoBehaviour
+    public class SceneRecorder : MonoBehaviour
     {
         [SerializeField]
         private Camera source;
@@ -30,6 +29,14 @@ namespace CreativeAI.Gameplay
         void Update()
         {
             Observe();
+            /*
+            if (this.log)
+            {
+                foreach (var field in typeof(Sight).GetFields())
+                {
+                    Debug.Log($"{field.Name}: {field.GetValue(this.target)}");
+                }
+            }*/
         }
 
         /// <summary>現在のカメラから見た状況を計算して、this.target に書き込む（記録の直前に1回呼ぶ）</summary>

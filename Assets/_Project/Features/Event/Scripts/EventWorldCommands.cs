@@ -11,20 +11,20 @@ namespace CreativeAI.Gameplay
     /// </summary>
     public static class EventWorldCommands
     {
-        private static readonly Dictionary<string, Action<string, IEventProgress>> Handlers = new(
+        private static readonly Dictionary<string, Action<string, ProgressManager>> Handlers = new(
             StringComparer.Ordinal
         )
         {
             [SwingDoor.CloseCommand] = (arg, _) => SwingDoor.CloseByName(arg),
             [CraftMaterialCheck.Command] = (arg, progress) =>
-                CraftMaterialCheck.Run(arg, InventoryManager.Instance, progress),
+                CraftMaterialCheck.Run(arg, SessionState.Current?.Inventory, progress),
         };
 
         /// <summary>command がここで扱うものか。</summary>
         public static bool Handles(string command) => Handlers.ContainsKey(command);
 
         /// <summary>command を実行する。<see cref="Handles"/> が true のものだけ渡す。</summary>
-        public static void Run(string command, string arg, IEventProgress progress) =>
+        public static void Run(string command, string arg, ProgressManager progress) =>
             Handlers[command](arg, progress);
     }
 }

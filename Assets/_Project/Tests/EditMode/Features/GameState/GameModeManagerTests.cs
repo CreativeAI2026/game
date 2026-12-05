@@ -10,21 +10,10 @@ namespace CreativeAI.Tests.EditMode
     /// </summary>
     public class GameModeManagerTests
     {
-        private GameObject _go;
         private GameModeManager _gmm;
 
         [SetUp]
-        public void SetUp()
-        {
-            _go = new GameObject(nameof(GameModeManager));
-            _gmm = _go.AddComponent<GameModeManager>();
-        }
-
-        [TearDown]
-        public void TearDown()
-        {
-            Object.DestroyImmediate(_go);
-        }
+        public void SetUp() => _gmm = new GameModeManager();
 
         [Test]
         public void Initially_FieldWithMenuClosed()
@@ -119,18 +108,6 @@ namespace CreativeAI.Tests.EditMode
             Assert.IsTrue(_gmm.TryStartBattle());
             Assert.AreEqual(GameMode.Battle, _gmm.Mode);
             Assert.IsFalse(_gmm.IsMenuOpen, "戦闘が始まったらメニューは閉じる");
-        }
-
-        [Test]
-        public void ResetToField_ClosesMenuAndLeavesBattle()
-        {
-            _gmm.TryStartDialogue();
-            _gmm.TryStartBattle();
-
-            _gmm.ResetToField();
-
-            Assert.AreEqual(GameMode.Field, _gmm.Mode);
-            Assert.IsFalse(_gmm.IsMenuOpen);
         }
 
         [Test]

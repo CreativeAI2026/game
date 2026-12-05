@@ -1,9 +1,11 @@
 fileFormatVersion: 2
-guid: 3e8a41c7d09b4f52a6c1e7b3d5f20a84
+guid: f5510dd03da308c42abd98d049321794
 MonoImporter:
   externalObjects: {}
   serializedVersion: 2
-  defaultReferences: []
+  defaultReferences:
+  - source: {instanceID: 0}
+  - target: {fileID: 11400000, guid: 512e6f715ff22ca4b86ca74197fa80d3, type: 2}
   executionOrder: 0
   icon: {instanceID: 0}
   userData: 

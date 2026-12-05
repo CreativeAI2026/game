@@ -22,9 +22,8 @@ namespace CreativeAI.Tests.EditMode
         [SetUp]
         public void SetUp()
         {
-            _gmm = _residents.Add<GameModeManager>();
-            _inventory = _residents.Add<InventoryManager>();
-            _residents.Add<FieldItemManager>();
+            _gmm = _residents.Session().GameMode;
+            _inventory = _residents.Session().Inventory;
 
             _pickupGo = new GameObject("FieldItem", typeof(BoxCollider));
             _pickup = _pickupGo.AddComponent<FieldItemPickup>();
@@ -147,7 +146,7 @@ namespace CreativeAI.Tests.EditMode
             _gmm.TryStartBattle();
             Assert.IsFalse(_pickup.TryPickup());
 
-            _gmm.ResetToField();
+            _gmm.EndBattle();
 
             Assert.IsTrue(_pickup.TryPickup());
             Assert.AreEqual(1, _inventory.GetItemCount(apple));

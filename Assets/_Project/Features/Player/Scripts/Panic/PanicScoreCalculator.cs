@@ -86,13 +86,6 @@ namespace CreativeAI.Gameplay
             }
         }
 
-        public void Reset()
-        {
-            Score = 0f;
-            Array.Clear(_categoryScores, 0, _categoryScores.Length);
-            DominantCategory = Categories[0];
-        }
-
         private float Smooth(float current, float target, float deltaTime)
         {
             float time = target > current ? _riseTime : _fallTime;

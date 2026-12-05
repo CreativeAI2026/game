@@ -1,7 +1,6 @@
 using System.IO;
 using System.Linq;
 using CreativeAI.Gameplay;
-using CreativeAI.Session;
 using NUnit.Framework;
 using Unity.Cinemachine;
 using UnityEditor;
@@ -28,7 +27,7 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void PlayerRig_IsTaggedPlayer_AndHasNoCamera()
         {
-            var rig = LoadConfig().playerRigPrefab;
+            var rig = LoadConfig().PlayerRigPrefab;
             Assert.IsNotNull(rig, "playerRigPrefab が未割当です");
 
             Assert.AreEqual("Player", rig.tag);
@@ -42,7 +41,7 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void CameraRig_HasSingleMainCameraWithBrain_AndNoPlayer()
         {
-            var rig = LoadConfig().cameraRigPrefab;
+            var rig = LoadConfig().CameraRigPrefab;
             Assert.IsNotNull(rig, "cameraRigPrefab が未割当です");
             Assert.IsNotNull(rig.GetComponent<CameraRig>());
 
@@ -56,7 +55,7 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void CameraRig_HasUnifiedNormalAimAndGrabCameras_WithScaledDistances()
         {
-            var rig = LoadConfig().cameraRigPrefab;
+            var rig = LoadConfig().CameraRigPrefab;
             Assert.IsNotNull(rig, "cameraRigPrefab が未割当です");
 
             var vcams = rig.GetComponentsInChildren<CinemachineCamera>(true);

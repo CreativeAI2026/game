@@ -20,6 +20,7 @@ namespace CreativeAI.Tests.EditMode
         private readonly TestResidents _residents = new();
         private Button _yes;
         private Button _no;
+        private GameObject _player;
 
         [OneTimeSetUp]
         public void OneTimeSetUp()
@@ -45,6 +46,10 @@ namespace CreativeAI.Tests.EditMode
             foreach (var path in Directory.GetFiles(_saveDir, "save.json*"))
                 File.Delete(path);
 
+            // セーブはプレイ中でプレイヤーが居ないと止まるので、プレイを始めて位置を取れるプレイヤーを置いておく。
+            _residents.Session();
+            _player = TestPlayer.Create("Player");
+
             _root = new GameObject("SaveDialog");
             _yes = new GameObject("Yes").AddComponent<Button>();
             _yes.transform.SetParent(_root.transform);
@@ -63,6 +68,7 @@ namespace CreativeAI.Tests.EditMode
         {
             _residents.Clear();
             Object.DestroyImmediate(_root);
+            TestPlayer.Destroy(_player);
             foreach (var path in Directory.GetFiles(_saveDir, "save.json*"))
                 File.Delete(path);
         }
@@ -88,7 +94,7 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void Yes_InBattleMode_DoesNotWriteSaveFile_ButStillClosesDialog()
         {
-            var gmm = _residents.Add<GameModeManager>();
+            var gmm = _residents.Session().GameMode;
             gmm.TryStartBattle();
             LogAssert.Expect(LogType.Warning, new Regex("戦闘モード中"));
 

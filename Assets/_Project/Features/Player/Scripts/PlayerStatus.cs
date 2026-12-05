@@ -27,13 +27,11 @@ namespace CreativeAI.Gameplay
 
         /// <summary>装備品による補正合計(武器は含まない)。バフ表示などの読み取り用。</summary>
         public EquipmentBonus EquipmentBonus =>
-            InventoryManager.CurrentEquipment != null
-                ? InventoryManager.CurrentEquipment.GetBonus()
-                : default;
+            SessionState.Current?.Inventory.Equipment.GetBonus() ?? default;
 
         // 選択中の武器による補正合計(武器の見た目には頼らない)。
         private static EquipmentBonus WeaponBonus =>
-            WeaponManager.Instance != null ? WeaponManager.Instance.GetSelectedBonus() : default;
+            SessionState.Current?.Weapons.GetSelectedBonus() ?? default;
 
         // 前回の最大HP。補正が変わったとき、増えた分だけ現在HPを足すために使う。
         private float _lastMaxHp;
@@ -51,7 +49,7 @@ namespace CreativeAI.Gameplay
 
         private PlayerHitInvincibility _invincible;
 
-        // 購読している装備の枠(所持品の一部)と武器の常駐(補正の計算し直しの合図を受ける)。
+        // 購読している装備の枠(所持品の一部)と武器の持ち物(補正の計算し直しの合図を受ける)。
         private EquipmentSlots _equipmentSlots;
         private WeaponManager _weaponManager;
 
@@ -161,18 +159,21 @@ namespace CreativeAI.Gameplay
             StatsChanged?.Invoke();
         }
 
-        // 装備の枠と武器の常駐を購読する。常駐はふつうプレイヤーより先に作られるが、
-        // シーンに置いたリグが常駐より先に有効になったときに備え、Start でももう一度試す。
+        // 装備の枠と武器の持ち物を購読する。プレイの状態はふつうプレイヤーより先に作られるが、
+        // シーンに置いたリグが先に有効になったときに備え、Start でももう一度試す。
         private void BindEquipment()
         {
-            if (_equipmentSlots == null && InventoryManager.CurrentEquipment != null)
+            var session = SessionState.Current;
+            if (session == null)
+                return;
+            if (_equipmentSlots == null)
             {
-                _equipmentSlots = InventoryManager.CurrentEquipment;
+                _equipmentSlots = session.Inventory.Equipment;
                 _equipmentSlots.Changed += OnBonusChanged;
             }
-            if (_weaponManager == null && WeaponManager.Instance != null)
+            if (_weaponManager == null)
             {
-                _weaponManager = WeaponManager.Instance;
+                _weaponManager = session.Weapons;
                 _weaponManager.SelectionChanged += OnWeaponSwitched;
             }
         }
@@ -211,8 +212,7 @@ namespace CreativeAI.Gameplay
                 $"プレイヤーは {finalDamage} ダメージを受けた！ 残りHP: {CurrentHp}/{CurrentMaxHp}"
             );
 
-            if (CameraShakeManager.Instance != null)
-                CameraShakeManager.Instance.Shake(0.5f);
+            CameraShakeManager.Shake(0.5f);
             // 画面演出(赤ビネット等)は UI 側がこのイベントを購読して行う(プレイヤーは UI を知らない)
             Damaged?.Invoke();
 

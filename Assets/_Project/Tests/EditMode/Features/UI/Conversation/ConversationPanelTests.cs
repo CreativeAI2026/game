@@ -408,13 +408,13 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
-        public void ReadHistory_CanBeMarkedQueriedAndCleared()
+        public void ReadHistory_CanBeMarkedAndQueried()
         {
-            _view.MarkLineRead("主人公", "hero_normal", "既読行");
-            Assert.IsTrue(_view.IsLineRead("主人公", "hero_normal", "既読行"));
-
-            _view.ClearReadHistory();
             Assert.IsFalse(_view.IsLineRead("主人公", "hero_normal", "既読行"));
+
+            _view.MarkLineRead("主人公", "hero_normal", "既読行");
+
+            Assert.IsTrue(_view.IsLineRead("主人公", "hero_normal", "既読行"));
         }
 
         [Test]

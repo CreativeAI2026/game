@@ -10,7 +10,7 @@ namespace CreativeAI.Playtest
     /// - 全武器を持たせる
     /// - 回復用の食材を決まった数まで補充し、即時食材の枠(1/2/3キー)にセットする
     /// - セッションの最初の1回だけ、FieldDevBootstrap のテスト品で自動装着された装備品を外す(テスターが自分で選ぶため)
-    /// 所持品の常駐(InventoryManager)はシーンの FieldDevBootstrap が作る前提。
+    /// プレイの状態(SessionState)はシーンの FieldDevBootstrap が作る前提。
     /// </summary>
     public sealed class PlaytestLoadout : MonoBehaviour
     {
@@ -40,10 +40,10 @@ namespace CreativeAI.Playtest
             yield return null;
             yield return null;
 
-            var inventory = InventoryManager.Instance;
+            var inventory = SessionState.Current?.Inventory;
             Assert.IsNotNull(
                 inventory,
-                $"{name}: InventoryManager がありません。シーンに FieldDevBootstrap を置いてください"
+                $"{name}: プレイの状態(SessionState)がありません。シーンに FieldDevBootstrap を置いてください"
             );
 
             if (!_autoEquippedItemsRemoved)
@@ -57,9 +57,7 @@ namespace CreativeAI.Playtest
 
         private static void RemoveAutoEquippedItems(InventoryManager inventory)
         {
-            var equipment = InventoryManager.CurrentEquipment;
-            if (equipment == null)
-                return;
+            var equipment = inventory.Equipment;
             for (int slot = 0; slot < EquipmentSlots.SlotCount; slot++)
                 equipment.Clear(slot);
         }
@@ -69,8 +67,7 @@ namespace CreativeAI.Playtest
             var catalog = ItemCatalog.Instance;
             Assert.IsNotNull(catalog, $"{name}: ItemCatalog が見つかりません");
 
-            var quickFood = InventoryManager.CurrentQuickFood;
-            Assert.IsNotNull(quickFood, $"{name}: QuickFoodSlots がありません");
+            var quickFood = inventory.QuickFood;
             int slotCount = Mathf.Min(_quickFoodKeys.Length, QuickFoodSlots.SlotCount);
             for (int slot = 0; slot < slotCount; slot++)
             {
@@ -97,10 +94,12 @@ namespace CreativeAI.Playtest
 
         private void GiveAllWeapons()
         {
-            var weapons = WeaponManager.Instance;
-            Assert.IsNotNull(weapons, $"{name}: WeaponManager がありません");
-            foreach (string key in WeaponManager.WeaponKeys)
-                weapons.GiveWeapon(key);
+            var weapons = SessionState.Current?.Weapons;
+            Assert.IsNotNull(weapons, $"{name}: プレイの状態(SessionState)がありません");
+            var catalog = WeaponCatalog.Instance;
+            Assert.IsNotNull(catalog, $"{name}: WeaponCatalog がありません");
+            foreach (var weapon in catalog.Weapons)
+                weapons.Give(weapon);
         }
     }
 }

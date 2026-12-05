@@ -215,8 +215,7 @@ namespace CreativeAI.Gameplay
             _fovNarrow = _squeezeFovNarrow;
 
             // 揺れの発生元はシーンに1つだけ常駐する。無いシーンでも拘束は動かしたいので揺れだけ諦める
-            if (CameraShakeManager.Instance != null)
-                CameraShakeManager.Instance.Shake(_squeezeShake);
+            CameraShakeManager.Shake(_squeezeShake);
         }
 
         private void End(bool escaped)

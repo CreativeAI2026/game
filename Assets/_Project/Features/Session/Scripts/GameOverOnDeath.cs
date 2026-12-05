@@ -1,8 +1,7 @@
 using System.Collections;
-using CreativeAI.Gameplay;
 using UnityEngine;
 
-namespace CreativeAI.Session
+namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// プレイヤーが倒れたら、倒れる動きを見せてからゲームオーバー画面へ移す。

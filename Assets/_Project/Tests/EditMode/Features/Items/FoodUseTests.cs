@@ -23,7 +23,7 @@ namespace CreativeAI.Tests.EditMode
         [SetUp]
         public void SetUp()
         {
-            _inv = _residents.Add<InventoryManager>();
+            _inv = _residents.Session().Inventory;
             _equipment = _inv.Equipment;
 
             _playerData = ScriptableObject.CreateInstance<PlayerParameterData>();
@@ -135,7 +135,7 @@ namespace CreativeAI.Tests.EditMode
         public void TryEat_NullOrForeignStack_IsRejected()
         {
             var apple = MakeFood(3001);
-            var otherInventory = new GameObject("Other").AddComponent<InventoryManager>();
+            var otherInventory = new InventoryManager();
             otherInventory.AddItem(apple, 1);
             var foreignStack = otherInventory.GetAllItems()[0];
 
@@ -144,7 +144,6 @@ namespace CreativeAI.Tests.EditMode
                 FoodUse.TryEat(_status, foreignStack),
                 "この在庫に入っていないスタックは使えない"
             );
-            Object.DestroyImmediate(otherInventory.gameObject);
         }
 
         [Test]

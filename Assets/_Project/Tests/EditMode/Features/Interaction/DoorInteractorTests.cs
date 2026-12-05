@@ -20,7 +20,7 @@ namespace CreativeAI.Tests.EditMode
         [SetUp]
         public void SetUp()
         {
-            _progress = _residents.Add<ProgressManager>();
+            _progress = _residents.Session().Progress;
             _go = new GameObject("Door", typeof(BoxCollider));
             _interactor = _go.AddComponent<DoorInteractor>();
             _unlockEvent = EventDefinition.Create(

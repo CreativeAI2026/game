@@ -5,7 +5,7 @@ namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// セーブ。進行度・フラグ(ProgressManager)・所持品(InventoryManager)・装備(EquipmentSlots)・
-    /// 即時食材の枠(QuickFoodSlots)・拾い済みのフィールドアイテム(FieldItemManager)・プレイヤー状態(現在HP・座標・向き)・武器を
+    /// 即時食材の枠(QuickFoodSlots)・拾い済みのフィールドアイテム(FieldItemManager)・既読の会話行・プレイヤー状態(現在HP・座標・向き)・武器を
     /// <see cref="SaveData"/> にまとめて1ファイルに書く。読み戻すのは <see cref="LoadService"/>。
     /// マニュアルセーブ専用(セーブUIの「はい」から Save を呼ぶ)。単一スロット上書き。
     /// </summary>
@@ -14,7 +14,7 @@ namespace CreativeAI.Gameplay
         public static void Save()
         {
             // セーブ可能なのは「フィールド移動中」だけ(戦闘モード中・会話イベント再生中は不可)。
-            // 入口(HudIconBarView)側でもボタンを塞いでいるが、別経路からの呼び出しに備えた多重防御。
+            // 会話・戦闘中はメニュー自体が開かない(UIManager)が、別経路からの呼び出しに備えた多重防御。
             if (!CanSaveNow(out string blockedReason))
             {
                 Debug.LogWarning(
@@ -23,68 +23,43 @@ namespace CreativeAI.Gameplay
                 return;
             }
 
-            var data = new SaveData();
+            var session = SessionState.Current;
+            var data = new SaveData { progress = session.Progress.Progress };
+            foreach (var kv in session.Progress.Flags)
+                data.flags.Add(new FlagEntry { key = kv.Key, value = kv.Value });
 
-            var pm = ProgressManager.Instance;
-            if (pm != null)
+            var inv = session.Inventory;
+            var quickFoodSlots = inv.QuickFood.GetSlots();
+            var equipmentSlots = inv.Equipment.GetSlots();
+            foreach (var stack in inv.GetAllItems())
             {
-                data.progress = pm.Progress;
-                foreach (var kv in pm.Flags)
-                    data.flags.Add(new FlagEntry { key = kv.Key, value = kv.Value });
+                if (stack?.Data == null)
+                    continue;
+                data.items.Add(
+                    new ItemEntry
+                    {
+                        itemKey = stack.Data.key,
+                        count = stack.Count,
+                        rolledStats =
+                            stack.RolledStats != null
+                                ? new List<RolledStat>(stack.RolledStats)
+                                : null,
+                        quickFoodSlot = IndexOfSlot(quickFoodSlots, stack),
+                        equipmentSlot = IndexOfSlot(equipmentSlots, stack),
+                    }
+                );
             }
 
-            var inv = InventoryManager.Instance;
-            if (inv != null)
-            {
-                var quickFoodSlots =
-                    InventoryManager.CurrentQuickFood != null
-                        ? InventoryManager.CurrentQuickFood.GetSlots()
-                        : System.Array.Empty<ItemStack>();
-                var equipmentSlots =
-                    InventoryManager.CurrentEquipment != null
-                        ? InventoryManager.CurrentEquipment.GetSlots()
-                        : System.Array.Empty<ItemStack>();
-                foreach (var stack in inv.GetAllItems())
-                {
-                    if (stack?.Data == null)
-                        continue;
-                    int quickSlot = IndexOfSlot(quickFoodSlots, stack);
-                    int equipmentSlot = IndexOfSlot(equipmentSlots, stack);
-                    data.items.Add(
-                        new ItemEntry
-                        {
-                            itemId = stack.Data.id,
-                            itemKey = stack.Data.key,
-                            count = stack.Count,
-                            equipped = equipmentSlot >= 0,
-                            equipmentSlot = equipmentSlot >= 0 ? equipmentSlot : 0,
-                            rolledStats =
-                                stack.RolledStats != null
-                                    ? new List<RolledStat>(stack.RolledStats)
-                                    : null,
-                            inQuickFood = quickSlot >= 0,
-                            quickFoodSlot = quickSlot >= 0 ? quickSlot : 0,
-                        }
-                    );
-                }
-            }
+            data.pickedItemIds.AddRange(session.PickedItems.Snapshot());
 
-            var fieldItems = FieldItemManager.Instance;
-            if (fieldItems != null)
-                data.pickedItemIds.AddRange(fieldItems.Snapshot());
+            data.readLineIds.AddRange(session.ReadLines.Snapshot());
 
-            var dialogue = UIManager.Instance != null ? UIManager.Instance.DialogueView : null;
-            if (dialogue != null)
-                data.readLineIds.AddRange(dialogue.CaptureReadLines());
+            // 入手ずみ武器と選択武器。
+            data.ownedWeaponKeys.AddRange(session.Weapons.CaptureOwnedWeaponKeys());
+            if (session.Weapons.Selected != null)
+                data.selectedWeaponKey = session.Weapons.Selected.key;
 
-            // 入手ずみ武器と選択武器。WeaponManager が無ければ「0本・未選択」。
-            var weapons = WeaponManager.Instance;
-            data.selectedWeaponIndex =
-                weapons != null ? weapons.CurrentWeaponIndex : WeaponManager.NoWeapon;
-            if (weapons != null)
-                data.ownedWeaponKeys.AddRange(weapons.CaptureOwnedWeaponKeys());
-
-            CapturePlayer(data);
+            CapturePlayer(data, PlayerRegistry.Current);
 
             SaveFile.Write(JsonUtility.ToJson(data, true));
             Debug.Log($"[SaveService] 保存しました: {SaveFile.FilePath}");
@@ -92,27 +67,23 @@ namespace CreativeAI.Gameplay
 
         /// <summary>
         /// 現在セーブしてよいか(探索中。そこから開いたセーブ画面などのメニュー中も含む)。戦闘中・会話イベント再生中は false。
-        /// マネージャ未生成(タイトル直後など)は Field 扱いで許可する。
+        /// プレイの状態が無い(タイトルなど)と空のデータで上書きしてしまうので false。プレイヤーが居ないと位置を保存できないので false。
         /// </summary>
         private static bool CanSaveNow(out string blockedReason)
         {
-            var mode = GameModeManager.Current;
-            blockedReason = mode switch
+            blockedReason = SessionState.Current?.GameMode.Mode switch
             {
+                null => "プレイ中でない",
                 GameMode.Battle => "戦闘モード中",
                 GameMode.Dialogue => "会話イベント再生中",
-                _ => null,
+                _ => PlayerRegistry.Current == null ? "プレイヤーが居ない" : null,
             };
-            return mode == GameMode.Field;
+            return blockedReason == null;
         }
 
-        /// <summary>今のプレイヤーから座標・向き・現在HPを取り込む。リグ未生成なら hasPlayerState=false。</summary>
-        private static void CapturePlayer(SaveData data)
+        /// <summary>プレイヤーから座標・向き・現在HPを取り込む。</summary>
+        private static void CapturePlayer(SaveData data, PlayerController player)
         {
-            var player = PlayerRegistry.Current;
-            if (player == null)
-                return;
-
             var pos = player.transform.position;
             data.posX = pos.x;
             data.posY = pos.y;
@@ -122,8 +93,6 @@ namespace CreativeAI.Gameplay
             // 現在HPは PlayerStatus から取る。無ければ座標だけ保存。
             var status = player.GetComponentInChildren<PlayerStatus>();
             data.currentHp = status != null ? status.CaptureHp() : 0f;
-
-            data.hasPlayerState = true;
         }
 
         /// <summary>stack が入っている枠の番号を返す。無ければ -1。</summary>

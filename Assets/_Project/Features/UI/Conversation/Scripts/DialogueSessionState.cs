@@ -1,11 +1,12 @@
 using System.Collections.Generic;
+using CreativeAI.Gameplay;
 
 namespace CreativeAI.UI
 {
-    /// <summary>会話中に保持する既読行と選択済み選択肢の状態。</summary>
+    /// <summary>会話中に保持する既読行と選択済み選択肢の状態。既読の記録そのものはプレイの状態(<see cref="DialogueReadLines"/>)が持つ。</summary>
     internal sealed class DialogueSessionState
     {
-        private readonly HashSet<string> _readLineIds = new();
+        private readonly DialogueReadLines _readLines;
         private readonly HashSet<string> _selectedChoiceValues = new();
         private string _scope = string.Empty;
 
@@ -13,8 +14,11 @@ namespace CreativeAI.UI
         public string CurrentLineId { get; private set; }
         public bool CurrentLineWasRead { get; private set; }
 
-        /// <summary>セーブに書く既読行の ID(行の中身そのものではなく、そのハッシュ)。</summary>
-        public IReadOnlyCollection<string> ReadLineIds => _readLineIds;
+        /// <summary>
+        /// <paramref name="readLines"/> に既読を記録する。null なら(プレイ中でないプレビューなど)この会話UIだけの記録を持つ。
+        /// </summary>
+        public DialogueSessionState(DialogueReadLines readLines = null) =>
+            _readLines = readLines ?? new DialogueReadLines();
 
         /// <summary>
         /// 以降の行を、このイベントの行として数える。別のイベントで同じ話者・同じ本文でも、別の行になる。
@@ -24,34 +28,18 @@ namespace CreativeAI.UI
         public void BeginLine(string speaker, string portrait, string text)
         {
             CurrentLineId = BuildLineId(speaker, portrait, text);
-            CurrentLineWasRead = _readLineIds.Contains(CurrentLineId);
+            CurrentLineWasRead = _readLines.Contains(CurrentLineId);
         }
 
         public void BeginReward(string message) => BeginLine("reward", string.Empty, message);
 
-        public void MarkCurrentLineRead()
-        {
-            if (!string.IsNullOrEmpty(CurrentLineId))
-                _readLineIds.Add(CurrentLineId);
-        }
+        public void MarkCurrentLineRead() => _readLines.Add(CurrentLineId);
 
         public bool IsLineRead(string speaker, string portrait, string text) =>
-            _readLineIds.Contains(BuildLineId(speaker, portrait, text));
+            _readLines.Contains(BuildLineId(speaker, portrait, text));
 
         public void MarkLineRead(string speaker, string portrait, string text) =>
-            _readLineIds.Add(BuildLineId(speaker, portrait, text));
-
-        public void ClearReadHistory() => _readLineIds.Clear();
-
-        /// <summary>セーブから既読行を戻す。今の既読は消さず、足し合わせる。</summary>
-        public void RestoreReadLines(IEnumerable<string> lineIds)
-        {
-            if (lineIds == null)
-                return;
-            foreach (string id in lineIds)
-                if (!string.IsNullOrEmpty(id))
-                    _readLineIds.Add(id);
-        }
+            _readLines.Add(BuildLineId(speaker, portrait, text));
 
         public void MarkChoiceSelected(string value)
         {

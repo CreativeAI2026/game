@@ -9,22 +9,10 @@ namespace CreativeAI.Tests.EditMode
     /// </summary>
     public class ProgressManagerTests
     {
-        private GameObject _go;
         private ProgressManager _pm;
 
         [SetUp]
-        public void SetUp()
-        {
-            // EditMode では Awake は走らないため、Instance/DontDestroyOnLoad には依存しない。
-            _go = new GameObject(nameof(ProgressManager));
-            _pm = _go.AddComponent<ProgressManager>();
-        }
-
-        [TearDown]
-        public void TearDown()
-        {
-            Object.DestroyImmediate(_go);
-        }
+        public void SetUp() => _pm = new ProgressManager();
 
         [Test]
         public void AdvanceTo_NewValue_RaisesChanged()

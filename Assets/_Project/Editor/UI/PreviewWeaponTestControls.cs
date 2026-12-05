@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using CreativeAI.Gameplay;
 using UnityEditor;
 using UnityEngine;
@@ -23,14 +24,16 @@ namespace CreativeAI.EditorTools
             var manager = Manager;
             if (manager == null)
                 return;
-            var keys = all ? new string[WeaponManager.WeaponKeys.Count] : Array.Empty<string>();
-            if (all)
-                for (int i = 0; i < keys.Length; i++)
-                    keys[i] = WeaponManager.WeaponKeys[i];
-            manager.RestoreWeapons(keys, all ? 0 : WeaponManager.NoWeapon);
+            var catalog = WeaponCatalog.Instance;
+            var keys =
+                all && catalog != null
+                    ? catalog.Weapons.Where(w => w != null).Select(w => w.key).ToArray()
+                    : Array.Empty<string>();
+            // 選択は RestoreWeapons が所持の先頭(切り替える順の先頭)に寄せる
+            manager.RestoreWeapons(keys, null);
         }
 
         private static WeaponManager Manager =>
-            Application.isPlaying ? WeaponManager.Instance : null;
+            Application.isPlaying ? Gameplay.SessionState.Current?.Weapons : null;
     }
 }

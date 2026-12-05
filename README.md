@@ -28,7 +28,7 @@ game/                          ← リポジトリルート
 │   │   │   ├── SaveSystem/    セーブ・ロード
 │   │   │   ├── Camera/        カメラリグ・ズーム・揺れ
 │   │   │   ├── Sound/         音を鳴らす部品（効果音・BGM・UI 音・音量設定）。使い方は Sound/README.md
-│   │   │   ├── Session/       タイトル画面とゲームの開始、常駐一式の生成。独自のアセンブリ
+│   │   │   ├── Session/       タイトル画面とゲームの開始、常駐一式の生成
 │   │   │   ├── UI/            各機能の画面
 │   │   │   │   ├── Root/          UIRoot Prefab・暗転の表示・EventSystem
 │   │   │   │   ├── Slots/         アイテムを入れるスロットの部品
@@ -90,5 +90,5 @@ game/                          ← リポジトリルート
 
 ★ は `.gitignore` で除外されています。
 
-アセンブリはフォルダで決まる: `Features/UI` の下は UI、`Session`・`Playtest`・`DevTools` はそれぞれ独自、それ以外の `Features` は Gameplay。
-UI・Session・Playtest は Gameplay だけを参照し、DevTools はすべてを参照する（本番のコードは DevTools を使わない）。Gameplay から UI は見えないので、UI と受け渡すものは `UIBridge` に置く。
+アセンブリはフォルダで決まる: `Features/UI` の下は UI、`Playtest`・`DevTools` はそれぞれ独自、それ以外の `Features` は Gameplay。
+UI・Playtest は Gameplay だけを参照し、DevTools はすべてを参照する（本番のコードは DevTools を使わない）。Gameplay から UI は見えないので、UI と受け渡すものは `UIBridge` に置く。

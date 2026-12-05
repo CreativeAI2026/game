@@ -173,17 +173,17 @@ namespace CreativeAI.Gameplay
             _aliveEnemies.Clear();
 
             // 戦闘中にシーンを切り替えたときに、次のシーンへ戦闘モードを持ち越さない。
-            if (_inBattle && GameModeManager.Instance != null)
-                GameModeManager.Instance.EndBattle();
+            if (_inBattle)
+                SessionState.Current?.GameMode.EndBattle();
         }
 
         // 戦闘を始める。もう戦闘中なら始めず false。
         private bool StartBattle()
         {
-            var mode = GameModeManager.Instance;
+            var mode = SessionState.Current?.GameMode;
             Assert.IsNotNull(
                 mode,
-                $"{name}: GameModeManager がありません。シーンに FieldDevBootstrap を置いてください"
+                $"{name}: プレイの状態(SessionState)がありません。シーンに FieldDevBootstrap を置いてください"
             );
             if (!mode.TryStartBattle())
                 return false;
@@ -220,7 +220,7 @@ namespace CreativeAI.Gameplay
 
             // 戻り先(フィールドか会話)は GameModeManager が覚えている。
             _inBattle = false;
-            GameModeManager.Instance.EndBattle();
+            SessionState.Current?.GameMode.EndBattle();
             BattleEnded?.Invoke();
         }
 

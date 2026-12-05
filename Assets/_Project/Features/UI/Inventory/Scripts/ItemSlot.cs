@@ -201,7 +201,7 @@ namespace CreativeAI.UI
         {
             _itemStack = stack;
             base.SetItem(stack?.Data, stack?.Count ?? 0);
-            var equipment = InventoryManager.CurrentEquipment;
+            var equipment = SessionState.Current?.Inventory.Equipment;
             SetEquipped(stack != null && equipment != null && equipment.Contains(stack));
         }
 

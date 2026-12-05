@@ -1,7 +1,6 @@
-using CreativeAI.Gameplay;
 using UnityEngine;
 
-namespace CreativeAI.Session
+namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// 1回のプレイ(「はじめる/続きから」〜タイトルに戻るまで)の間ずっと残る常駐一式を作る(冪等)。
@@ -10,39 +9,23 @@ namespace CreativeAI.Session
     public static class GameSession
     {
         /// <summary>
-        /// タイトルの「はじめから / 続きから」で始めたセッションか。開発用の直接 Play の初期化(FieldDevBootstrap)が、
-        /// タイトル経由のセッションでセーブの復元を上書きしないよう、これを見て何もしない。
-        /// </summary>
-        public static bool StartedFromTitle { get; private set; }
-
-        // エディタで再生を繰り返しても、前回の値を持ち越さない。
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStartedFromTitle() => StartedFromTitle = false;
-
-        /// <summary>タイトルからの開始であることを記録する(<see cref="GameStarter"/> が呼ぶ)。</summary>
-        public static void MarkStartedFromTitle() => StartedFromTitle = true;
-
-        /// <summary>
         /// 常駐を生成順どおりに作る。既に在るものはそのまま使う。
-        /// 順番: マネージャ → 所持品 → UI
-        /// (UI は GameModeManager / InventoryManager を購読し、会話UIは UIManager が子から見つけるため)。
+        /// 順番: プレイの状態(<see cref="SessionState"/>) → UI
+        /// (UI はプレイの状態を購読し、会話UIは UIManager が子から見つけるため)。
         /// カメラリグ・プレイヤーリグはタイトルのカメラと重ならないようフィールドに入ってから
         /// <see cref="EnsureCameraRig"/> → <see cref="EnsurePlayerRig"/> の順で別に呼ぶ。
         /// </summary>
         public static void EnsureResidents(GameObject uiRootPrefab)
         {
-            ProgressManager.EnsureResident();
-            GameModeManager.EnsureResident();
-            FieldItemManager.EnsureResident();
-            InventoryManager.EnsureResident();
-            WeaponManager.EnsureResident();
+            if (SessionState.Current == null)
+                SessionState.Begin();
             UIManager.EnsureResident(uiRootPrefab);
         }
 
         /// <summary>
         /// プレイヤーリグを1体だけ生成して常駐させ、それを返す。Player タグが既に居ればそれを返す。
         /// Prefab 未割当なら警告して null(フィールドは読み込めるがプレイヤーは出ない)。
-        /// 常駐とカメラリグの後に呼ぶ(プレイヤーは GameModeManager を購読し、Start で Inventory を読み、
+        /// 常駐とカメラリグの後に呼ぶ(プレイヤーはプレイの状態を読み、
         /// Awake で MainCamera を探すため)。
         /// </summary>
         public static GameObject EnsurePlayerRig(GameObject prefab)

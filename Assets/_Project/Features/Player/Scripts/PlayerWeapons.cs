@@ -1,11 +1,12 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Assertions;
 
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// プレイヤーに武器を持たせる(実行時の見た目と動き)。セッション常駐の <see cref="WeaponManager"/> で選ばれている1本のモデルを出し、
+    /// プレイヤーに武器を持たせる(実行時の見た目と動き)。プレイの状態の <see cref="WeaponManager"/> で選ばれている1本のモデルを出し、
     /// Animator をその武器用に差し替える。切り替えの入力は WeaponManager への切り替え要求にする。
     /// 武器ごとのモデルと Animator はリグの Prefab に配線するので、ここで持つ。補正の値などの定義は <see cref="WeaponCatalog"/> 側。
     ///
@@ -14,10 +15,13 @@ namespace CreativeAI.Gameplay
     /// </summary>
     public sealed class PlayerWeapons : MonoBehaviour
     {
-        /// <summary>武器1本分の設定。以前は3本の配列に分かれていて、並びを揃え損ねると別の武器の値が使われていた。</summary>
+        /// <summary>武器1本分の設定(定義・モデル・Animator の組)。</summary>
         [Serializable]
         private struct WeaponSlot
         {
+            [Tooltip("この枠の武器の定義")]
+            public WeaponData data;
+
             [Tooltip("武器のルートオブジェクト(Player/Weapons の下)。モデル未配線なら空欄")]
             public GameObject weapon;
 
@@ -28,7 +32,7 @@ namespace CreativeAI.Gameplay
             public RuntimeAnimatorController animatorController;
         }
 
-        [Header("武器の一覧(並び順 = WeaponManager.WeaponKeys: 0 剣 / 1 弓 / 2 鎌 / 3 ハンマー)")]
+        [Header("武器の一覧(並び順は自由。武器の定義と見た目の組)")]
         [SerializeField]
         private WeaponSlot[] _slots = Array.Empty<WeaponSlot>();
 
@@ -45,7 +49,7 @@ namespace CreativeAI.Gameplay
         private Animator _animator;
         private RuntimeAnimatorController _defaultAnimatorController;
         private PlayerController _playerController;
-        private int _shownIndex = WeaponManager.NoWeapon;
+        private WeaponData _shown;
 
         /// <summary>
         /// プレイヤーの切替入力で武器が切り替わった時だけ通知する。
@@ -58,23 +62,30 @@ namespace CreativeAI.Gameplay
         /// 選択中の武器のルートオブジェクト。1本も持っていない・未登録なら null。
         /// PlayerAnimationEventRelay が AnimationEvent の届け先を探すのに使う。
         /// </summary>
-        public GameObject CurrentWeaponObject =>
-            _shownIndex >= 0 && _shownIndex < _slots.Length ? _slots[_shownIndex].weapon : null;
+        public GameObject CurrentWeaponObject => GetWeaponObject(_shown);
 
-        /// <summary>モデルを配線している武器の枠の数。</summary>
-        public int WeaponCount => _slots.Length;
+        /// <summary>配線されている全武器のルートオブジェクト(未配線の枠は除く)。</summary>
+        public IEnumerable<GameObject> WeaponObjects
+        {
+            get
+            {
+                foreach (var slot in _slots)
+                    if (slot.weapon != null)
+                        yield return slot.weapon;
+            }
+        }
 
-        /// <summary>index(WeaponManager.WeaponKeys の並び)の武器のルートオブジェクト。範囲外・未配線なら null。</summary>
-        public GameObject GetWeaponObject(int index) =>
-            index >= 0 && index < _slots.Length ? _slots[index].weapon : null;
+        /// <summary>武器のルートオブジェクト。null・未配線なら null。</summary>
+        public GameObject GetWeaponObject(WeaponData weapon) =>
+            weapon != null ? Array.Find(_slots, slot => slot.data == weapon).weapon : null;
 
         private void Awake()
         {
-            // 武器の常駐は、プレイヤーを出す前に GameSession.EnsureResidents が作っておく。
-            _weapons = WeaponManager.Instance;
+            // 武器の持ち物(プレイの状態)は、プレイヤーを出す前に GameSession.EnsureResidents が作っておく。
+            _weapons = SessionState.Current?.Weapons;
             Assert.IsNotNull(
                 _weapons,
-                $"{name}: WeaponManager がありません。プレイヤーより先に常駐を作ってください"
+                $"{name}: WeaponManager がありません。プレイヤーより先にプレイの状態(SessionState)を作ってください"
             );
             TryGetComponent(out _input);
             // EditMode テストでは PlayerWeapons 単体で生成されモデル層が無いため、無ければ Animator 操作をしない
@@ -107,15 +118,14 @@ namespace CreativeAI.Gameplay
             if (_startWithAllWeapons)
             {
                 // モデルが配線されている武器だけを持たせる(未配線の枠を選ぶと武器が消えて見えるため)。
-                int slots = Mathf.Min(_slots.Length, WeaponManager.WeaponKeys.Count);
-                for (int i = 0; i < slots; i++)
+                foreach (var slot in _slots)
                 {
-                    if (_slots[i].weapon != null)
-                        _weapons.Give(i);
+                    if (slot.weapon != null)
+                        _weapons.Give(slot.data);
                 }
             }
             // 作り直されたプレイヤーにも、今の選択(0本ならどれも出さない)を反映する。
-            ApplySelection(_weapons.CurrentWeaponIndex);
+            ApplySelection(_weapons.Selected);
         }
 
         private void Update()
@@ -143,7 +153,7 @@ namespace CreativeAI.Gameplay
             }
         }
 
-        private void OnSelectionChanged(bool _) => ApplySelection(_weapons.CurrentWeaponIndex);
+        private void OnSelectionChanged(bool _) => ApplySelection(_weapons.Selected);
 
         /// <summary>
         /// 武器の行動の制限(怯み・掴まれ・死亡など)が掛かった瞬間に、装備中の武器の行動を打ち切って中立状態へ戻す。
@@ -160,10 +170,10 @@ namespace CreativeAI.Gameplay
                 resettable.ForceReset();
         }
 
-        /// <summary>選択中の武器のモデルを出し、Animator を合わせる。index が負なら全部しまう。</summary>
-        private void ApplySelection(int index)
+        /// <summary>選択中の武器のモデルを出し、Animator を合わせる。null なら全部しまう。</summary>
+        private void ApplySelection(WeaponData weapon)
         {
-            _shownIndex = index;
+            _shown = weapon;
 
             // 先に全部しまってから選択中だけ出す。同じオブジェクトが複数の枠に入っていても、選択中が消えないように
             foreach (var slot in _slots)
@@ -175,11 +185,11 @@ namespace CreativeAI.Gameplay
             if (selected != null)
                 selected.SetActive(true);
 
-            if (_animator != null && index >= 0)
+            if (_animator != null && weapon != null)
             {
                 // 武器ごとの移動・攻撃モーションは Override Controller のクリップ差し替えで切り替える。
                 // ステート構成は全武器で共通なので、武器固有のステートへは各武器が送る専用 Trigger でしか入らない。
-                _animator.runtimeAnimatorController = ResolveAnimatorController(index);
+                _animator.runtimeAnimatorController = ResolveAnimatorController(weapon);
 
                 // Rebindで全パラメータ・遷移・トリガーをリセットし、
                 // 前の武器のアニメーション状態が新しい武器に漏れるのを防ぐ
@@ -187,24 +197,24 @@ namespace CreativeAI.Gameplay
             }
         }
 
-        private RuntimeAnimatorController ResolveAnimatorController(int index)
+        private RuntimeAnimatorController ResolveAnimatorController(WeaponData weapon)
         {
-            RuntimeAnimatorController controller =
-                index < _slots.Length ? _slots[index].animatorController : null;
+            RuntimeAnimatorController controller = Array
+                .Find(_slots, slot => slot.data == weapon)
+                .animatorController;
             // 空欄の枠は Animator に最初から設定されている Controller を使う
             return controller != null ? controller : _defaultAnimatorController;
         }
 
 #if UNITY_EDITOR
-        /// <summary>並び順の契約(WeaponManager.WeaponKeys)と枠の数が食い違っていたら、編集時に警告する。</summary>
+        /// <summary>武器の定義が空の枠は、どの武器にも使われないので編集時に警告する。</summary>
         private void OnValidate()
         {
-            var keys = WeaponManager.WeaponKeys;
-            if (_slots.Length != keys.Count)
-                Debug.LogWarning(
-                    $"{name}: 武器の一覧は {keys.Count} 枠(並び順 {string.Join(" / ", keys)})にしてください",
-                    this
-                );
+            for (int i = 0; i < _slots.Length; i++)
+            {
+                if (_slots[i].data == null)
+                    Debug.LogWarning($"{name}: 武器の一覧 [{i}] の武器の定義(data)が空です", this);
+            }
         }
 #endif
     }

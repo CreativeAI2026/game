@@ -22,6 +22,9 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private PlayerSocketId _socket;
 
+        /// <summary>取り付け先のソケット。キャラクター画面のプレビューも同じ手に持たせるのに使う。</summary>
+        public PlayerSocketId Socket => _socket;
+
         private void Awake()
         {
             Transform socket = PlayerModel.Of(this).GetSocket(_socket);

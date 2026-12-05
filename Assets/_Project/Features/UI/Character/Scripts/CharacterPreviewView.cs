@@ -35,7 +35,7 @@ namespace CreativeAI.UI
 
         [SerializeField]
         private GameObject _weaponChangeBar;
-        private WeaponManager _weapons; // 持っている武器と選択(セッション常駐)
+        private WeaponManager _weapons; // 持っている武器と選択(プレイの状態)
         private PlayerWeapons _playerWeapons; // 武器のモデル(プレイヤー)
         private PlayerController _player;
         private float _nextRefresh;
@@ -47,7 +47,7 @@ namespace CreativeAI.UI
         /// <summary>プレビューでいま流している攻撃クリップ。攻撃していなければ null。</summary>
         public AnimationClip PreviewAttackClip => _posedModel?.AttackClip;
         public double PreviewAnimationTime => _posedModel != null ? _posedModel.AnimationTime : 0;
-        public int PreviewWeaponId => _posedModel != null ? _posedModel.WeaponId : -1;
+        public WeaponData PreviewWeapon => _posedModel != null ? _posedModel.Weapon : null;
 
         private void OnEnable()
         {
@@ -65,9 +65,11 @@ namespace CreativeAI.UI
             if (_dirty || _posedModel == null)
                 return;
             // 素手は待機するだけで、攻撃はしない。
-            if (_posedModel.WeaponId < 0)
+            if (_posedModel.Weapon == null)
                 return;
-            if (_posedModel.WeaponId == CharacterPreviewPose.BowWeaponId)
+            // 弓(BowController を持つ武器)だけ、引き絞り→発射を続けて流す。
+            var weapon = _playerWeapons.GetWeaponObject(_posedModel.Weapon);
+            if (weapon != null && weapon.TryGetComponent<BowController>(out _))
                 _posedModel.PlayAttack(_bowDraw, _bowFire);
             else
                 _posedModel.PlayAttack(_meleeAttack);
@@ -82,7 +84,7 @@ namespace CreativeAI.UI
                 _characterPreview.SetLiveTarget(null, null, default);
             _player = player;
             _playerWeapons = player != null ? player.GetComponent<PlayerWeapons>() : null;
-            _weapons = _playerWeapons != null ? WeaponManager.Instance : null;
+            _weapons = _playerWeapons != null ? SessionState.Current?.Weapons : null;
             if (_weapons != null)
             {
                 _weapons.OwnedChanged += OwnedChanged;
@@ -97,7 +99,7 @@ namespace CreativeAI.UI
 
         private void RefreshOwnership()
         {
-            bool owned = _weapons != null && _weapons.OwnedCount > 0;
+            bool owned = _weapons != null && _weapons.Owned.Count > 0;
             if (_weaponPanel != null)
                 _weaponPanel.SetActive(owned);
             if (_weaponChangeBar != null)
@@ -115,22 +117,13 @@ namespace CreativeAI.UI
                 return;
             GameObject source = null;
             if (_playerWeapons != null && data != null)
-                source = WeaponObjectOf(data.id);
+                source = _playerWeapons.GetWeaponObject(data);
             _weaponPreview.SetSources(
                 source != null ? source.transform : null,
                 source != null
                     ? VisibleRenderers(source.transform, true)
                     : System.Array.Empty<Renderer>()
             );
-        }
-
-        // 武器 ID のモデル(プレイヤーに配線した武器のルート)。無ければ null。
-        private GameObject WeaponObjectOf(int weaponId)
-        {
-            var catalog = WeaponCatalog.Instance;
-            return _playerWeapons != null && catalog != null
-                ? _playerWeapons.GetWeaponObject(catalog.IndexOf(weaponId))
-                : null;
         }
 
         private void LateUpdate()
@@ -171,16 +164,16 @@ namespace CreativeAI.UI
                     _weaponIdle
                 );
             }
-            int weaponId =
-                _weapons.OwnedCount > 0 && _weapons.CurrentWeaponIndex >= 0
-                    ? (
-                        _selector != null && _selector.SelectedWeapon != null
-                            ? _selector.SelectedWeapon.id
-                            : 1001 + _weapons.CurrentWeaponIndex
-                    )
-                    : -1;
-            if (_posedModel.WeaponId != weaponId)
-                _posedModel.SetWeapon(weaponId >= 0 ? WeaponObjectOf(weaponId) : null, weaponId);
+            // 画面で選んでいる武器を優先し、無ければ実際に選んでいる武器。1本も無ければ素手。
+            WeaponData weapon =
+                _weapons.Selected == null ? null
+                : _selector != null && _selector.SelectedWeapon != null ? _selector.SelectedWeapon
+                : _weapons.Selected;
+            if (_posedModel.Weapon != weapon)
+                _posedModel.SetWeapon(
+                    weapon != null ? _playerWeapons.GetWeaponObject(weapon) : null,
+                    weapon
+                );
             _posedModel.SynchronizeAppearance();
             _characterPreview.SetLiveTarget(
                 _posedModel.Root,

@@ -122,10 +122,7 @@ namespace CreativeAI.Gameplay
         {
             EffectPool.Play(_repelEffect, hitPoint, OutwardRotation(hitPoint));
             _sounds.PlayRepel(hitPoint);
-            if (CameraShakeManager.Instance != null)
-            {
-                CameraShakeManager.Instance.Shake(_repelCameraShake);
-            }
+            CameraShakeManager.Shake(_repelCameraShake);
         }
 
         /// <summary>当たった位置からボスの外へ向く向き。火花をプレイヤー側へ散らすのに使う。</summary>

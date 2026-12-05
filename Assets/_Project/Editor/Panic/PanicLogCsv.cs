@@ -51,8 +51,6 @@ namespace CreativeAI.EditorTools
             return new PanicLogCsv(fileName, header, rows);
         }
 
-        public bool HasColumn(string column) => _columnIndex.ContainsKey(column);
-
         public string Get(string[] row, string column)
         {
             return _columnIndex.TryGetValue(column, out int index) && index < row.Length
