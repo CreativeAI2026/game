@@ -22,5 +22,3 @@ MonoBehaviour:
   _pitchVariation: 0
   _category: 1
   _is3D: 1
-  _minDistance: 1
-  _maxDistance: 20
