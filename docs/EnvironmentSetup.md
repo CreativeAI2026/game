@@ -2,7 +2,7 @@
 
 - Unity Editor: **6000.4.5f1**（Unity 6）— `ProjectSettings/ProjectVersion.txt` で管理
 - C# フォーマッタ: **CSharpier 1.2.6**（`.config/dotnet-tools.json` で固定）
-- .NET SDK: **10.0.300**（`mise.toml` で固定）
+- .NET SDK: **10.0.404**（`mise.toml` で固定）
 
 ---
 
@@ -37,7 +37,7 @@ CSharpier をローカルで動かすために .NET SDK を入れる。`mise.tom
 
 mise が入っていない場合は先に [MiseSetup.md](MiseSetup.md) の手順で入れる。
 
-初回のみ、`mise.toml` に書かれた dotnet 10.0.300 を取得する。
+初回のみ、`mise.toml` に書かれた dotnet 10.0.404 を取得する。
 
 ```bash
 mise install

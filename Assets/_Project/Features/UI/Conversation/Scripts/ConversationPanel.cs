@@ -74,6 +74,12 @@ namespace CreativeAI.UI
         private TMP_Text _bodyText; // 本文
 
         [SerializeField]
+        private Image _windowImage; // ウィンドウの背景(名前欄つき)
+
+        [SerializeField]
+        private Sprite _narrationWindowSprite; // 立ち絵のない地の文で使う、名前欄なしの背景
+
+        [SerializeField]
         private GameObject _nextIndicator; // 送り待ちに小さくバウンドするインジケーター
 
         [Header("演出")]
@@ -157,6 +163,7 @@ namespace CreativeAI.UI
 
         private readonly DialogueTextPlayer _textPlayer = new();
         private ConversationChrome _chrome;
+        private Sprite _dialogueWindowSprite; // 名前欄つきの背景(地の文から戻すときに使う)
         private DialogueStageCommands _commands;
         private DialogueBackdrop _backdrop;
         private DialogueEndingCaption _endingCaption;
@@ -477,6 +484,7 @@ namespace CreativeAI.UI
                 ? speaker
                 : resolved.DisplayName;
             bool showName = !narration && !string.IsNullOrEmpty(displayName);
+            SetWindowSprite(narration);
             _sessionState.BeginLine(displayName, portrait, text);
             if (_nameText != null)
             {
@@ -500,6 +508,16 @@ namespace CreativeAI.UI
                     resolved.Side,
                     portraitObscured
                 );
+        }
+
+        // 名前を出さない地の文・入手メッセージは名前欄のない背景に、台詞は名前欄つきの背景に切り替える
+        private void SetWindowSprite(bool nameless)
+        {
+            if (_windowImage == null || _narrationWindowSprite == null)
+                return;
+            if (_dialogueWindowSprite == null)
+                _dialogueWindowSprite = _windowImage.sprite;
+            _windowImage.sprite = nameless ? _narrationWindowSprite : _dialogueWindowSprite;
         }
 
         // 入手表示の登場と同時にメッセージを打ち、送り入力を待ってから一緒に退場させる
@@ -527,9 +545,10 @@ namespace CreativeAI.UI
                 _sessionState.MarkCurrentLineRead();
         }
 
-        // 入手メッセージは名前なし・中央寄せで出し、履歴にも入手として残す
+        // 入手メッセージは名前なし(地の文と同じ背景)・中央寄せで出し、履歴にも入手として残す
         private void PrepareRewardText(string message, bool weapon)
         {
+            SetWindowSprite(true);
             _chrome.PrepareLineText(_nameText, _bodyText);
             if (_nameText != null)
             {

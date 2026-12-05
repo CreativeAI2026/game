@@ -4819,6 +4819,8 @@ MonoBehaviour:
   _windowRoot: {fileID: 2921108077164726442}
   _nameText: {fileID: 2454184974057207030}
   _bodyText: {fileID: 8029960978434174145}
+  _windowImage: {fileID: 488061409599984110}
+  _narrationWindowSprite: {fileID: 21300000, guid: d7ff1368a98f66b3c61fba1e20644624, type: 3}
   _nextIndicator: {fileID: 231409308591423045}
   _charInterval: 0.03
   _punctuationDelay: 0.12
