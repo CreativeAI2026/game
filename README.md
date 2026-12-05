@@ -26,7 +26,7 @@ game/                          ← リポジトリルート
 │   │   │   ├── Camera/        カメラリグ・ズーム・揺れ
 │   │   │   └── Sound/         音の常駐（GameAudio＝BGM と効果音）・音の定義（SoundCue）・共通の音の一覧（SoundSet）
 │   │   ├── UI/                各機能の画面（独自のアセンブリ）
-│   │   │   ├── Root/          UIRoot Prefab・暗転の表示・EventSystem
+│   │   │   ├── Root/          UIRoot Prefab・暗転の表示（LoadingOverlayView）・UI 入力の有効化（UIActionMapEnabler）
 │   │   │   ├── Slots/         アイテムを入れるスロットの部品
 │   │   │   ├── Tabs/          タブの部品
 │   │   │   ├── ItemDisplay/   アイテムの能力値・調べるアイコンの表示

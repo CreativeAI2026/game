@@ -38,14 +38,16 @@ namespace CreativeAI.DevTools
 
         private void Awake()
         {
-            // タイトルから始めたとき(プレイの状態が既にある)は、セーブの復元や「はじめから」の初期状態を上書きしないよう何もしない。
-            if (SessionState.Current != null)
-                return;
-
+            // シーン切り替えと UI 入力の常駐は、プレイの状態があってもなくても要る(既に在れば何もしない)
             var config = ResidentBootstrapConfig.Load();
             GameSession.EnsurePersistentSystems(
                 config != null ? config.PersistentSystemsPrefab : null
             );
+
+            // タイトルから始めたとき(プレイの状態が既にある)は、セーブの復元や「はじめから」の初期状態を上書きしないよう、ここから先は何もしない。
+            if (SessionState.Current != null)
+                return;
+
             GameSession.EnsureResidents(config != null ? config.UiRootPrefab : null);
 
             // dev_state はプレイヤーを置く前に読む(開始位置を上書きできるように)。
