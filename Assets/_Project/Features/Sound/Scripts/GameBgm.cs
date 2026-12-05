@@ -24,7 +24,8 @@ namespace CreativeAI.Gameplay
 
         private static readonly HashSet<Object> Chasers = new();
 
-        private static GameBgm _instance;
+        /// <summary>常駐している BGM の役。Play していないとき（EditMode のテストなど）は null。</summary>
+        public static GameBgm Instance { get; private set; }
 
         // 会話イベントが曲を直接変えたか。会話が終わったら状況から選び直す
         private static bool _overriddenByEvent;
@@ -42,13 +43,12 @@ namespace CreativeAI.Gameplay
         private static void ResetStaticState()
         {
             Chasers.Clear();
-            _instance = null;
             _overriddenByEvent = false;
         }
 
         private void Awake()
         {
-            _instance = this;
+            Instance = this;
             for (int i = 0; i < _sources.Length; i++)
             {
                 var go = new GameObject(i == 0 ? CurrentName : PreviousName);
@@ -62,8 +62,8 @@ namespace CreativeAI.Gameplay
 
         private void OnDestroy()
         {
-            if (_instance == this)
-                _instance = null;
+            if (Instance == this)
+                Instance = null;
         }
 
         /// <summary>
@@ -82,16 +82,16 @@ namespace CreativeAI.Gameplay
         public static void Play(SoundCue cue, float fadeDuration = DefaultFadeDuration)
         {
             _overriddenByEvent = true;
-            if (_instance != null)
-                _instance.PlayTrack(cue, fadeDuration);
+            if (Instance != null)
+                Instance.PlayTrack(cue, fadeDuration);
         }
 
         /// <summary>曲を止める（会話イベント用）。会話が終わると状況の曲へ戻る。</summary>
         public static void Stop(float fadeDuration = DefaultFadeDuration)
         {
             _overriddenByEvent = true;
-            if (_instance != null)
-                _instance.StopTrack(fadeDuration);
+            if (Instance != null)
+                Instance.StopTrack(fadeDuration);
         }
 
         private void Update()

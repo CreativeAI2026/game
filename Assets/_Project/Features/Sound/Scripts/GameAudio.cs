@@ -21,7 +21,8 @@ namespace CreativeAI.Gameplay
         private readonly List<AudioSource> _seSources = new();
         private bool _exhaustedReported;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        // 最初のシーンの Awake から鳴らしても間に合うよう、シーンを読み込む前に作る
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Create()
         {
             var go = new GameObject(nameof(GameAudio));
@@ -38,7 +39,10 @@ namespace CreativeAI.Gameplay
                 Instance = null;
         }
 
-        /// <summary>効果音を、聞く位置に関係なく同じ大きさで1回鳴らす（画面の音など）。</summary>
+        /// <summary>
+        /// 効果音を、聞く位置に関係なく同じ大きさで1回鳴らす（画面の音など）。
+        /// ポーズなどで AudioListener.pause により世界の音を止めても聞こえる。
+        /// </summary>
         /// <param name="cue">鳴らす音。null や素材なしでもよい（初回だけ警告を出して鳴らさない）</param>
         /// <param name="owner">どこから鳴らしたか。未設定の警告に使う</param>
         public static void PlaySe(SoundCue cue, Object owner)
@@ -47,6 +51,7 @@ namespace CreativeAI.Gameplay
             if (source == null)
                 return;
             source.spatialBlend = 0f;
+            source.ignoreListenerPause = true;
             source.Play();
         }
 
@@ -60,6 +65,7 @@ namespace CreativeAI.Gameplay
             if (source == null)
                 return;
             source.transform.position = position;
+            source.ignoreListenerPause = false;
             source.Play();
         }
 
@@ -87,10 +93,16 @@ namespace CreativeAI.Gameplay
 
         private AudioSource FindIdleSource(Object owner)
         {
-            foreach (var source in _seSources)
+            for (int i = _seSources.Count - 1; i >= 0; i--)
             {
-                if (!source.isPlaying)
-                    return source;
+                // 外から消された分は捨てる
+                if (_seSources[i] == null)
+                {
+                    _seSources.RemoveAt(i);
+                    continue;
+                }
+                if (!_seSources[i].isPlaying)
+                    return _seSources[i];
             }
 
             if (_seSources.Count >= MaxSeSources)
