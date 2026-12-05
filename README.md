@@ -15,7 +15,7 @@ game/                          ← リポジトリルート
 │   ├── _Project/              本プロジェクトのアセット（基本ここに置く）
 │   │   ├── Features/          ゲーム機能。機能ごとに Scripts / Prefabs / Data（設定アセット・JSON）を置く
 │   │   │   ├── GameState/     進行度・ゲームモード（Field / Menu / Dialogue / Battle）
-│   │   │   ├── SceneFlow/     シーン遷移・到着位置・シーンの重ね読み
+│   │   │   ├── SceneFlow/     シーン遷移・到着位置・シーンの重ね読み。アプリを閉じるまで残る PersistentSystems Prefab（シーン切り替え・暗転・EventSystem）
 │   │   │   ├── UIBridge/      Gameplay 側に置く UI との境目（UI 一式の常駐とパネルの開け閉め＝UIManager・会話UIの契約・暗転・操作表示）
 │   │   │   ├── Event/         会話イベントの定義・再生、他機能との窓口、目的地のマップピン。Data/events.json が台本
 │   │   │   ├── Player/        プレイヤー・武器・能力値・焦り度の判定（Panic）
@@ -30,7 +30,7 @@ game/                          ← リポジトリルート
 │   │   │   ├── Sound/         音の常駐（GameAudio＝BGM と効果音）・音の定義（SoundCue）・共通の音の一覧（SoundSet）
 │   │   │   ├── Session/       タイトル画面とゲームの開始、常駐一式の生成
 │   │   │   ├── UI/            各機能の画面
-│   │   │   │   ├── Root/          UIRoot Prefab・アプリを閉じるまで残る PersistentSystems Prefab（シーン切り替え・暗転・EventSystem）
+│   │   │   │   ├── Root/          UIRoot Prefab・暗転の表示・EventSystem
 │   │   │   │   ├── Slots/         アイテムを入れるスロットの部品
 │   │   │   │   ├── Tabs/          タブの部品
 │   │   │   │   ├── ItemDisplay/   アイテムの能力値・調べるアイコンの表示
