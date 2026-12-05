@@ -1,3 +1,4 @@
+using DG.Tweening;
 using UnityEngine;
 
 namespace CreativeAI.Gameplay
@@ -15,7 +16,6 @@ namespace CreativeAI.Gameplay
         public const float DefaultFadeDuration = 0.15f;
 
         private readonly AudioSource _source;
-        private readonly AudioSourceFader _fader;
         private SoundCue _cue;
 
         public bool IsPlaying { get; private set; }
@@ -26,7 +26,6 @@ namespace CreativeAI.Gameplay
             _source = host.AddComponent<AudioSource>();
             _source.playOnAwake = false;
             _source.loop = true;
-            _fader = AudioSourceFader.AddTo(_source);
         }
 
         /// <summary>鳴らし始める。すでに同じ音が鳴っていれば何もしない。</summary>
@@ -48,12 +47,12 @@ namespace CreativeAI.Gameplay
             IsPlaying = true;
             _cue = cue;
 
-            _fader.Cancel();
+            _source.DOKill();
             cue.ApplyTo(_source);
             _source.clip = cue.PickClip();
             _source.volume = 0f;
             _source.Play();
-            _fader.FadeTo(cue.Volume, fadeDuration, stopOnComplete: false, useUnscaledTime: false);
+            _source.DOFade(cue.Volume, fadeDuration).SetLink(_source.gameObject);
         }
 
         public void Stop(float fadeDuration = DefaultFadeDuration)
@@ -62,16 +61,17 @@ namespace CreativeAI.Gameplay
                 return;
 
             IsPlaying = false;
-            _fader.FadeTo(0f, fadeDuration, stopOnComplete: true, useUnscaledTime: false);
+            _source.DOKill();
+            _source.DOFade(0f, fadeDuration).SetLink(_source.gameObject).OnComplete(_source.Stop);
         }
 
         /// <summary>
-        /// フェードせずすぐ止める。持ち主が無効化されるとき用（無効化中はフェードが進まず、鳴りかけのまま残るため）。
+        /// フェードせずすぐ止める。持ち主が無効化されるとき用（無効化された物の音は、フェードを待たずに切る）。
         /// </summary>
         public void StopImmediately()
         {
             IsPlaying = false;
-            _fader.Cancel();
+            _source.DOKill();
             _source.Stop();
         }
     }

@@ -1,3 +1,4 @@
+using DG.Tweening;
 using UnityEngine;
 
 namespace CreativeAI.Gameplay
@@ -14,7 +15,6 @@ namespace CreativeAI.Gameplay
         private const int SourceCount = 2;
 
         private readonly AudioSource[] _sources = new AudioSource[SourceCount];
-        private readonly AudioSourceFader[] _faders = new AudioSourceFader[SourceCount];
         private int _activeIndex;
         private SoundCue _currentCue;
 
@@ -30,7 +30,6 @@ namespace CreativeAI.Gameplay
                 source.playOnAwake = false;
                 source.loop = true;
                 _sources[i] = source;
-                _faders[i] = AudioSourceFader.AddTo(source);
             }
         }
 
@@ -48,15 +47,14 @@ namespace CreativeAI.Gameplay
             _currentCue = cue;
 
             var next = _sources[_activeIndex];
-            _faders[_activeIndex].Cancel();
+            next.DOKill();
             cue.ApplyTo(next);
             // 聞く位置に関係なく同じ大きさで聞かせる
             next.spatialBlend = 0f;
             next.clip = cue.PickClip();
             next.volume = 0f;
             next.Play();
-            _faders[_activeIndex]
-                .FadeTo(cue.Volume, fadeDuration, stopOnComplete: false, useUnscaledTime: true);
+            next.DOFade(cue.Volume, fadeDuration).SetUpdate(true).SetLink(next.gameObject);
         }
 
         public void Stop(float fadeDuration)
@@ -68,10 +66,15 @@ namespace CreativeAI.Gameplay
 
         private void FadeOutAndStop(int index, float fadeDuration)
         {
-            _faders[index].Cancel();
-            if (!_sources[index].isPlaying)
+            var source = _sources[index];
+            source.DOKill();
+            if (!source.isPlaying)
                 return;
-            _faders[index].FadeTo(0f, fadeDuration, stopOnComplete: true, useUnscaledTime: true);
+            source
+                .DOFade(0f, fadeDuration)
+                .SetUpdate(true)
+                .SetLink(source.gameObject)
+                .OnComplete(source.Stop);
         }
     }
 }
