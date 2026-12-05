@@ -7,7 +7,7 @@ namespace CreativeAI.Gameplay
     /// クラゲボスの突きで、触手の中ほどから先端までを包む「槍の穂先」の光。突きエフェクトのプレハブの子に置く。
     /// 細い円錐のメッシュ(子の MeshRenderer。+Z が先端、根元の半径1・長さ1)を、尖った先を触手の先端に合わせて置く。
     /// 触手が伸びる間は先端に付いて進み(<see cref="Follow"/>)、届いたら少し留まってから細くなって消える(<see cref="Release"/>)。
-    /// 形と光り方はシェーダー(CreativeAI/KurageBossHolyLance)が持ち、ここは位置・大きさ・濃さだけを動かす。
+    /// 形と光り方はシェーダー(CreativeAI/KurageHolyLance)が持ち、ここは位置・大きさ・濃さだけを動かす。
     /// </summary>
     public class KurageBossStabLance : MonoBehaviour
     {

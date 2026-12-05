@@ -7,7 +7,7 @@ namespace CreativeAI.Gameplay
     /// プレイヤーとの距離を確認し、攻撃か移動かを即座に選択して遷移する。
     /// このステートは Enter 内で完結し、Update は使用しない。
     /// </summary>
-    public class HakanageBossStartState : HakanageBossBaseState
+    public sealed class HakanageBossStartState : HakanageBossBaseState
     {
         public HakanageBossStartState(HakanageBossController controller)
             : base(controller) { }

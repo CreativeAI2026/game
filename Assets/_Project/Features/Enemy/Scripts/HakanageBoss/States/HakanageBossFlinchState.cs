@@ -7,7 +7,7 @@ namespace CreativeAI.Gameplay
     /// Animator の "Flinch" Trigger でアニメーション再生し、完了後に StartState へ戻る。
     /// アニメーション未導入の場合は一定時間後に自動で次のステートへ遷移する。
     /// </summary>
-    public class HakanageBossFlinchState : HakanageBossBaseState
+    public sealed class HakanageBossFlinchState : HakanageBossBaseState
     {
         // アニメーション未導入時のフォールバック待機時間
         private const float FallbackDuration = 0.8f;

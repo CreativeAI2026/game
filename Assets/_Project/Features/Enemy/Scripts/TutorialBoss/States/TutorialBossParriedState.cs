@@ -11,7 +11,7 @@ namespace CreativeAI.Gameplay
     /// Parried のクリップ(TBoss_Parried)は腰の後退移動を切ってあるため、後退はここで NavMeshAgent を動かして行う。
     /// 距離と区間は元クリップの腰の移動に合わせてある(足の運びと移動がずれないように)。
     /// </summary>
-    public class TutorialBossParriedState : TutorialBossBaseState
+    public sealed class TutorialBossParriedState : TutorialBossBaseState
     {
         // Parriedステートに入れないまま経過したら、トリガー取りこぼしとみなして復帰する
         private const float ParriedStateTimeout = 3f;

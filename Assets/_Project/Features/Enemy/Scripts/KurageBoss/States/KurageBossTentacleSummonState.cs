@@ -8,7 +8,7 @@ namespace CreativeAI.Gameplay
     /// パターンが決めた位置・時間差で地面の触手(<see cref="KurageBossGroundTentacle"/>)を出す。
     /// 出した触手は自分で最後まで動くので、ボスはクリップが終われば次の行動へ移る。
     /// </summary>
-    public class KurageBossTentacleSummonState : KurageBossBaseState
+    public sealed class KurageBossTentacleSummonState : KurageBossBaseState
     {
         private readonly List<KurageBossTentacleSpawn> _pending =
             new List<KurageBossTentacleSpawn>();

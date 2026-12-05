@@ -7,7 +7,7 @@ namespace CreativeAI.Gameplay
     /// コンストラクタで duration と nextState を受け取ることで、
     /// どの攻撃ステートからも柔軟に使用できる。
     /// </summary>
-    public class HakanageBossWaitState : HakanageBossBaseState
+    public sealed class HakanageBossWaitState : HakanageBossBaseState
     {
         private readonly float _duration;
         private readonly IEnemyState _nextState;

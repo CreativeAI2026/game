@@ -7,7 +7,7 @@ namespace CreativeAI.Gameplay
     /// 捕捉が切れたら最後に把握した位置へ向かい続け、一定時間捕捉できなければ捜索ステートへ移行する。
     /// 攻撃範囲内に入るか、到達できない位置にいて近づけなくなったら様子見へ遷移する。
     /// </summary>
-    public class TutorialBossChaseState : TutorialBossBaseState
+    public sealed class TutorialBossChaseState : TutorialBossBaseState
     {
         // 見失い後、最後に把握した位置に着いたとみなす距離（スケール1換算）
         private const float LastKnownArriveDistance = 1f;

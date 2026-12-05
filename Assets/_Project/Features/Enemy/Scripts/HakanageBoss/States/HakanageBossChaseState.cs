@@ -6,7 +6,7 @@ namespace CreativeAI.Gameplay
     /// 「進む→止まる」を繰り返してプレイヤーをじりじり追う。入場時に追跡ステップ数をランダムに決め、
     /// 近接範囲に入れば攻撃、タイマー切れ時は距離に応じた攻撃ステートへ遷移する。
     /// </summary>
-    public class HakanageBossChaseState : HakanageBossBaseState
+    public sealed class HakanageBossChaseState : HakanageBossBaseState
     {
         private int _remainingSteps;
         private float _stepTimer;

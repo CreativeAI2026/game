@@ -6,7 +6,7 @@ namespace CreativeAI.Gameplay
     /// 死亡ステート。
     /// AI制御と物理演算を停止する終端ステート。
     /// </summary>
-    public class HakanageBossDeathState : HakanageBossBaseState
+    public sealed class HakanageBossDeathState : HakanageBossBaseState
     {
         public HakanageBossDeathState(HakanageBossController controller)
             : base(controller) { }

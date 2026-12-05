@@ -6,7 +6,7 @@ namespace CreativeAI.Gameplay
     /// プレイヤー方向への直線突進（遠距離攻撃）。予備動作中はホーミング回転、突進中は開始時の向きで直進し Obstacle タグの壁に当たると終了。
     /// 予備動作アニメ導入時は Enter の TODO 箇所に Animator.SetTrigger("DashWindup") を追加する。
     /// </summary>
-    public class HakanageBossDashAttackState : HakanageBossBaseState
+    public sealed class HakanageBossDashAttackState : HakanageBossBaseState
     {
         private enum Phase
         {

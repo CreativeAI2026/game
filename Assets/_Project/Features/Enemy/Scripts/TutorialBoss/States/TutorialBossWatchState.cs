@@ -9,7 +9,7 @@ namespace CreativeAI.Gameplay
     /// プレイヤーが走って離れたら歩いて追わず、追跡（走り）へ切り替える。
     /// 入った直後に1回だけ、防御するか（攻撃の後なら攻撃後の防御、それ以外なら読みの防御）を引く。
     /// </summary>
-    public class TutorialBossWatchState : TutorialBossBaseState
+    public sealed class TutorialBossWatchState : TutorialBossBaseState
     {
         // プレイヤーへ向き直る補間速度
         private const float RotateSpeed = 8f;

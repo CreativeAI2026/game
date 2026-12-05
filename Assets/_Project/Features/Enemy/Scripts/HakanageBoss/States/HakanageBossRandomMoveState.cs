@@ -7,7 +7,7 @@ namespace CreativeAI.Gameplay
     /// プレイヤーを向かずランダム方向へ移動する。Enter 時にジグザグ（じりじり＋ブレ角度）か大ステップ（速め＋少回数）を選び、
     /// 移動後は距離に応じて攻撃または追跡へ遷移する。移動アニメ導入時は TODO 箇所に Animator 操作を追加する。
     /// </summary>
-    public class HakanageBossRandomMoveState : HakanageBossBaseState
+    public sealed class HakanageBossRandomMoveState : HakanageBossBaseState
     {
         private enum MoveStyle
         {

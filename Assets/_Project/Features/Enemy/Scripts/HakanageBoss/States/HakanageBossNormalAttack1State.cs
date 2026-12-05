@@ -6,7 +6,7 @@ namespace CreativeAI.Gameplay
     /// 腕の近接たたきつけ攻撃。振りかぶり（armWindupEuler へゆっくり回転）→ たたきつけ（armStrikeEuler へ高速回転 + OverlapSphere 判定）。
     /// アニメ未導入のため armTransform を直接操作している。導入時は UpdateArmRotation() の中身を Animator.SetTrigger("NormalAttack1") に差し替える。
     /// </summary>
-    public class HakanageBossNormalAttack1State : HakanageBossBaseState
+    public sealed class HakanageBossNormalAttack1State : HakanageBossBaseState
     {
         private enum Phase
         {

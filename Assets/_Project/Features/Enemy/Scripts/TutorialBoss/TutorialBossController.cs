@@ -21,8 +21,6 @@ namespace CreativeAI.Gameplay
         private const float RunAnimationEnterSpeedRatio = 0.6f;
         private const float RunAnimationExitSpeedRatio = 0.4f;
 
-        // ステートが変わる時に捨てる、行動モーション用のトリガー（死亡は捨てない）
-
         [Header("懐中電灯（視界）設定")]
         [Tooltip("懐中電灯オブジェクトのTransform。回転制御に使用する。")]
         [SerializeField]

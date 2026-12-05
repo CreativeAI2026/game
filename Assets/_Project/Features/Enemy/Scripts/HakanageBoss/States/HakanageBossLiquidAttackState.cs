@@ -6,7 +6,7 @@ namespace CreativeAI.Gameplay
     /// 遠距離攻撃。予備動作後、液体弾を liquidShotCount 本 liquidFanAngle の扇形に均等射出し、着弾地点に一定時間ダメージを与える HakanageBossDamageArea を生成する（ひるみなし）。
     /// アニメ導入時は TODO 箇所に Animator.SetTrigger を追加する。
     /// </summary>
-    public class HakanageBossLiquidAttackState : HakanageBossBaseState
+    public sealed class HakanageBossLiquidAttackState : HakanageBossBaseState
     {
         private enum Phase
         {

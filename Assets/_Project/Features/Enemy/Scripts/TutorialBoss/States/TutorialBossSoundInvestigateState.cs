@@ -6,7 +6,7 @@ namespace CreativeAI.Gameplay
     /// 音を検知した際の調査（RE4 ガラドール風）。音源が近い（高確信）なら歩いて向かい、遠い（低確信）なら振り返るだけ。
     /// 音源付近に着いたらパトロールへ、移動中に視認したら Chase へ。
     /// </summary>
-    public class TutorialBossSoundInvestigateState : TutorialBossBaseState
+    public sealed class TutorialBossSoundInvestigateState : TutorialBossBaseState
     {
         // 確信度：近いほど1に近い（1=必ず向かう / 0=振り返るだけ）
         private float _confidence;

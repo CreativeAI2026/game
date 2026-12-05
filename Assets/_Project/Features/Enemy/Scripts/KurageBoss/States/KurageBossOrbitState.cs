@@ -10,7 +10,7 @@ namespace CreativeAI.Gameplay
     /// 当たったら周回中のランダムな時刻に起こす。毎秒抽選すると周回が長いほど起きやすくなり、
     /// 設定した確率と実際の頻度がずれるため、周回ごとの確率にしている。
     /// </summary>
-    public class KurageBossOrbitState : KurageBossBaseState
+    public sealed class KurageBossOrbitState : KurageBossBaseState
     {
         /// <summary>タイマーが到達しない時刻。抽選に外れて起こさないことを表す。</summary>
         private const float NotScheduled = float.PositiveInfinity;

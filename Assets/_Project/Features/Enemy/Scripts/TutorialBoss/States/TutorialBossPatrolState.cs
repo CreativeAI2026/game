@@ -7,7 +7,7 @@ namespace CreativeAI.Gameplay
     /// 未発見時の徘徊。NoiseEventBus で音を検知したら SoundInvestigateState へ。光に入っても即発見せず、発見度（Awareness）が上限に達して ChaseState へ遷移する。
     /// ちらっと見えた程度（Suspicious）の間は立ち止まってプレイヤー方向を向くだけに留める。
     /// </summary>
-    public class TutorialBossPatrolState : TutorialBossBaseState
+    public sealed class TutorialBossPatrolState : TutorialBossBaseState
     {
         // 次のランダム徘徊目標までの待機タイマー
         private float _wanderTimer;

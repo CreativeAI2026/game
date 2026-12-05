@@ -6,7 +6,7 @@ namespace CreativeAI.Gameplay
     /// 把握していたプレイヤーを見失った際の捜索。最後の把握位置（被弾時は推定位置）へ向かい、数回見回してからパトロールへ戻る。
     /// Chase/Watch で見失った場合と光の外からの被弾（ForceAlert）から遷移し、捜索中も NoiseEventBus で目標地点を更新する。
     /// </summary>
-    public class TutorialBossSearchState : TutorialBossBaseState
+    public sealed class TutorialBossSearchState : TutorialBossBaseState
     {
         private enum Phase
         {

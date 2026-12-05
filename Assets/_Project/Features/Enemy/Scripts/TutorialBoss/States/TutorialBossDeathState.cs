@@ -5,7 +5,7 @@ namespace CreativeAI.Gameplay
     /// <summary>
     /// AI制御と物理を停止させる終端ステート。
     /// </summary>
-    public class TutorialBossDeathState : TutorialBossBaseState
+    public sealed class TutorialBossDeathState : TutorialBossBaseState
     {
         public TutorialBossDeathState(TutorialBossController controller)
             : base(controller) { }

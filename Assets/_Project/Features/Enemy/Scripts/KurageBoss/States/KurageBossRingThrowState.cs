@@ -7,7 +7,7 @@ namespace CreativeAI.Gameplay
     /// 投げた後のわっかは <see cref="KurageBossHaloRing"/> が自分で動かすので、ボスはクリップが終われば次の行動へ移る。
     /// 捕まえた時の待機への切り替えは <see cref="KurageBossController"/> が行う。
     /// </summary>
-    public class KurageBossRingThrowState : KurageBossBaseState
+    public sealed class KurageBossRingThrowState : KurageBossBaseState
     {
         // 落下地点をステージの縁から内側へ離す距離（m）。縁ぎりぎりに落として避け場所が無くならないように
         private const float LandingEdgeInset = 1f;

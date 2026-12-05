@@ -8,7 +8,7 @@ namespace CreativeAI.Gameplay
     ///   OnAttack2ReachExtend: 振りに入る（向きを固定） / OnAttack2ReachRetract: 腕を戻し終えた（向き直りを再開）
     /// 判定・ダメージ・ガードは腕全体を掃く BoneChainHitbox に委譲する。
     /// </summary>
-    public class TutorialBossNormalAttack2State : TutorialBossBaseState
+    public sealed class TutorialBossNormalAttack2State : TutorialBossBaseState
     {
         // Attack2ステートに入れないまま経過したら、トリガー取りこぼしとみなして復帰する
         private const float AttackStateTimeout = 3f;

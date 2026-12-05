@@ -6,7 +6,7 @@ namespace CreativeAI.Gameplay
     /// 通常攻撃2ステート（保留中）。
     /// 現時点では空のスタブ実装。Startステートの選択肢には含めない。
     /// </summary>
-    public class HakanageBossNormalAttack2State : HakanageBossBaseState
+    public sealed class HakanageBossNormalAttack2State : HakanageBossBaseState
     {
         public HakanageBossNormalAttack2State(HakanageBossController controller)
             : base(controller) { }

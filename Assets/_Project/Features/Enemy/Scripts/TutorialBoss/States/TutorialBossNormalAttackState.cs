@@ -9,7 +9,7 @@ namespace CreativeAI.Gameplay
     /// 動かす長さもプレイヤーとの距離に合わせて足りない分だけにする（距離合わせ）。
     /// 着地後にルートを動かすと、接地した足ごと地面を滑って見えるため動かさない。当たり判定は大きくしない。
     /// </summary>
-    public class TutorialBossNormalAttackState : TutorialBossBaseState
+    public sealed class TutorialBossNormalAttackState : TutorialBossBaseState
     {
         // プレイヤーへ向き直る区間の終わり（クリップの正規化時間）。
         // 計測では振りが前へ出てくるのが0.46付近のため、その直前まで向き直り、振り始めてからは追わない（避けられるようにする）

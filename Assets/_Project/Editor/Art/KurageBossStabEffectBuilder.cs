@@ -21,7 +21,7 @@ namespace CreativeAI.EditorTools
     ///                      触手の中ほどから先端を包む槍の穂先(細い円錐。外側の殻と、細く明るい芯の2重)、
     ///                      届いた先で広がる輪と散るオーブ
     ///
-    /// 形は CreativeAI/KurageBossHolyGlow(粒・輪・筋)と CreativeAI/KurageBossHolyLance(槍の穂先)のシェーダーが計算する
+    /// 形は CreativeAI/KurageHolyGlow(粒・輪・筋)と CreativeAI/KurageHolyLance(槍の穂先)のシェーダーが計算する
     /// (画像・購入アセットは使わない)。
     /// 再実行すると同じパスに上書き(GUID は維持)するので、値を調整したら再実行すればよい。
     /// Prefab を直接編集した調整は再実行で消えるため、残したい調整はここの値へ反映する。
@@ -679,7 +679,9 @@ namespace CreativeAI.EditorTools
                     thrust.GetComponent<KurageBossStabThrustEffect>();
                 so.ApplyModifiedPropertiesWithoutUndo();
                 PrefabUtility.SaveAsPrefabAsset(contents, BossPrefabPath);
-                Debug.Log($"{LogPrefix} {BossPrefabPath} の KurageStabEffects に割り当てました");
+                Debug.Log(
+                    $"{LogPrefix} {BossPrefabPath} の KurageBossStabEffects に割り当てました"
+                );
             }
             finally
             {
@@ -836,7 +838,7 @@ namespace CreativeAI.EditorTools
 
         /// <summary>
         /// 輪の太さの倍率を寿命に沿って動かす。パーティクルの Custom1.x に曲線を入れ、
-        /// 頂点ストリームでシェーダー(KurageBossHolyGlow の Ring)へ渡す。
+        /// 頂点ストリームでシェーダー(KurageHolyGlow の Ring)へ渡す。
         /// </summary>
         private static void SetRingThickness(
             ParticleSystem ps,

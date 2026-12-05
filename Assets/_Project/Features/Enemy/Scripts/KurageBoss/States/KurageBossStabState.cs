@@ -7,7 +7,7 @@ namespace CreativeAI.Gameplay
     /// 溜めの間に体ごとその場所へ向け、一気に針を伸ばす。狙いを決めた後はプレイヤーを追わないので、動けば避けられる。
     /// 当たり判定と伸ばす長さは、クリップのアニメーションイベント(StabHitStart / StabHitEnd)に合わせて入れ切りする。
     /// </summary>
-    public class KurageBossStabState : KurageBossBaseState
+    public sealed class KurageBossStabState : KurageBossBaseState
     {
         private enum Phase
         {

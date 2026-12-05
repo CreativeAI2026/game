@@ -3,7 +3,7 @@ namespace CreativeAI.Gameplay
     /// <summary>
     /// 怯み。Animator の Flinch ステートを再生し、完了したら周回に戻る。
     /// </summary>
-    public class KurageBossFlinchState : KurageBossBaseState
+    public sealed class KurageBossFlinchState : KurageBossBaseState
     {
         public KurageBossFlinchState(KurageBossController controller)
             : base(controller) { }

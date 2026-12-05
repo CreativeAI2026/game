@@ -4,7 +4,7 @@ namespace CreativeAI.Gameplay
     /// わっかでプレイヤーを締めている間の待機。追撃はせず、その場に浮いている。
     /// 拘束が終わったら(抜け出された・プレイヤーが倒れた)周回に戻る。
     /// </summary>
-    public class KurageBossIdleState : KurageBossBaseState
+    public sealed class KurageBossIdleState : KurageBossBaseState
     {
         public KurageBossIdleState(KurageBossController controller)
             : base(controller) { }

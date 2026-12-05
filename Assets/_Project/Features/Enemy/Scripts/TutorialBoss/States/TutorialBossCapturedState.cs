@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace CreativeAI.Gameplay
 {
-    public class TutorialBossCapturedState : TutorialBossBaseState
+    public sealed class TutorialBossCapturedState : TutorialBossBaseState
     {
         private const float WaitBeforePullDuration = 0.5f;
         private const float WaitBeforeDamageDuration = 0.5f;

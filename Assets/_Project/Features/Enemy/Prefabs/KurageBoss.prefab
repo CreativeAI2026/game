@@ -289,7 +289,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c49c5da9d1202f747a82d6357fb7ffbd, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.KurageBossPhaseTracker
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EnemyHpPhaseTracker
   _phaseHpRatios:
   - 1
   - 0.66

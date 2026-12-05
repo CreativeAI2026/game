@@ -21,10 +21,19 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
-        public void Pick_NeverReturnsAZeroWeightCandidateBeforeTheLast()
+        public void Pick_NeverReturnsAZeroWeightCandidate()
         {
-            for (float roll = 0f; roll < 1f; roll += 0.05f)
+            for (float roll = 0f; roll <= 1f; roll += 0.05f)
+            {
                 Assert.AreNotEqual(0, WeightedChoice.Pick(new[] { 0f, 1f, 1f }, roll));
+                Assert.AreNotEqual(2, WeightedChoice.Pick(new[] { 1f, 1f, 0f }, roll));
+            }
+        }
+
+        [Test]
+        public void Pick_WhenRollIsOne_ReturnsTheLastWeightedCandidate()
+        {
+            Assert.AreEqual(1, WeightedChoice.Pick(new[] { 1f, 1f, 0f }, 1f));
         }
 
         [Test]

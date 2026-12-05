@@ -5,7 +5,7 @@ namespace CreativeAI.Gameplay
     /// <summary>
     /// 攻撃を受けて怯むステート。
     /// </summary>
-    public class TutorialBossFlinchState : TutorialBossBaseState
+    public sealed class TutorialBossFlinchState : TutorialBossBaseState
     {
         // Flinchステートに入れないまま経過したら、トリガー取りこぼしとみなして復帰する
         private const float FlinchStateTimeout = 3f;

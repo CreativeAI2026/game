@@ -6,7 +6,7 @@ namespace CreativeAI.Gameplay
     /// 手下（HakanageBossMinionProjectile）を生成してプレイヤーへ向かわせる特殊攻撃。上昇は魚のような揺らぎにする。
     /// 予備動作アニメ導入時は TODO 箇所に Animator.SetTrigger("Roar") を追加する。
     /// </summary>
-    public class HakanageBossSpecialAttackState : HakanageBossBaseState
+    public sealed class HakanageBossSpecialAttackState : HakanageBossBaseState
     {
         private float _timer;
         private const float FireInterval = 0.2f;

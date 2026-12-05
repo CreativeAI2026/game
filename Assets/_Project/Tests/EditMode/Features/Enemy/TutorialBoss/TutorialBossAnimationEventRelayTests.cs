@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Reflection;
 using CreativeAI.Gameplay;
 using NUnit.Framework;
 using UnityEditor;
@@ -32,7 +33,15 @@ namespace CreativeAI.Tests.EditMode
                 )
                 .Select(e => e.functionName)
                 .Distinct()
-                .Where(name => !receivers.Any(r => r.GetType().GetMethod(name) != null))
+                .Where(name =>
+                    !receivers.Any(r =>
+                        r.GetType()
+                            .GetMethods(
+                                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
+                            )
+                            .Any(m => m.Name == name)
+                    )
+                )
                 .ToList();
 
             CollectionAssert.IsEmpty(missing, "受け取る部品が無いアニメーションイベント");

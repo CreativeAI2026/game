@@ -10,7 +10,7 @@ namespace CreativeAI.Gameplay
         /// <summary>
         /// <paramref name="weights"/> の並びから、重みに比例した確率で1つ選んで添字を返す。
         /// <paramref name="roll01"/> は [0,1] の乱数。重みの合計にこれを掛けた位置にある候補を選ぶ。
-        /// 最後の候補は「それより前のどれにも当たらなかった時」の受け皿になる。重みの合計が0以下なら -1。
+        /// 重みが0の候補は選ばない（乱数がちょうど1の時は、重みのある最後の候補になる）。重みの合計が0以下なら -1。
         /// </summary>
         public static int Pick(ReadOnlySpan<float> weights, float roll01)
         {
@@ -21,13 +21,17 @@ namespace CreativeAI.Gameplay
                 return -1;
 
             float roll = roll01 * total;
-            for (int i = 0; i < weights.Length - 1; i++)
+            int lastWeighted = -1;
+            for (int i = 0; i < weights.Length; i++)
             {
+                if (weights[i] <= 0f)
+                    continue;
                 if (roll < weights[i])
                     return i;
                 roll -= weights[i];
+                lastWeighted = i;
             }
-            return weights.Length - 1;
+            return lastWeighted;
         }
     }
 }
