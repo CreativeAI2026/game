@@ -15,7 +15,7 @@ namespace CreativeAI.Tests.EditMode
     /// </summary>
     public class UIRootPrefabTests
     {
-        private const string PrefabPath = "Assets/_Project/Features/UI/Root/Prefabs/UIRoot.prefab";
+        private const string PrefabPath = "Assets/_Project/UI/Root/Prefabs/UIRoot.prefab";
 
         private static readonly string[] RouterPanelFields =
         {

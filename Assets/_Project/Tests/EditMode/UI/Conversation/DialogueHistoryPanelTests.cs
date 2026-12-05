@@ -11,7 +11,7 @@ namespace CreativeAI.Tests.EditMode
     public class DialogueHistoryPanelTests
     {
         private const string ViewPath =
-            "Assets/_Project/Features/UI/Conversation/Prefabs/ConversationView.prefab";
+            "Assets/_Project/UI/Conversation/Prefabs/ConversationView.prefab";
 
         private GameObject _root;
         private DialogueHistoryPanel _panel;

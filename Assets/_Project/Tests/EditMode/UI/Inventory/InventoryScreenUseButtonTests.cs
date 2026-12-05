@@ -18,7 +18,7 @@ namespace CreativeAI.Tests.EditMode
         public void InventoryUseButton_HealsAndConsumesImmediately()
         {
             var root = PrefabUtility.LoadPrefabContents(
-                "Assets/_Project/Features/UI/Inventory/Prefabs/InventoryPanel.prefab"
+                "Assets/_Project/UI/Inventory/Prefabs/InventoryPanel.prefab"
             );
             var playerGo = TestPlayer.Create();
             var food = ScriptableObject.CreateInstance<FoodData>();

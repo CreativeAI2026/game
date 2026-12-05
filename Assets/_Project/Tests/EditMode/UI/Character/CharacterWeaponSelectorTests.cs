@@ -18,7 +18,7 @@ namespace CreativeAI.Tests.EditMode
         [TestCase("Root/Prefabs/UIRoot.prefab")]
         public void HammerSelection_UpdatesDetailAndPreview_AndDimsOtherWeapons(string path)
         {
-            var root = PrefabUtility.LoadPrefabContents("Assets/_Project/Features/UI/" + path);
+            var root = PrefabUtility.LoadPrefabContents("Assets/_Project/UI/" + path);
             try
             {
                 var selector = root.GetComponentInChildren<CharacterWeaponSelector>(true);

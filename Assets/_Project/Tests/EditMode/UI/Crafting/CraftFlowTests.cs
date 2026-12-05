@@ -24,7 +24,7 @@ namespace CreativeAI.Tests.EditMode
         public void SetUp()
         {
             _root = PrefabUtility.LoadPrefabContents(
-                "Assets/_Project/Features/UI/Crafting/Prefabs/CraftPanel.prefab"
+                "Assets/_Project/UI/Crafting/Prefabs/CraftPanel.prefab"
             );
             _controller = _root.GetComponent<CraftPanel>();
             TestReflection.SetField(_controller, "_craftFlowDurationSeconds", 0f);
@@ -49,7 +49,7 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void CraftWarning_StaysCenteredWithoutMovingCraftSlots()
         {
-            const string path = "Assets/_Project/Features/UI/Crafting/Prefabs/CraftPanel.prefab";
+            const string path = "Assets/_Project/UI/Crafting/Prefabs/CraftPanel.prefab";
             var root = PrefabUtility.LoadPrefabContents(path);
             try
             {
@@ -179,7 +179,7 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void UIRootPrefab_CraftResultPanel_HasAttachedItemParametersText()
         {
-            const string prefabPath = "Assets/_Project/Features/UI/Root/Prefabs/UIRoot.prefab";
+            const string prefabPath = "Assets/_Project/UI/Root/Prefabs/UIRoot.prefab";
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
 
             Assert.IsNotNull(prefab, prefabPath);

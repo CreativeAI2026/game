@@ -72,7 +72,7 @@ namespace CreativeAI.Tests.EditMode
             var parent = new GameObject("TestRoot", typeof(RectTransform));
             parent.SetActive(false);
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
-                "Assets/_Project/Features/UI/" + prefabPath
+                "Assets/_Project/UI/" + prefabPath
             );
             Assert.That(prefab, Is.Not.Null);
             var slot = Object.Instantiate(prefab, parent.transform);
@@ -126,7 +126,7 @@ namespace CreativeAI.Tests.EditMode
             parent.SetActive(false);
             var item = ScriptableObject.CreateInstance<CreativeAI.Gameplay.ItemData>();
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
-                "Assets/_Project/Features/UI/Character/Prefabs/LoadoutItemSlot.prefab"
+                "Assets/_Project/UI/Character/Prefabs/LoadoutItemSlot.prefab"
             );
             var slotObject = Object.Instantiate(prefab, parent.transform);
             slotObject.GetComponent<RectTransform>().sizeDelta = new Vector2(100f, 100f);

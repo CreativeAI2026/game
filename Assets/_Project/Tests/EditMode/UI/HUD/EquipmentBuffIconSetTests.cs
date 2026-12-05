@@ -16,7 +16,7 @@ namespace CreativeAI.Tests.EditMode
         public void EveryEquipmentStat_HasAnIcon()
         {
             var set = AssetDatabase.LoadAssetAtPath<EquipmentBuffIconSet>(
-                "Assets/_Project/Features/UI/HUD/Data/EquipmentBuffIconSet.asset"
+                "Assets/_Project/UI/HUD/Data/EquipmentBuffIconSet.asset"
             );
             Assert.IsNotNull(set);
 
