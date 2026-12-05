@@ -14,21 +14,17 @@ game/                          ← リポジトリルート
 ├── Assets/
 │   ├── _Project/              本プロジェクトのアセット（基本ここに置く）
 │   │   ├── Features/          ゲーム機能。機能ごとに Scripts / Prefabs / Data（設定アセット・JSON）を置く
-│   │   │   ├── GameState/     進行度・ゲームモード（Field / Menu / Dialogue / Battle）
-│   │   │   ├── SceneFlow/     シーン遷移・到着位置・シーンの重ね読み。アプリを閉じるまで残る PersistentSystems Prefab（シーン切り替え・暗転・EventSystem）
+│   │   │   ├── GameFlow/      ゲームの流れ（プレイの状態・進行度・ゲームモード・タイトルと開始・ゲームオーバー・常駐の生成・シーン切り替え・到着位置）。PersistentSystems Prefab（シーン切り替え・暗転・EventSystem の常駐）
 │   │   │   ├── UIBridge/      Gameplay 側に置く UI との境目（UI 一式の常駐とパネルの開け閉め＝UIManager・会話UIの契約・暗転・操作表示）
 │   │   │   ├── Event/         会話イベントの定義・再生、他機能との窓口、目的地のマップピン。Data/events.json が台本
 │   │   │   ├── Player/        プレイヤー・武器・能力値・焦り度の判定（Panic）
 │   │   │   ├── Enemy/         敵・ボス（TutorialBoss / KurageBoss / HakanageBoss）と敵の能力値
-│   │   │   ├── Combat/        当たり判定・ダメージ計算・敵に聞こえる物音・ヒット演出の使い回し
-│   │   │   ├── Battle/        戦闘の始まりと終わり（シーンに置く戦闘エリア・会話イベントの戦闘）
-│   │   │   ├── Items/         アイテムの定義・一覧（ItemCatalog）・能力値と抽選、所持品・装備・即時食材の枠・調合。Data/items.json が元データ
+│   │   │   ├── Combat/        当たり判定・ダメージ計算・敵に聞こえる物音・ヒット演出の使い回し・戦闘の始まりと終わり（シーンに置く戦闘エリア・会話イベントの戦闘）
+│   │   │   ├── Items/         アイテムの定義・一覧（ItemCatalog）・能力値と抽選、所持品・装備・即時食材の枠・調合、フィールドに置く拾えるアイテムと拾い済みの記録。Data/items.json が元データ
 │   │   │   ├── Interaction/   近づいて E で操作するもの（扉・合成装置・調べる）と共通部分（ProximityInteractor）
-│   │   │   ├── Field/         フィールドに置く拾えるアイテムと拾い済みの記録
 │   │   │   ├── SaveSystem/    セーブ・ロード
 │   │   │   ├── Camera/        カメラリグ・ズーム・揺れ
-│   │   │   ├── Sound/         音の常駐（GameAudio＝BGM と効果音）・音の定義（SoundCue）・共通の音の一覧（SoundSet）
-│   │   │   └── Session/       タイトル画面とゲームの開始、常駐一式の生成
+│   │   │   └── Sound/         音の常駐（GameAudio＝BGM と効果音）・音の定義（SoundCue）・共通の音の一覧（SoundSet）
 │   │   ├── UI/                各機能の画面（独自のアセンブリ）
 │   │   │   ├── Root/          UIRoot Prefab・暗転の表示・EventSystem
 │   │   │   ├── Slots/         アイテムを入れるスロットの部品

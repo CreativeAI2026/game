@@ -8,7 +8,7 @@ namespace CreativeAI.Gameplay
     /// タイトルの「はじめから / 続きから」。上下キー・十字キー・スティックで選び、決定キー・決定ボタンで押す。
     /// 選んでいる項目は色と大きさで分かるようにする(文字だけのボタンなので、Button の色替えでは見えない)。
     /// 続きから は、セーブが無ければ暗くして選べない。押されたら <see cref="GameStarter"/> でセッションを作ってフィールドへ入る。
-    /// 常駐(UI 一式を含む)を作る側なので、UI ではなく Session 層に置く。
+    /// 常駐(UI 一式を含む)を作る側なので、UI ではなく GameFlow に置く。
     /// </summary>
     public sealed class TitlePanel : MonoBehaviour
     {
