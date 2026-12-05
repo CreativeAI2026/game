@@ -69,7 +69,7 @@ namespace CreativeAI.Tests.EditMode
             TestReflection.SetStaticProperty<SceneLoader>("Instance", null);
             LogAssert.Expect(
                 LogType.Error,
-                new System.Text.RegularExpressions.Regex("SceneLoader.Instance is null")
+                new System.Text.RegularExpressions.Regex("SceneLoader がありません")
             );
 
             Assert.IsFalse(BeginSession());

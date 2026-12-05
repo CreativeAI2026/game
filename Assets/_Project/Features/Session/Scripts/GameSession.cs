@@ -9,6 +9,27 @@ namespace CreativeAI.Gameplay
     public static class GameSession
     {
         /// <summary>
+        /// アプリを閉じるまで残る常駐(シーン切り替え・暗転・UI 入力の EventSystem)を1つだけ作る。既に在れば何もしない。
+        /// タイトルを開いたときと、開発用の直接 Play の最初に呼ぶ。Prefab 未割当なら警告する(シーン切り替えができなくなる)。
+        /// </summary>
+        public static void EnsurePersistentSystems(GameObject prefab)
+        {
+            if (SceneLoader.Instance != null)
+                return;
+
+            if (prefab == null)
+            {
+                Debug.LogWarning(
+                    "[GameSession] persistentSystemsPrefab が未割当です。PersistentSystems Prefab を ResidentBootstrapConfig にドラッグしてください。"
+                );
+                return;
+            }
+
+            // DontDestroyOnLoad は SceneLoader が Awake で行う
+            Object.Instantiate(prefab).name = prefab.name;
+        }
+
+        /// <summary>
         /// 常駐を生成順どおりに作る。既に在るものはそのまま使う。
         /// 順番: プレイの状態(<see cref="SessionState"/>) → UI
         /// (UI はプレイの状態を購読し、会話UIは UIManager が子から見つけるため)。

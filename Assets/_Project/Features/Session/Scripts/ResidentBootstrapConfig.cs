@@ -3,7 +3,7 @@ using UnityEngine;
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// セッション常駐(UIRoot・カメラリグ・プレイヤーリグ)の Prefab 参照を1箇所に集約する設定アセット。
+    /// 常駐(シーン切り替え一式・UIRoot・カメラリグ・プレイヤーリグ)の Prefab 参照を1箇所に集約する設定アセット。
     /// Resources から読み、タイトルからの開始(<see cref="GameStarter"/>)と
     /// 開発用の直接 Play(DevTools の FieldDevBootstrap)の両方が使う。
     /// </summary>
@@ -13,6 +13,12 @@ namespace CreativeAI.Gameplay
     )]
     public sealed class ResidentBootstrapConfig : ScriptableObject
     {
+        [Tooltip(
+            "アプリを閉じるまで残る常駐(PersistentSystems Prefab)。シーン切り替え(SceneLoader)・暗転・UI 入力の EventSystem をまとめる"
+        )]
+        [SerializeField]
+        private GameObject _persistentSystemsPrefab;
+
         [Tooltip(
             "セッション常駐の UI レイヤー(UIRoot Prefab)。会話UI・即時食材使用UI も UIRoot が子として束ねる"
         )]
@@ -28,6 +34,9 @@ namespace CreativeAI.Gameplay
         )]
         [SerializeField]
         private GameObject _cameraRigPrefab;
+
+        /// <summary>アプリを閉じるまで残る常駐(PersistentSystems Prefab)。</summary>
+        public GameObject PersistentSystemsPrefab => _persistentSystemsPrefab;
 
         /// <summary>セッション常駐の UI レイヤー(UIRoot Prefab)。</summary>
         public GameObject UiRootPrefab => _uiRootPrefab;

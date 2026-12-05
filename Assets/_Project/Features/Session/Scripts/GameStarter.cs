@@ -64,9 +64,7 @@ namespace CreativeAI.Gameplay
         {
             if (SceneLoader.Instance == null)
             {
-                Debug.LogError(
-                    $"[GameStarter] SceneLoader が無いため {sceneName} へ移れません(Title から始めてください)。"
-                );
+                Debug.LogError($"[GameStarter] SceneLoader が無いため {sceneName} へ移れません。");
                 return false;
             }
             SceneLoader.Instance.LoadScene(sceneName, onSceneActivated: LeaveSession);
@@ -113,7 +111,7 @@ namespace CreativeAI.Gameplay
             if (SceneLoader.Instance == null)
             {
                 Debug.LogError(
-                    "[GameStarter] SceneLoader.Instance is null. Title シーンに PersistentSystems(SceneLoader)がありません。"
+                    "[GameStarter] SceneLoader がありません。ResidentBootstrapConfig に PersistentSystems Prefab を割り当ててください。"
                 );
                 return false;
             }
