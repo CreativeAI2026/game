@@ -4,7 +4,7 @@ using UnityEngine;
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// 音の常駐。起動時に1つだけ作られ、シーンをまたいで残る。BGM（<see cref="GameBgm"/>）と、
+    /// 音の常駐。起動時に1つだけ作られ、シーンをまたいで残る。BGM（<see cref="GameBgm"/>。子の Bgm_Current / Bgm_Previous）と、
     /// 効果音を鳴らす使い回しの AudioSource を子に持つ。
     /// 効果音は <see cref="PlaySe(SoundCue, Object)"/>（どこでも同じ大きさ）か
     /// <see cref="PlaySe(SoundCue, Vector3, Object)"/>（その位置から）で鳴らす。

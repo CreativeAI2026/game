@@ -29,7 +29,10 @@ namespace CreativeAI.Gameplay
         // 会話イベントが曲を直接変えたか。会話が終わったら状況から選び直す
         private static bool _overriddenByEvent;
 
-        // クロスフェードのため2つを交互に使う
+        // 曲の切り替えで前の曲と次の曲を少し重ねて鳴らす（クロスフェード）ため、2つを交互に使う。
+        // ヒエラルキーで見分けられるよう、切り替えるたびに今の曲を鳴らす方を Bgm_Current、もう一方を Bgm_Previous と名付け直す
+        private const string CurrentName = "Bgm_Current";
+        private const string PreviousName = "Bgm_Previous";
         private readonly AudioSource[] _sources = new AudioSource[2];
         private int _activeIndex;
         private SoundCue _currentCue;
@@ -48,7 +51,7 @@ namespace CreativeAI.Gameplay
             _instance = this;
             for (int i = 0; i < _sources.Length; i++)
             {
-                var go = new GameObject($"Bgm_{i}");
+                var go = new GameObject(i == 0 ? CurrentName : PreviousName);
                 go.transform.SetParent(transform, false);
                 var source = go.AddComponent<AudioSource>();
                 source.playOnAwake = false;
@@ -153,11 +156,14 @@ namespace CreativeAI.Gameplay
             if (cue == _currentCue && _sources[_activeIndex].isPlaying)
                 return;
 
-            FadeOutAndStop(_sources[_activeIndex], fadeDuration);
+            var previous = _sources[_activeIndex];
+            FadeOutAndStop(previous, fadeDuration);
+            previous.name = PreviousName;
             _activeIndex = 1 - _activeIndex;
             _currentCue = cue;
 
             var next = _sources[_activeIndex];
+            next.name = CurrentName;
             next.DOKill();
             cue.ApplyTo(next);
             // 聞く位置に関係なく同じ大きさで聞かせる
