@@ -50,9 +50,13 @@ namespace CreativeAI.Gameplay
         /// <summary>
         /// プレイヤーの切替入力で武器が切り替わった時だけ通知する。
         /// <see cref="WeaponManager.SelectionChanged"/> は入手・セーブ復元でも発火するため、
-        /// 操作としての切替回数を数えたい側（PanicDetector の武器の空回し）はこちらを使う。
+        /// 操作としての切替を数えたい側（PanicDetector の武器の空回し）はこちらを使う。
+        /// 引数は送った向き（次の武器へ +1、前の武器へ -1）。
         /// </summary>
-        public event Action WeaponSwitchedByInput;
+        public event Action<int> WeaponSwitchedByInput;
+
+        /// <summary>切り替えの輪に並んでいる（入手済みの）武器の本数。</summary>
+        public int OwnedWeaponCount => _weapons.OwnedCount;
 
         /// <summary>
         /// 選択中の武器のルートオブジェクト。1本も持っていない・未登録なら null。
@@ -132,14 +136,14 @@ namespace CreativeAI.Gameplay
             {
                 _input.weaponNext = false;
                 if (_weapons.SelectNext())
-                    WeaponSwitchedByInput?.Invoke();
+                    WeaponSwitchedByInput?.Invoke(+1);
             }
 
             if (_input.weaponPrev)
             {
                 _input.weaponPrev = false;
                 if (_weapons.SelectPrevious())
-                    WeaponSwitchedByInput?.Invoke();
+                    WeaponSwitchedByInput?.Invoke(-1);
             }
         }
 

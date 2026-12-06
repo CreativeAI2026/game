@@ -91,11 +91,26 @@ namespace CreativeAI.Gameplay
         // 敵の体への接触を「今も触れている」とみなす猶予（秒）。接触通知は押し当てている間の移動フレームにしか来ないため
         private const float EnemyContactGraceSeconds = 0.1f;
 
+        // 周りの敵を拾う箱の高さの半分（m）。交戦半径は水平距離で測るので、段差や吹き抜けの上下にいる敵も拾える高さにする
+        private const float EnemySearchHalfHeight = 50f;
+
+        // 周りの敵のコライダーを拾う入れ物の大きさ。敵1体が複数のコライダーを持つため、敵の数より多めにする
+        private const int MaxEnemyCollidersAround = 64;
+
+        private readonly Collider[] _overlapHits = new Collider[MaxEnemyCollidersAround];
+        private readonly List<Collider> _enemyCollidersAround = new List<Collider>(
+            MaxEnemyCollidersAround
+        );
         private readonly PanicContext _context = new PanicContext();
         private PanicSignal[] _signals;
         private float _lastEnemyContactTime = float.NegativeInfinity;
         private float _lastHp;
+        private float _lastMaxHp;
         private float _lastHpLossRatio;
+
+        // 前のフレームの終わりに HP が満タンだったか。回復キーの押下は、食べる処理と順不同で届くため、
+        // 押した時点の HP ではなくこれを「押す前の状態」として使う（食べた後の満タンを誤って数えないため）
+        private bool _wasHpFullBeforeInput;
 
         /// <summary>総合焦り度スコア（0〜100）</summary>
         public float PanicScore => _scoreCalculator.Score;
@@ -170,6 +185,7 @@ namespace CreativeAI.Gameplay
             _playerStatus.Damaged += OnPlayerDamaged;
             _playerStatus.HpChanged += OnHpChanged;
             _lastHp = _playerStatus.CurrentHp;
+            _lastMaxHp = _playerStatus.CurrentMaxHp;
             _bowController.AimCancelled += OnAimCancelled;
             _playerWeapons.WeaponSwitchedByInput += OnWeaponSwitchedByInput;
             foreach (PanicSignal signal in _signals)
@@ -210,6 +226,14 @@ namespace CreativeAI.Gameplay
             }
         }
 
+        // 入力の処理は Update より前に届くので、フレームの終わりに次のフレームの押下用の「押す前の HP」を覚えておく
+        private void LateUpdate()
+        {
+            // 回復の上限で切り詰めた値はちょうど最大 HP になるが、最大 HP の変化で足し引きした時の誤差を許す
+            const float FullHpTolerance = 0.001f;
+            _wasHpFullBeforeInput = _lastHp >= _lastMaxHp * (1f - FullHpTolerance);
+        }
+
         /// <summary>
         /// 外部やイベントから逃避判定の有効/無効を切り替えるメソッド
         /// </summary>
@@ -241,10 +265,16 @@ namespace CreativeAI.Gameplay
         private void RefreshContext()
         {
             Vector3 playerPosition = transform.position;
-            _engagement.Refresh(_targetManager.CurrentTargetCollider, playerPosition);
+            CollectEnemyCollidersAround(playerPosition);
+            _engagement.Refresh(
+                _targetManager.CurrentTargetCollider,
+                _enemyCollidersAround,
+                playerPosition
+            );
 
             EnemyBaseController enemy = _engagement.EngagedEnemy;
             _context.EngagedEnemy = enemy;
+            _context.IsEnemyAttacking = _engagement.IsAnyEnemyAttacking;
             if (enemy != null)
             {
                 Vector3 toEnemy = enemy.transform.position - playerPosition;
@@ -276,7 +306,30 @@ namespace CreativeAI.Gameplay
                 && !_playerController.Conditions.IsGrabbed
                 && !_playerController.Conditions.IsFlinching;
             _context.CameraForwardXZ = new Vector3(cameraForward.x, 0f, cameraForward.z).normalized;
-            _context.CameraYaw = _camera.CinemachineCameraTarget.transform.eulerAngles.y;
+            Vector3 cameraAngles = _camera.CinemachineCameraTarget.transform.eulerAngles;
+            _context.CameraYaw = cameraAngles.y;
+            _context.CameraPitch = cameraAngles.x;
+        }
+
+        /// <summary>
+        /// 交戦半径の周りにある敵のコライダーを集める。高さの差は数えないため、縦に長い箱で拾い、
+        /// 水平距離での絞り込みは PanicEngagementTracker に任せる。
+        /// </summary>
+        private void CollectEnemyCollidersAround(Vector3 playerPosition)
+        {
+            float radius = _engagement.EngagementRadius;
+            int hitCount = Physics.OverlapBoxNonAlloc(
+                playerPosition,
+                new Vector3(radius, EnemySearchHalfHeight, radius),
+                _overlapHits,
+                Quaternion.identity,
+                _targetManager.enemyLayer
+            );
+            _enemyCollidersAround.Clear();
+            for (int i = 0; i < hitCount; i++)
+            {
+                _enemyCollidersAround.Add(_overlapHits[i]);
+            }
         }
 
         /// <summary>
@@ -291,31 +344,32 @@ namespace CreativeAI.Gameplay
             // subAction は武器ごとに意味が違う(剣=防御 / 弓=構え / 鎌=投擲)。
             // 「防御の連打」を測る指標なので、剣を装備しているときだけ数える
             GameObject weapon = _playerWeapons.CurrentWeaponObject;
-            if (weapon == null || !weapon.TryGetComponent<SwordController>(out _))
+            if (weapon == null || !weapon.TryGetComponent(out SwordController sword))
                 return;
 
-            _guardSpam.RecordPress(_context);
+            _guardSpam.RecordPress(sword.BlockedAttackCount);
         }
 
         /// <summary>
         /// 回復の食べ物のキー（1/2/3）が押されたときに PlayerInputHandler から呼ばれる。
-        /// 食べられたかどうか（満タン・在庫切れ）に関係なく、押したこと自体を数える。
+        /// 押す前に HP が満タンだったかを渡し、必要量を超えた押下だけを回復連打に数える。
         /// </summary>
         private void OnQuickFoodPressed(int slot)
         {
             if (!_context.IsInCombat)
                 return;
 
-            _healMash.RecordPress();
+            _healMash.RecordPress(_wasHpFullBeforeInput);
         }
 
         /// <summary>プレイヤーの入力で武器が切り替わったときに PlayerWeapons から呼ばれる。</summary>
-        private void OnWeaponSwitchedByInput()
+        /// <param name="direction">次の武器へ +1、前の武器へ -1</param>
+        private void OnWeaponSwitchedByInput(int direction)
         {
             if (!_context.IsInCombat)
                 return;
 
-            _weaponThrash.RecordSwitch();
+            _weaponThrash.RecordSwitch(direction, _playerWeapons.OwnedWeaponCount);
         }
 
         /// <summary>
@@ -362,6 +416,7 @@ namespace CreativeAI.Gameplay
             float previousHp = Mathf.Min(_lastHp, maxHp);
             _lastHpLossRatio = maxHp > 0f ? Mathf.Max(0f, previousHp - currentHp) / maxHp : 0f;
             _lastHp = currentHp;
+            _lastMaxHp = maxHp;
         }
 
         private void OnSignalDetected(PanicSignal signal)

@@ -13,8 +13,9 @@ namespace CreativeAI.Gameplay
     /// （偽物らしい見た目と音は演出の側が出す）。
     ///
     /// 本物の EnemyStatus を借りず、分身自身が敵として振る舞う（EnemyBaseController を継ぐ）。
-    /// 焦り度の指標から見ても「近くの交戦中の敵」になり、走り込んでいる間は「敵の攻撃中」として扱われる
-    /// （突っ込んでくる相手を避けるのは、焦りではなく当然の対応なので）。
+    /// 焦り度の指標から見ても「交戦中の敵」になる。ただし走り込みは当たらないので「攻撃中」には含めない
+    /// （<see cref="EnemyBaseController.IsAttacking"/> は既定の false のまま）。焦り度の検知は「当たる攻撃が来ている間」を
+    /// 除くルールで、どの敵にも同じルールを当てるため。
     /// </summary>
     [RequireComponent(typeof(TBossSmokeFade))]
     public sealed class TBossPhantomController : EnemyBaseController, IPlayerAttackGuard
@@ -61,9 +62,6 @@ namespace CreativeAI.Gameplay
 
         /// <summary>殴られた（ダメージなしで受け止めた）。引数は当たった位置。偽物らしい見た目と音は受け取った側が出す。</summary>
         public event Action<TBossPhantomController, Vector3> Hit;
-
-        /// <summary>走り込んでいる間を攻撃中とする。</summary>
-        public override bool IsAttacking => _phase == Phase.Dashing;
 
         protected override void Awake()
         {

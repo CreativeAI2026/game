@@ -5,36 +5,46 @@ using UnityEngine;
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// 指標2: スパム [Christou&amp;Bhatt 2012]
-    /// 直近の一定時間に剣の防御ボタンを押した回数から頻度（回/秒）を算出する。
+    /// 指標2: スパム
+    /// 狙ったタイミング（防御が効く瞬間）に対する無駄な入力を数える。
+    /// 剣の防御ボタンを押し直した時、前の押下から何も防いでいなければ（ガードもパリィも成立していなければ）、
+    /// 前の押下を「無駄な押下」とし、直近の時間幅の中の無駄な押下の数を測る。
     /// 押下そのものは PanicDetector が <see cref="RecordPress"/> で記録する。
     ///
-    /// ボスが攻撃している最中の押下は数えない。パリィは攻撃が当たる直前に押して成立するため、
-    /// 攻撃中の連打は「パリィを狙った有効な操作」と区別できないからである。
-    /// 何も来ていない時に押し続けるのを「焦りの連打」とみなす。
+    /// 押す回数や速さではなく「防げなかった押下」を数えるのは、脅威の下で「押してはいけない時に押してしまう」
+    /// 誤りが増えるという研究（Hashemi et al., 2019）に合わせるため。
+    /// 早すぎる押下・攻撃が来ていない時の押下の両方が数えられ、攻撃に合わせて押した防御・パリィは数えない。
     /// </summary>
     [Serializable]
     public class GuardSpamSignal : PanicSignal
     {
-        // 連打頻度（回/秒）がこれ以上なら兆候として通知する
-        private const float SignalRate = 1f;
+        // 押し直しが続いて無駄な押下が1回出た時点で兆候として通知する
+        private const int SignalWastedCount = 1;
 
-        // 1回だけの押下は冷静な防御・パリィの可能性があるので、この回数から連打とみなす
-        private const int MinPressesForSpam = 2;
+        // 押し直しの間隔がこれより長い時は、焦った押し直しではなく別々の防御とみなして数えない
+        private const float MaxRepressInterval = 1.5f;
 
-        // 攻撃ステートに入る直前から身構えて押すパリィ狙いは除けないため、中程度の信頼度にする
+        // 狙いに合う研究はあるが結果が割れているため、中程度の信頼度にする
         private const float DefaultWeight = 0.5f;
 
-        [Tooltip("この頻度（回/秒）以上で防御ボタンを押したら満点")]
+        [Tooltip("直近の時間幅で、何も防がなかった押下がこの回数以上なら満点")]
         [SerializeField]
-        private float _maxRate = 3f;
+        [Min(1)]
+        private int _maxWastedCount = 3;
 
-        [Tooltip("頻度を数える直近の時間幅（秒）")]
+        [Tooltip("無駄な押下を数える直近の時間幅（秒）")]
         [SerializeField]
+        [Min(0.1f)]
         private float _windowDuration = 1.5f;
 
-        // 判定ウィンドウ内の押下時刻（古い順）
-        private readonly Queue<float> _pressTimes = new Queue<float>();
+        // 判定ウィンドウ内で無駄と分かった時刻（押し直した時刻、古い順）
+        private readonly Queue<float> _wastedTimes = new Queue<float>();
+
+        // まだ結果の分からない直前の押下
+        private bool _hasPendingPress;
+        private float _pendingPressTime;
+        private int _pendingBlockedCount;
+
         private bool _isSignalActive;
 
         public GuardSpamSignal()
@@ -44,41 +54,50 @@ namespace CreativeAI.Gameplay
 
         public override string DisplayName => "スパム";
 
-        public override float Score =>
-            _pressTimes.Count < MinPressesForSpam ? 0f : Mathf.Clamp01(Rate / _maxRate);
+        public override float Score => Mathf.Clamp01((float)_wastedTimes.Count / _maxWastedCount);
 
-        public override float RawValue => Rate;
+        public override float RawValue => _wastedTimes.Count;
 
-        public override string RawValueUnit => "回毎秒";
+        public override string RawValueUnit => "直近無駄押し数";
 
-        /// <summary>直近の判定ウィンドウ内の押下頻度（回/秒）</summary>
-        public float Rate => _pressTimes.Count / _windowDuration;
+        /// <summary>直近の判定ウィンドウ内の、何も防がなかった押下の数</summary>
+        public int WastedCount => _wastedTimes.Count;
 
-        /// <summary>交戦中に剣の防御ボタンが押された時に呼ぶ。ボスの攻撃中の押下はパリィ狙いとして数えない。</summary>
-        public void RecordPress(PanicContext context)
+        /// <summary>
+        /// 交戦中に剣の防御ボタンが押された時に呼ぶ。
+        /// </summary>
+        /// <param name="blockedAttackCount">押した時点の <see cref="SwordController.BlockedAttackCount"/></param>
+        public void RecordPress(int blockedAttackCount)
         {
-            if (context.IsEnemyAttacking)
-                return;
+            float now = Time.time;
+            if (
+                _hasPendingPress
+                && now - _pendingPressTime <= MaxRepressInterval
+                && blockedAttackCount == _pendingBlockedCount
+            )
+            {
+                _wastedTimes.Enqueue(now);
+            }
 
-            _pressTimes.Enqueue(Time.time);
+            _hasPendingPress = true;
+            _pendingPressTime = now;
+            _pendingBlockedCount = blockedAttackCount;
         }
 
         public override void Tick(PanicContext context, float deltaTime)
         {
-            while (_pressTimes.Count > 0 && Time.time - _pressTimes.Peek() > _windowDuration)
+            while (_wastedTimes.Count > 0 && Time.time - _wastedTimes.Peek() > _windowDuration)
             {
-                _pressTimes.Dequeue();
+                _wastedTimes.Dequeue();
             }
 
-            UpdateActiveState(
-                ref _isSignalActive,
-                _pressTimes.Count >= MinPressesForSpam && Rate >= SignalRate
-            );
+            UpdateActiveState(ref _isSignalActive, _wastedTimes.Count >= SignalWastedCount);
         }
 
         public override void ResetState()
         {
-            _pressTimes.Clear();
+            _wastedTimes.Clear();
+            _hasPendingPress = false;
             _isSignalActive = false;
         }
     }

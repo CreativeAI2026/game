@@ -11846,11 +11846,11 @@ MonoBehaviour:
   _buzzer: {fileID: 11400000, guid: edda5cd509bfe634eb9b57a7ac5e37cc, type: 2}
   _stages:
   - _fromRemainingSeconds: 180
-    _intervalSeconds: 4
-  - _fromRemainingSeconds: 60
     _intervalSeconds: 3
+  - _fromRemainingSeconds: 60
+    _intervalSeconds: 2.5
   - _fromRemainingSeconds: 30
-    _intervalSeconds: 2.2
+    _intervalSeconds: 2
   - _fromRemainingSeconds: 10
     _intervalSeconds: 1.65
 --- !u!114 &2045684643

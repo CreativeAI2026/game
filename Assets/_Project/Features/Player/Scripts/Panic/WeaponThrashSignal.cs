@@ -6,30 +6,48 @@ namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// 指標7: 武器の空回し
-    /// 交戦中、短い時間に何度も武器を切り替えた回数を数える。どの武器で戦うか決めきれない迷いの表れとみなす。
+    /// 交戦中、狙った武器にうまく切り替えられず、余分に切り替えた回数を数える。
+    ///
+    /// 切り替えてから一定時間変えなかったら「その武器を選び終えた」とみなし、そこまでの切替回数から、
+    /// 選び始めた武器から選び終えた武器までの最短の回数を引いた分を「余分な切替」とする。
+    /// 押した回数そのものを数えると、遠い武器へ冷静に送る操作まで上がってしまうため。
     /// 切替そのものは PanicDetector が <see cref="RecordSwitch"/> で記録する（入力による切替だけ）。
     /// </summary>
     [Serializable]
     public class WeaponThrashSignal : PanicSignal
     {
-        // スコアが上がり始める切替回数（目当ての武器まで1〜2回送るのは普通の操作なので数えない）
-        private const int FirstCountedSwitch = 3;
-
-        // 目当ての武器が遠い並び順だと冷静でも3回以上送ることがあるため、低めの信頼度にする
+        // 決めきれない迷いを測る指標で、研究の裏付けが間接的なため低めの信頼度にする
         private const float DefaultWeight = 0.4f;
 
-        [Tooltip("切替を数える直近の時間幅（秒）")]
+        [Tooltip("最後の切替からこの秒数変えなかったら、その武器を選び終えたとみなす")]
         [SerializeField]
         [Min(0.1f)]
-        private float _window = 4f;
+        private float _settleSeconds = 2f;
 
-        [Tooltip("直近の時間幅でこの回数以上切り替えたら満点")]
+        [Tooltip("余分な切替を数える直近の時間幅（秒）。選び終えた時刻で数える")]
         [SerializeField]
-        [Min(FirstCountedSwitch)]
-        private int _maxCount = 4;
+        [Min(0.1f)]
+        private float _window = 10f;
 
-        // 判定ウィンドウ内の切替時刻（古い順）
-        private readonly Queue<float> _switchTimes = new Queue<float>();
+        [Tooltip("直近の時間幅で余分な切替がこの回数以上なら満点")]
+        [SerializeField]
+        [Min(1)]
+        private int _maxExtraSwitches = 3;
+
+        // 選び終えた時刻と、その時の余分な切替回数（古い順）
+        private readonly Queue<(float time, int extra)> _settled =
+            new Queue<(float time, int extra)>();
+
+        // Time.time は EditMode で進まないため、経過時間は Tick の deltaTime で数える
+        private float _clock;
+        private float _sinceLastSwitch;
+
+        // 選んでいる途中の切替（選び始めてからの回数と、選び始めた武器から何本進んだか）
+        private int _pendingSwitches;
+        private int _pendingNetSteps;
+        private int _pendingOwnedCount;
+
+        private int _extraInWindow;
 
         public WeaponThrashSignal()
             : base(DefaultWeight) { }
@@ -39,39 +57,83 @@ namespace CreativeAI.Gameplay
         // デバッグUIの名前欄に収まるよう、ほかの指標と同じ4文字にしている（指標としての呼び名は「武器の空回し」）
         public override string DisplayName => "武器切替";
 
-        public override float Score =>
-            _switchTimes.Count < FirstCountedSwitch
-                ? 0f
-                : Mathf.Clamp01(
-                    (float)(_switchTimes.Count - FirstCountedSwitch + 1)
-                        / (_maxCount - FirstCountedSwitch + 1)
-                );
+        public override float Score => Mathf.Clamp01((float)_extraInWindow / _maxExtraSwitches);
 
-        public override float RawValue => _switchTimes.Count;
+        public override float RawValue => _extraInWindow;
 
-        public override string RawValueUnit => "直近切替数";
+        public override string RawValueUnit => "直近の余分な切替数";
 
-        /// <summary>交戦中にプレイヤーの入力で武器が切り替わった時に呼ぶ。</summary>
-        public void RecordSwitch()
+        /// <summary>
+        /// 交戦中にプレイヤーの入力で武器が切り替わった時に呼ぶ。
+        /// </summary>
+        /// <param name="direction">次の武器へ送ったら +1、前の武器へ戻したら -1</param>
+        /// <param name="ownedWeaponCount">切り替えの輪に並んでいる（入手済みの）武器の本数</param>
+        public void RecordSwitch(int direction, int ownedWeaponCount)
         {
-            _switchTimes.Enqueue(Time.time);
-            if (_switchTimes.Count >= FirstCountedSwitch)
-            {
-                RaiseDetected();
-            }
+            _pendingSwitches++;
+            _pendingNetSteps += direction;
+            _pendingOwnedCount = ownedWeaponCount;
+            _sinceLastSwitch = 0f;
         }
 
         public override void Tick(PanicContext context, float deltaTime)
         {
-            while (_switchTimes.Count > 0 && Time.time - _switchTimes.Peek() > _window)
+            _clock += deltaTime;
+
+            if (_pendingSwitches > 0)
             {
-                _switchTimes.Dequeue();
+                _sinceLastSwitch += deltaTime;
+                if (_sinceLastSwitch >= _settleSeconds)
+                {
+                    SettleSelection();
+                }
+            }
+
+            while (_settled.Count > 0 && _clock - _settled.Peek().time > _window)
+            {
+                _extraInWindow -= _settled.Dequeue().extra;
             }
         }
 
         public override void ResetState()
         {
-            _switchTimes.Clear();
+            _settled.Clear();
+            _extraInWindow = 0;
+            _clock = 0f;
+            _sinceLastSwitch = 0f;
+            ClearPending();
+        }
+
+        /// <summary>
+        /// 武器の輪の上で、選び始めた武器から選び終えた武器まで行くのに要る最短の切替回数。
+        /// 次へ送っても前へ戻しても1本ずつ進むので、近いほうの向きの本数になる。
+        /// </summary>
+        public static int MinimumSwitches(int netSteps, int ownedWeaponCount)
+        {
+            if (ownedWeaponCount <= 1)
+                return 0;
+
+            int forward = ((netSteps % ownedWeaponCount) + ownedWeaponCount) % ownedWeaponCount;
+            return Mathf.Min(forward, ownedWeaponCount - forward);
+        }
+
+        private void SettleSelection()
+        {
+            int extra = _pendingSwitches - MinimumSwitches(_pendingNetSteps, _pendingOwnedCount);
+            ClearPending();
+            if (extra <= 0)
+                return;
+
+            _settled.Enqueue((_clock, extra));
+            _extraInWindow += extra;
+            RaiseDetected();
+        }
+
+        private void ClearPending()
+        {
+            _pendingSwitches = 0;
+            _pendingNetSteps = 0;
+            _pendingOwnedCount = 0;
         }
     }
 }

@@ -45,6 +45,12 @@ namespace CreativeAI.Gameplay
         /// </summary>
         public GuardGauge GuardGauge => _guardGauge ??= new GuardGauge(_guardGaugeSettings);
 
+        /// <summary>
+        /// これまでにガードかパリィで受けた攻撃の数。焦り度の「スパム」が、防御の押下が何かを防いだかを見るのに使う
+        /// （前の押下の時から変わっていなければ、その押下は何も防がなかった）。
+        /// </summary>
+        public int BlockedAttackCount { get; private set; }
+
         protected override void Awake()
         {
             base.Awake();
@@ -84,6 +90,8 @@ namespace CreativeAI.Gameplay
                 // ガード入力がされている、またはパリィ受付時間中のみ防御成立
                 if (_parryTimer > 0f || Input.subAction)
                 {
+                    BlockedAttackCount++;
+
                     if (_parryTimer > 0f)
                     {
                         SpawnParryEffect(hitPoint);
