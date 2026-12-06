@@ -16,6 +16,9 @@ namespace CreativeAI.Gameplay
         // 引き寄せた後に、体が触れる距離からさらに空けておく間隔（m）。0だと引き寄せ直後に押し合いになる
         private const float PullContactMargin = 0.5f;
 
+        // イベントで追わせている間の、一撃で倒すためのダメージ(防御で減っても最大HPを超える値)
+        private const float OneHitKillDamage = 1000000f;
+
         private float _attackStateTimer;
 
         // 振っている間は向きを固定する。振り中も追尾すると回避できなくなるため
@@ -200,6 +203,10 @@ namespace CreativeAI.Gameplay
                     // 腕を戻し終えたので、次の振りへ向けて向き直りを再開する
                     _isAimLocked = false;
                     boss.Sounds.PlayAttack2ReachRetract();
+                    if (boss.IsEventPursuit)
+                    {
+                        FinishAfterFirstSwing();
+                    }
                     break;
                 case TutorialBossAnimationEvent.Attack2ArmSweepStart:
                     boss.ArmSweepHitbox.EnableHitbox();
@@ -223,6 +230,19 @@ namespace CreativeAI.Gameplay
                     boss.SetScytheTrailVisible(false);
                     break;
             }
+        }
+
+        /// <summary>
+        /// イベントで追わせている間は、1振り目(横なぎ)だけで終える。2振り目の振り下ろしは溜めが長くて避けやすいため。
+        /// 1振り目を戻し終えたところで、残りのモーションを打ち切って追跡へ戻る。
+        /// </summary>
+        private void FinishAfterFirstSwing()
+        {
+            if (boss.Animator != null)
+            {
+                boss.Animator.CrossFade(TutorialBossAnimatorParams.Locomotion, 0.1f);
+            }
+            boss.ChangeState(new TutorialBossChaseState(boss));
         }
 
         /// <summary>
@@ -250,6 +270,17 @@ namespace CreativeAI.Gameplay
         /// </summary>
         private void HandlePlayerHitLanded(Vector3 hitPoint)
         {
+            // イベントで追わせている間は、一撃でゲームオーバー。無敵(回避中など)の間は通常どおり当たらない。
+            if (
+                boss.IsEventPursuit
+                && boss.Player != null
+                && boss.Player.TryGetComponent(out PlayerStatus status)
+            )
+            {
+                status.TakeDamage(OneHitKillDamage, false);
+                return;
+            }
+
             BeginPull();
         }
 

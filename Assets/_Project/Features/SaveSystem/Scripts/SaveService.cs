@@ -71,11 +71,13 @@ namespace CreativeAI.Gameplay
         /// </summary>
         private static bool CanSaveNow(out string blockedReason)
         {
-            blockedReason = SessionState.Current?.GameMode.Mode switch
+            var gameMode = SessionState.Current?.GameMode;
+            blockedReason = gameMode?.Mode switch
             {
                 null => "プレイ中でない",
                 GameMode.Battle => "戦闘モード中",
                 GameMode.Dialogue => "会話イベント再生中",
+                _ when gameMode.IsPursued => "敵に追われている",
                 _ => PlayerRegistry.Current == null ? "プレイヤーが居ない" : null,
             };
             return blockedReason == null;

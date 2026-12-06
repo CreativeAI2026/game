@@ -118,14 +118,16 @@ namespace CreativeAI.UI
         private void OnModeChanged() => Apply();
 
         /// <summary>
-        /// Field のときだけ表示。会話・戦闘中は非表示にしてセーブ等を開けなくする。
+        /// Field のときだけ表示。会話・戦闘中と、敵に追われている間は非表示にしてセーブ等を開けなくする。
         /// GameObject ごと SetActive すると自分が止まって購読を失うため、
         /// CanvasGroup で隠すだけにして自身は生かし続ける。
         /// </summary>
         private void Apply()
         {
             // 探索中はパネルを開いたままでも切り替えられるように出しておく(メニューは探索中にしか開かない)。
-            bool show = GameModeManager.Current == GameMode.Field;
+            bool show =
+                GameModeManager.Current == GameMode.Field
+                && !(SessionState.Current?.GameMode.IsPursued ?? false);
             _shown = show;
             if (_group != null)
                 _group.SetShown(show);

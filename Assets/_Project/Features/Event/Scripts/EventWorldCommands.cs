@@ -18,6 +18,8 @@ namespace CreativeAI.Gameplay
             [SwingDoor.CloseCommand] = (arg, _) => SwingDoor.CloseByName(arg),
             [CraftMaterialCheck.Command] = (arg, progress) =>
                 CraftMaterialCheck.Run(arg, SessionState.Current?.Inventory, progress),
+            [FieldEventEnemy.AppearCommand] = (arg, _) => FieldEventEnemy.AppearByName(arg),
+            [FieldEventEnemy.VanishCommand] = (arg, _) => FieldEventEnemy.VanishByName(arg),
         };
 
         /// <summary>command がここで扱うものか。</summary>

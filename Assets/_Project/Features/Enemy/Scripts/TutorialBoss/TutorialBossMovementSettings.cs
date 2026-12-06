@@ -24,8 +24,12 @@ namespace CreativeAI.Gameplay
         /// <summary>未発見時の歩行速度。</summary>
         public float WalkSpeed => _walkSpeed;
 
-        /// <summary>発見時・音反応時の走り速度。</summary>
-        public float RunSpeed => _runSpeed;
+        /// <summary>走り速度に掛ける倍率。実行時にだけ変える(イベントで追わせている間など)。保存しない。</summary>
+        [NonSerialized]
+        public float RunSpeedScale = 1f;
+
+        /// <summary>発見時・音反応時の走り速度(<see cref="RunSpeedScale"/> 込み)。</summary>
+        public float RunSpeed => _runSpeed * RunSpeedScale;
 
         /// <summary>様子見で横に回り込む速度。</summary>
         public float StrafeSpeed => _strafeSpeed;

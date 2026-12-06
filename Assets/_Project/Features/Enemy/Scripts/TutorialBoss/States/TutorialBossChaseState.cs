@@ -61,7 +61,8 @@ namespace CreativeAI.Gameplay
                 return;
             }
 
-            if (boss.Perception.IsPlayerTracked())
+            // イベントで追わせている間は、見失わない(居場所を常に教えているので、見失い→捜索で止まらせない)
+            if (boss.IsEventPursuit || boss.Perception.IsPlayerTracked())
             {
                 UpdateTracking();
             }
@@ -96,7 +97,8 @@ namespace CreativeAI.Gameplay
 
             // 攻撃時刻が来ていれば、追いかけている最中でも仕掛ける（走り込み・触手）。
             // これが無いと、離れては追跡に戻るを繰り返すだけで一度も攻撃されなくなる
-            if (boss.IsAttackDue && boss.TryStartAttack())
+            // イベントで追わせている間は、攻撃の時刻を待たず、攻撃が成立するたびに仕掛ける(各攻撃のクールダウンは守る)。
+            if ((boss.IsAttackDue || boss.IsEventPursuit) && boss.TryStartAttack())
             {
                 return;
             }
@@ -108,9 +110,11 @@ namespace CreativeAI.Gameplay
 
             // 様子見の間合いに入ったら様子見へ。
             // ただし間に壁・穴・段差があって直線で詰められない場合、様子見の直線的な間合い管理は成立しないため、
-            // 経路探索での追跡を続けて回り込む
+            // 経路探索での追跡を続けて回り込む。
+            // イベントで追わせている間は、様子見で間合いを取らず、そのまま詰め続ける(逃げる場面なので)。
             if (
-                distance <= boss.Engagement.WatchDistanceMax
+                !boss.IsEventPursuit
+                && distance <= boss.Engagement.WatchDistanceMax
                 && boss.AttackFeasibility.HasDirectApproach()
             )
             {

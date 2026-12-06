@@ -47,6 +47,25 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private TutorialBossEngagementSettings _engagement = new();
 
+        [Header("イベントで追わせている間（逃げる場面）")]
+        [Tooltip("走り速度に掛ける倍率")]
+        [SerializeField, Min(1f)]
+        private float _eventPursuitRunSpeedScale = 2.5f;
+
+        [Tooltip(
+            "アニメーションの再生速度。攻撃の振りも速くなる(走りの足の動きは速さに合わせて速くなる)"
+        )]
+        [SerializeField, Min(1f)]
+        private float _eventPursuitAnimationSpeed = 4f;
+
+        [Tooltip("攻撃と攻撃の間隔に掛ける倍率。小さいほど積極的に攻撃する")]
+        [SerializeField, Min(0.05f)]
+        private float _eventPursuitAttackIntervalScale = 0.1f;
+
+        [Tooltip("間合いに入ったとき、様子見を挟まず突っ込む確率の下限")]
+        [SerializeField, Range(0f, 1f)]
+        private float _eventPursuitDirectAssaultChance = 0.9f;
+
         [Header("通常攻撃（踏み込み）")]
         [SerializeField]
         private TutorialBossNormalAttackSettings _normalAttack = new();
@@ -217,7 +236,27 @@ namespace CreativeAI.Gameplay
         public float EffectiveDirectAssaultChance =>
             PanicPressure.IsInCueLead
                 ? 0f
-                : PanicPressure.AdjustDirectAssaultChance(_engagement.DirectAssaultChance);
+                : PanicPressure.AdjustDirectAssaultChance(BaseDirectAssaultChance);
+
+        // イベントで追わせている間は、積極的に突っ込む(元の確率の方が高ければ元のまま)。
+        private float BaseDirectAssaultChance =>
+            IsEventPursuit
+                ? Mathf.Max(_engagement.DirectAssaultChance, _eventPursuitDirectAssaultChance)
+                : _engagement.DirectAssaultChance;
+
+        /// <summary>イベントで追わせている間か(速く・積極的に攻める)。</summary>
+        public bool IsEventPursuit { get; private set; }
+
+        // イベントで追わせ始める。走りを速くし、攻撃の間隔を詰め、様子見を挟まず突っ込みやすくする。
+        // 倒されるべきボスとして作った焦りへの追い込み(息継ぎ・命中数の歯止め付き)とは別に、逃げる場面のためだけの設定。
+        private void BeginEventPursuit()
+        {
+            if (IsEventPursuit)
+                return;
+            IsEventPursuit = true;
+            SetAlerted(true);
+            _movement.RunSpeedScale = _eventPursuitRunSpeedScale;
+        }
 
         public Transform WireBone => wireBone;
 
@@ -357,9 +396,12 @@ namespace CreativeAI.Gameplay
         /// <summary>追跡・様子見に入った時に呼ぶ。交戦の時計がまだ動いていなければ動かし始める。</summary>
         public void BeginCombatTempo() => _combatTempo.EnsureScheduled(CurrentAttackInterval);
 
+        // イベントで追わせている間の、攻撃の間隔・各攻撃のクールダウンに掛ける倍率。
+        private float AttackPaceScale => IsEventPursuit ? _eventPursuitAttackIntervalScale : 1f;
+
         /// <summary>攻撃と攻撃の間隔の基準（秒）。焦りへの追い込み（短く）・息継ぎ（長く）で補正済み。</summary>
         private float CurrentAttackInterval =>
-            _engagement.AttackInterval * PanicPressure.AttackIntervalScale;
+            _engagement.AttackInterval * PanicPressure.AttackIntervalScale * AttackPaceScale;
 
         /// <summary>交戦が終わった時（巡回へ戻る等）に呼ぶ。次の交戦では待ち時間を新しく決める。</summary>
         public void EndCombatTempo() => _combatTempo.Clear();
@@ -501,7 +543,11 @@ namespace CreativeAI.Gameplay
         /// </summary>
         private void OnPlayerAttackPressed()
         {
-            if (State is not { ReactsToAttackInput: true } || !Guard.RollReactiveGuard())
+            if (
+                IsEventPursuit
+                || State is not { ReactsToAttackInput: true }
+                || !Guard.RollReactiveGuard()
+            )
             {
                 return;
             }
@@ -523,6 +569,11 @@ namespace CreativeAI.Gameplay
         /// </summary>
         public bool TryStartOpeningGuard()
         {
+            if (IsEventPursuit)
+            {
+                return false;
+            }
+
             if (_previousState is { BlocksOpeningGuardAfter: true })
             {
                 return false;
@@ -557,7 +608,8 @@ namespace CreativeAI.Gameplay
         /// </summary>
         private void UpdateRepelTrigger()
         {
-            Guard.CanRepel = State is { CanRepel: true } && Player != null && !IsPlayerDead;
+            Guard.CanRepel =
+                !IsEventPursuit && State is { CanRepel: true } && Player != null && !IsPlayerDead;
             if (!Guard.CanRepel)
             {
                 Guard.ClearMash();
@@ -593,7 +645,8 @@ namespace CreativeAI.Gameplay
         private void TryStartRangedGuard()
         {
             if (
-                State is not { IsEngaging: true }
+                IsEventPursuit
+                || State is not { IsEngaging: true }
                 || Player == null
                 || IsPlayerDead
                 || Time.time < _nextRangedGuardRollTime
@@ -898,6 +951,28 @@ namespace CreativeAI.Gameplay
             ChangeState(new TutorialBossChaseState(this));
         }
 
+        /// <summary>
+        /// イベントで出された間、プレイヤーの居場所を教え続け、速く積極的に攻める(初回に切り替える)。見失っても最新の位置へ向かい、
+        /// 諦めて巡回に戻ったら追跡をやり直す。攻撃・捕獲などの最中は、その行動をやり切らせる。
+        /// </summary>
+        public override void KeepTrackingPlayer()
+        {
+            BeginEventPursuit();
+            if (State is { IsCommitted: true } || Player == null || IsPlayerDead)
+            {
+                return;
+            }
+
+            // 触手攻撃の後などで 1 に戻されるので、攻撃中でない間は毎回掛け直す
+            Animator.speed = _eventPursuitAnimationSpeed;
+            Perception.NotifyPlayerHeardAt(Player.transform.position);
+            // 攻撃のあとの様子見・見失い後の捜索・巡回など、追跡以外には居させず、追跡へ戻す(逃げる場面なので詰め続ける)
+            if (State is not TutorialBossChaseState)
+            {
+                ChangeState(new TutorialBossChaseState(this));
+            }
+        }
+
         public override void ForceDeath()
         {
             base.ForceDeath();
@@ -974,6 +1049,13 @@ namespace CreativeAI.Gameplay
                 && distance <= _specialAttack.Range
                 && (ignoreCooldowns || Time.time >= _specialAttackReadyTime)
                 && AttackFeasibility.HasClearWirePath();
+
+            // イベントで追わせている間は、横なぎ(通常攻撃2)だけで攻める。
+            if (IsEventPursuit)
+            {
+                normalEligible = false;
+                specialEligible = false;
+            }
 
             SuppressRepeatedChoice(ref normalEligible, ref normal2Eligible, ref specialEligible);
 
@@ -1082,15 +1164,15 @@ namespace CreativeAI.Gameplay
             switch (type)
             {
                 case TutorialBossAttackType.Special:
-                    _specialAttackReadyTime = Time.time + _specialAttack.Cooldown;
+                    _specialAttackReadyTime = Time.time + _specialAttack.Cooldown * AttackPaceScale;
                     ChangeState(new TutorialBossSpecialAttackState(this));
                     break;
                 case TutorialBossAttackType.Normal2:
-                    _normalAttack2ReadyTime = Time.time + _normalAttack2.Cooldown;
+                    _normalAttack2ReadyTime = Time.time + _normalAttack2.Cooldown * AttackPaceScale;
                     ChangeState(new TutorialBossNormalAttack2State(this));
                     break;
                 default:
-                    _normalAttackReadyTime = Time.time + _normalAttack.Cooldown;
+                    _normalAttackReadyTime = Time.time + _normalAttack.Cooldown * AttackPaceScale;
                     ChangeState(new TutorialBossNormalAttackState(this));
                     break;
             }
