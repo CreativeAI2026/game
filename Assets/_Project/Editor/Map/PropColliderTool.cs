@@ -28,10 +28,6 @@ namespace CreativeAI.EditorTools
         // 当たりを付けないモデル(拡張子を除いたファイル名)。机や棚の当たりで足りる卓上の物と、壁や天井に付く物
         public static readonly HashSet<string> ExcludedModels = new HashSet<string>
         {
-            "Book_A",
-            "Book_B",
-            "Book_C",
-            "Book_D",
             "Paper",
             "Pen_Black",
             "Pen_Blue",
@@ -45,9 +41,9 @@ namespace CreativeAI.EditorTools
             "Seasoning",
             "ElectricKettle",
             "Microwave",
-            "CashRegister_A",
-            "CashRegister_B",
-            "CashRegister_C",
+            "ShopCounter",
+            "CashRegister_Left",
+            "CashRegister_Right",
             "PortraitMonitor",
             "Clock",
             "Blinder",
