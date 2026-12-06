@@ -45,6 +45,12 @@ namespace CreativeAI.Gameplay
         /// <summary>探索中でメニューも開いていないか。</summary>
         public bool CanPlayerAct => Mode == GameMode.Field && !IsMenuOpen;
 
+        /// <summary>
+        /// 戦闘に入らず敵に追われている間(イベントで出した敵から逃げているとき)か。
+        /// 動けるのは探索中と同じだが、戦闘と同じくメニューは開けず、セーブもできない。
+        /// </summary>
+        public bool IsPursued { get; private set; }
+
         /// <summary>進行の状態かメニューの開閉が変わったら通知。購読側は読み直す。</summary>
         public event Action Changed;
 
@@ -54,7 +60,7 @@ namespace CreativeAI.Gameplay
         /// <summary>メニューを開けるなら開いた扱いにして true。探索中でなければ false。既に開いていれば true。</summary>
         public bool TryOpenMenu()
         {
-            if (Mode != GameMode.Field)
+            if (Mode != GameMode.Field || IsPursued)
                 return false;
             if (!IsMenuOpen)
             {
@@ -62,6 +68,17 @@ namespace CreativeAI.Gameplay
                 Changed?.Invoke();
             }
             return true;
+        }
+
+        /// <summary>追われている状態にする/やめる。始めるとメニューは閉じる。</summary>
+        public void SetPursued(bool pursued)
+        {
+            if (IsPursued == pursued)
+                return;
+            IsPursued = pursued;
+            if (pursued)
+                IsMenuOpen = false;
+            Changed?.Invoke();
         }
 
         /// <summary>メニューを閉じた扱いにする。</summary>

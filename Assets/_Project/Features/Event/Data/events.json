@@ -52,8 +52,9 @@
               {"kind":"line","text":"「……ッ！！  ア……ガアァアアアアアッ！！」"},
               {"kind":"line","portrait":"hero_surprised","text":"「っ！？  やっばい！」"},
               {"kind":"line","portrait":"hero_surprised","text":"「うわあああっ！？  待て待て、話通じる感じじゃねーぞコレ！」"},
-              {"kind":"line","portrait":"hero_anger","text":"「クソッ、一旦逃げるか…！」"}
-                
+              {"kind":"line","portrait":"hero_anger","text":"「クソッ、一旦逃げるか…！」"},
+              {"kind":"command","command":"enemy.appear","arg":"tutorial_1"}
+
             ],
             "nextProgress":2
      },
@@ -70,6 +71,7 @@
             "steps": [
 
               {"kind": "command", "command": "background.black.fill", "arg": "0.5" },
+              {"kind":"command","command":"enemy.vanish","arg":"tutorial_1"},
               {"kind":"line","text":"視線を切るようにして、机の陰に潜り込む。"},
               {"kind":"line","text":"扉の向こう側で、ドォンと重い肉体がぶつかる音が響き、やがてズルズルと遠ざかっていく気配がする。"},
               {"kind":"line","portrait":"hero_confused","text":"「あ、危ねぇ… 死ぬかと思った…。」"},

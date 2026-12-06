@@ -29,8 +29,11 @@ namespace CreativeAI.UI
             public int Level;
         }
 
+        private static readonly Color EnemyMarkerColor = new(0.9f, 0.15f, 0.15f, 1f);
+
         private readonly MinimapIconGraphic _template;
         private readonly List<Slot> _slots = new();
+        private readonly List<MinimapIconGraphic> _enemyIcons = new(); // 敵の印(赤い丸)
         private int _shownCount; // 直近の Refresh で出した記号の数
 
         /// <summary>型を受け取り、型そのものは隠しておく。型が無ければ何も出さない。</summary>
@@ -81,6 +84,47 @@ namespace CreativeAI.UI
                 _slots[i] = slot;
             }
             _shownCount = shown;
+
+            RefreshEnemyMarkers(layout, placement, otherLevelAlpha);
+        }
+
+        // 追ってくる敵の印。動くので毎回位置と階を調べ直す。ピンとは別の枠で持ち、ピンの探索・階の印には混ぜない。
+        private void RefreshEnemyMarkers(
+            MinimapLayout layout,
+            IPlacement placement,
+            float otherLevelAlpha
+        )
+        {
+            var enemies = MapEnemyMarkers.Active;
+            var count = 0;
+            for (var i = 0; i < enemies.Count; i++)
+            {
+                if (enemies[i] == null)
+                    continue;
+
+                var icon = GetEnemyIcon(count++);
+                var position = enemies[i].position;
+                icon.rectTransform.anchoredPosition = placement.ToIconPosition(position);
+                var tint = EnemyMarkerColor;
+                tint.a = placement.IsShownLevel(layout.FindLevel(position)) ? 1f : otherLevelAlpha;
+                icon.color = tint;
+            }
+
+            for (var i = count; i < _enemyIcons.Count; i++)
+                _enemyIcons[i].gameObject.SetActive(false);
+        }
+
+        private MinimapIconGraphic GetEnemyIcon(int index)
+        {
+            while (_enemyIcons.Count <= index)
+            {
+                var icon = Object.Instantiate(_template, _template.transform.parent, false);
+                icon.SetShape(MinimapIconGraphic.IconShape.Dot);
+                _enemyIcons.Add(icon);
+            }
+            var found = _enemyIcons[index];
+            found.gameObject.SetActive(true);
+            return found;
         }
 
         /// <summary>

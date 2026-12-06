@@ -111,6 +111,36 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void Pursued_StaysInField_ButClosesMenuAndBlocksOpeningIt()
+        {
+            _gmm.TryOpenMenu();
+
+            _gmm.SetPursued(true);
+
+            Assert.IsTrue(_gmm.IsPursued);
+            Assert.AreEqual(GameMode.Field, _gmm.Mode, "追われていても探索のまま動ける");
+            Assert.IsFalse(_gmm.IsMenuOpen, "追われ始めたらメニューは閉じる");
+            Assert.IsFalse(_gmm.TryOpenMenu(), "追われている間はメニューを開けない");
+
+            _gmm.SetPursued(false);
+
+            Assert.IsTrue(_gmm.TryOpenMenu(), "追われなくなれば開ける");
+        }
+
+        [Test]
+        public void SetPursued_NotifiesOnlyWhenChanged()
+        {
+            int calls = 0;
+            _gmm.Changed += () => calls++;
+
+            _gmm.SetPursued(true);
+            _gmm.SetPursued(true);
+            _gmm.SetPursued(false);
+
+            Assert.AreEqual(2, calls);
+        }
+
+        [Test]
         public void RequestsThatChangeNothing_DoNotNotify()
         {
             _gmm.TryOpenMenu();

@@ -49,6 +49,9 @@ namespace CreativeAI.Gameplay
         /// <summary>連打をはじき返す。</summary>
         public static readonly int Repel = Animator.StringToHash("Repel");
 
+        /// <summary>歩き・走りのステート(攻撃の途中で打ち切って戻すときの行き先)。</summary>
+        public static readonly int Locomotion = Animator.StringToHash("Locomotion");
+
         /// <summary>死亡。</summary>
         public static readonly int Die = Animator.StringToHash("Die");
 
