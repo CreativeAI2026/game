@@ -270,7 +270,8 @@ namespace CreativeAI.Gameplay
         /// </summary>
         private void HandlePlayerHitLanded(Vector3 hitPoint)
         {
-            // イベントで追わせている間は、一撃でゲームオーバー。無敵(回避中など)の間は通常どおり当たらない。
+            // イベントで追わせている間は、一撃でゲームオーバー。ガードされても防げない(この場面のプレイヤーは武器を持たない)。
+            // 無敵(回避中など)の間だけは、通常どおり当たらない。
             if (
                 boss.IsEventPursuit
                 && boss.Player != null

@@ -249,6 +249,16 @@ namespace CreativeAI.Gameplay
 
         // イベントで追わせ始める。走りを速くし、攻撃の間隔を詰め、様子見を挟まず突っ込みやすくする。
         // 倒されるべきボスとして作った焦りへの追い込み(息継ぎ・命中数の歯止め付き)とは別に、逃げる場面のためだけの設定。
+        private void EndEventPursuit()
+        {
+            if (!IsEventPursuit)
+                return;
+            IsEventPursuit = false;
+            _movement.RunSpeedScale = 1f;
+            if (Animator != null)
+                Animator.speed = 1f;
+        }
+
         private void BeginEventPursuit()
         {
             if (IsEventPursuit)
@@ -256,6 +266,12 @@ namespace CreativeAI.Gameplay
             IsEventPursuit = true;
             SetAlerted(true);
             _movement.RunSpeedScale = _eventPursuitRunSpeedScale;
+
+            // すでに追跡中だと、速さは追跡に入るときにしか決め直されないので、ここで合わせる
+            if (Agent != null && State is TutorialBossChaseState)
+            {
+                Agent.speed = _movement.RunSpeed;
+            }
         }
 
         public Transform WireBone => wireBone;
@@ -525,6 +541,7 @@ namespace CreativeAI.Gameplay
         protected override void OnDisable()
         {
             base.OnDisable();
+            EndEventPursuit();
             if (_playerStatus != null)
             {
                 _playerStatus.Damaged -= OnPlayerDamaged;

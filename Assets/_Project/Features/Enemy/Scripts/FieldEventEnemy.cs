@@ -36,6 +36,8 @@ namespace CreativeAI.Gameplay
         private EnemyBaseController _enemy;
 
         private EnemyStatus _status; // 出している間だけ持つ(倒されたら追われている状態をやめる)
+        private Coroutine _tracking; // 居場所を教え続ける処理(出している間だけ)
+        private bool _isPursuing; // この敵が「追われている状態」を始めて、まだ終えていない
 
         private void Awake()
         {
@@ -88,12 +90,21 @@ namespace CreativeAI.Gameplay
                 _status.OnDeathTriggered += EndPursuit;
             MapEnemyMarkers.Add(_enemy.transform);
             SessionState.Current?.GameMode.SetPursued(true);
-            StartCoroutine(TrackPlayerWhileAppeared());
+            _isPursuing = true;
+            _tracking = StartCoroutine(TrackPlayerWhileAppeared());
         }
 
         // 追われている状態をやめる(消したとき・倒されたとき・シーンごと消えたとき)。
+        // この敵が始めた分だけ終える(出していない敵を消しても、ほかの敵に追われている状態は解かない)。
         private void EndPursuit()
         {
+            if (!_isPursuing)
+                return;
+            _isPursuing = false;
+
+            if (_tracking != null)
+                StopCoroutine(_tracking);
+            _tracking = null;
             if (_status != null)
                 _status.OnDeathTriggered -= EndPursuit;
             _status = null;
