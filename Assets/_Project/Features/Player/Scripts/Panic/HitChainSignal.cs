@@ -91,11 +91,5 @@ namespace CreativeAI.Gameplay
             if (_hits.Count == 0)
                 _lostRatio = 0f;
         }
-
-        public override void ResetState()
-        {
-            _hits.Clear();
-            _lostRatio = 0f;
-        }
     }
 }

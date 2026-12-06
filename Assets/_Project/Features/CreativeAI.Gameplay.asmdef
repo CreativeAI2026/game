@@ -2,6 +2,7 @@
     "name": "CreativeAI.Gameplay",
     "rootNamespace": "CreativeAI.Gameplay",
     "references": [
+        "DOTween.Modules",
         "Unity.InputSystem",
         "Unity.Cinemachine",
         "Unity.TextMeshPro",

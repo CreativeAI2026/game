@@ -35,7 +35,8 @@ namespace CreativeAI.Gameplay
         /// <summary>操作を実行する。</summary>
         protected abstract void Perform();
 
-        private void OnEnable()
+        /// <summary>有効になったら、プレイヤーを購読する。派生で上書きするときは base を呼ぶ。</summary>
+        protected virtual void OnEnable()
         {
             PlayerRegistry.Changed += BindPlayer;
             BindPlayer(PlayerRegistry.Current);

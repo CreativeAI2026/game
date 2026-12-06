@@ -4,7 +4,7 @@ using UnityEngine;
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// TBossCapturedState の各フェーズに合わせて Cinemachine Virtual Camera の Priority を切り替える。
+    /// TutorialBossCapturedState の各フェーズに合わせて Cinemachine Virtual Camera の Priority を切り替える。
     /// GrabEscapeEvents（イベントバス）を購読して切り替えるので、ボス側はカメラを直接知らなくてよい。
     /// </summary>
     public class GrabCameraController : MonoBehaviour

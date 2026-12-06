@@ -19870,7 +19870,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1a1be7b4e90869d40b723559b72a9f14, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.KurageStabThrustEffect
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.KurageBossStabThrustEffect
   _pathRings: {fileID: 313006995881032047}
   _ringSpacing: 5
   _ringCountRange: {x: 3, y: 6}
@@ -24771,7 +24771,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dad88a8f885d34a40a53ccb1d020781f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.KurageStabLance
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.KurageBossStabLance
   _lengthRatio: 0.55
   _maxLength: 22
   _radius: 1.3

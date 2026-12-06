@@ -124,39 +124,31 @@ namespace CreativeAI.DevTools
         {
             if (ev == null || view == null)
                 yield break;
-            var state = new PreviewState(_initialFlags);
             var inventory = new PreviewInventory(_importantItemKeys);
-            var player = new EventPlayer(state, state, view, inventory, inventory, state);
+            var player = new EventPlayer(
+                PreviewProgress(_initialFlags),
+                new GameModeManager(),
+                view,
+                inventory,
+                inventory,
+                new PreviewBattle()
+            );
             yield return player.Play(ev);
         }
 
-        /// <summary>プレビュー用の保存先と戦闘通知先。本番の状態には書き込まない。</summary>
-        private sealed class PreviewState : IEventProgress, IEventGameMode, IEventBattle
+        // プレビュー用の進行度。本番の状態には書き込まない。
+        private static ProgressManager PreviewProgress(PreviewFlag[] initialFlags)
         {
-            private readonly Dictionary<string, string> _flags = new();
+            var progress = new ProgressManager();
+            foreach (var flag in initialFlags ?? Array.Empty<PreviewFlag>())
+                if (!string.IsNullOrWhiteSpace(flag.Key))
+                    progress.SetFlag(flag.Key, flag.Value);
+            return progress;
+        }
 
-            public PreviewState(PreviewFlag[] initialFlags)
-            {
-                foreach (var flag in initialFlags ?? Array.Empty<PreviewFlag>())
-                    if (!string.IsNullOrWhiteSpace(flag.Key))
-                        _flags[flag.Key] = flag.Value;
-            }
-
-            public string GetFlag(string key) =>
-                key != null && _flags.TryGetValue(key, out var value) ? value : string.Empty;
-
-            public void SetFlag(string key, string value)
-            {
-                if (!string.IsNullOrEmpty(key))
-                    _flags[key] = value;
-            }
-
-            public void AdvanceTo(int progress) { }
-
-            public bool TryStartDialogue() => true;
-
-            public void EndDialogue() { }
-
+        /// <summary>プレビュー用の戦闘通知先。戦わずにすぐ終える。</summary>
+        private sealed class PreviewBattle : IEventBattle
+        {
             public IEnumerator Fight(string encounterId)
             {
                 yield break;

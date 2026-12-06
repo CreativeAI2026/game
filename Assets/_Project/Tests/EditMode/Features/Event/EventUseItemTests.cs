@@ -93,30 +93,17 @@ namespace CreativeAI.Tests.EditMode
             }
         }
 
-        private sealed class MemoryProgress : IEventProgress
-        {
-            public readonly Dictionary<string, string> Flags = new();
-            public int Progress;
-
-            public string GetFlag(string key) =>
-                Flags.TryGetValue(key, out var value) ? value : string.Empty;
-
-            public void SetFlag(string key, string value) => Flags[key] = value;
-
-            public void AdvanceTo(int progress) => Progress = progress;
-        }
-
         private EventPlayer _player;
         private FakeView _view;
         private FakeItems _items;
-        private MemoryProgress _progress;
+        private ProgressManager _progress;
 
         [SetUp]
         public void SetUp()
         {
             _view = new FakeView();
             _items = new FakeItems();
-            _progress = new MemoryProgress();
+            _progress = new ProgressManager();
             _player = new EventPlayer(_progress, view: _view, items: _items);
         }
 

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -48,8 +49,33 @@ namespace CreativeAI.Gameplay
         /// <summary>動く扉板。生成ツール・テストからの確認用。</summary>
         public Transform Leaf => _leaf;
 
+        /// <summary>
+        /// 扉の GameObject 名(arg)で指した扉を閉じる、イベントの command 名。
+        /// 閉まる動きは待たずに次のステップへ進む。すでに閉まっていれば何もしない。
+        /// </summary>
+        public const string CloseCommand = "door.close";
+
+        // シーン上の扉。イベントが名前で指すために、Awake から OnDestroy の間だけ載せる。
+        private static readonly List<SwingDoor> Doors = new();
+
+        /// <summary>名前で指した扉を閉じる。見つからなければ警告するだけで何もしない。</summary>
+        public static void CloseByName(string doorName)
+        {
+            Doors.RemoveAll(d => d == null); // 破棄済みの扉(OnDestroy が呼ばれなかった場合)を除く
+            var door = Doors.Find(d => d.name == doorName);
+            if (door == null)
+            {
+                Debug.LogWarning(
+                    $"[SwingDoor] {CloseCommand} の扉 '{doorName}' が見つかりません。扉の GameObject 名を確認してください。"
+                );
+                return;
+            }
+            door.Close();
+        }
+
         private void Awake()
         {
+            Doors.Add(this);
             if (_leaf == null)
                 _leaf = FindLeaf(transform);
             if (_leaf == null)
@@ -76,6 +102,8 @@ namespace CreativeAI.Gameplay
             // 閉じて止まっている間は Update を回さない(開け閉めの指示で動かし始める)
             enabled = false;
         }
+
+        private void OnDestroy() => Doors.Remove(this);
 
         /// <summary>子孫から扉板を名前で探す(glb のノード名がそのまま子になる)。</summary>
         public static Transform FindLeaf(Transform root)

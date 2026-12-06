@@ -40,10 +40,10 @@ namespace CreativeAI.Playtest
             yield return null;
             yield return null;
 
-            var inventory = InventoryManager.Instance;
+            var inventory = SessionState.Current?.Inventory;
             Assert.IsNotNull(
                 inventory,
-                $"{name}: InventoryManager がありません。シーンに FieldDevBootstrap を置いてください"
+                $"{name}: 所持品（SessionState.Current.Inventory）がありません。シーンに FieldDevBootstrap を置いてください"
             );
 
             if (!_autoEquippedItemsRemoved)
@@ -57,9 +57,7 @@ namespace CreativeAI.Playtest
 
         private static void RemoveAutoEquippedItems(InventoryManager inventory)
         {
-            var equipment = InventoryManager.CurrentEquipment;
-            if (equipment == null)
-                return;
+            var equipment = inventory.Equipment;
             for (int slot = 0; slot < EquipmentSlots.SlotCount; slot++)
                 equipment.Clear(slot);
         }
@@ -69,8 +67,7 @@ namespace CreativeAI.Playtest
             var catalog = ItemCatalog.Instance;
             Assert.IsNotNull(catalog, $"{name}: ItemCatalog が見つかりません");
 
-            var quickFood = InventoryManager.CurrentQuickFood;
-            Assert.IsNotNull(quickFood, $"{name}: QuickFoodSlots がありません");
+            var quickFood = inventory.QuickFood;
             int slotCount = Mathf.Min(_quickFoodKeys.Length, QuickFoodSlots.SlotCount);
             for (int slot = 0; slot < slotCount; slot++)
             {
@@ -97,10 +94,12 @@ namespace CreativeAI.Playtest
 
         private void GiveAllWeapons()
         {
-            var weapons = WeaponManager.Instance;
-            Assert.IsNotNull(weapons, $"{name}: WeaponManager がありません");
-            foreach (string key in WeaponManager.WeaponKeys)
-                weapons.GiveWeapon(key);
+            var weapons = SessionState.Current?.Weapons;
+            Assert.IsNotNull(weapons, $"{name}: 武器の持ち物（SessionState.Current.Weapons）がありません");
+            var catalog = WeaponCatalog.Instance;
+            Assert.IsNotNull(catalog, $"{name}: WeaponCatalog が見つかりません");
+            foreach (WeaponData weapon in catalog.Weapons)
+                weapons.Give(weapon);
         }
     }
 }

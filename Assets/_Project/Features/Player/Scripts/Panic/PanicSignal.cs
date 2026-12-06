@@ -52,9 +52,6 @@ namespace CreativeAI.Gameplay
         /// <summary>1フレーム分の計測を行う。イベントだけで数える指標は時間経過の処理だけを行う。</summary>
         public abstract void Tick(PanicContext context, float deltaTime);
 
-        /// <summary>計測中の状態をすべて初期化する（設定値はそのまま）。</summary>
-        public abstract void ResetState();
-
         protected void RaiseDetected()
         {
             Detected?.Invoke(this);

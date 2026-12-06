@@ -27,7 +27,7 @@ namespace CreativeAI.Gameplay
         /// <summary>枠 slot(0始まり)にセットされた食材を1つ使う。空き枠・死亡中は何もしない。</summary>
         public void Use(int slot)
         {
-            var quickFood = InventoryManager.CurrentQuickFood;
+            var quickFood = SessionState.Current?.Inventory.QuickFood;
             if (quickFood == null || _status == null)
                 return;
 

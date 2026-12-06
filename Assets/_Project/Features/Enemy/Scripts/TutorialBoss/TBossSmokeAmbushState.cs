@@ -8,7 +8,7 @@ namespace CreativeAI.Gameplay
     /// このステートは「煙が体を覆ったら透けて消え、言われた場所で透けた状態から現れ、踏み込み斬りへ移る」だけを受け持つ。
     /// 現れた後は通常攻撃のステートが走り込みから振りまで行う（煙から走り出てくる見た目になる）。
     /// </summary>
-    public sealed class TBossSmokeAmbushState : TBossBaseState
+    public sealed class TBossSmokeAmbushState : TutorialBossBaseState
     {
         private readonly TBossSmokeFade _fade;
         private readonly float _fadeOutDelay;
@@ -94,7 +94,7 @@ namespace CreativeAI.Gameplay
             FacePlayerImmediately();
             _hasEmerged = true;
             _fade.FadeIn(fadeInSeconds);
-            boss.ChangeState(new TBossNormalAttackState(boss));
+            boss.ChangeState(new TutorialBossNormalAttackState(boss));
         }
 
         public override void Exit()

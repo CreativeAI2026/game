@@ -15,9 +15,6 @@ namespace CreativeAI.Gameplay
         public List<ItemEntry> items = new();
 
         // プレイヤー状態(現在HP・座標を保存 → 死亡時は直近セーブから再開)。
-        // hasPlayerState=false の場合(リグ未実装・旧セーブ)は復元をスキップし、既定スポーン/満タンで開始する。
-        public bool hasPlayerState;
-
         public float posX;
         public float posY;
         public float posZ;
@@ -29,26 +26,25 @@ namespace CreativeAI.Gameplay
         public float currentHp;
 
         /// <summary>
-        /// 選択中の武器 index。実体は WeaponManager。
+        /// 選択中の武器のキー。実体は WeaponManager。1本も持っていなければ空。
         /// <see cref="ownedWeaponKeys"/> に含まれない値なら所持の先頭へ寄せて復元される。
         /// </summary>
-        public int selectedWeaponIndex;
+        public string selectedWeaponKey;
 
         /// <summary>
         /// 入手ずみ武器のキー(sword/bow/scythe/hammer)。主人公は初期0本でイベント入手なので、
-        /// 「どれを持っているか」自体がセーブ対象になる。旧セーブに無ければ空 = 0本で復元される。
+        /// 「どれを持っているか」自体がセーブ対象になる。
         /// </summary>
         public List<string> ownedWeaponKeys = new();
 
         /// <summary>
         /// フィールドで拾い済みのアイテムの識別子(<see cref="FieldItemPickup.PickupId"/>)。
-        /// 旧セーブに無ければ空 = 全部まだ拾っていない扱いで復元される。
         /// </summary>
         public List<string> pickedItemIds = new();
 
         /// <summary>
         /// 既読の会話行の ID(イベント・話者・本文のハッシュ)。SKIP が既読の行だけ飛ばせるように、
-        /// 起動し直しても残す。旧セーブに無ければ空 = 全部未読として始まる。
+        /// 起動し直しても残す。
         /// </summary>
         public List<string> readLineIds = new();
     }
@@ -64,25 +60,15 @@ namespace CreativeAI.Gameplay
     [System.Serializable]
     public sealed class ItemEntry
     {
-        public int itemId;
-
-        /// <summary>保存時のアイテムキー。復元時は数値IDより優先し、番号の再利用による取り違えを防ぐ。</summary>
+        /// <summary>アイテムのキー(<see cref="ItemData.key"/>)。復元時はこれで ItemCatalog から引く。</summary>
         public string itemKey;
         public int count;
-        public bool equipped;
         public List<RolledStat> rolledStats;
 
-        /// <summary>
-        /// このスタックが即時使用食材スロットにセットされているか。旧セーブは既定 false(未セット)で復元される。
-        /// bool にしているのは、JsonUtility が欠落フィールドに初期化子(-1 等)を反映しない場合でも
-        /// 既定 false で安全に「未セット」と判定するため(slot=0 との誤判定を避ける)。
-        /// </summary>
-        public bool inQuickFood;
+        /// <summary>即時使用食材の枠番号(0..2)。枠に入っていなければ -1。</summary>
+        public int quickFoodSlot = -1;
 
-        /// <summary>即時使用食材スロット番号(0..2)。<see cref="inQuickFood"/> が true のときのみ有効。</summary>
-        public int quickFoodSlot;
-
-        /// <summary>装備の枠番号(0..2)。<see cref="equipped"/> が true のときのみ有効。旧セーブは 0 で読まれる。</summary>
-        public int equipmentSlot;
+        /// <summary>装備の枠番号(0..2)。装備していなければ -1。</summary>
+        public int equipmentSlot = -1;
     }
 }

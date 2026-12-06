@@ -52,7 +52,7 @@ namespace CreativeAI.Gameplay
 
         private void OnEnable()
         {
-            _gameMode = GameModeManager.Instance;
+            _gameMode = SessionState.Current?.GameMode;
             if (_gameMode != null)
                 _gameMode.Changed += OnModeChanged;
             ApplyActionMap();

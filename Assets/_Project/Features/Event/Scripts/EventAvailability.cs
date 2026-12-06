@@ -1,5 +1,3 @@
-using System;
-
 namespace CreativeAI.Gameplay
 {
     /// <summary>
@@ -8,19 +6,19 @@ namespace CreativeAI.Gameplay
     /// </summary>
     public static class EventAvailability
     {
-        /// <summary>条件を満たすか。常駐の <see cref="ProgressManager"/> が無ければ false。</summary>
-        public static bool IsMet(EventDefinition ev) => IsMet(ev, ProgressManager.Instance);
-
-        /// <summary>条件を満たすか。<paramref name="progress"/> が null なら false(テストは Instance を介さず渡せる)。</summary>
-        public static bool IsMet(EventDefinition ev, ProgressManager progress)
+        /// <summary>条件を満たすか。プレイ中でなければ(<see cref="SessionState.Current"/> が無ければ) false。</summary>
+        public static bool IsMet(EventDefinition ev)
         {
-            if (ev == null || progress == null)
+            var session = SessionState.Current;
+            if (ev == null || session == null)
                 return false;
 
-            // hasItem 条件用の所持判定。所持品が居なければ所持なし扱い。
-            var inventory = InventoryManager.Instance;
-            Func<string, bool> hasItem = inventory != null ? inventory.HasImportantItem : null;
-            return ev.ConditionsMet(progress.Progress, progress.GetFlag, hasItem);
+            var progress = session.Progress;
+            return ev.ConditionsMet(
+                progress.Progress,
+                progress.GetFlag,
+                session.Inventory.HasImportantItem
+            );
         }
     }
 }

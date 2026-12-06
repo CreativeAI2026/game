@@ -18,10 +18,10 @@ namespace CreativeAI.Tests.PlayMode
     /// </summary>
     public class ModelPreviewPlayModeTests
     {
-        private const int Sword = 1001;
-        private const int Bow = 1002;
-        private const int Scythe = 1003;
-        private const int Hammer = 1004;
+        private const string Sword = "sword";
+        private const string Bow = "bow";
+        private const string Scythe = "scythe";
+        private const string Hammer = "hammer";
 
         private GameObject _player;
         private WeaponManager _manager;
@@ -53,7 +53,7 @@ namespace CreativeAI.Tests.PlayMode
                 "UI_Sandbox を直接再生すると、テスト側で生成しなくてもプレイヤーが立つ"
             );
             _player = PlayerRegistry.Current.gameObject;
-            _manager = WeaponManager.Instance;
+            _manager = SessionState.Current.Weapons;
             _router = UIManager.Instance;
             Assert.NotNull(_router);
             _router.Open(UIManager.UIId.Character);
@@ -68,7 +68,7 @@ namespace CreativeAI.Tests.PlayMode
                 .GetComponentsInChildren<Transform>(true)
                 .Single(t => t.name == "WeaponChangeBar");
 
-            _manager.RestoreWeapons(System.Array.Empty<string>(), WeaponManager.NoWeapon);
+            _manager.Clear();
             yield return PlayModeWait.Until(
                 () => !_bar.gameObject.activeSelf && _character.MeshCount > 0,
                 "素手のプレビュー"
@@ -130,12 +130,12 @@ namespace CreativeAI.Tests.PlayMode
             Assert.False(_controller.PreviewIsAttacking, "素手は左クリックで攻撃しない");
             AssertVisible(_character, "preview-unarmed-idle");
 
-            // 武器を持ってから外しても、素手の待機モーションに戻る
+            // 武器を持ってから手放しても、素手の待機モーションに戻る
             _manager.GiveWeapon("sword");
-            yield return PlayModeWait.Until(() => _controller.PreviewWeaponId == Sword, "剣の姿勢");
-            _manager.Unequip();
+            yield return PlayModeWait.Until(() => PreviewKey == Sword, "剣の姿勢");
+            _manager.Clear();
             yield return PlayModeWait.Until(
-                () => _controller.PreviewWeaponId < 0,
+                () => _controller.PreviewWeapon == null,
                 "素手の姿勢に戻る"
             );
             Assert.True(_controller.PreviewIsAnimating);
@@ -150,7 +150,7 @@ namespace CreativeAI.Tests.PlayMode
                 "剣を装備"
             );
             Assert.True(_selector.gameObject.activeSelf);
-            Assert.AreEqual(Sword, _selector.SelectedWeapon.id);
+            Assert.AreEqual(Sword, _selector.SelectedWeapon.key);
             Assert.Greater(_weapon.MeshCount, 0);
             AssertVisible(_character, "preview-character-equipped");
             AssertVisible(_weapon, "preview-weapon-sword");
@@ -173,15 +173,7 @@ namespace CreativeAI.Tests.PlayMode
                 "ポインタ入力はパネル背景より先にプレビューが受け取る"
             );
 
-            _manager.Unequip();
-            yield return PlayModeWait.Until(
-                () => _character.MeshCount == _bareMeshes,
-                "装備を外したキャラクター"
-            );
-            Assert.True(_selector.gameObject.activeSelf, "所持はしているので武器選択は出たまま");
-            Assert.True(_bar.gameObject.activeSelf);
-
-            _manager.RestoreWeapons(System.Array.Empty<string>(), WeaponManager.NoWeapon);
+            _manager.Clear();
             yield return PlayModeWait.Until(
                 () => !_bar.gameObject.activeSelf,
                 "何も所持していない"
@@ -192,7 +184,7 @@ namespace CreativeAI.Tests.PlayMode
             _manager.GiveWeapon("hammer");
             yield return PlayModeWait.Until(() => _bar.gameObject.activeSelf, "ハンマーを所持");
             Assert.True(_selector.gameObject.activeSelf);
-            Assert.AreEqual(Hammer, _selector.SelectedWeapon.id);
+            Assert.AreEqual(Hammer, _selector.SelectedWeapon.key);
             Assert.Greater(_weapon.MeshCount, 0);
         }
 
@@ -224,19 +216,19 @@ namespace CreativeAI.Tests.PlayMode
                 out var beforePosition,
                 out var beforeRotation
             );
-            int equippedBeforeBrowsing = _manager.CurrentWeaponIndex;
+            var equippedBeforeBrowsing = _manager.Selected;
 
-            foreach (int id in new[] { Bow, Scythe, Hammer, Sword })
+            foreach (string id in new[] { Bow, Scythe, Hammer, Sword })
             {
                 SelectInSelector(id);
                 Assert.Greater(_weapon.MeshCount, 0, "選んだその場でメッシュが切り替わる");
                 yield return PlayModeWait.Until(
-                    () => _controller.PreviewWeaponId == id,
+                    () => PreviewKey == id,
                     "プレビューの姿勢が選択に追従する " + id
                 );
-                Assert.AreEqual(
+                Assert.AreSame(
                     equippedBeforeBrowsing,
-                    _manager.CurrentWeaponIndex,
+                    _manager.Selected,
                     "選んで見るだけでは実際の装備は変わらない"
                 );
                 Assert.True(
@@ -294,13 +286,13 @@ namespace CreativeAI.Tests.PlayMode
             var (unarmedSize, unarmedCenter) = CharacterFraming();
 
             GiveAll();
-            foreach (int id in new[] { Sword, Bow, Scythe, Hammer })
+            foreach (string id in new[] { Sword, Bow, Scythe, Hammer })
             {
                 // 回した状態で持ち替えても、大きさと中心は変わらない
                 _character.OnDrag(Drag(PointerEventData.InputButton.Left, 70));
                 SelectInSelector(id);
                 yield return PlayModeWait.Until(
-                    () => _controller.PreviewWeaponId == id,
+                    () => PreviewKey == id,
                     "プレビューの姿勢が選択に追従する " + id
                 );
                 yield return PlayModeWait.Frames();
@@ -408,7 +400,7 @@ namespace CreativeAI.Tests.PlayMode
         {
             GiveAll();
             SelectInSelector(Sword);
-            yield return PlayModeWait.Until(() => _controller.PreviewWeaponId == Sword, "剣の姿勢");
+            yield return PlayModeWait.Until(() => PreviewKey == Sword, "剣の姿勢");
             ClickAttack();
             Assert.True(_controller.PreviewIsAttacking);
 
@@ -423,7 +415,7 @@ namespace CreativeAI.Tests.PlayMode
         public IEnumerator BowAttack_DrawsThenFires_AndReturnsToIdle()
         {
             _manager.GiveWeapon("bow");
-            yield return PlayModeWait.Until(() => _controller.PreviewWeaponId == Bow, "弓の姿勢");
+            yield return PlayModeWait.Until(() => PreviewKey == Bow, "弓の姿勢");
 
             ClickAttack();
             Assert.AreEqual("Armature_Bow_Start", _controller.PreviewAttackClip.name);
@@ -473,7 +465,7 @@ namespace CreativeAI.Tests.PlayMode
                 () => _bar.gameObject.activeSelf && _character.MeshCount > _bareMeshes,
                 "全武器を付与"
             );
-            Assert.AreEqual(4, _manager.OwnedCount);
+            Assert.AreEqual(4, _manager.Owned.Count);
             Assert.True(_selector.gameObject.activeSelf);
 
             Assert.True(
@@ -485,7 +477,7 @@ namespace CreativeAI.Tests.PlayMode
                 () => !_bar.gameObject.activeSelf && _character.MeshCount == _bareMeshes,
                 "全武器を削除"
             );
-            Assert.AreEqual(0, _manager.OwnedCount);
+            Assert.AreEqual(0, _manager.Owned.Count);
             Assert.False(_selector.gameObject.activeSelf);
         }
 #endif
@@ -494,7 +486,7 @@ namespace CreativeAI.Tests.PlayMode
         public IEnumerator Attack_FinishesWhileGameTimeIsPaused()
         {
             _manager.GiveWeapon("sword");
-            yield return PlayModeWait.Until(() => _controller.PreviewWeaponId == Sword, "剣の姿勢");
+            yield return PlayModeWait.Until(() => PreviewKey == Sword, "剣の姿勢");
             var pauseScale = Time.timeScale;
             try
             {
@@ -516,7 +508,7 @@ namespace CreativeAI.Tests.PlayMode
         public IEnumerator Close_DisposesPreview_AndReopenRendersAgain()
         {
             _manager.GiveWeapon("sword");
-            yield return PlayModeWait.Until(() => _controller.PreviewWeaponId == Sword, "剣の姿勢");
+            yield return PlayModeWait.Until(() => PreviewKey == Sword, "剣の姿勢");
             ClickAttack();
             Assert.True(_controller.PreviewIsAttacking);
             var oldTexture = _character.Texture;
@@ -546,16 +538,15 @@ namespace CreativeAI.Tests.PlayMode
                 _manager.GiveWeapon(key);
         }
 
-        private void SelectInSelector(int id)
+        private void SelectInSelector(string id)
         {
-            for (int i = 0; i < 4; i++)
-            {
-                _selector.Select(i);
-                if (_selector.SelectedWeapon.id == id)
-                    break;
-            }
-            Assert.AreEqual(id, _selector.SelectedWeapon.id);
+            _selector.Select(WeaponCatalog.Instance.Find(id));
+            Assert.AreEqual(id, _selector.SelectedWeapon.key);
         }
+
+        // プレビューで持たせている武器のキー。素手なら null。
+        private string PreviewKey =>
+            _controller.PreviewWeapon != null ? _controller.PreviewWeapon.key : null;
 
         private void ClickAttack()
         {

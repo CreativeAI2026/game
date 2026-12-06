@@ -60,10 +60,5 @@ namespace CreativeAI.Gameplay
                 _cancelTimes.Dequeue();
             }
         }
-
-        public override void ResetState()
-        {
-            _cancelTimes.Clear();
-        }
     }
 }

@@ -19,7 +19,7 @@ namespace CreativeAI.Tests.EditMode
         [SetUp]
         public void SetUp()
         {
-            _inv = _residents.Add<InventoryManager>();
+            _inv = _residents.Session().Inventory;
             _equipment = _inv.Equipment;
             _quickFood = _inv.QuickFood;
             // Awake は EditMode で走らないためテスト品は入らない(_items は空から始まる)。
@@ -88,14 +88,6 @@ namespace CreativeAI.Tests.EditMode
 
             var all = _inv.GetAllItems();
             Assert.AreEqual(2, all.Count);
-        }
-
-        [Test]
-        public void Clear_EmptiesInventory()
-        {
-            _inv.AddItem(MakeItem(1), 1);
-            _inv.Clear();
-            Assert.AreEqual(0, _inv.GetAllItems().Count);
         }
 
         [Test]
@@ -178,21 +170,9 @@ namespace CreativeAI.Tests.EditMode
             var appleStack = _inv.GetAllItems().Find(s => s.Data == apple);
             _quickFood.Set(0, appleStack);
 
-            _inv.RemoveItem(apple, 1); // 使い切り → スタックが在庫から消える
+            _inv.ConsumeFromStack(appleStack); // 使い切り → スタックが在庫から消える
 
             Assert.IsNull(_quickFood.GetSlots()[0]); // スロットも自動でクリア
-        }
-
-        [Test]
-        public void Clear_AlsoClearsQuickFoodSlots()
-        {
-            var apple = MakeFood(1);
-            _inv.AddItem(apple, 1);
-            _quickFood.Set(0, _inv.GetAllItems().Find(s => s.Data == apple));
-
-            _inv.Clear();
-
-            Assert.IsNull(_quickFood.GetSlots()[0]);
         }
 
         [Test]
@@ -202,28 +182,16 @@ namespace CreativeAI.Tests.EditMode
             data.items.Add(
                 new ItemEntry
                 {
-                    itemId = 1,
+                    itemKey = "apple",
                     count = 2,
-                    inQuickFood = true,
                     quickFoodSlot = 2,
                 }
             );
 
             var back = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(data));
 
-            Assert.IsTrue(back.items[0].inQuickFood);
             Assert.AreEqual(2, back.items[0].quickFoodSlot);
-        }
-
-        [Test]
-        public void SaveData_LegacyEntry_DefaultsToNotInQuickFood()
-        {
-            // inQuickFood を持たない旧 JSON。既定 false(未セット)で復元され、slot=0 と誤判定しない。
-            var back = JsonUtility.FromJson<SaveData>(
-                "{\"items\":[{\"itemId\":1,\"count\":2,\"equipped\":false}]}"
-            );
-
-            Assert.IsFalse(back.items[0].inQuickFood);
+            Assert.AreEqual(-1, back.items[0].equipmentSlot, "入っていない枠は -1 のまま");
         }
 
         [Test]
@@ -234,9 +202,9 @@ namespace CreativeAI.Tests.EditMode
             data.items.Add(
                 new ItemEntry
                 {
-                    itemId = 3,
+                    itemKey = "glasses",
                     count = 2,
-                    equipped = true,
+                    equipmentSlot = 1,
                     rolledStats = new List<RolledStat> { new("attackPct", 1.5f) },
                 }
             );
@@ -246,9 +214,9 @@ namespace CreativeAI.Tests.EditMode
             Assert.AreEqual(5, back.progress);
             Assert.AreEqual("girl_choice", back.flags[0].key);
             Assert.AreEqual("together", back.flags[0].value);
-            Assert.AreEqual(3, back.items[0].itemId);
+            Assert.AreEqual("glasses", back.items[0].itemKey);
             Assert.AreEqual(2, back.items[0].count);
-            Assert.IsTrue(back.items[0].equipped);
+            Assert.AreEqual(1, back.items[0].equipmentSlot);
             Assert.AreEqual("attackPct", back.items[0].rolledStats[0].stat);
             Assert.AreEqual(1.5f, back.items[0].rolledStats[0].value);
         }
@@ -258,7 +226,6 @@ namespace CreativeAI.Tests.EditMode
         {
             var data = new SaveData
             {
-                hasPlayerState = true,
                 posX = 1.5f,
                 posY = 2.5f,
                 posZ = -3.5f,
@@ -268,7 +235,6 @@ namespace CreativeAI.Tests.EditMode
 
             var back = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(data));
 
-            Assert.IsTrue(back.hasPlayerState);
             Assert.AreEqual(1.5f, back.posX);
             Assert.AreEqual(2.5f, back.posY);
             Assert.AreEqual(-3.5f, back.posZ);
@@ -277,32 +243,14 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
-        public void SaveData_PlayerState_DefaultsToDisabled()
-        {
-            // 旧セーブ(プレイヤー状態なし)を模した JSON。hasPlayerState が既定 false で復元スキップされる。
-            var back = JsonUtility.FromJson<SaveData>("{\"progress\":3}");
-
-            Assert.AreEqual(3, back.progress);
-            Assert.IsFalse(back.hasPlayerState);
-        }
-
-        [Test]
         public void ProgressManager_LoadState_RestoresProgressAndFlags()
         {
-            var pmGo = new GameObject(nameof(ProgressManager));
-            var pm = pmGo.AddComponent<ProgressManager>();
-            try
-            {
-                pm.LoadState(7, new Dictionary<string, string> { { "girl_choice", "together" } });
+            var pm = new ProgressManager();
+            pm.LoadState(7, new Dictionary<string, string> { { "girl_choice", "together" } });
 
-                Assert.AreEqual(7, pm.Progress);
-                Assert.AreEqual("together", pm.GetFlag("girl_choice"));
-                Assert.AreEqual(1, pm.Flags.Count);
-            }
-            finally
-            {
-                Object.DestroyImmediate(pmGo);
-            }
+            Assert.AreEqual(7, pm.Progress);
+            Assert.AreEqual("together", pm.GetFlag("girl_choice"));
+            Assert.AreEqual(1, pm.Flags.Count);
         }
     }
 }

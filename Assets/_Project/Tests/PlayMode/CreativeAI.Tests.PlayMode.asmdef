@@ -5,7 +5,6 @@
         "CreativeAI.Tests.Shared",
         "CreativeAI.Gameplay",
         "CreativeAI.UI",
-        "CreativeAI.Session",
         "Unity.TextMeshPro",
         "UnityEngine.TestRunner",
         "Unity.InputSystem"

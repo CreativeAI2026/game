@@ -16,7 +16,9 @@ namespace CreativeAI.EditorTools
         private const string PanicLevelName = "焦り";
         private const string TenseLevelName = "動揺";
 
-        private const string CapturedStateName = "TBossCapturedState";
+        // ボスの状態名。クラス名を TBoss* から TutorialBoss* に改名する前に集めたログも読むため、旧名も受け付ける
+        private const string CapturedStateName = "TutorialBossCapturedState";
+        private const string LegacyCapturedStateName = "TBossCapturedState";
 
         // HP の割合がこれ以上下がったら被弾とみなす（記録の丸め誤差を除くため）
         private const float HitHpDropThreshold = 0.001f;
@@ -233,7 +235,7 @@ namespace CreativeAI.EditorTools
         {
             if (!wasInCombat)
                 return "交戦開始";
-            if (bossState == CapturedStateName && previousBossState != CapturedStateName)
+            if (IsCapturedState(bossState) && !IsCapturedState(previousBossState))
                 return "掴まれた";
             if (previousHp >= 0f && hp < previousHp - HitHpDropThreshold)
                 return "被弾";
@@ -245,12 +247,15 @@ namespace CreativeAI.EditorTools
         private static string AttackName(string bossState) =>
             bossState switch
             {
-                "TBossNormalAttackState" => "通常攻撃",
-                "TBossNormalAttack2State" => "鎌",
-                "TBossSpecialAttackState" => "触手",
+                "TutorialBossNormalAttackState" or "TBossNormalAttackState" => "通常攻撃",
+                "TutorialBossNormalAttack2State" or "TBossNormalAttack2State" => "鎌",
+                "TutorialBossSpecialAttackState" or "TBossSpecialAttackState" => "触手",
                 "" => "種類不明",
                 _ => bossState,
             };
+
+        private static bool IsCapturedState(string bossState) =>
+            bossState == CapturedStateName || bossState == LegacyCapturedStateName;
 
         private static void AccumulateScene(
             PanicLogCsv log,

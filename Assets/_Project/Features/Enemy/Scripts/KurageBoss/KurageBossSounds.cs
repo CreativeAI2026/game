@@ -66,6 +66,6 @@ namespace CreativeAI.Gameplay
         public void PlayRingBreak(Vector3 position) => PlayAt(_ringBreakSound, position);
 
         private void PlayAt(SoundCue cue, Vector3 position) =>
-            WorldSoundPlayer.Play(cue, position, this);
+            GameAudio.PlaySe(cue, position, this);
     }
 }

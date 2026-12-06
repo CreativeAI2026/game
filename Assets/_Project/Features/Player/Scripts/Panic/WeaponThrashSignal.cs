@@ -95,15 +95,6 @@ namespace CreativeAI.Gameplay
             }
         }
 
-        public override void ResetState()
-        {
-            _settled.Clear();
-            _extraInWindow = 0;
-            _clock = 0f;
-            _sinceLastSwitch = 0f;
-            ClearPending();
-        }
-
         /// <summary>
         /// 武器の輪の上で、選び始めた武器から選び終えた武器まで行くのに要る最短の切替回数。
         /// 次へ送っても前へ戻しても1本ずつ進むので、近いほうの向きの本数になる。

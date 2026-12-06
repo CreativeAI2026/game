@@ -66,7 +66,7 @@ namespace CreativeAI.Gameplay
             PanicReviewGate.Register(this);
             _playerStatus.Died += ScheduleReview;
 
-            _gameMode = GameModeManager.Instance;
+            _gameMode = SessionState.Current?.GameMode;
             if (_gameMode != null)
             {
                 _lastMode = _gameMode.Mode;

@@ -1,8 +1,8 @@
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// giveWeapon ステップの届け先。実体はセッション常駐の WeaponManager で、プレビュー・テストは差し替える。
-    /// 常駐が無ければ EventPlayer が警告してスキップする。
+    /// giveWeapon ステップの届け先。実体はプレイの状態の WeaponManager で、プレビュー・テストは差し替える。
+    /// プレイの状態が無ければ EventPlayer が警告してスキップする。
     /// </summary>
     public interface IWeaponGiver
     {

@@ -98,15 +98,15 @@ namespace CreativeAI.Gameplay
                 return;
 
             if (keyboard.digit4Key.wasPressedThisFrame)
-                StartAttack(KurageAttackKind.Stab, null, "突き");
+                StartAttack(KurageBossAttackKind.Stab, null, "突き");
             if (keyboard.digit5Key.wasPressedThisFrame)
-                StartTentacles<KurageTentacleTrackingPattern>("地面の触手(追いかける)");
+                StartTentacles<KurageBossTentacleTrackingPattern>("地面の触手(追いかける)");
             if (keyboard.digit6Key.wasPressedThisFrame)
-                StartTentacles<KurageTentacleCirclePlayerPattern>("地面の触手(囲む)");
+                StartTentacles<KurageBossTentacleCirclePlayerPattern>("地面の触手(囲む)");
             if (keyboard.digit7Key.wasPressedThisFrame)
-                StartTentacles<KurageTentacleRandomPattern>("地面の触手(ランダム)");
+                StartTentacles<KurageBossTentacleRandomPattern>("地面の触手(ランダム)");
             if (keyboard.digit8Key.wasPressedThisFrame)
-                StartAttack(KurageAttackKind.Ring, null, "わっか");
+                StartAttack(KurageBossAttackKind.Ring, null, "わっか");
             if (keyboard.digit9Key.wasPressedThisFrame)
             {
                 _boss.AutoAttacks = !_boss.AutoAttacks;
@@ -153,13 +153,13 @@ namespace CreativeAI.Gameplay
         }
 
         private void StartTentacles<T>(string label)
-            where T : KurageTentaclePattern
+            where T : KurageBossTentaclePattern
         {
-            foreach (KurageTentaclePattern pattern in _boss.TentaclePatterns)
+            foreach (KurageBossTentaclePattern pattern in _boss.TentaclePatterns)
             {
                 if (pattern is T)
                 {
-                    StartAttack(KurageAttackKind.Tentacles, pattern, label);
+                    StartAttack(KurageBossAttackKind.Tentacles, pattern, label);
                     return;
                 }
             }
@@ -167,8 +167,8 @@ namespace CreativeAI.Gameplay
         }
 
         private void StartAttack(
-            KurageAttackKind attack,
-            KurageTentaclePattern pattern,
+            KurageBossAttackKind attack,
+            KurageBossTentaclePattern pattern,
             string label
         )
         {

@@ -189,7 +189,7 @@ namespace CreativeAI.Gameplay
             if (EnemyAttackHit.ApplyToPlayer(other, damage, _attacker.transform, hitPoint))
             {
                 SpawnHitEffect(hitPoint, hitNormal);
-                WorldSoundPlayer.Play(_hitSound, hitPoint, this);
+                GameAudio.PlaySe(_hitSound, hitPoint, this);
             }
         }
 

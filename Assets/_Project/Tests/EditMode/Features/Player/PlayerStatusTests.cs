@@ -24,9 +24,9 @@ namespace CreativeAI.Tests.EditMode
         [SetUp]
         public void SetUp()
         {
-            _inv = _residents.Add<InventoryManager>();
+            _inv = _residents.Session().Inventory;
             _equipment = _inv.Equipment;
-            _weapons = _residents.Add<WeaponManager>();
+            _weapons = _residents.Session().Weapons;
 
             // 主人公の素の値。
             _data = ScriptableObject.CreateInstance<PlayerParameterData>();
@@ -82,6 +82,7 @@ namespace CreativeAI.Tests.EditMode
         private void HoldWeapon(int attack = 0, float criticalRate = 0f, float criticalDamage = 0f)
         {
             var weapon = ScriptableObject.CreateInstance<WeaponData>();
+            weapon.key = "sword";
             weapon.attack = attack;
             weapon.criticalRate = criticalRate;
             weapon.criticalDamage = criticalDamage;

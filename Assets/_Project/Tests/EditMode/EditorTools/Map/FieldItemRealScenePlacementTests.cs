@@ -20,7 +20,7 @@ namespace CreativeAI.Tests.EditMode
     {
         private const string Dir = "Assets/_Project/Scenes/Field/";
         private const string PlanPath =
-            "Assets/_Project/Features/Field/Data/ItemPlacementPlan.asset";
+            "Assets/_Project/Features/Items/Data/ItemPlacementPlan.asset";
         private const string SpawnName = "PlayerSpawn_start";
 
         // 小物のコライダーが入っているシーン(実行時は AdditiveScenes が重ねる)と、アイテムのシーン。

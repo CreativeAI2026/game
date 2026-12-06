@@ -1,6 +1,5 @@
 using System.Collections;
 using CreativeAI.Gameplay;
-using CreativeAI.Session;
 using CreativeAI.UI;
 using NUnit.Framework;
 using TMPro;
@@ -24,11 +23,11 @@ namespace CreativeAI.Tests.PlayMode
             var config = Resources.Load<ResidentBootstrapConfig>(nameof(ResidentBootstrapConfig));
             Assert.IsNotNull(config, "Resources/ResidentBootstrapConfig が見つかりません。");
             Assert.IsNotNull(
-                config.uiRootPrefab,
-                "ResidentBootstrapConfig.uiRootPrefab が未割当です。"
+                config.UiRootPrefab,
+                "ResidentBootstrapConfig.UiRootPrefab が未割当です。"
             );
 
-            GameSession.EnsureResidents(config.uiRootPrefab);
+            GameSession.EnsureResidents(config.UiRootPrefab);
             _root = UIManager.Instance;
             Assert.IsNotNull(_root, "UIManager(UIRoot Prefab) が生成されていません。");
             yield return null; // Update での表示判定を1回回す
@@ -39,9 +38,6 @@ namespace CreativeAI.Tests.PlayMode
         {
             if (_root != null)
                 Object.Destroy(_root.gameObject);
-            DestroyResident<ProgressManager>();
-            DestroyResident<GameModeManager>();
-            DestroyResident<InventoryManager>();
             yield return null; // Destroy の反映を待つ(次のテストへ持ち越さない)
         }
 
@@ -177,14 +173,14 @@ namespace CreativeAI.Tests.PlayMode
             InteractPromptService.Show(this, "[E] 扉を開ける");
             yield return null;
 
-            GameModeManager.Instance.TryStartDialogue();
+            SessionState.Current.GameMode.TryStartDialogue();
             yield return null;
 
             Assert.IsFalse(IsShown(prompt), "会話中にプロンプトが残っています。");
             Assert.IsFalse(IsShown(quickFood), "会話中に即時食材バーが残っています。");
             Assert.IsFalse(IsShown(iconBar), "会話中にアイコンバーが残っています。");
 
-            GameModeManager.Instance.ResetToField();
+            SessionState.Current.GameMode.EndDialogue();
             yield return null;
 
             Assert.IsTrue(IsShown(prompt), "会話が終わってもプロンプトが戻りません。");

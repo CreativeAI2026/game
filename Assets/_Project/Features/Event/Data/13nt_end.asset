@@ -3137,7 +3137,7 @@ MonoBehaviour:
     _encounterId: 
     _message: 
     _command: ending.caption
-    _arg: "4,END1「CLOSED SPACE, CLOSED MIND」"
+    _arg: "4,End B 『CLOSED SPACE, CLOSED MIND』"
     _cases: []
     _thenTarget: 0
     _elseTarget: 0

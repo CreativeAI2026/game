@@ -25,7 +25,6 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [TestCase("TutorialBoss.prefab")]
-        [TestCase("TutorialEnemy.prefab")]
         public void TutorialBoss_SettingsKeepPrefabValues(string prefabName)
         {
             var boss = LoadController<TutorialBossController>(prefabName);

@@ -1,0 +1,32 @@
+using System;
+using System.Collections.Generic;
+
+namespace CreativeAI.Gameplay
+{
+    /// <summary>
+    /// 会話UIを介さず、ゲーム側の状態を直接動かす command(扉を閉じる・素材を調べるなど、すぐ終わるもの)の一覧。
+    /// 歩かせる命令のように着くまで待つものは <see cref="EventPlayerMovement"/>、画面演出は会話UIが受け持つ。
+    /// 足すときは、ここに command 名と処理を1行足すだけでよい(EventPlayer と取り込みは一覧を見る)。
+    /// 足した command はどれも arg が必須。
+    /// </summary>
+    public static class EventWorldCommands
+    {
+        private static readonly Dictionary<string, Action<string, ProgressManager>> Handlers = new(
+            StringComparer.Ordinal
+        )
+        {
+            [SwingDoor.CloseCommand] = (arg, _) => SwingDoor.CloseByName(arg),
+            [CraftMaterialCheck.Command] = (arg, progress) =>
+                CraftMaterialCheck.Run(arg, SessionState.Current?.Inventory, progress),
+            [FieldEventEnemy.AppearCommand] = (arg, _) => FieldEventEnemy.AppearByName(arg),
+            [FieldEventEnemy.VanishCommand] = (arg, _) => FieldEventEnemy.VanishByName(arg),
+        };
+
+        /// <summary>command がここで扱うものか。</summary>
+        public static bool Handles(string command) => Handlers.ContainsKey(command);
+
+        /// <summary>command を実行する。<see cref="Handles"/> が true のものだけ渡す。</summary>
+        public static void Run(string command, string arg, ProgressManager progress) =>
+            Handlers[command](arg, progress);
+    }
+}

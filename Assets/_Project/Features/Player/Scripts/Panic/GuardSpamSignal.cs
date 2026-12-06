@@ -93,12 +93,5 @@ namespace CreativeAI.Gameplay
 
             UpdateActiveState(ref _isSignalActive, _wastedTimes.Count >= SignalWastedCount);
         }
-
-        public override void ResetState()
-        {
-            _wastedTimes.Clear();
-            _hasPendingPress = false;
-            _isSignalActive = false;
-        }
     }
 }

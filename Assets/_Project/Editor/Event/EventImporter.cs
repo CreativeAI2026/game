@@ -19,7 +19,7 @@ namespace CreativeAI.EditorTools
     {
         /// <summary>
         /// line ステップの portrait に書ける立ち絵キーのカタログ(打ち間違い検出)。DialogueCharacterDefinition の PortraitKey と同じ
-        /// ({キャラ _id}_{表情} の snake_case)なので、表情を足すときは定義アセット(Features/UI/Conversation/Data/Characters)にも足す。
+        /// ({キャラ _id}_{表情} の snake_case)なので、表情を足すときは定義アセット(UI/Conversation/Data/Characters)にも足す。
         /// </summary>
         public static readonly IReadOnlyCollection<string> PortraitKeys = new HashSet<string>(
             StringComparer.Ordinal
@@ -116,6 +116,7 @@ namespace CreativeAI.EditorTools
 
         private static bool IsKnownCommand(string command) =>
             CommandNames.Contains(command)
+            || EventWorldCommands.Handles(command)
             || command.StartsWith("camera.", StringComparison.Ordinal)
             || command.StartsWith("background.", StringComparison.Ordinal);
 
@@ -920,12 +921,17 @@ namespace CreativeAI.EditorTools
                         report.Error(id, $"{location} giveWeapon は weaponKey が必須。");
                         return null;
                     }
-                    // 武器は WeaponManager.WeaponKeys の4種で固定。それ以外は打ち間違いとして弾く。
-                    if (!WeaponManager.WeaponKeys.Contains(weaponKey))
+                    // 武器は WeaponCatalog に載っているものだけ。それ以外は打ち間違いとして弾く。
+                    var weapons = WeaponCatalog.Instance;
+                    if (weapons == null || weapons.Find(weaponKey) == null)
                     {
+                        var keys =
+                            weapons != null
+                                ? weapons.Weapons.Where(w => w != null).Select(w => w.key)
+                                : Enumerable.Empty<string>();
                         report.Error(
                             id,
-                            $"{location} giveWeapon の weaponKey '{weaponKey}' は不正({string.Join(" / ", WeaponManager.WeaponKeys)} のみ)。"
+                            $"{location} giveWeapon の weaponKey '{weaponKey}' は不正({string.Join(" / ", keys)} のみ)。"
                         );
                         return null;
                     }
@@ -950,7 +956,12 @@ namespace CreativeAI.EditorTools
                         return null;
                     }
                     var arg = (step["arg"] as JValue)?.Value?.ToString();
-                    if (ArgRequiredCommands.Contains(command) && string.IsNullOrWhiteSpace(arg))
+                    if (
+                        (
+                            ArgRequiredCommands.Contains(command)
+                            || EventWorldCommands.Handles(command)
+                        ) && string.IsNullOrWhiteSpace(arg)
+                    )
                     {
                         report.Error(id, $"{location} command '{command}' は arg が必須。");
                         return null;

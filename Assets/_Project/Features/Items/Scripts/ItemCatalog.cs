@@ -50,13 +50,6 @@ namespace CreativeAI.Gameplay
 
         public IReadOnlyList<ItemData> Items => items;
 
-        public ItemData GetItemById(int id)
-        {
-            if (items == null)
-                return null;
-            return items.FirstOrDefault(i => i != null && i.id == id);
-        }
-
         /// <summary>events.json の giveItem/itemKey(文字列)から ItemData を引く。未設定・未一致は null。</summary>
         public ItemData GetItemByKey(string key)
         {

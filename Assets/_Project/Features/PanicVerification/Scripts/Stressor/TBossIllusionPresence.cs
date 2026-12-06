@@ -36,7 +36,7 @@ namespace CreativeAI.Gameplay
         [Min(0.1f)]
         private float _blinkOffSecondsMax = 3f;
 
-        private TBossEyeGlint _eyeGlint;
+        private TutorialBossEyeGlint _eyeGlint;
         private PanicStressorBlink _blink;
         private bool _wasPresent;
 
@@ -56,10 +56,10 @@ namespace CreativeAI.Gameplay
         // ボスは戦闘エリアに入るまで非アクティブなので、同じ GameObject の部品を直接取る
         private void Start()
         {
-            _eyeGlint = _boss.GetComponent<TBossEyeGlint>();
+            _eyeGlint = _boss.GetComponent<TutorialBossEyeGlint>();
             Assert.IsNotNull(
                 _eyeGlint,
-                $"{_boss.name}: TBossEyeGlint が無く、本物の目を光らせられません"
+                $"{_boss.name}: TutorialBossEyeGlint が無く、本物の目を光らせられません"
             );
         }
 

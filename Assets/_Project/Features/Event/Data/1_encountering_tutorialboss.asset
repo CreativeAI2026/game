@@ -33,7 +33,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -56,7 +56,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -79,7 +79,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -102,7 +102,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -125,7 +125,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -148,7 +148,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -171,7 +171,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -194,7 +194,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -217,7 +217,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -240,10 +240,33 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: enemy.appear
+    _arg: tutorial_1
     _cases: []
     _thenTarget: 0
     _elseTarget: 0

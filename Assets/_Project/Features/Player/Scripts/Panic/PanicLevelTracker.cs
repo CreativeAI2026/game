@@ -59,12 +59,6 @@ namespace CreativeAI.Gameplay
             return true;
         }
 
-        public void Reset()
-        {
-            Level = PanicLevel.Calm;
-            _levelEnteredTime = float.NegativeInfinity;
-        }
-
         private PanicLevel Evaluate(float score)
         {
             switch (Level)

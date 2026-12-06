@@ -10,13 +10,13 @@ namespace CreativeAI.Gameplay
     /// 本物の HP が決めた割合を切ったら、マップ内のどこかの煙から1体現し、以後ずっと戦わせる（本物が倒れたら消す）。
     ///
     /// 偽物は本物のボスを複製して作るので、行動の仕組み（AI）も攻撃も本物と同じで、攻撃は本当に当たる。
-    /// 殴っても消えず、体力も減らず、怯みもしない（TBossGuard を幻影にして、通る当たりをすべて受け止める）。
+    /// 殴っても消えず、体力も減らず、怯みもしない（TutorialBossGuard を幻影にして、通る当たりをすべて受け止める）。
     /// 殴ると当たった所が霧のように崩れて穴が開き、黒い霧が広がって、本物と違う音を出す（<see cref="IllusionHitFeedback"/>）。
     /// 複製から外す物: BGM の切り替え（二重に切り替わるため）、実行中に作られた目の光の板（光ったままの目が偽物の手がかりになるため）。
     /// </summary>
     public sealed class TBossFakeSpawner : MonoBehaviour
     {
-        // 実行中に TBossEyeGlint が作る目の光の板の名前の始まり。複製に持ち越さない
+        // 実行中に TutorialBossEyeGlint が作る目の光の板の名前の始まり。複製に持ち越さない
         private static readonly string[] RuntimeEyeQuadPrefixes =
         {
             "EyeGlintCore_",
@@ -141,8 +141,11 @@ namespace CreativeAI.Gameplay
             );
             fakeObject.name = "TBossFake";
 
-            if (fakeObject.TryGetComponent(out TBossAlertAudio alertAudio))
+            // 発見音・BGM は本物だけが鳴らす（偽物が見つけるたびに鳴ったり、曲を取り合ったりしないため）
+            if (fakeObject.TryGetComponent(out TutorialBossAlertAudio alertAudio))
                 DestroyImmediate(alertAudio);
+            if (fakeObject.TryGetComponent(out PanicVerificationBgm bgm))
+                DestroyImmediate(bgm);
             RemoveRuntimeEyeQuads(fakeObject.transform);
 
             var fade = fakeObject.GetComponent<TBossSmokeFade>();

@@ -23,7 +23,7 @@ namespace CreativeAI.Tests.EditMode
         [SetUp]
         public void SetUp()
         {
-            _gmm = _residents.Add<GameModeManager>();
+            _gmm = _residents.Session().GameMode;
             _rootGo = new GameObject("UIRoot");
             _router = _rootGo.AddComponent<UIManager>();
 
@@ -82,15 +82,6 @@ namespace CreativeAI.Tests.EditMode
 
             Assert.IsFalse(_inventory.activeSelf, "排他: 前のパネルは閉じる");
             Assert.IsTrue(_save.activeSelf);
-        }
-
-        [Test]
-        public void Open_None_ClosesAll()
-        {
-            _router.Open(UIManager.UIId.Craft);
-            _router.Open(UIManager.UIId.None);
-
-            Assert.IsFalse(_router.IsAnyPanelOpen);
         }
 
         [Test]
@@ -167,17 +158,6 @@ namespace CreativeAI.Tests.EditMode
             {
                 TestReflection.Invoke(_router, "OnDisable");
             }
-        }
-
-        [Test]
-        public void CraftUiRequest_AfterDisable_DoesNothing()
-        {
-            TestReflection.Invoke(_router, "OnEnable");
-            TestReflection.Invoke(_router, "OnDisable");
-
-            PressCraftStation();
-
-            Assert.IsFalse(_craft.activeSelf);
         }
 
         [Test]

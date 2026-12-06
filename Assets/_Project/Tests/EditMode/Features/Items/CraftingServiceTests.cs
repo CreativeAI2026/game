@@ -23,10 +23,10 @@ namespace CreativeAI.Tests.EditMode
         [SetUp]
         public void SetUp()
         {
-            _inv = _residents.Add<InventoryManager>();
+            _inv = _residents.Session().Inventory;
             _equipment = _inv.Equipment;
             _quickFood = _inv.QuickFood;
-            _progress = _residents.Add<ProgressManager>();
+            _progress = _residents.Session().Progress;
             _craft = new CraftingService(_inv);
         }
 

@@ -1432,5 +1432,45 @@ namespace CreativeAI.Tests.EditMode
             Assert.IsTrue(report.HasErrors);
             Assert.IsTrue(report.Diagnostics.Any(d => d.Message.Contains("useItem")));
         }
+
+        [TestCase("door.close", "Door_A")]
+        [TestCase("craft.checkMaterials", "apple,banana")]
+        public void Parse_WorldCommand_WithArg_IsAccepted(string command, string arg)
+        {
+            var json =
+                @"{ ""events"": [ {
+                    ""id"": ""world_command"", ""conditions"": [ { ""type"": ""progress"", ""value"": 0 } ],
+                    ""steps"": [ { ""kind"": ""command"", ""command"": """
+                + command
+                + @""", ""arg"": """
+                + arg
+                + @""" } ],
+                    ""nextProgress"": 1
+                } ] }";
+
+            var report = EventImporter.Parse(json);
+
+            Assert.IsFalse(report.HasErrors, string.Join("\n", report.Diagnostics));
+            Assert.AreEqual(command, report.Events[0].Steps[0].CommandName);
+        }
+
+        [TestCase("door.close")]
+        [TestCase("craft.checkMaterials")]
+        public void Parse_WorldCommand_WithoutArg_IsError(string command)
+        {
+            var json =
+                @"{ ""events"": [ {
+                    ""id"": ""world_command"", ""conditions"": [ { ""type"": ""progress"", ""value"": 0 } ],
+                    ""steps"": [ { ""kind"": ""command"", ""command"": """
+                + command
+                + @""" } ],
+                    ""nextProgress"": 1
+                } ] }";
+
+            var report = EventImporter.Parse(json);
+
+            Assert.IsTrue(report.HasErrors);
+            Assert.IsTrue(report.Diagnostics.Any(d => d.Message.Contains("arg")));
+        }
     }
 }

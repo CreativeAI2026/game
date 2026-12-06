@@ -19,7 +19,7 @@ namespace CreativeAI.Tests.EditMode
         [SetUp]
         public void SetUp()
         {
-            _gmm = _residents.Add<GameModeManager>();
+            _gmm = _residents.Session().GameMode;
             _go = new GameObject("Player");
             _input = _go.AddComponent<PlayerInputHandler>();
             // EditMode では OnEnable が走らないので、購読を明示的に行う。
@@ -66,7 +66,7 @@ namespace CreativeAI.Tests.EditMode
         public void AfterEvent_AcceptsInputsAgain()
         {
             _gmm.TryStartDialogue();
-            _gmm.ResetToField();
+            _gmm.EndDialogue();
 
             _input.MoveInput(Vector2.up);
             _input.AttackInput();
@@ -130,7 +130,7 @@ namespace CreativeAI.Tests.EditMode
         public void AfterUiPanelClosed_AcceptsInputsAgain()
         {
             _gmm.TryOpenMenu();
-            _gmm.ResetToField();
+            _gmm.CloseMenu();
 
             _input.MoveInput(Vector2.up);
 

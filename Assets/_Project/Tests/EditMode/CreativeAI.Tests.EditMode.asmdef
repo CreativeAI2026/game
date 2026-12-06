@@ -5,7 +5,6 @@
         "CreativeAI.Tests.Shared",
         "CreativeAI.Gameplay",
         "CreativeAI.UI",
-        "CreativeAI.Session",
         "CreativeAI.DevTools",
         "Unity.TextMeshPro",
         "CreativeAI.EditorTools",

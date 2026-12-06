@@ -65,10 +65,5 @@ namespace CreativeAI.Gameplay
                 _excessPressTimes.Dequeue();
             }
         }
-
-        public override void ResetState()
-        {
-            _excessPressTimes.Clear();
-        }
     }
 }

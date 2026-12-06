@@ -45,7 +45,7 @@ namespace CreativeAI.Gameplay
         {
             body.OpenHole(hitPoint, _holeRadius, _holeSeconds);
             EffectPool.Play(_mistEffect, hitPoint, Quaternion.identity);
-            WorldSoundPlayer.Play(_hitSound, hitPoint, this);
+            GameAudio.PlaySe(_hitSound, hitPoint, this);
         }
     }
 }

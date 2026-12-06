@@ -44,7 +44,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 40d32ecd45eb842439732f11069f973f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.MidBossPoisonArea
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.HakanageBossPoisonArea
   _radius: 2
   _thickness: 0.5
   _yOffset: 0

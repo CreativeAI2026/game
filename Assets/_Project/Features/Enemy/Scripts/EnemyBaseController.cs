@@ -168,6 +168,12 @@ namespace CreativeAI.Gameplay
         public virtual void ForceAlert() { }
 
         /// <summary>
+        /// イベントで出された敵が、見失わずにプレイヤーを追い続けるよう、居場所を教える。定期的に呼ばれる。
+        /// 既定では何もしない。
+        /// </summary>
+        public virtual void KeepTrackingPlayer() { }
+
+        /// <summary>
         /// 死亡時の演出（ラグドール化、爆発、分裂など）のバリエーションを吸収するためのフックメソッド。
         /// </summary>
         public virtual void ForceDeath() { }

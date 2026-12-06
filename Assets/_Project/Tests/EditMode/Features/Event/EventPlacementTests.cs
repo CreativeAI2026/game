@@ -21,7 +21,7 @@ namespace CreativeAI.Tests.EditMode
         private const string ScenePath = "Assets/_Project/Scenes/Field/Field_Area01_Events.unity";
         private const string DataDir = "Assets/_Project/Features/Event/Data";
 
-        // 鍵扉(DoorInteractor の解錠イベント)は扉のある本体のシーンに置く。
+        // 鍵扉(DoorInteractor の解錠・ブロックイベント)は扉のある本体のシーンに置く。
         private const string DoorScenePath = "Assets/_Project/Scenes/Field/Field_Area01.unity";
 
         private Scene _scene;
@@ -53,7 +53,7 @@ namespace CreativeAI.Tests.EditMode
                 .SelectMany(door =>
                 {
                     var serialized = new SerializedObject(door);
-                    return new[] { "_unlockEvent", "_lockedEvent" }.Select(field =>
+                    return new[] { "_unlockEvent", "_lockedEvent", "_blockEvent" }.Select(field =>
                     {
                         var property = serialized.FindProperty(field);
                         Assert.IsNotNull(property, $"DoorInteractor に {field} がありません。");

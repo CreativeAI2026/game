@@ -115,13 +115,6 @@ namespace CreativeAI.Gameplay
             UpdateActiveState(ref _isSignalActive, _timer >= SignalSeconds);
         }
 
-        public override void ResetState()
-        {
-            _timer = 0f;
-            _isSignalActive = false;
-            _secondsSinceEnemyAttack = float.PositiveInfinity;
-        }
-
         // 敵が攻撃しておらず、攻撃が終わってからも少し経っている（攻撃を避けるための後退を除く）
         private bool IsEnemyQuiet => _secondsSinceEnemyAttack >= _afterAttackGraceSeconds;
 

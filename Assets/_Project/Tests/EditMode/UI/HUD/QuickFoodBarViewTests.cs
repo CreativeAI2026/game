@@ -1,0 +1,122 @@
+using CreativeAI.Gameplay;
+using CreativeAI.UI;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace CreativeAI.Tests.EditMode
+{
+    /// <summary>
+    /// 即時食材使用UIの出し分けの検証(会話中とパネル表示中だけ隠し、戦闘中も出したままにする)。
+    /// パネルは インベ/キャラ/セーブ/調合。
+    /// </summary>
+    public class QuickFoodBarViewTests
+    {
+        private readonly TestResidents _residents = new();
+        private GameModeManager _gmm;
+        private GameObject _rootGo;
+        private UIManager _router;
+        private GameObject _panel;
+        private GameObject _barGo;
+        private QuickFoodBarView _bar;
+        private CanvasGroup _group;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _gmm = _residents.Session().GameMode;
+
+            _rootGo = new GameObject("UIRoot");
+            _router = _rootGo.AddComponent<UIManager>();
+            _panel = new GameObject("InventoryUI");
+            TestReflection.SetField(_router, "_inventoryUI", _panel);
+            TestReflection.Invoke(_router, "Awake"); // パネル登録 + 全閉じ
+
+            _barGo = new GameObject("QuickFoodBar");
+            _barGo.transform.SetParent(_rootGo.transform);
+            _group = _barGo.AddComponent<CanvasGroup>();
+            _bar = _barGo.AddComponent<QuickFoodBarView>();
+
+            // EditMode では Awake が走らないので、Awake が解決する参照を直接入れる。
+            TestReflection.SetField(_bar, "_group", _group);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            _residents.Clear();
+            Object.DestroyImmediate(_barGo);
+            Object.DestroyImmediate(_panel);
+            Object.DestroyImmediate(_rootGo);
+        }
+
+        /// <summary>Update から呼ばれる表示判定を直接叩く。</summary>
+        private bool Visible()
+        {
+            TestReflection.Invoke(_bar, "ApplyVisibility");
+            return _group.IsShown() && _group.blocksRaycasts;
+        }
+
+        [Test]
+        public void FieldMode_IsShown()
+        {
+            Assert.IsTrue(Visible());
+        }
+
+        [Test]
+        public void BattleMode_IsStillShown()
+        {
+            _gmm.TryStartBattle();
+
+            Assert.IsTrue(Visible(), "戦闘中も常時表示(右上アイコンバーと違いモードで消さない)");
+        }
+
+        [Test]
+        public void DuringDialogue_IsHidden()
+        {
+            _gmm.TryStartDialogue();
+
+            Assert.IsFalse(Visible(), "会話(line/choice)中は使用不可なので隠す");
+        }
+
+        [Test]
+        public void DuringBattleStepOfAnEvent_IsShown()
+        {
+            // battle ステップは会話から Battle モードへ移る。ここは戦闘なので表示する。
+            _gmm.TryStartDialogue();
+            _gmm.TryStartBattle();
+
+            Assert.IsTrue(Visible(), "イベント中の戦闘は「戦闘中」扱いで表示する");
+        }
+
+        [Test]
+        public void AfterBattleReturnsToDialogue_IsHiddenAgain()
+        {
+            _gmm.TryStartDialogue();
+            _gmm.TryStartBattle();
+            Assert.IsTrue(Visible());
+
+            _gmm.EndBattle(); // 戦闘が終わって会話に戻る
+
+            Assert.IsFalse(Visible());
+        }
+
+        [Test]
+        public void WhenAPanelIsOpen_IsHidden()
+        {
+            _router.Open(UIManager.UIId.Inventory);
+
+            Assert.IsFalse(Visible(), "インベ等を開いている間は隠す");
+        }
+
+        [Test]
+        public void AfterClosingPanels_IsShownAgain()
+        {
+            _router.Open(UIManager.UIId.Inventory);
+            Assert.IsFalse(Visible());
+
+            _router.CloseAll();
+
+            Assert.IsTrue(Visible());
+        }
+    }
+}

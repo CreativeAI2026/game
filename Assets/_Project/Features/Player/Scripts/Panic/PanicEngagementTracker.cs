@@ -77,16 +77,6 @@ namespace CreativeAI.Gameplay
             IsAnyEnemyAttacking = _engagedEnemies.Exists(enemy => enemy.IsAttacking);
         }
 
-        /// <summary>交戦を終える（戦闘終了時のリセット用）。</summary>
-        public void Clear()
-        {
-            _isEngaged = false;
-            _engagedEnemies.Clear();
-            _enemyByCollider.Clear();
-            EngagedEnemy = null;
-            IsAnyEnemyAttacking = false;
-        }
-
         private void AddIfEngaged(EnemyBaseController enemy, Vector3 playerPosition)
         {
             if (

@@ -124,13 +124,6 @@ namespace CreativeAI.Gameplay
             UpdateActiveState(ref _isSignalActive, Score >= SignalScore);
         }
 
-        public override void ResetState()
-        {
-            ClearAim();
-            _clock = 0f;
-            _isSignalActive = false;
-        }
-
         /// <summary>前フレームからの回転を足し、0/360 度をまたいでも連続する角度にする。</summary>
         private void AccumulateAngles(float yaw, float pitch)
         {

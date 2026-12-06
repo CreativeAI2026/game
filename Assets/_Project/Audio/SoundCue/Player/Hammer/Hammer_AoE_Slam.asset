@@ -18,7 +18,5 @@ MonoBehaviour:
   _loudnessOffsetDb: 10
   _allowClipping: 1
   _pitchVariation: 0
-  _category: 2
+  _category: 1
   _is3D: 1
-  _minDistance: 1
-  _maxDistance: 20

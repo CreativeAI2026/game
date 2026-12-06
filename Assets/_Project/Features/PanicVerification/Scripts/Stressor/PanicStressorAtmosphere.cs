@@ -6,7 +6,7 @@ namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// 焦らせる演出の雰囲気（画面の赤み・鼓動）。何かの予兆ではなく、雰囲気で焦らせるためのもの。
-    /// BGM の切り替え（戦闘曲 → 緊迫曲）は、戦闘曲を受け持つ TBossAlertAudio が行う（曲を重ねて鳴らさないため）。
+    /// BGM の切り替え（戦闘曲 → 緊迫曲）は、戦闘曲を受け持つ PanicVerificationBgm が行う（曲を重ねて鳴らさないため）。
     /// 強さ 0〜1 を数秒かけて上げ下げし、急に変えない（急な変化は「驚く」になるため）。
     /// 画面の赤みは専用の Volume を実行時に作って重ねる（他の人の PostProcessor の Volume には触らない）。
     /// 音はすべて SoundCue なので、Inspector でいつでも差し替えられる。
@@ -130,7 +130,7 @@ namespace CreativeAI.Gameplay
             if (_intensity < _heartbeatMinIntensity || Time.time < _nextHeartbeatTime)
                 return;
 
-            SoundEffectPlayer.Play(_heartbeat, this);
+            GameAudio.PlaySe(_heartbeat, this);
             _nextHeartbeatTime =
                 Time.time + Mathf.Lerp(_heartbeatSlowInterval, _heartbeatFastInterval, _intensity);
         }

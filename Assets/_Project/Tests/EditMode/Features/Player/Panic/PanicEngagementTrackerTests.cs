@@ -235,18 +235,5 @@ namespace CreativeAI.Tests.EditMode
 
             Assert.IsFalse(_tracker.IsAnyEnemyAttacking);
         }
-
-        [Test]
-        public void Clear_RemovesEngagement()
-        {
-            var (enemy, collider) = SpawnEnemy(new Vector3(5f, 0f, 0f));
-            enemy.Attacking = true;
-            _tracker.Refresh(collider, Around(collider), Vector3.zero);
-
-            _tracker.Clear();
-
-            Assert.IsNull(_tracker.EngagedEnemy);
-            Assert.IsFalse(_tracker.IsAnyEnemyAttacking);
-        }
     }
 }

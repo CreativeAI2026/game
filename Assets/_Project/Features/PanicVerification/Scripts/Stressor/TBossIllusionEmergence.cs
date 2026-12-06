@@ -174,7 +174,7 @@ namespace CreativeAI.Gameplay
         public void PlaySmoke(Vector3 position, SoundCue sound)
         {
             EffectPool.Play(_smokeEffect, position, Quaternion.identity);
-            WorldSoundPlayer.Play(sound, position, this);
+            GameAudio.PlaySe(sound, position, this);
         }
 
         /// <summary>消える時の煙と音を出す（幻影が消える時など）。</summary>

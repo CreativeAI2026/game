@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 153c0ca923ac1b14484123b08425e261, type: 3}
   m_Name: KurageTentacleRandomPattern
-  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.KurageTentacleRandomPattern
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.KurageBossTentacleRandomPattern
   _spawnCount: 5
   _waveMinCount: 3
   _waveMaxCount: 5

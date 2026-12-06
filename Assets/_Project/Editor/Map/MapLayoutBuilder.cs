@@ -275,8 +275,7 @@ namespace CreativeAI.EditorTools
             // 折り返し階段(`=` を挟んだ下半分・上半分の組)を丸ごと置き換える1体のモデル。null なら半分ずつ Stairs を置く
             public FoldingStairsModel? FoldingStairs;
 
-            // 透明なガラス `$`。旧階高ぴったり(9.6u)で作ってある。
-            // GlassWall_V から方立・無目を間引き、格子を縦2・横2に広げたもの
+            // 透明なガラス `$`。旧階高ぴったり(9.6u)で作ってある。格子は縦2・横2
             static readonly (char, string[], float) GlassPanel = (
                 Glass,
                 new[] { "Structure/GlassWall_Wide.glb" },

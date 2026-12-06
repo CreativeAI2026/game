@@ -118,7 +118,7 @@ namespace CreativeAI.Gameplay
         private readonly System.Random _random = new System.Random();
         private EnemyStatus _bossStatus;
         private EnemyHpPhaseTracker _bossPhase;
-        private TBossAlertAudio _bossAudio;
+        private PanicVerificationBgm _bossBgm;
         private int _lastPhaseIndex;
         private int _pendingEvents;
 
@@ -146,12 +146,12 @@ namespace CreativeAI.Gameplay
         {
             _bossStatus = _boss.GetComponent<EnemyStatus>();
             _bossPhase = _boss.GetComponent<EnemyHpPhaseTracker>();
-            _bossAudio = _boss.GetComponent<TBossAlertAudio>();
+            _bossBgm = _boss.GetComponent<PanicVerificationBgm>();
             Assert.IsNotNull(_bossStatus, $"{_boss.name}: EnemyStatus がありません");
             Assert.IsNotNull(_bossPhase, $"{_boss.name}: EnemyHpPhaseTracker がありません");
             Assert.IsNotNull(
-                _bossAudio,
-                $"{_boss.name}: TBossAlertAudio が無く、BGM を切り替えられません"
+                _bossBgm,
+                $"{_boss.name}: PanicVerificationBgm が無く、BGM を切り替えられません"
             );
             PanicSessionNotes.Set(NoteKey, "幻影（TBoss）");
         }
@@ -201,7 +201,7 @@ namespace CreativeAI.Gameplay
             _realAppeared = 0;
             _isRealHidden = false;
             PanicStressorLog.Mark("突っ込む幻影:開始");
-            _bossAudio.BeginTenseBgm(_tenseBgm, _bgmFadeSeconds);
+            _bossBgm.BeginTenseBgm(_tenseBgm, _bgmFadeSeconds);
 
             yield return VanishRealForEvent();
 
@@ -377,7 +377,7 @@ namespace CreativeAI.Gameplay
             if (_boss.IsInSmokeAmbush)
                 _boss.EmergeFromSmoke(_boss.transform.position, _emergence.AppearFadeSeconds);
 
-            _bossAudio.EndTenseBgm(_bgmFadeSeconds);
+            _bossBgm.EndTenseBgm(_bgmFadeSeconds);
             PanicStressorLog.Mark("突っ込む幻影:終了");
             IsRunning = false;
         }

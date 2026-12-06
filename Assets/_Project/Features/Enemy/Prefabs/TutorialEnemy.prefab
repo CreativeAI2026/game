@@ -1079,6 +1079,8 @@ GameObject:
   - component: {fileID: 4125569072629592703}
   - component: {fileID: 8499733358574109003}
   - component: {fileID: 2775283056596626087}
+  - component: {fileID: 4815162342108695311}
+  - component: {fileID: 4815162342108695312}
   m_Layer: 9
   m_Name: TutorialEnemy
   m_TagString: Enemy
@@ -1388,6 +1390,34 @@ MonoBehaviour:
   _repelSound: {fileID: 11400000, guid: 6e39ec6cabb1ad549b20c3722baed67e, type: 2}
   _pressureCueSound: {fileID: 11400000, guid: 9ae864485e104ef4593fde8b59c9e6f3, type: 2}
   _fallDownSound: {fileID: 11400000, guid: e715fb91619b5f344b93201f6eb50a45, type: 2}
+--- !u!114 &4815162342108695311
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5311719788049856507}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ab3d152094f99e9c390b7e7d0e1e3a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.PanicVerificationBgm
+  _ambientBgm: {fileID: 11400000, guid: 1f386f723b4969d3f21f3004f67bfd33, type: 2}
+  _battleBgm: {fileID: 11400000, guid: ae9e3b52877d11c5865617cb233c3962, type: 2}
+  _toBattleFadeDuration: 1
+  _toAmbientFadeDuration: 3
+--- !u!114 &4815162342108695312
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5311719788049856507}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8fc1fd505ce44a819d3f49ab64a61ff3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.TutorialBossAnimationEventRelay
 --- !u!114 &853281290651280276
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1399,12 +1429,8 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7327e0b4a9301864f9f91dde03665fd0, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.TBossAlertAudio
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.TutorialBossAlertAudio
   _discoverySound: {fileID: 11400000, guid: 9532def895054b64586e3bcd474e5d38, type: 2}
-  _ambientBgm: {fileID: 11400000, guid: 157bab767f9b9914b8db4ab0afb2ddaf, type: 2}
-  _battleBgm: {fileID: 11400000, guid: b4ad27f013810b04dae3c737eacbfc61, type: 2}
-  _toBattleFadeDuration: 1
-  _toAmbientFadeDuration: 3
 --- !u!114 &9177305125567738132
 MonoBehaviour:
   m_ObjectHideFlags: 0

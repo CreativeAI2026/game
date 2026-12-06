@@ -124,7 +124,7 @@ namespace CreativeAI.EditorTools
 
             AudioSource source = GetPreviewSource();
             source.Stop();
-            source.outputAudioMixerGroup = AudioMixerRouting.GetGroup(Cue.Category);
+            source.outputAudioMixerGroup = SoundSet.GroupFor(Cue.Category);
             source.PlayOneShot(clip, Cue.Volume);
         }
 

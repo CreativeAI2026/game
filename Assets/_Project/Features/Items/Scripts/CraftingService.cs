@@ -84,7 +84,7 @@ namespace CreativeAI.Gameplay
 
             crafted = GrantResult(result, materialA, materialB);
             // 合成画面を開いている間はメニュー中なので、このフラグを条件にしたイベントは画面を閉じてから始まる
-            var progress = ProgressManager.Instance;
+            var progress = SessionState.Current?.Progress;
             if (progress != null)
                 progress.SetFlag(ProgressFlags.Crafted, "1");
             return true;
