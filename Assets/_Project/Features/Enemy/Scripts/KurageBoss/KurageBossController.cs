@@ -150,7 +150,6 @@ namespace CreativeAI.Gameplay
         protected override void Awake()
         {
             base.Awake();
-            Assert.IsNotNull(Player, $"{name}: Player タグの付いたプレイヤーが見つかりません");
             Assert.IsNotNull(_stabHitbox, $"{name}: 突きの当たり判定が設定されていません");
             Assert.IsNotNull(
                 _groundTentaclePrefab,

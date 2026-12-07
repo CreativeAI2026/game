@@ -183,6 +183,7 @@ namespace CreativeAI.Gameplay
 
         // プレイヤーの攻撃ボタンの入力。押された瞬間に反応して防御するのに使う
         private PlayerInputHandler _playerInput;
+        private bool _playerEventsSubscribed;
 
         // 遠距離の防御: 弓を構え始めた瞬間を見るための前フレームの値と、次に確率を引ける時刻
         private PlayerController _playerController;
@@ -471,32 +472,6 @@ namespace CreativeAI.Gameplay
             _lookAround = new TutorialBossLookAround(Animator);
             AttackFeasibility = new TutorialBossAttackFeasibility(this, Perception);
 
-            if (Player != null)
-            {
-                _playerStatus = Player.GetComponent<PlayerStatus>();
-                Assert.IsNotNull(_playerStatus, $"{name}: プレイヤーに PlayerStatus がありません");
-
-                _playerController = Player.GetComponent<PlayerController>();
-                Assert.IsNotNull(
-                    _playerController,
-                    $"{name}: プレイヤーに PlayerController がありません（弓を構えたのを見て防御できません）"
-                );
-
-                _playerInput = Player.GetComponent<PlayerInputHandler>();
-                Assert.IsNotNull(
-                    _playerInput,
-                    $"{name}: プレイヤーに PlayerInputHandler がありません（攻撃入力に反応して防御できません）"
-                );
-
-                _playerPanic = Player.GetComponent<PanicDetector>();
-                if (_playerPanic == null)
-                {
-                    Debug.LogWarning(
-                        $"{name}: プレイヤーに PanicDetector が無いため、焦りへの追い込みは行いません"
-                    );
-                }
-            }
-
             PanicPressure = new TutorialBossPanicPressure(panicPressureSettings);
             PanicPressure.PressureStarted += OnPressureStarted;
             PanicPressure.PressureEnded += OnPressureEnded;
@@ -525,31 +500,79 @@ namespace CreativeAI.Gameplay
         protected override void OnEnable()
         {
             base.OnEnable();
-            if (_playerStatus != null)
-            {
-                _playerStatus.Damaged += OnPlayerDamaged;
-            }
-            if (_playerInput != null)
-            {
-                _playerInput.AttackPressed += OnPlayerAttackPressed;
-            }
+            SubscribePlayerEvents();
             Guard.Repelled += OnRepelled;
             BowController.Fired += OnPlayerRangedAttack;
             ScytheController.Thrown += OnPlayerRangedAttack;
+        }
+
+        /// <summary>プレイヤーが入れ替わったら、覚えている部品を取り直し、購読もつなぎ直す。</summary>
+        protected override void OnPlayerChanged()
+        {
+            bool resubscribe = _playerEventsSubscribed;
+            UnsubscribePlayerEvents();
+
+            _playerStatus = null;
+            _playerController = null;
+            _playerInput = null;
+            _playerPanic = null;
+            if (Player != null)
+            {
+                _playerStatus = Player.GetComponent<PlayerStatus>();
+                Assert.IsNotNull(_playerStatus, $"{name}: プレイヤーに PlayerStatus がありません");
+
+                _playerController = Player.GetComponent<PlayerController>();
+                Assert.IsNotNull(
+                    _playerController,
+                    $"{name}: プレイヤーに PlayerController がありません（弓を構えたのを見て防御できません）"
+                );
+
+                _playerInput = Player.GetComponent<PlayerInputHandler>();
+                Assert.IsNotNull(
+                    _playerInput,
+                    $"{name}: プレイヤーに PlayerInputHandler がありません（攻撃入力に反応して防御できません）"
+                );
+
+                _playerPanic = Player.GetComponent<PanicDetector>();
+                if (_playerPanic == null)
+                {
+                    Debug.LogWarning(
+                        $"{name}: プレイヤーに PanicDetector が無いため、焦りへの追い込みは行いません"
+                    );
+                }
+            }
+
+            if (resubscribe)
+                SubscribePlayerEvents();
+        }
+
+        private void SubscribePlayerEvents()
+        {
+            if (_playerEventsSubscribed)
+                return;
+            _playerEventsSubscribed = true;
+            if (_playerStatus != null)
+                _playerStatus.Damaged += OnPlayerDamaged;
+            if (_playerInput != null)
+                _playerInput.AttackPressed += OnPlayerAttackPressed;
+        }
+
+        private void UnsubscribePlayerEvents()
+        {
+            if (!_playerEventsSubscribed)
+                return;
+            _playerEventsSubscribed = false;
+            if (_playerStatus != null)
+                _playerStatus.Damaged -= OnPlayerDamaged;
+            if (_playerInput != null)
+                _playerInput.AttackPressed -= OnPlayerAttackPressed;
         }
 
         protected override void OnDisable()
         {
             base.OnDisable();
             EndEventPursuit();
-            if (_playerStatus != null)
-            {
-                _playerStatus.Damaged -= OnPlayerDamaged;
-            }
-            if (_playerInput != null)
-            {
-                _playerInput.AttackPressed -= OnPlayerAttackPressed;
-            }
+            UnsubscribePlayerEvents();
             Guard.Repelled -= OnRepelled;
             BowController.Fired -= OnPlayerRangedAttack;
             ScytheController.Thrown -= OnPlayerRangedAttack;
