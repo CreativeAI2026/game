@@ -116,16 +116,12 @@ namespace CreativeAI.UI
         {
             if (IconView != null)
                 IconView.KillTween();
-            if (CountBadgeView != null)
-                CountBadgeView.KillTween();
         }
 
         private void ResetItemVisuals()
         {
             if (IconView != null)
                 IconView.ResetVisual();
-            if (CountBadgeView != null)
-                CountBadgeView.ResetVisual();
         }
     }
 }

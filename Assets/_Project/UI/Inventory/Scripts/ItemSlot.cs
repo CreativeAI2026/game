@@ -216,12 +216,6 @@ namespace CreativeAI.UI
 
         public ItemStack Stack => _itemStack;
 
-        public void RefreshCountLayout()
-        {
-            if (CountBadgeView != null)
-                CountBadgeView.RefreshLayout();
-        }
-
         public void SetReleaseSelectionOnOutsideClick(bool release)
         {
             if (Hover != null)

@@ -215,9 +215,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.EquipmentSlot
   _iconView: {fileID: 8242714837329203167}
   _countBadgeView: {fileID: 5865920083399750121}
-  _emptyObject: {fileID: 8042454766642898134}
-  _hover: {fileID: 4727599329475108949}
   _frameView: {fileID: 7994108168212412794}
+  _hover: {fileID: 4727599329475108949}
+  _emptyObject: {fileID: 8042454766642898134}
 --- !u!114 &4727599329475108949
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -289,19 +289,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.SlotCountBadgeView
   _container: {fileID: 4232827521162067103}
   _countText: {fileID: 9061273566411902089}
-  _containerCanvasGroup: {fileID: 5162023697608792077}
-  _countTextCanvasGroup: {fileID: 5536283062516805528}
-  _backgroundImage: {fileID: 3378558174725727685}
-  _frameRect: {fileID: 461312162914793738}
-  _positionRect: {fileID: 0}
-  _badgeRatio: 0.16
-  _minBadgeHeight: 12
-  _maxBadgeHeight: 24
-  _badgeWidthRatio: 0.2
-  _fontRatio: 0.95
-  _minFontSize: 10
-  _maxFontSize: 26
-  _normalizedPosition: {x: 0.78, y: 0.15}
 --- !u!1 &623472729450801145
 GameObject:
   m_ObjectHideFlags: 0
@@ -517,9 +504,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.EquipmentSlot
   _iconView: {fileID: 4078483840452768434}
   _countBadgeView: {fileID: 5321646688176686904}
-  _emptyObject: {fileID: 2947929794480017960}
-  _hover: {fileID: 8826367850676233048}
   _frameView: {fileID: 153979705258152058}
+  _hover: {fileID: 8826367850676233048}
+  _emptyObject: {fileID: 2947929794480017960}
 --- !u!114 &8826367850676233048
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -591,19 +578,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.SlotCountBadgeView
   _container: {fileID: 6556607557709991178}
   _countText: {fileID: 3211786005380893942}
-  _containerCanvasGroup: {fileID: 7597471729929941561}
-  _countTextCanvasGroup: {fileID: 4288190382214397469}
-  _backgroundImage: {fileID: 6819763675301570157}
-  _frameRect: {fileID: 439953636246739010}
-  _positionRect: {fileID: 0}
-  _badgeRatio: 0.16
-  _minBadgeHeight: 12
-  _maxBadgeHeight: 24
-  _badgeWidthRatio: 0.2
-  _fontRatio: 0.95
-  _minFontSize: 10
-  _maxFontSize: 26
-  _normalizedPosition: {x: 0.78, y: 0.15}
 --- !u!1 &1804470159850118662
 GameObject:
   m_ObjectHideFlags: 0
@@ -804,7 +778,6 @@ GameObject:
   - component: {fileID: 3217142307939675851}
   - component: {fileID: 459390852985949314}
   - component: {fileID: 9061273566411902089}
-  - component: {fileID: 5536283062516805528}
   m_Layer: 0
   m_Name: CountText
   m_TagString: Untagged
@@ -859,9 +832,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '123
-
-'
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b99b78d9239e217499db95a88bb2a233, type: 2}
   m_sharedMaterial: {fileID: -2611879881441305974, guid: b99b78d9239e217499db95a88bb2a233, type: 2}
@@ -896,7 +867,7 @@ MonoBehaviour:
   m_fontSizeMax: 48
   m_fontStyle: 0
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 4096
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -907,7 +878,7 @@ MonoBehaviour:
   m_charWidthMaxAdj: 0
   m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 3
+  m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -933,18 +904,6 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!225 &5536283062516805528
-CanvasGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2606814049145532445}
-  m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 1
-  m_BlocksRaycasts: 1
-  m_IgnoreParentGroups: 0
 --- !u!1 &2719238677482116187
 GameObject:
   m_ObjectHideFlags: 0
@@ -954,16 +913,13 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4232827521162067103}
-  - component: {fileID: 8847773411886639556}
-  - component: {fileID: 3378558174725727685}
-  - component: {fileID: 5162023697608792077}
   m_Layer: 0
   m_Name: CountBadge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &4232827521162067103
 RectTransform:
   m_ObjectHideFlags: 0
@@ -979,61 +935,11 @@ RectTransform:
   - {fileID: 3217142307939675851}
   m_Father: {fileID: 5339642035684729355}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.28003, y: -61.600018}
-  m_SizeDelta: {x: 32, y: 24}
+  m_AnchorMin: {x: 0.68, y: 0.15}
+  m_AnchorMax: {x: 0.88, y: 0.15}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 24}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &8847773411886639556
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2719238677482116187}
-  m_CullTransparentMesh: 1
---- !u!114 &3378558174725727685
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2719238677482116187}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.9411765}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
---- !u!225 &5162023697608792077
-CanvasGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2719238677482116187}
-  m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 1
-  m_BlocksRaycasts: 1
-  m_IgnoreParentGroups: 0
 --- !u!1 &2797372232932781228
 GameObject:
   m_ObjectHideFlags: 0
@@ -1704,16 +1610,13 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6556607557709991178}
-  - component: {fileID: 9065823893655171870}
-  - component: {fileID: 6819763675301570157}
-  - component: {fileID: 7597471729929941561}
   m_Layer: 0
   m_Name: CountBadge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &6556607557709991178
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1729,61 +1632,11 @@ RectTransform:
   - {fileID: 5708917010339597346}
   m_Father: {fileID: 2722153172890211389}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.28003, y: -61.600018}
-  m_SizeDelta: {x: 32, y: 24}
+  m_AnchorMin: {x: 0.68, y: 0.15}
+  m_AnchorMax: {x: 0.88, y: 0.15}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 24}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &9065823893655171870
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6413036873368903366}
-  m_CullTransparentMesh: 1
---- !u!114 &6819763675301570157
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6413036873368903366}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.9411765}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
---- !u!225 &7597471729929941561
-CanvasGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6413036873368903366}
-  m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 1
-  m_BlocksRaycasts: 1
-  m_IgnoreParentGroups: 0
 --- !u!1 &6773241880714907837
 GameObject:
   m_ObjectHideFlags: 0
@@ -1795,7 +1648,6 @@ GameObject:
   - component: {fileID: 7044374602859418969}
   - component: {fileID: 5367544150990152573}
   - component: {fileID: 8638818635690639039}
-  - component: {fileID: 8883121306922540637}
   m_Layer: 0
   m_Name: CountText
   m_TagString: Untagged
@@ -1850,9 +1702,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '123
-
-'
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b99b78d9239e217499db95a88bb2a233, type: 2}
   m_sharedMaterial: {fileID: -2611879881441305974, guid: b99b78d9239e217499db95a88bb2a233, type: 2}
@@ -1887,7 +1737,7 @@ MonoBehaviour:
   m_fontSizeMax: 48
   m_fontStyle: 0
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 4096
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -1898,7 +1748,7 @@ MonoBehaviour:
   m_charWidthMaxAdj: 0
   m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 3
+  m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -1924,18 +1774,6 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!225 &8883121306922540637
-CanvasGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6773241880714907837}
-  m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 1
-  m_BlocksRaycasts: 1
-  m_IgnoreParentGroups: 0
 --- !u!1 &6892470683572879051
 GameObject:
   m_ObjectHideFlags: 0
@@ -2014,16 +1852,13 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2643693624699811904}
-  - component: {fileID: 4450754884242837402}
-  - component: {fileID: 6340349740325920952}
-  - component: {fileID: 1732067394793081690}
   m_Layer: 0
   m_Name: CountBadge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2643693624699811904
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2039,61 +1874,11 @@ RectTransform:
   - {fileID: 7044374602859418969}
   m_Father: {fileID: 4798786755507297276}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 49.28003, y: -61.600018}
-  m_SizeDelta: {x: 32, y: 24}
+  m_AnchorMin: {x: 0.68, y: 0.15}
+  m_AnchorMax: {x: 0.88, y: 0.15}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 24}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &4450754884242837402
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7170752478960193726}
-  m_CullTransparentMesh: 1
---- !u!114 &6340349740325920952
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7170752478960193726}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.9411765}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
---- !u!225 &1732067394793081690
-CanvasGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7170752478960193726}
-  m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 1
-  m_BlocksRaycasts: 1
-  m_IgnoreParentGroups: 0
 --- !u!1 &7779797316538259894
 GameObject:
   m_ObjectHideFlags: 0
@@ -2523,9 +2308,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.EquipmentSlot
   _iconView: {fileID: 618371011844982774}
   _countBadgeView: {fileID: 7367644296938805180}
-  _emptyObject: {fileID: 4516035767401375059}
-  _hover: {fileID: 3423820208052180683}
   _frameView: {fileID: 6417742696781714016}
+  _hover: {fileID: 3423820208052180683}
+  _emptyObject: {fileID: 4516035767401375059}
 --- !u!114 &3423820208052180683
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2597,19 +2382,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.SlotCountBadgeView
   _container: {fileID: 2643693624699811904}
   _countText: {fileID: 8638818635690639039}
-  _containerCanvasGroup: {fileID: 1732067394793081690}
-  _countTextCanvasGroup: {fileID: 8883121306922540637}
-  _backgroundImage: {fileID: 6340349740325920952}
-  _frameRect: {fileID: 4795797235493468411}
-  _positionRect: {fileID: 0}
-  _badgeRatio: 0.16
-  _minBadgeHeight: 12
-  _maxBadgeHeight: 24
-  _badgeWidthRatio: 0.2
-  _fontRatio: 0.95
-  _minFontSize: 10
-  _maxFontSize: 26
-  _normalizedPosition: {x: 0.78, y: 0.15}
 --- !u!1 &9080342877898514207
 GameObject:
   m_ObjectHideFlags: 0
@@ -2621,7 +2393,6 @@ GameObject:
   - component: {fileID: 5708917010339597346}
   - component: {fileID: 8486166029043014090}
   - component: {fileID: 3211786005380893942}
-  - component: {fileID: 4288190382214397469}
   m_Layer: 0
   m_Name: CountText
   m_TagString: Untagged
@@ -2676,9 +2447,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '123
-
-'
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b99b78d9239e217499db95a88bb2a233, type: 2}
   m_sharedMaterial: {fileID: -2611879881441305974, guid: b99b78d9239e217499db95a88bb2a233, type: 2}
@@ -2713,7 +2482,7 @@ MonoBehaviour:
   m_fontSizeMax: 48
   m_fontStyle: 0
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 4096
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -2724,7 +2493,7 @@ MonoBehaviour:
   m_charWidthMaxAdj: 0
   m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 3
+  m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -2750,15 +2519,3 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!225 &4288190382214397469
-CanvasGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9080342877898514207}
-  m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 1
-  m_BlocksRaycasts: 1
-  m_IgnoreParentGroups: 0

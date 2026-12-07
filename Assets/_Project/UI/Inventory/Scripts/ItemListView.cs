@@ -251,8 +251,7 @@ namespace CreativeAI.UI
             slot.transform.DOScale(Vector3.one, 0.2f)
                 .SetEase(Ease.OutBack)
                 .SetDelay(0.05f * index)
-                .SetUpdate(true)
-                .OnComplete(slot.RefreshCountLayout);
+                .SetUpdate(true);
 
             return slot;
         }
@@ -311,9 +310,6 @@ namespace CreativeAI.UI
 
             Canvas.ForceUpdateCanvases();
             LayoutRebuilder.ForceRebuildLayoutImmediate(contentRect);
-            foreach (var slot in _visibleSlots)
-                if (slot != null)
-                    slot.RefreshCountLayout();
 
             if (scrollRect == null)
                 return;
