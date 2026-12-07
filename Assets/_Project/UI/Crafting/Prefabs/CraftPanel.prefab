@@ -1445,8 +1445,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.SlideInPanel
   _direction: 3
-  _duration: 0.35
-  _ease: 9
 --- !u!1 &3299361550560264610
 GameObject:
   m_ObjectHideFlags: 0
@@ -1725,10 +1723,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfa7afeed0127c444abf422b3bf98117, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.Common.CloseOnSelfClick
-  _targetToHide: {fileID: 0}
-  _onSelfClick:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!225 &3904025704835203233
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -1800,8 +1794,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.SlideInPanel
   _direction: 2
-  _duration: 0.35
-  _ease: 9
 --- !u!1 &4178277085255836387
 GameObject:
   m_ObjectHideFlags: 0
@@ -2596,8 +2588,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.SlideInPanel
   _direction: 2
-  _duration: 0.35
-  _ease: 9
 --- !u!222 &527776298943198452
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -2790,8 +2780,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.SlideInPanel
   _direction: 3
-  _duration: 0.35
-  _ease: 9
 --- !u!114 &2308248238487117307
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2808,11 +2796,9 @@ MonoBehaviour:
   _lockEnabled: 0
   _releaseLockOnOutsideClick: 0
   _hoverScale: 1.1
-  _animationDuration: 0.2
   _hoverScaleEnabled: 1
   _bounceEnabled: 1
   _bounceHeight: 0
-  _bounceDuration: 0.8
   _targetRect: {fileID: 2707132515218642656}
 --- !u!114 &8974697424981517010
 MonoBehaviour:
@@ -3618,8 +3604,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.SlideInPanel
   _direction: 1
-  _duration: 0.35
-  _ease: 9
 --- !u!1 &8181399274022952052
 GameObject:
   m_ObjectHideFlags: 0
@@ -3860,8 +3844,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.SlideInPanel
   _direction: 0
-  _duration: 0.35
-  _ease: 9
 --- !u!1 &8471996877710869704
 GameObject:
   m_ObjectHideFlags: 0
@@ -4400,8 +4382,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.SlideInPanel
   _direction: 3
-  _duration: 0.35
-  _ease: 9
 --- !u!1 &9047587382605600985
 GameObject:
   m_ObjectHideFlags: 0
@@ -4912,11 +4892,9 @@ MonoBehaviour:
   _lockEnabled: 0
   _releaseLockOnOutsideClick: 0
   _hoverScale: 1.1
-  _animationDuration: 0.2
   _hoverScaleEnabled: 1
   _bounceEnabled: 1
   _bounceHeight: 0
-  _bounceDuration: 0.8
   _targetRect: {fileID: 5953775391746159419}
 --- !u!1001 &1124137302314661290
 PrefabInstance:

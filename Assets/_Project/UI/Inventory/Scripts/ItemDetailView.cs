@@ -2,7 +2,6 @@ using CreativeAI.Gameplay;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace CreativeAI.UI
@@ -23,7 +22,7 @@ namespace CreativeAI.UI
         [SerializeField]
         private TMP_Text _stats;
 
-        [SerializeField, FormerlySerializedAs("_passiveDesc")]
+        [SerializeField]
         private TMP_Text _description;
 
         [SerializeField]
@@ -43,13 +42,13 @@ namespace CreativeAI.UI
 
         private void Awake()
         {
-            ResolveReferences();
+            CaptureDefaultNameFontStyle();
             Clear();
         }
 
         public void Clear()
         {
-            ResolveReferences();
+            CaptureDefaultNameFontStyle();
             KillTweens();
             _displayedStack = null;
             _hasDisplayedContent = false;
@@ -84,7 +83,7 @@ namespace CreativeAI.UI
 
         public void Show(ItemStack stack, string emptyLabel, bool forceTextRefresh)
         {
-            ResolveReferences();
+            CaptureDefaultNameFontStyle();
             if (stack?.Data == null)
                 stack = null;
             bool hasItem = stack != null;
@@ -180,25 +179,6 @@ namespace CreativeAI.UI
                 _icon.rectTransform.DOKill();
         }
 
-        private void ResolveReferences()
-        {
-            if (_icon == null)
-                _icon = FindComponent<Image>("Icon");
-            if (_name == null)
-                _name = FindComponent<TMP_Text>("Name");
-            if (_category == null)
-                _category = FindComponent<TMP_Text>("Category");
-            if (_stats == null)
-                _stats = FindComponent<TMP_Text>("Stats");
-            if (_description == null)
-            {
-                _description = FindComponent<TMP_Text>("Description");
-                if (_description == null)
-                    _description = FindComponent<TMP_Text>("PassiveDesc");
-            }
-            CaptureDefaultNameFontStyle();
-        }
-
         private void CaptureDefaultNameFontStyle()
         {
             if (_hasDefaultNameFontStyle || _name == null)
@@ -217,16 +197,6 @@ namespace CreativeAI.UI
             _name.fontStyle = hasItem
                 ? _defaultNameFontStyle
                 : _defaultNameFontStyle & ~FontStyles.Underline;
-        }
-
-        private T FindComponent<T>(string objectName)
-            where T : Component
-        {
-            foreach (var child in GetComponentsInChildren<Transform>(true))
-                if (child.name == objectName && child.TryGetComponent(out T component))
-                    return component;
-
-            return null;
         }
 
         private static void SetTextImmediately(TMP_Text target, string text)

@@ -13,12 +13,6 @@ namespace CreativeAI.UI
         [SerializeField]
         private Image _selectedBackground;
 
-        [SerializeField]
-        private RectTransform _selectedUnderline;
-
-        [SerializeField]
-        private bool _showSelectedUnderline = true;
-
         [Header("Selection Animation")]
         [SerializeField]
         [Min(0f)]
@@ -44,9 +38,7 @@ namespace CreativeAI.UI
         }
         public Image Icon => _icon;
         private HoverScaleOnPointer _hoverScale;
-        private Image _selectedUnderlineImage;
         private Vector3 _selectionBackgroundScale = Vector3.one;
-        private Vector3 _selectionUnderlineScale = Vector3.one;
         private bool _isSelected;
 
         private static readonly Color ActiveColor = Color.black;
@@ -58,11 +50,6 @@ namespace CreativeAI.UI
             TryGetComponent(out _hoverScale);
             if (_selectedBackground != null)
                 _selectionBackgroundScale = _selectedBackground.rectTransform.localScale;
-            if (_showSelectedUnderline && _selectedUnderline != null)
-            {
-                _selectedUnderlineImage = _selectedUnderline.GetComponent<Image>();
-                _selectionUnderlineScale = _selectedUnderline.localScale;
-            }
             InitializeSelectionVisuals();
         }
 
@@ -74,10 +61,6 @@ namespace CreativeAI.UI
                 _selectedBackground.DOKill();
             if (_selectedBackground != null)
                 _selectedBackground.rectTransform.DOKill();
-            if (_selectedUnderlineImage != null)
-                _selectedUnderlineImage.DOKill();
-            if (_selectedUnderline != null)
-                _selectedUnderline.DOKill();
         }
 
         public void SetSelectionGroup(string group)
@@ -172,13 +155,6 @@ namespace CreativeAI.UI
                 SetAlpha(_selectedBackground, 1f);
                 _selectedBackground.gameObject.SetActive(false);
             }
-
-            if (_selectedUnderline != null)
-            {
-                _selectedUnderline.localScale = _selectionUnderlineScale;
-                SetAlpha(_selectedUnderlineImage, 1f);
-                _selectedUnderline.gameObject.SetActive(false);
-            }
         }
 
         private void ShowSelectionVisuals()
@@ -193,24 +169,6 @@ namespace CreativeAI.UI
                 _selectedBackground
                     .rectTransform.DOScale(_selectionBackgroundScale, _selectionShowDuration)
                     .SetEase(Ease.OutBack);
-            }
-
-            if (_showSelectedUnderline && _selectedUnderline != null)
-            {
-                _selectedUnderline.gameObject.SetActive(true);
-                SetAlpha(_selectedUnderlineImage, 0f);
-                _selectedUnderline.localScale = new Vector3(
-                    0f,
-                    _selectionUnderlineScale.y,
-                    _selectionUnderlineScale.z
-                );
-                if (_selectedUnderlineImage != null)
-                    _selectedUnderlineImage
-                        .DOFade(1f, _selectionShowDuration)
-                        .SetEase(Ease.OutQuad);
-                _selectedUnderline
-                    .DOScaleX(_selectionUnderlineScale.x, _selectionShowDuration)
-                    .SetEase(Ease.OutCubic);
             }
         }
 
@@ -227,18 +185,6 @@ namespace CreativeAI.UI
                             _selectedBackground.gameObject.SetActive(false);
                     });
             }
-
-            if (_selectedUnderlineImage != null && _selectedUnderline.gameObject.activeSelf)
-            {
-                _selectedUnderlineImage
-                    .DOFade(0f, _selectionHideDuration)
-                    .SetEase(Ease.OutQuad)
-                    .OnComplete(() =>
-                    {
-                        if (!_isSelected)
-                            _selectedUnderline.gameObject.SetActive(false);
-                    });
-            }
         }
 
         private void KillSelectionTweens()
@@ -247,10 +193,6 @@ namespace CreativeAI.UI
                 _selectedBackground.DOKill();
             if (_selectedBackground != null)
                 _selectedBackground.rectTransform.DOKill();
-            if (_selectedUnderlineImage != null)
-                _selectedUnderlineImage.DOKill();
-            if (_selectedUnderline != null)
-                _selectedUnderline.DOKill();
         }
 
         private static void SetAlpha(Graphic graphic, float alpha)

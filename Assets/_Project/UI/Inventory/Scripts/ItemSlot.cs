@@ -158,7 +158,6 @@ namespace CreativeAI.UI
     {
         private ItemStack _itemStack;
         private ItemListView _controller;
-        private bool _showCount = true;
         private CanvasGroup _dragCanvasGroup;
         private float _dragOriginalAlpha = 1f;
         private bool _dragging;
@@ -175,8 +174,6 @@ namespace CreativeAI.UI
 
         private bool _isEquipped;
         private bool _isCraftAssigned;
-
-        protected override bool ShowsCount => _showCount;
 
         protected override void Awake()
         {
@@ -207,21 +204,10 @@ namespace CreativeAI.UI
 
         public ItemStack Stack => _itemStack;
 
-        public void SetShowCount(bool show)
-        {
-            _showCount = show;
-            if (CountBadge == null)
-                return;
-            if (show)
-                CountBadge.SetCount(_item, _count);
-            else
-                CountBadge.Hide();
-        }
-
         public void RefreshCountLayout()
         {
-            if (CountBadge != null)
-                CountBadge.RefreshLayout();
+            if (CountBadgeView != null)
+                CountBadgeView.RefreshLayout();
         }
 
         public void SetReleaseSelectionOnOutsideClick(bool release)

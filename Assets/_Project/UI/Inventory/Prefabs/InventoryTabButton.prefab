@@ -140,8 +140,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.TabButton
   _icon: {fileID: 800000000000001013}
   _selectedBackground: {fileID: 800000000000001009}
-  _selectedUnderline: {fileID: 0}
-  _showSelectedUnderline: 0
   _selectionShowDuration: 0.22
   _selectionHideDuration: 0.14
   _selectionStartScale: 0.9

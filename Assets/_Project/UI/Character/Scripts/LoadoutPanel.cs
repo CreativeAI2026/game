@@ -138,7 +138,6 @@ namespace CreativeAI.UI
             BindUIEvents();
 
             _inventory.SetSelectFirstSlotOnRefresh(false);
-            _inventory.SetShowItemCounts(true);
 
             _slots.SelectedQuick = 0;
             _slots.SelectedEquipment = 0;

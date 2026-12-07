@@ -233,8 +233,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.SlideInPanel
   _direction: 0
-  _duration: 0.35
-  _ease: 9
 --- !u!114 &4925405766168299656
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2533,8 +2531,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.SlideInPanel
   _direction: 0
-  _duration: 0.35
-  _ease: 9
 --- !u!1 &3165153392888390511
 GameObject:
   m_ObjectHideFlags: 0
@@ -2779,8 +2775,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.SlideInPanel
   _direction: 1
-  _duration: 0.35
-  _ease: 9
 --- !u!114 &1565401905684781263
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3386,8 +3380,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.SlideInPanel
   _direction: 1
-  _duration: 0.35
-  _ease: 9
 --- !u!1 &5070423732093654497
 GameObject:
   m_ObjectHideFlags: 0
@@ -3597,8 +3589,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.SlideInPanel
   _direction: 2
-  _duration: 0.35
-  _ease: 9
 --- !u!1 &5264867343430467654
 GameObject:
   m_ObjectHideFlags: 0
@@ -3681,8 +3671,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.SlideInPanel
   _direction: 3
-  _duration: 0.35
-  _ease: 9
 --- !u!222 &5400598865167093585
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -4400,8 +4388,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.SlideInPanel
   _direction: 1
-  _duration: 0.35
-  _ease: 9
 --- !u!1 &7036860642277456445
 GameObject:
   m_ObjectHideFlags: 0

@@ -16,11 +16,8 @@ namespace CreativeAI.UI
         [SerializeField]
         private SlideDirection _direction = SlideDirection.Left;
 
-        [SerializeField]
-        private float _duration = 0.35f;
-
-        [SerializeField]
-        private Ease _ease = Ease.OutCubic;
+        private const float Duration = 0.35f;
+        private const Ease SlideEase = Ease.OutCubic;
 
         private RectTransform _rect;
         private Vector2 _shownPos;
@@ -71,9 +68,9 @@ namespace CreativeAI.UI
                     () => _rect.anchoredPosition,
                     v => _rect.anchoredPosition = v,
                     _shownPos,
-                    _duration
+                    Duration
                 )
-                .SetEase(_ease)
+                .SetEase(SlideEase)
                 .SetUpdate(true)
                 .SetTarget(_rect); // ターゲットが無いと _rect.DOKill() で止まらない
         }

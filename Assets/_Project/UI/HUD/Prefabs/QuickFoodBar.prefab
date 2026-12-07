@@ -234,11 +234,9 @@ MonoBehaviour:
   _lockEnabled: 1
   _releaseLockOnOutsideClick: 0
   _hoverScale: 1.08
-  _animationDuration: 0.2
   _hoverScaleEnabled: 1
   _bounceEnabled: 1
   _bounceHeight: 0
-  _bounceDuration: 0.8
   _targetRect: {fileID: 5339642035684729355}
 --- !u!114 &8242714837329203167
 MonoBehaviour:
@@ -538,11 +536,9 @@ MonoBehaviour:
   _lockEnabled: 1
   _releaseLockOnOutsideClick: 0
   _hoverScale: 1.08
-  _animationDuration: 0.2
   _hoverScaleEnabled: 1
   _bounceEnabled: 1
   _bounceHeight: 0
-  _bounceDuration: 0.8
   _targetRect: {fileID: 2722153172890211389}
 --- !u!114 &4078483840452768434
 MonoBehaviour:
@@ -2546,11 +2542,9 @@ MonoBehaviour:
   _lockEnabled: 1
   _releaseLockOnOutsideClick: 0
   _hoverScale: 1.08
-  _animationDuration: 0.2
   _hoverScaleEnabled: 1
   _bounceEnabled: 1
   _bounceHeight: 0
-  _bounceDuration: 0.8
   _targetRect: {fileID: 4798786755507297276}
 --- !u!114 &618371011844982774
 MonoBehaviour:

@@ -1,18 +1,14 @@
 using System;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.EventSystems;
 
 namespace CreativeAI.UI
 {
-    public class CloseOnSelfClick : MonoBehaviour, IPointerClickHandler
+    /// <summary>
+    /// 自分自身(子ではなくこの GameObject)を左クリックされたら、<see cref="SetClickAction"/> で渡された処理を呼ぶ。
+    /// </summary>
+    public sealed class CloseOnSelfClick : MonoBehaviour, IPointerClickHandler
     {
-        [SerializeField]
-        private GameObject _targetToHide;
-
-        [SerializeField]
-        private UnityEvent _onSelfClick;
-
         private Action _runtimeSelfClickAction;
 
         public void SetClickAction(Action clickAction)
@@ -37,15 +33,7 @@ namespace CreativeAI.UI
                 return;
             }
 
-            if (_runtimeSelfClickAction != null)
-            {
-                _runtimeSelfClickAction.Invoke();
-                return;
-            }
-
-            _onSelfClick?.Invoke();
-            if (_targetToHide != null)
-                _targetToHide.SetActive(false);
+            _runtimeSelfClickAction?.Invoke();
         }
     }
 }

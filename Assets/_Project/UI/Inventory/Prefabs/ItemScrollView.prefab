@@ -584,7 +584,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.InventoryUI.Inventory
   _selectFirstSlotOnRefresh: 1
-  _showItemCounts: 1
   _releaseSelectionOnOutsideClick: 1
   _tabGroup: {fileID: 0}
   _slotsRoot: {fileID: 5159119507101400855}

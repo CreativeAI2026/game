@@ -30,9 +30,6 @@ namespace CreativeAI.UI
         private bool _selectFirstSlotOnRefresh = true;
 
         [SerializeField]
-        private bool _showItemCounts = true;
-
-        [SerializeField]
         [Tooltip("選んでいるスロットを、一覧の外をクリックしたら選択解除するか")]
         private bool _releaseSelectionOnOutsideClick = true;
 
@@ -80,14 +77,6 @@ namespace CreativeAI.UI
 
         public void SetSelectFirstSlotOnRefresh(bool selectFirst) =>
             _selectFirstSlotOnRefresh = selectFirst;
-
-        public void SetShowItemCounts(bool show)
-        {
-            _showItemCounts = show;
-            foreach (var slot in SlotPool.All)
-                if (slot != null)
-                    slot.SetShowCount(show);
-        }
 
         public void SetInteractionEnabled(bool enabled)
         {
@@ -254,7 +243,6 @@ namespace CreativeAI.UI
             slot.transform.SetAsLastSibling();
             slot.transform.DOKill();
             slot.SetReleaseSelectionOnOutsideClick(_releaseSelectionOnOutsideClick);
-            slot.SetShowCount(_showItemCounts);
             slot.SetItem(stack);
             slot.SetCraftAssigned(IsCraftAssigned(stack));
             _visibleSlots.Add(slot);
