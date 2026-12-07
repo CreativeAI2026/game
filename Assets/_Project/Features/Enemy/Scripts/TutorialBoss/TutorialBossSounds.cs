@@ -21,7 +21,7 @@ namespace CreativeAI.Gameplay
         private SoundCue _footstepSound;
 
         [Header("通常攻撃1（近接攻撃）")]
-        [Tooltip("鎌を振る音（AnimationEventで呼ばれる)")]
+        [Tooltip("鎌を振る音。鎌の軌跡を出す瞬間に鳴らす")]
         [SerializeField]
         private SoundCue _attack1SwingSound;
 
@@ -86,7 +86,7 @@ namespace CreativeAI.Gameplay
         private SoundCue _pressureCueSound;
 
         [Header("死亡")]
-        [Tooltip("倒れたときのSE。AnimationEventで呼ぶ")]
+        [Tooltip("倒れたときの音。死亡ステートに入った瞬間に鳴らす")]
         [SerializeField]
         private SoundCue _fallDownSound;
 
