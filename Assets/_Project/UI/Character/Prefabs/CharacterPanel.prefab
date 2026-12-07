@@ -1763,7 +1763,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 03a414691de43194c99d2562c82c6de1, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.CharacterUI.CharacterPreviewController
+  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.CharacterPreviewView
   _characterPreview: {fileID: 2883880161189224899}
   _unarmedIdle: {fileID: 7400000, guid: 6420d01177c49724487b5c0482d07947, type: 2}
   _weaponIdle: {fileID: 7400000, guid: 91a418443798c0b468227335893d9f6a, type: 2}
@@ -2949,7 +2949,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5a258cea62e04419cbb0cd4193a6aecb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.LoadoutDetailPanel
+  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.LoadoutDetailView
   _iconArea: {fileID: 7559749291078102636}
   _icon: {fileID: 3500627247765838803}
   _name: {fileID: 8088093062767328670}

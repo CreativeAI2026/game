@@ -366,11 +366,7 @@ namespace CreativeAI.Tests.PlayMode
 
             long controllerBytes = AllocatedBy(controllerUpdate, 30);
             long previewBytes = AllocatedBy(previewUpdate, 30);
-            Assert.AreEqual(
-                0,
-                controllerBytes,
-                "CharacterPreviewController.LateUpdate の確保(30回分)"
-            );
+            Assert.AreEqual(0, controllerBytes, "CharacterPreviewView.LateUpdate の確保(30回分)");
             Assert.AreEqual(0, previewBytes, "ModelPreview.LateUpdate の確保(30回分)");
         }
 

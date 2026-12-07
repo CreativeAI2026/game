@@ -8,8 +8,8 @@ namespace CreativeAI.Gameplay
     /// 出す位置は攻撃を始めた時ではなく、1本ずつ出す瞬間のプレイヤーの足元にする(動き続ければ避けられる)。
     /// </summary>
     [CreateAssetMenu(
-        fileName = "KurageTentacleTrackingPattern",
-        menuName = "creativeAI/Kurage/Tentacle Pattern (Tracking)"
+        fileName = "KurageBossTentacleTrackingPattern",
+        menuName = "CreativeAI/KurageBoss/Tentacle Pattern (Tracking)"
     )]
     public sealed class KurageBossTentacleTrackingPattern : KurageBossTentaclePattern
     {

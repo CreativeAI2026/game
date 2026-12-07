@@ -28,7 +28,7 @@ namespace CreativeAI.Gameplay
 
         private void Awake()
         {
-            Assert.IsNotNull(_path, $"{name}: 周回路(KurageOrbitPath)が設定されていません");
+            Assert.IsNotNull(_path, $"{name}: 周回路(KurageBossOrbitPath)が設定されていません");
             _animator = GetComponentInChildren<Animator>();
             Assert.IsNotNull(_animator, $"{name}: 子に Animator がありません");
         }

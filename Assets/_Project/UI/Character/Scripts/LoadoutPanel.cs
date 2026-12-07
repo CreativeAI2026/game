@@ -13,7 +13,7 @@ namespace CreativeAI.UI
 {
     /// <summary>
     /// キャラクター画面(Loadout)の進行役。持ち物の一覧・絞り込みタブ・キー操作をまとめ、
-    /// 詳細欄(<see cref="LoadoutDetailPanel"/>)・食材/装備の枠(<see cref="LoadoutAssignment"/>)・
+    /// 詳細欄(<see cref="LoadoutDetailView"/>)・食材/装備の枠(<see cref="LoadoutAssignment"/>)・
     /// ドラッグ&amp;ドロップ(<see cref="LoadoutDragDrop"/>)をつなぐ。
     /// </summary>
     [DisallowMultipleComponent]
