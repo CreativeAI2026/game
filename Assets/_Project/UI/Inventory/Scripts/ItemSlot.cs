@@ -38,6 +38,18 @@ namespace CreativeAI.UI
         public static event Action<ItemSlotDragPayload> Started;
         public static event Action Ended;
 
+        // ドメインリロード無しで Play を繰り返したときに、前回のドラッグ状態や購読が残らないようにする
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            _payload = default;
+            _ghostRect = null;
+            _ghostCanvas = null;
+            IsDragging = false;
+            Started = null;
+            Ended = null;
+        }
+
         public static bool Begin(
             ItemStack stack,
             ItemSlotDragOrigin origin,
