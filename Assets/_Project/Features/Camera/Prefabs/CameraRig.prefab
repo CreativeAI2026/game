@@ -179,7 +179,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fadb5c9abe96444187f2ff69781b70c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.Gameplay::GrabCameraController
-  vcamMain: {fileID: 7295997148429932645}
   vcamPull: {fileID: 2028430304000000000}
   vcamDamage: {fileID: 1345845699000000000}
   vcamEscape: {fileID: 556764903000000000}

@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a1c7d450d8894c14a52af802d962b520, type: 3}
   m_Name: Gramophone
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.ConversationUI.DialogueCharacterDefinition
-  _id: gramophone
   _displayName: 蓄音機の紳士
   _side: 1
   _themeColor: {r: 0.9, g: 0.72, b: 0.48, a: 1}

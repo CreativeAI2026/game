@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a1c7d450d8894c14a52af802d962b520, type: 3}
   m_Name: FragileGirl
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.ConversationUI.DialogueCharacterDefinition
-  _id: girl
   _displayName: 儚げな少女
   _side: 1
   _themeColor: {r: 0.72, g: 0.82, b: 1, a: 1}
