@@ -51,6 +51,24 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void 薄いメッシュの箱は厚みの下限まで厚くする()
+        {
+            var glass = AddMesh("GlassPanel");
+            glass.transform.localScale = new Vector3(4f, 3f, 0.02f);
+
+            PropColliderTool.AddColliders(_root, _obstacle);
+            var second = PropColliderTool.AddColliders(_root, _obstacle);
+
+            var box = glass.GetComponent<BoxCollider>();
+            Assert.That(box.size.x, Is.EqualTo(1f));
+            Assert.That(
+                box.size.z * glass.transform.lossyScale.z,
+                Is.EqualTo(PropColliderTool.MinBoxThickness).Within(1e-5f)
+            );
+            Assert.That(second.Added + second.Removed, Is.EqualTo(0), "2回目は何も付け直さない");
+        }
+
+        [Test]
         public void グループの下に入れ子で置いた小物にも付ける()
         {
             var group = new GameObject("Room_A").transform;
@@ -142,6 +160,30 @@ namespace CreativeAI.Tests.EditMode
             Assert.That(counter.GetComponent<Collider>(), Is.Null);
             foreach (Transform part in counter.transform)
                 Assert.That(part.GetComponent<BoxCollider>(), Is.Not.Null);
+        }
+
+        [Test]
+        public void 大きい小物でも上に載った部品と小さい部品には付けない()
+        {
+            var island = AddAssembly(
+                "DeskIsland",
+                spacing: PropColliderTool.MergeMaxFootprint + 1f
+            );
+            var desk = island.transform.GetChild(0);
+            var monitor = AddMesh("Monitor", island.transform);
+            monitor.transform.localPosition = desk.localPosition + new Vector3(0f, 0.75f, 0f);
+            monitor.transform.localScale = new Vector3(0.5f, 0.5f, 0.2f);
+            var pin = AddMesh("Pin", island.transform);
+            pin.transform.localPosition = new Vector3(0f, 0f, 3f);
+            pin.transform.localScale = Vector3.one * (PropColliderTool.MinPartSize / 2f);
+
+            var r = PropColliderTool.AddColliders(_root, _obstacle);
+            var second = PropColliderTool.AddColliders(_root, _obstacle);
+
+            Assert.That(r.Added, Is.EqualTo(2), "机の部品 2 つだけ");
+            Assert.That(monitor.GetComponent<Collider>(), Is.Null);
+            Assert.That(pin.GetComponent<Collider>(), Is.Null);
+            Assert.That(second.Added + second.Removed, Is.EqualTo(0), "2回目は何も付け直さない");
         }
 
         [Test]
