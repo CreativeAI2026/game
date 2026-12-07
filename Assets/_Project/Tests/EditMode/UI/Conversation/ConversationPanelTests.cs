@@ -473,17 +473,6 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
-        public void SetTextSpeed_UpdatesConfiguredSpeed()
-        {
-            _view.SetTextSpeed(ConversationPanel.TextSpeed.Fast);
-
-            Assert.AreEqual(
-                ConversationPanel.TextSpeed.Fast,
-                TestReflection.GetField<ConversationPanel.TextSpeed>(_view, "_textSpeed")
-            );
-        }
-
-        [Test]
         public void UIManager_FindsConversationPanelAsDialogueView()
         {
             // EventPlayer は UIManager.DialogueView 経由で会話UIを見つける。

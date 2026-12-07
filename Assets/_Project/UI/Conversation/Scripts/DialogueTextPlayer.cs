@@ -31,7 +31,6 @@ namespace CreativeAI.UI
         internal IEnumerator Play(
             TMP_Text body,
             string source,
-            ConversationPanel.TextSpeed speed,
             bool wasRead,
             AudioClip typingSound,
             Func<bool> skipMode,
@@ -63,7 +62,7 @@ namespace CreativeAI.UI
             {
                 while (paused())
                     yield return null;
-                if (CanSkip() || speed == ConversationPanel.TextSpeed.Instant)
+                if (CanSkip())
                 {
                     skipped = true;
                     break;
@@ -78,7 +77,7 @@ namespace CreativeAI.UI
                     ? basePosition + UnityEngine.Random.insideUnitCircle * 2.5f
                     : basePosition;
 
-                float delay = Mathf.Max(0f, _charInterval) * SpeedMultiplier(speed) / speedScale;
+                float delay = Mathf.Max(0f, _charInterval) / speedScale;
                 if (IsPunctuation(body.textInfo.characterInfo[shown - 1].character))
                     delay += Mathf.Max(0f, _punctuationDelay);
                 delay += parsed.GetWaitAfter(shown - 1);
@@ -116,15 +115,6 @@ namespace CreativeAI.UI
             ConversationPanel.AdvancePressed()
             || ConversationPanel.SkipReadHeld(wasRead)
             || (wasRead && skipMode());
-
-        private static float SpeedMultiplier(ConversationPanel.TextSpeed speed) =>
-            speed switch
-            {
-                ConversationPanel.TextSpeed.Slow => 1.6f,
-                ConversationPanel.TextSpeed.Fast => 0.45f,
-                ConversationPanel.TextSpeed.Instant => 0f,
-                _ => 1f,
-            };
 
         private static bool IsPunctuation(char character) =>
             character is '。' or '、' or '！' or '？' or '!' or '?' or '…' or '・' or ',';

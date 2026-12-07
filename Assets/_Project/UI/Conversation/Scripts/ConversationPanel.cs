@@ -26,14 +26,6 @@ namespace CreativeAI.UI
             Exiting,
         }
 
-        public enum TextSpeed
-        {
-            Slow,
-            Normal,
-            Fast,
-            Instant,
-        }
-
         public enum PortraitEffect
         {
             Shake,
@@ -81,9 +73,6 @@ namespace CreativeAI.UI
 
         [Header("文字送り")]
         [SerializeField]
-        private TextSpeed _textSpeed = TextSpeed.Normal;
-
-        [SerializeField]
         private AudioClip _typingSound; // 立ち絵側にタイプ音が無いときに鳴らす音
 
         [Header("オートモード")]
@@ -109,18 +98,12 @@ namespace CreativeAI.UI
         [SerializeField]
         private ConversationControlButton _skipControl;
 
-        [SerializeField]
-        private ConversationControlButton _speedControl;
-
-        [SerializeField]
-        private ConversationControlButton _hideControl;
-
         private Sprite _dialogueWindowSprite; // 名前欄つきの背景(地の文から戻すときに使う)
         private DialogueStageCommands _commands;
         private DialogueBackdrop _backdrop;
         private DialogueEndingCaption _endingCaption;
         private float _autoProgress; // AUTO 送りまでの進み具合(0〜1)。送り待ちの間だけ動く
-        private bool _windowManuallyHidden;
+        private bool _windowHidden; // window.hide コマンドで隠している間
 
         // 既読はプレイの状態に記録する(UI はプレイを始めてから作られる)。プレイ中でないプレビューではこの画面だけで持つ
         private readonly DialogueSessionState _sessionState = new(SessionState.Current?.ReadLines);
@@ -133,7 +116,6 @@ namespace CreativeAI.UI
         {
             BuildParts();
             _chrome.SetAutoMode(IsAutoMode);
-            _chrome.SetTextSpeed(_textSpeed, false);
             BindControlButtons();
             if (_historyPanel != null)
             {
@@ -205,7 +187,7 @@ namespace CreativeAI.UI
         private void Update()
         {
             bool historyOpen = IsHistoryOpen;
-            bool hidden = _windowManuallyHidden || State == ConversationState.Hidden;
+            bool hidden = _windowHidden || State == ConversationState.Hidden;
             bool choices = State == ConversationState.ShowingChoices;
 
             // 押せるかどうかはここだけで決める。クリックもショートカットもこれに従う。
@@ -216,18 +198,12 @@ namespace CreativeAI.UI
             _skipControl.SetAvailable(
                 !historyOpen && !hidden && !_rewardPresentationActive && !choices && skippable
             );
-            _speedControl.SetAvailable(!historyOpen && !hidden);
-            _hideControl.SetAvailable(!historyOpen && !_rewardPresentationActive && !choices);
 
             if (UIInputActionMap.WasPressedThisFrame(UIInputActionMap.DialogueAuto))
                 _autoControl.PressByShortcut();
             // SKIP キーは押している間の既読スキップ(送り側が見る)。ここでは押した見た目だけ出す
             if (UIInputActionMap.WasPressedThisFrame(UIInputActionMap.DialogueSkip))
                 _skipControl.PlayShortcutFeedback();
-            if (UIInputActionMap.WasPressedThisFrame(UIInputActionMap.DialogueHide))
-                _hideControl.PressByShortcut();
-            if (UIInputActionMap.WasPressedThisFrame(UIInputActionMap.DialogueSpeed))
-                _speedControl.PressByShortcut();
 
             if (choices && !historyOpen)
             {
@@ -240,15 +216,12 @@ namespace CreativeAI.UI
             if (State == ConversationState.Hidden)
                 return;
             bool autoProgressVisible =
-                State == ConversationState.WaitingForAdvance
-                && !_windowManuallyHidden
-                && !historyOpen;
+                State == ConversationState.WaitingForAdvance && !_windowHidden && !historyOpen;
             _chrome.Tick(IsAutoMode, autoProgressVisible, _autoProgress);
         }
 
         private void OnDisable()
         {
-            _chrome.CancelSpeedToast();
             if (_itemPicker != null)
                 _itemPicker.Dismiss();
             _rewardPresentationActive = false;
@@ -517,11 +490,10 @@ namespace CreativeAI.UI
             yield return _textPlayer.Play(
                 _bodyText,
                 text,
-                _textSpeed,
                 _sessionState.CurrentLineWasRead || DialogueDebugSkip.Active,
                 _currentTypingSound,
                 () => _skipMode || DialogueDebugSkip.Active,
-                () => _windowManuallyHidden,
+                () => _windowHidden,
                 () => IsHistoryOpen || Time.unscaledTime < _advanceBlockedUntil
             );
         }
@@ -544,11 +516,7 @@ namespace CreativeAI.UI
 
             while (true)
             {
-                if (
-                    _windowManuallyHidden
-                    || IsHistoryOpen
-                    || Time.unscaledTime < _advanceBlockedUntil
-                )
+                if (_windowHidden || IsHistoryOpen || Time.unscaledTime < _advanceBlockedUntil)
                 {
                     // AUTO は止めたら数え直す。<auto=秒> は止めた所から続ける
                     if (!fixedWait)
@@ -643,23 +611,12 @@ namespace CreativeAI.UI
                 _skipMode = !_skipMode;
                 _skipControl.SetActiveState(_skipMode);
             });
-            _speedControl.OnClick.AddListener(() =>
-                SetTextSpeed((TextSpeed)(((int)_textSpeed + 1) % 4))
-            );
-            _hideControl.OnClick.AddListener(() => SetWindowHidden(!_windowManuallyHidden));
         }
 
         public void SetWindowHidden(bool hidden)
         {
-            _windowManuallyHidden = hidden;
+            _windowHidden = hidden;
             _chrome.SetWindowHidden(hidden);
-            _hideControl.SetActiveState(hidden);
-        }
-
-        public void SetTextSpeed(TextSpeed speed)
-        {
-            _textSpeed = speed;
-            _chrome.SetTextSpeed(speed, true);
         }
 
         public bool IsLineRead(string speaker, string portrait, string text) =>
@@ -817,10 +774,9 @@ namespace CreativeAI.UI
             _endingCaption?.Reset();
             _rewardPresentationActive = false;
             _skipMode = false;
-            _windowManuallyHidden = false;
+            _windowHidden = false;
             _advanceBlockedUntil = 0f;
             _skipControl.SetActiveState(false);
-            _hideControl.SetActiveState(false);
             if (_historyPanel != null && _historyPanel.IsOpen)
                 _historyPanel.SetOpen(false);
         }

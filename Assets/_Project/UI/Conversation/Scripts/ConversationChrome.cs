@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// 会話ウィンドウ、操作ガイド、AUTO表示、送りインジケーター、文字送りの速さの表示を担当する。
+    /// 会話ウィンドウ、操作ガイド、AUTO表示、送りインジケーターを担当する。
     /// 会話UI(<see cref="ConversationPanel"/>)と同じ GameObject に置き、表示に使う部品は自分の Inspector で持つ。
     /// </summary>
     public sealed class ConversationChrome : MonoBehaviour
@@ -48,14 +48,6 @@ namespace CreativeAI.UI
         [SerializeField]
         private Image _autoProgress;
 
-        [Header("文字送りの速さ")]
-        [SerializeField]
-        private TMP_Text _speedLabel;
-
-        [SerializeField]
-        private TMP_Text _speedToast;
-
-        private Coroutine _speedToastRoutine;
         private Coroutine _bounceCoroutine;
         private Vector2 _indicatorBasePosition;
         private bool _hasIndicatorBasePosition;
@@ -120,74 +112,7 @@ namespace CreativeAI.UI
             if (_window != null)
                 _window.gameObject.SetActive(!hidden);
             if (_controlGuide != null)
-                _controlGuide.text = hidden ? "WINDOW   H" : DefaultGuide;
-        }
-
-        /// <summary>文字送りの速さを、ガイド・ボタンの文字に出す。showToast なら一時通知も出す。</summary>
-        internal void SetTextSpeed(ConversationPanel.TextSpeed speed, bool showToast)
-        {
-            if (_controlGuide != null)
-                _controlGuide.text = $"NEXT   ENTER / SPACE     SPEED  {speed}";
-            if (_speedLabel != null)
-                _speedLabel.text = speed switch
-                {
-                    ConversationPanel.TextSpeed.Slow => "SPEED x0.6",
-                    ConversationPanel.TextSpeed.Fast => "SPEED x2",
-                    ConversationPanel.TextSpeed.Instant => "SPEED MAX",
-                    _ => "SPEED x1",
-                };
-            if (showToast)
-                ShowSpeedToast(speed);
-        }
-
-        /// <summary>速さの一時通知を止めて隠す。</summary>
-        internal void CancelSpeedToast()
-        {
-            if (_speedToastRoutine != null)
-            {
-                StopCoroutine(_speedToastRoutine);
-                _speedToastRoutine = null;
-            }
-            if (_speedToast != null && _speedToast.TryGetComponent(out CanvasGroup group))
-                group.alpha = 0f;
-        }
-
-        private void ShowSpeedToast(ConversationPanel.TextSpeed speed)
-        {
-            if (_speedToast == null || !Application.isPlaying)
-                return;
-            if (_speedToastRoutine != null)
-                StopCoroutine(_speedToastRoutine);
-            _speedToast.text = speed switch
-            {
-                ConversationPanel.TextSpeed.Slow => "TEXT SPEED  x0.6",
-                ConversationPanel.TextSpeed.Fast => "TEXT SPEED  x2",
-                ConversationPanel.TextSpeed.Instant => "TEXT SPEED  MAX",
-                _ => "TEXT SPEED  x1",
-            };
-            _speedToastRoutine = StartCoroutine(AnimateSpeedToast());
-        }
-
-        // 少し上へ流しながら出して消す
-        private IEnumerator AnimateSpeedToast()
-        {
-            var group = _speedToast.GetComponent<CanvasGroup>();
-            var rect = _speedToast.rectTransform;
-            Vector2 basePosition = rect.anchoredPosition;
-            const float duration = 0.7f;
-            for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
-            {
-                float normalized = elapsed / duration;
-                group.alpha =
-                    normalized < 0.18f
-                        ? normalized / 0.18f
-                        : 1f - Mathf.InverseLerp(0.62f, 1f, normalized);
-                rect.anchoredPosition = basePosition + Vector2.up * (7f * normalized);
-                yield return null;
-            }
-            group.alpha = 0f;
-            rect.anchoredPosition = basePosition;
-            _speedToastRoutine = null;
+                _controlGuide.text = hidden ? string.Empty : DefaultGuide;
         }
 
         internal void SetChoiceGuide(bool choicesVisible)
