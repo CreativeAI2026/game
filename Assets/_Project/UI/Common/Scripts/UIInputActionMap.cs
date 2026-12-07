@@ -11,6 +11,7 @@ namespace CreativeAI.UI
     /// <see cref="EventSystem"/> の <see cref="InputSystemUIInputModule"/> に紐づく <c>UI</c> アクションマップから
     /// UI 入力（移動・決定・キャンセル・タブ切替・会話ショートカット等）を取得する。
     /// 各 UI クラスが物理デバイス（Keyboard / Gamepad / Mouse）を直接参照せず、InputSystem と EventSystem ベースで入力を扱うための窓口。
+    /// キー割り当ての正本は PlayerInputActions だけ。見つからないときはコード側で代わりを作らず警告する。
     /// </summary>
     public static class UIInputActionMap
     {
@@ -38,7 +39,7 @@ namespace CreativeAI.UI
         private const float DefaultRepeatDelay = 0.5f;
         private const float DefaultRepeatRate = 0.1f;
 
-        private static InputActionMap _fallbackMap;
+        private static readonly HashSet<string> _warnedMissing = new();
 
         // 名前で毎回探さないよう、EventSystem のアクション資産から見つけたアクションを覚えておく
         private static InputActionAsset _cachedAsset;
@@ -239,110 +240,23 @@ namespace CreativeAI.UI
                 }
             }
 
-            return GetOrCreateFallbackMap().FindAction(actionName, false);
+            WarnMissingOnce(actionName);
+            return null;
         }
 
-        private static InputActionMap GetOrCreateFallbackMap()
+        // 見つからないアクションは名前ごとに1回だけ知らせる(UI は毎フレーム問い合わせるため)
+        private static void WarnMissingOnce(string actionName)
         {
-            if (_fallbackMap != null)
-            {
-                if (!_fallbackMap.enabled)
-                    _fallbackMap.Enable();
-                return _fallbackMap;
-            }
-
-            _fallbackMap = new InputActionMap(UIMapName);
-
-            var nav = _fallbackMap.AddAction(Navigate, InputActionType.PassThrough);
-            nav.AddBinding("<Gamepad>/dpad");
-            nav.AddBinding("<Gamepad>/leftStick");
-            nav.AddCompositeBinding("2DVector")
-                .With("Up", "<Keyboard>/w")
-                .With("Up", "<Keyboard>/upArrow")
-                .With("Down", "<Keyboard>/s")
-                .With("Down", "<Keyboard>/downArrow")
-                .With("Left", "<Keyboard>/a")
-                .With("Left", "<Keyboard>/leftArrow")
-                .With("Right", "<Keyboard>/d")
-                .With("Right", "<Keyboard>/rightArrow");
-
-            var submit = _fallbackMap.AddAction(Submit, InputActionType.Button);
-            submit.AddBinding("<Keyboard>/enter");
-            submit.AddBinding("<Keyboard>/numpadEnter");
-            submit.AddBinding("<Keyboard>/space");
-            submit.AddBinding("<Gamepad>/buttonEast");
-
-            var cancel = _fallbackMap.AddAction(Cancel, InputActionType.Button);
-            cancel.AddBinding("<Keyboard>/escape");
-            cancel.AddBinding("<Gamepad>/buttonSouth");
-
-            var point = _fallbackMap.AddAction(Point, InputActionType.PassThrough);
-            point.AddBinding("<Mouse>/position");
-            point.AddBinding("<Pen>/position");
-            point.AddBinding("<Touchscreen>/touch*/position");
-
-            var click = _fallbackMap.AddAction(Click, InputActionType.PassThrough);
-            click.AddBinding("<Mouse>/leftButton");
-            click.AddBinding("<Pen>/tip");
-            click.AddBinding("<Touchscreen>/touch*/press");
-
-            _fallbackMap
-                .AddAction(TabPrev, InputActionType.Button)
-                .AddBinding("<Gamepad>/leftShoulder");
-            _fallbackMap
-                .AddAction(TabNext, InputActionType.Button)
-                .AddBinding("<Gamepad>/rightShoulder");
-            _fallbackMap
-                .AddAction(SubTabPrev, InputActionType.Button)
-                .AddBinding("<Gamepad>/leftTrigger");
-            _fallbackMap
-                .AddAction(SubTabNext, InputActionType.Button)
-                .AddBinding("<Gamepad>/rightTrigger");
-
-            var aux = _fallbackMap.AddAction(AuxAction, InputActionType.Button);
-            aux.AddBinding("<Gamepad>/buttonNorth");
-            aux.AddBinding("<Keyboard>/x");
-
-            _fallbackMap
-                .AddAction(CraftExecute, InputActionType.Button)
-                .AddBinding("<Gamepad>/buttonWest");
-
-            var advance = _fallbackMap.AddAction(DialogueAdvance, InputActionType.Button);
-            advance.AddBinding("<Keyboard>/space");
-            advance.AddBinding("<Keyboard>/enter");
-            advance.AddBinding("<Keyboard>/numpadEnter");
-            advance.AddBinding("<Keyboard>/f");
-            advance.AddBinding("<Keyboard>/z");
-            advance.AddBinding("<Gamepad>/buttonEast");
-
-            var fastForward = _fallbackMap.AddAction(DialogueFastForward, InputActionType.Button);
-            fastForward.AddBinding("<Keyboard>/leftCtrl");
-            fastForward.AddBinding("<Keyboard>/rightCtrl");
-            fastForward.AddBinding("<Keyboard>/f");
-            fastForward.AddBinding("<Gamepad>/rightShoulder");
-
-            var skip = _fallbackMap.AddAction(DialogueSkip, InputActionType.Button);
-            skip.AddBinding("<Keyboard>/s");
-            skip.AddBinding("<Gamepad>/rightTrigger");
-
-            var auto = _fallbackMap.AddAction(DialogueAuto, InputActionType.Button);
-            auto.AddBinding("<Keyboard>/a");
-            auto.AddBinding("<Gamepad>/buttonWest");
-
-            var history = _fallbackMap.AddAction(DialogueHistory, InputActionType.Button);
-            history.AddBinding("<Keyboard>/l");
-            history.AddBinding("<Gamepad>/buttonNorth");
-
-            var hide = _fallbackMap.AddAction(DialogueHide, InputActionType.Button);
-            hide.AddBinding("<Keyboard>/h");
-            hide.AddBinding("<Gamepad>/buttonSouth");
-
-            var speed = _fallbackMap.AddAction(DialogueSpeed, InputActionType.Button);
-            speed.AddBinding("<Keyboard>/t");
-            speed.AddBinding("<Gamepad>/leftShoulder");
-
-            _fallbackMap.Enable();
-            return _fallbackMap;
+            if (!_warnedMissing.Add(actionName))
+                return;
+            Debug.LogWarning(
+                $"[UIInputActionMap] UI アクション '{actionName}' が見つかりません。"
+                    + " EventSystem の InputSystemUIInputModule に PlayerInputActions が設定されているか確認してください。"
+            );
         }
+
+        // Domain Reload を切った Editor で Play を繰り返しても、毎回警告し直せるようにする
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetWarnings() => _warnedMissing.Clear();
     }
 }
