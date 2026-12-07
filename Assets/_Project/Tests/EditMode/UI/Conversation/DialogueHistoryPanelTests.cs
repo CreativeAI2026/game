@@ -6,7 +6,7 @@ using UnityEngine;
 namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
-    /// 会話履歴パネルの追加・上限を超えた分のトリム・絞り込みの検証。
+    /// 会話履歴パネルの追加と、上限を超えた分のトリムの検証。
     /// </summary>
     public class DialogueHistoryPanelTests
     {
@@ -55,18 +55,6 @@ namespace CreativeAI.Tests.EditMode
 
             Assert.AreEqual(2, _panel.EntryCount);
             Assert.AreEqual(2, _content.childCount);
-        }
-
-        [Test]
-        public void ApplyFilter_MatchesSpeakerOrBody()
-        {
-            _panel.AddEntry("主人公", "森へ行く", null, DialoguePortraitSide.Left);
-            _panel.AddEntry("ロボ", "待機します", null, DialoguePortraitSide.Right);
-
-            _panel.ApplyFilter("森");
-
-            Assert.IsTrue(_content.GetChild(0).gameObject.activeSelf);
-            Assert.IsFalse(_content.GetChild(1).gameObject.activeSelf);
         }
     }
 }

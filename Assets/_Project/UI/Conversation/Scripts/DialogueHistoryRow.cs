@@ -82,23 +82,6 @@ namespace CreativeAI.UI
             }
         }
 
-        /// <summary>検索語に当たる部分を目立たせる(空なら元に戻す)。</summary>
-        internal void ApplySearch(DialogueHistoryEntry entry, string query)
-        {
-            if (_choiceToggle != null)
-            {
-                _choiceToggle.SetSearchText(
-                    string.IsNullOrEmpty(query)
-                        ? null
-                        : DialogueHistorySearch.Highlight(entry.Body, query)
-                );
-                return;
-            }
-            if (_name != null)
-                _name.text = DialogueHistorySearch.Highlight(entry.Speaker, query);
-            _body.text = DialogueHistorySearch.Highlight(entry.Body, query);
-        }
-
         /// <summary>最新の行の印を出す・消す。</summary>
         public void SetCurrent(bool current) => _currentMarker.SetActive(current);
 
