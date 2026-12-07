@@ -30,7 +30,7 @@ namespace CreativeAI.Tests.EditMode
                           ""text"": ""<whisper>あの……倒れていたあなたを運んだのは、その子です。</whisper>"" },
                         { ""kind"": ""command"", ""command"": ""portrait.right.reveal"" },
                         { ""kind"": ""battle"", ""arena"": ""boss_arena"" },
-                        { ""kind"": ""command"", ""command"": ""portrait.left.jump"" },
+                        { ""kind"": ""command"", ""command"": ""portrait.left.hide"" },
                         { ""kind"": ""line"", ""portrait"": ""hero_surprised"",
                           ""text"": ""<wait=0.25><shake><shout>蓄音機までしゃべるのか……。</shout></shake>"" },
                         { ""kind"": ""giveWeapon"", ""weaponKey"": ""scythe"", ""message"": ""錆びた鎌を手に入れた。"" },
@@ -73,7 +73,6 @@ namespace CreativeAI.Tests.EditMode
                     ""steps"": [
                         { ""kind"": ""command"", ""command"": ""window.hide"" },
                         { ""kind"": ""command"", ""command"": ""wait"", ""arg"": ""0.45"" },
-                        { ""kind"": ""command"", ""command"": ""window.show"" },
                         { ""kind"": ""line"", ""text"": ""少女と蓄音機が、旅支度を運んできた。"" },
                         { ""kind"": ""giveItem"", ""itemKey"": ""apple"", ""message"": ""傷のあるりんごを手に入れた。"" },
                         { ""kind"": ""giveItem"", ""itemKey"": ""umbrella"" },
@@ -722,7 +721,7 @@ namespace CreativeAI.Tests.EditMode
                     ""id"": ""shaken"",
                     ""conditions"": [ { ""type"": ""progress"", ""value"": 1 } ],
                     ""steps"": [
-                        { ""kind"": ""command"", ""command"": ""portrait.left.shake"" },
+                        { ""kind"": ""command"", ""command"": ""portrait.left.hide"" },
                         { ""kind"": ""command"", ""command"": ""wait"", ""arg"": ""0.5"" },
                         { ""kind"": ""line"", ""text"": ""揺れた。"" }
                     ],
@@ -734,14 +733,14 @@ namespace CreativeAI.Tests.EditMode
             Assert.IsFalse(report.HasErrors, string.Join("\n", report.Diagnostics));
             var steps = report.Events[0].Steps;
             Assert.AreEqual(StepKind.Command, steps[0].Kind);
-            Assert.AreEqual("portrait.left.shake", steps[0].CommandName);
+            Assert.AreEqual("portrait.left.hide", steps[0].CommandName);
             Assert.AreEqual("0.5", steps[1].Arg);
         }
 
         [Test]
-        public void Parse_Command_ExternalPrefix_IsAllowed()
+        public void Parse_Command_UnknownCameraCommand_IsError()
         {
-            // camera.* / background.* は会話UIの外へ委譲するので接頭辞だけ見て通す。
+            // どこも実行しないコマンドは、接頭辞が camera.* でも取り込み時に弾く。
             const string json =
                 @"{ ""events"": [ {
                     ""id"": ""pan"",
@@ -755,7 +754,7 @@ namespace CreativeAI.Tests.EditMode
 
             var report = EventImporter.Parse(json);
 
-            Assert.IsFalse(report.HasErrors, string.Join("\n", report.Diagnostics));
+            Assert.IsTrue(report.HasErrors);
         }
 
         [Test]
@@ -767,10 +766,8 @@ namespace CreativeAI.Tests.EditMode
                     ""conditions"": [ { ""type"": ""progress"", ""value"": 1 } ],
                     ""steps"": [
                         { ""kind"": ""command"", ""command"": ""background.black"" },
-                        { ""kind"": ""command"", ""command"": ""background.flash"", ""arg"": ""#FFFFFF,0.3"" },
-                        { ""kind"": ""command"", ""command"": ""camera.shake"", ""arg"": ""0.8"" },
-                        { ""kind"": ""command"", ""command"": ""sound.se"", ""arg"": ""door_open"" },
-                        { ""kind"": ""command"", ""command"": ""portrait.show"", ""arg"": ""girl_normal"" },
+                        { ""kind"": ""command"", ""command"": ""background.image"", ""arg"": ""lab,0.5"" },
+                        { ""kind"": ""command"", ""command"": ""portrait.left.obscure"" },
                         { ""kind"": ""command"", ""command"": ""ending.caption"", ""arg"": ""4,END1"" },
                         { ""kind"": ""command"", ""command"": ""game.title"" },
                         { ""kind"": ""line"", ""text"": ""……。"" }
@@ -790,7 +787,7 @@ namespace CreativeAI.Tests.EditMode
                 @"{ ""events"": [ {
                     ""id"": ""noarg"",
                     ""conditions"": [ { ""type"": ""progress"", ""value"": 1 } ],
-                    ""steps"": [ { ""kind"": ""command"", ""command"": ""sound.se"" } ],
+                    ""steps"": [ { ""kind"": ""command"", ""command"": ""background.image"" } ],
                     ""nextProgress"": 2
                 } ] }";
 

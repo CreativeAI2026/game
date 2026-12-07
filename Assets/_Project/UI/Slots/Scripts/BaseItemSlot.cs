@@ -29,14 +29,8 @@ namespace CreativeAI.UI
         protected SlotFrameView FrameView => _frameView;
         protected HoverScaleOnPointer Hover => _hover;
 
-        /// <summary>個数バッジ。個数を出さない設定のときは null。</summary>
-        protected SlotCountBadgeView CountBadgeView => ShowsCount ? _countBadgeView : null;
-
-        /// <summary>個数を出すか。出し分けるスロットだけ上書きする。</summary>
-        protected virtual bool ShowsCount => true;
-
-        /// <summary>個数を出さない設定でも触る(隠すなど)ための、個数バッジそのもの。</summary>
-        protected SlotCountBadgeView CountBadge => _countBadgeView;
+        /// <summary>個数バッジ。無いスロットでは null。</summary>
+        protected SlotCountBadgeView CountBadgeView => _countBadgeView;
 
         protected virtual void Awake()
         {
@@ -122,16 +116,12 @@ namespace CreativeAI.UI
         {
             if (IconView != null)
                 IconView.KillTween();
-            if (CountBadgeView != null)
-                CountBadgeView.KillTween();
         }
 
         private void ResetItemVisuals()
         {
             if (IconView != null)
                 IconView.ResetVisual();
-            if (CountBadgeView != null)
-                CountBadgeView.ResetVisual();
         }
     }
 }

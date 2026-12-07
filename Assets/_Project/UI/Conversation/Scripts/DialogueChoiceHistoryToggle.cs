@@ -19,7 +19,6 @@ namespace CreativeAI.UI
         private string _fullText;
         private string _selectedText;
         private bool _expanded;
-        private bool _searching;
 
         private void Awake() => _button.onClick.AddListener(Toggle);
 
@@ -32,23 +31,8 @@ namespace CreativeAI.UI
             Refresh();
         }
 
-        /// <summary>検索中は目立たせた全文を出す。null なら検索前の表示に戻す。</summary>
-        public void SetSearchText(string highlightedText)
-        {
-            _searching = highlightedText != null;
-            if (_searching)
-            {
-                _body.text = highlightedText;
-                _badge.text = "CHOICE";
-            }
-            else
-                Refresh();
-        }
-
         private void Toggle()
         {
-            if (_searching)
-                return;
             _expanded = !_expanded;
             Refresh();
         }

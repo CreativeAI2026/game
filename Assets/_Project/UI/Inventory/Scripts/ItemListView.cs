@@ -30,15 +30,12 @@ namespace CreativeAI.UI
         private bool _selectFirstSlotOnRefresh = true;
 
         [SerializeField]
-        private bool _showItemCounts = true;
-
-        [SerializeField]
         [Tooltip("選んでいるスロットを、一覧の外をクリックしたら選択解除するか")]
         private bool _releaseSelectionOnOutsideClick = true;
 
         [Header("Tab")]
         [SerializeField]
-        private TabGroup _tabGroup;
+        private ItemCategoryTabs _tabGroup;
 
         [Header("Slots")]
         [SerializeField]
@@ -81,14 +78,6 @@ namespace CreativeAI.UI
         public void SetSelectFirstSlotOnRefresh(bool selectFirst) =>
             _selectFirstSlotOnRefresh = selectFirst;
 
-        public void SetShowItemCounts(bool show)
-        {
-            _showItemCounts = show;
-            foreach (var slot in SlotPool.All)
-                if (slot != null)
-                    slot.SetShowCount(show);
-        }
-
         public void SetInteractionEnabled(bool enabled)
         {
             _interactionEnabled = enabled;
@@ -102,7 +91,7 @@ namespace CreativeAI.UI
         private void Awake()
         {
             if (_tabGroup != null)
-                _tabGroup.OnTabDefinitionSelected += OnTabDefinitionSelected;
+                _tabGroup.Selected += OnTabSelected;
         }
 
         private void Start()
@@ -133,7 +122,7 @@ namespace CreativeAI.UI
             RestoreNavigation();
 
             if (_tabGroup != null)
-                _tabGroup.OnTabDefinitionSelected -= OnTabDefinitionSelected;
+                _tabGroup.Selected -= OnTabSelected;
         }
 
         public void RefreshCurrentTab() => RefreshCurrentTab(ScrollRefreshMode.KeepPosition);
@@ -143,12 +132,9 @@ namespace CreativeAI.UI
 
         private void RefreshCurrentTab(ScrollRefreshMode scrollMode)
         {
-            TabDefinition definition = _tabGroup != null ? _tabGroup.CurrentDefinition : null;
-            if (definition == null && _tabGroup != null)
-                definition = _tabGroup.GetDefinitionForButtonIndex(
-                    Mathf.Max(0, _tabGroup.CurrentIndex)
-                );
-            SetItems(ResolveItems(definition), scrollMode);
+            ItemCategory? category =
+                _tabGroup != null ? _tabGroup.CurrentCategory ?? _tabGroup.GetCategory(0) : null;
+            SetItems(ResolveItems(category), scrollMode);
         }
 
         private IEnumerator ResetViewNextFrame()
@@ -168,10 +154,12 @@ namespace CreativeAI.UI
             _resetRoutine = null;
         }
 
-        private void OnTabDefinitionSelected(int index, TabDefinition definition) =>
-            SetItems(ResolveItems(definition), ScrollRefreshMode.ScrollToTop);
+        private void OnTabSelected(ItemCategory category) =>
+            SetItems(ResolveItems(category), ScrollRefreshMode.ScrollToTop);
 
-        private List<ItemStack> ResolveItems(TabDefinition definition)
+        // 渡された一覧(ItemsProvider)があればそれを、無ければ所持品をタブのカテゴリで絞って出す
+        // (タブも渡された一覧も無ければ何も出さない)
+        private List<ItemStack> ResolveItems(ItemCategory? category)
         {
             if (ItemsProvider != null)
                 return ItemsProvider();
@@ -180,15 +168,7 @@ namespace CreativeAI.UI
             if (inventory == null)
                 return null;
 
-            switch (definition)
-            {
-                case AllItemsTabDefinition:
-                    return inventory.GetAllItems();
-                case InventoryTabDefinition tab:
-                    return inventory.GetItemsByCategory(tab.Category);
-                default:
-                    return null;
-            }
+            return category.HasValue ? inventory.GetItemsByCategory(category.Value) : null;
         }
 
         private List<ItemStack> FilterVisibleItems(List<ItemStack> items)
@@ -209,7 +189,7 @@ namespace CreativeAI.UI
         private void AutoAssignReferences()
         {
             if (_tabGroup == null)
-                _tabGroup = GetComponentInChildren<TabGroup>(true);
+                _tabGroup = GetComponentInChildren<ItemCategoryTabs>(true);
             if (_detailPanel == null)
                 _detailPanel = GetComponentInChildren<ItemDetailView>(true);
         }
@@ -263,7 +243,6 @@ namespace CreativeAI.UI
             slot.transform.SetAsLastSibling();
             slot.transform.DOKill();
             slot.SetReleaseSelectionOnOutsideClick(_releaseSelectionOnOutsideClick);
-            slot.SetShowCount(_showItemCounts);
             slot.SetItem(stack);
             slot.SetCraftAssigned(IsCraftAssigned(stack));
             _visibleSlots.Add(slot);
@@ -272,8 +251,7 @@ namespace CreativeAI.UI
             slot.transform.DOScale(Vector3.one, 0.2f)
                 .SetEase(Ease.OutBack)
                 .SetDelay(0.05f * index)
-                .SetUpdate(true)
-                .OnComplete(slot.RefreshCountLayout);
+                .SetUpdate(true);
 
             return slot;
         }
@@ -332,9 +310,6 @@ namespace CreativeAI.UI
 
             Canvas.ForceUpdateCanvases();
             LayoutRebuilder.ForceRebuildLayoutImmediate(contentRect);
-            foreach (var slot in _visibleSlots)
-                if (slot != null)
-                    slot.RefreshCountLayout();
 
             if (scrollRect == null)
                 return;

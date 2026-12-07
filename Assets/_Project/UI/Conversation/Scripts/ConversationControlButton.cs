@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// 会話の操作ボタン(AUTO / SKIP / SPEED / HIDE)1つ分。押せるかどうか・オンかどうかを持ち、
+    /// 会話の操作ボタン(AUTO / SKIP / LOG)1つ分。押せるかどうか・オンかどうかを持ち、
     /// ホバー・押下・トグルの見た目を出す。クリックとショートカットは同じ <see cref="OnClick"/> を通る。
     /// </summary>
     [RequireComponent(typeof(Button))]

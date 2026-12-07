@@ -17,6 +17,9 @@ namespace CreativeAI.UI
             IPointerExitHandler,
             IPointerClickHandler
     {
+        private const float AnimationDuration = 0.2f;
+        private const float BounceDuration = 0.8f;
+
         [SerializeField]
         private string _group = "default";
 
@@ -30,9 +33,6 @@ namespace CreativeAI.UI
         private float _hoverScale = 1.2f;
 
         [SerializeField]
-        private float _animationDuration = 0.2f;
-
-        [SerializeField]
         private bool _hoverScaleEnabled = true;
 
         [Header("Selected Bounce")]
@@ -41,9 +41,6 @@ namespace CreativeAI.UI
 
         [SerializeField]
         private float _bounceHeight = 8f;
-
-        [SerializeField]
-        private float _bounceDuration = 0.8f;
 
         [SerializeField]
         private RectTransform _targetRect; // 拡大・揺れの対象
@@ -98,7 +95,7 @@ namespace CreativeAI.UI
                 .SetUpdate(true)
                 .Join(
                     _targetRect
-                        .DOScale(_baseLocalScale * scaleMultiplier, _animationDuration)
+                        .DOScale(_baseLocalScale * scaleMultiplier, AnimationDuration)
                         .SetEase(Ease.OutQuad)
                 )
                 .OnComplete(() => _currentTween = null);
@@ -108,13 +105,7 @@ namespace CreativeAI.UI
 
         private void StartBounce()
         {
-            if (
-                !_bounceEnabled
-                || !_bounceAllowed
-                || _targetRect == null
-                || _bounceHeight <= 0f
-                || _bounceDuration <= 0f
-            )
+            if (!_bounceEnabled || !_bounceAllowed || _targetRect == null || _bounceHeight <= 0f)
                 return;
 
             StopBounce();
@@ -132,7 +123,7 @@ namespace CreativeAI.UI
                         _targetRect.localPosition = position;
                     },
                     _baseLocalPosition.y + _bounceHeight * direction,
-                    _bounceDuration
+                    BounceDuration
                 )
                 .SetEase(Ease.InOutSine)
                 .SetLoops(-1, LoopType.Yoyo)

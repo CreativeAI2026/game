@@ -26,14 +26,6 @@ namespace CreativeAI.UI
         {
             if (IconView != null)
                 IconView.SetEmptyAlpha(EmptyIconAlpha);
-            if (CountBadgeView != null)
-            {
-                RectTransform positionReference = null;
-                if (IconView != null)
-                    positionReference =
-                        IconView.FitRect != null ? IconView.FitRect : IconView.IconRect;
-                CountBadgeView.SetPositionReference(positionReference);
-            }
             Refresh();
         }
 

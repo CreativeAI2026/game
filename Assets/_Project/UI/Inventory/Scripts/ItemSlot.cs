@@ -38,6 +38,18 @@ namespace CreativeAI.UI
         public static event Action<ItemSlotDragPayload> Started;
         public static event Action Ended;
 
+        // ドメインリロード無しで Play を繰り返したときに、前回のドラッグ状態や購読が残らないようにする
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            _payload = default;
+            _ghostRect = null;
+            _ghostCanvas = null;
+            IsDragging = false;
+            Started = null;
+            Ended = null;
+        }
+
         public static bool Begin(
             ItemStack stack,
             ItemSlotDragOrigin origin,
@@ -158,7 +170,6 @@ namespace CreativeAI.UI
     {
         private ItemStack _itemStack;
         private ItemListView _controller;
-        private bool _showCount = true;
         private CanvasGroup _dragCanvasGroup;
         private float _dragOriginalAlpha = 1f;
         private bool _dragging;
@@ -175,8 +186,6 @@ namespace CreativeAI.UI
 
         private bool _isEquipped;
         private bool _isCraftAssigned;
-
-        protected override bool ShowsCount => _showCount;
 
         protected override void Awake()
         {
@@ -206,23 +215,6 @@ namespace CreativeAI.UI
         }
 
         public ItemStack Stack => _itemStack;
-
-        public void SetShowCount(bool show)
-        {
-            _showCount = show;
-            if (CountBadge == null)
-                return;
-            if (show)
-                CountBadge.SetCount(_item, _count);
-            else
-                CountBadge.Hide();
-        }
-
-        public void RefreshCountLayout()
-        {
-            if (CountBadge != null)
-                CountBadge.RefreshLayout();
-        }
 
         public void SetReleaseSelectionOnOutsideClick(bool release)
         {

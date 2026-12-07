@@ -44,42 +44,25 @@ namespace CreativeAI.EditorTools
 
         /// <summary>
         /// command ステップで書ける演出コマンド名。会話UIの演出コマンド(DialogueStageCommands)に無い名前は何も起きないので取り込み時に弾く。
-        /// camera.* / background.* は外部委譲用に接頭辞だけ見て通す(IsKnownCommand)。
         /// </summary>
         public static readonly IReadOnlyCollection<string> CommandNames = new HashSet<string>(
             StringComparer.Ordinal
         )
         {
             "window.hide",
-            "window.show",
             "portrait.left.hide",
             "portrait.right.hide",
             "portrait.left.obscure",
             "portrait.right.obscure",
             "portrait.left.reveal",
             "portrait.right.reveal",
-            "portrait.left.shake",
-            "portrait.right.shake",
-            "portrait.left.jump",
-            "portrait.right.jump",
-            "portrait.show",
             "background.black",
             "background.black.fill",
             "background.black.clear",
-            "background.color",
-            "background.fill",
-            "background.clear",
-            "background.flash",
             "background.image",
-            "background.image.clear",
             "ending.caption",
             "game.title",
-            "camera.shake",
-            "sound.se",
-            "sound.bgm",
-            "sound.bgm.stop",
             "wait",
-            "conversation.close",
             EventPlayerMovement.MoveCommand,
             EventPlayerMovement.WalkCommand,
         };
@@ -103,22 +86,14 @@ namespace CreativeAI.EditorTools
         /// <summary>arg が無いと何も起きないコマンド(キーを引く系)。書き忘れを取り込み時に弾く。</summary>
         private static readonly HashSet<string> ArgRequiredCommands = new(StringComparer.Ordinal)
         {
-            "portrait.show",
-            "background.color",
-            "background.fill",
             "background.image",
             "ending.caption",
-            "sound.se",
-            "sound.bgm",
             EventPlayerMovement.MoveCommand,
             EventPlayerMovement.WalkCommand,
         };
 
         private static bool IsKnownCommand(string command) =>
-            CommandNames.Contains(command)
-            || EventWorldCommands.Handles(command)
-            || command.StartsWith("camera.", StringComparison.Ordinal)
-            || command.StartsWith("background.", StringComparison.Ordinal);
+            CommandNames.Contains(command) || EventWorldCommands.Handles(command);
 
         /// <summary>
         /// itemKey を弾くための有効キー集合。null なら「未提供」= 警告どまり。

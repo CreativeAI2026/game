@@ -226,7 +226,9 @@ namespace CreativeAI.Gameplay
                     SetMeleeHitboxEnabled(false);
                     break;
                 case TutorialBossAnimationEvent.ScytheTrailShow:
+                    // 振りのクリップは購入アセットで音のイベントを足せないため、軌跡を出す瞬間に鳴らす
                     boss.SetScytheTrailVisible(true);
+                    boss.Sounds.PlayAttack1Swing();
                     break;
                 case TutorialBossAnimationEvent.ScytheTrailHide:
                     boss.SetScytheTrailVisible(false);

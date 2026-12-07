@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
-    /// 背景の演出面(暗転・フラッシュ)と、演出コマンドの振り分けの検証。
+    /// 背景の演出面(暗転・背景画像)と、演出コマンドの振り分けの検証。
     /// フェードは秒数 0 で呼び、時間経過に頼らず結果だけを見る。
     /// </summary>
     public class DialogueStageCommandsTests
@@ -83,47 +83,14 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void Clear_WithoutFill_DoesNothing()
         {
-            Assert.DoesNotThrow(() => Drive(_stage.Create("background.clear", "0")));
+            Assert.DoesNotThrow(() => Drive(_stage.Create("background.black.clear", "0")));
             Assert.IsNull(Find("BackdropFill"));
-        }
-
-        [Test]
-        public void Fill_UsesGivenColor()
-        {
-            Drive(_stage.Create("background.fill", "#FF0000,0"));
-
-            var color = Find("BackdropFill").color;
-            Assert.AreEqual(1f, color.r, 0.001f);
-            Assert.AreEqual(0f, color.g, 0.001f);
-            Assert.AreEqual(1f, color.a, 0.001f);
-        }
-
-        [Test]
-        public void Fill_WithBadColor_FallsBackToBlack()
-        {
-            Drive(_stage.Create("background.fill", "not-a-color,0"));
-
-            var color = Find("BackdropFill").color;
-            Assert.AreEqual(0f, color.r, 0.001f);
-            Assert.AreEqual(1f, color.a, 0.001f);
-        }
-
-        [Test]
-        public void Flash_SitsInFrontOfConversationRoot_AndDisappears()
-        {
-            Drive(_stage.Create("background.flash", "white,0"));
-
-            var flash = Find("BackdropFlash");
-            Assert.IsNotNull(flash);
-            Assert.IsFalse(flash.gameObject.activeSelf);
-            Assert.Greater(flash.transform.GetSiblingIndex(), _conversationRoot.GetSiblingIndex());
         }
 
         [Test]
         public void Reset_HidesEveryLayer()
         {
             Drive(_stage.Create("background.black", null));
-            Drive(_stage.Create("background.flash", "white,0"));
 
             _backdrop.Reset();
 
@@ -139,31 +106,20 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
-        public void WindowCommands_HideAndShowTheWindow()
+        public void WindowHide_HidesTheWindow()
         {
             bool? hidden = null;
             var stage = new DialogueStageCommands(_backdrop, setWindowHidden: h => hidden = h);
 
             Drive(stage.Create("window.hide", null));
-            Assert.AreEqual(true, hidden);
 
-            Drive(stage.Create("window.show", null));
-            Assert.AreEqual(false, hidden);
+            Assert.AreEqual(true, hidden);
         }
 
         [TestCase("background.black")]
         [TestCase("background.black.fill")]
         [TestCase("background.black.clear")]
-        [TestCase("background.color")]
-        [TestCase("background.fill")]
-        [TestCase("background.clear")]
-        [TestCase("background.flash")]
         [TestCase("background.image")]
-        [TestCase("background.image.clear")]
-        [TestCase("camera.shake")]
-        [TestCase("sound.se")]
-        [TestCase("sound.bgm")]
-        [TestCase("sound.bgm.stop")]
         [TestCase("ending.caption")]
         [TestCase("game.title")]
         public void Create_ReturnsRoutine_ForStageCommands(string command)
@@ -212,15 +168,6 @@ namespace CreativeAI.Tests.EditMode
             Drive(stage.Create("background.image", "missing"));
 
             Assert.IsNull(Find("BackdropPicture"));
-        }
-
-        [Test]
-        public void Sound_WithUnregisteredKey_WarnsAndDoesNotThrow()
-        {
-            var stage = new DialogueStageCommands(_backdrop, findSound: _ => null);
-            LogAssert.Expect(LogType.Warning, new Regex("登録されていません"));
-
-            Assert.DoesNotThrow(() => Drive(stage.Create("sound.se", "missing")));
         }
 
         [Test]

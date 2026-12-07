@@ -26,21 +26,6 @@ namespace CreativeAI.UI
             Exiting,
         }
 
-        public enum TextSpeed
-        {
-            Slow,
-            Normal,
-            Fast,
-            Instant,
-        }
-
-        public enum PortraitEffect
-        {
-            Shake,
-            Jump,
-            Fade,
-        }
-
         public ConversationState State { get; private set; } = ConversationState.Hidden;
         public bool IsAutoMode { get; private set; }
 
@@ -59,12 +44,12 @@ namespace CreativeAI.UI
         [SerializeField]
         private DialogueItemPicker _itemPicker;
 
-        [Header("ルート表示")]
+        [Header("部品(同じ GameObject に置く)")]
         [SerializeField]
-        private CanvasGroup _root; // ウィンドウ全体の表示/非表示。非会話時は alpha=0
+        private ConversationChrome _chrome; // ウィンドウ・ガイド・AUTO表示・送りインジケーター
 
         [SerializeField]
-        private RectTransform _windowRoot;
+        private DialogueTextPlayer _textPlayer; // 本文のタイプライター表示とタイプ音
 
         [Header("表示要素")]
         [SerializeField]
@@ -79,65 +64,18 @@ namespace CreativeAI.UI
         [SerializeField]
         private Sprite _narrationWindowSprite; // 立ち絵のない地の文で使う、名前欄なしの背景
 
+        [Header("文字送り")]
         [SerializeField]
-        private GameObject _nextIndicator; // 送り待ちに小さくバウンドするインジケーター
-
-        [Header("演出")]
-        [SerializeField]
-        private float _charInterval = 0.03f; // タイプライターの1文字あたり待ち時間(秒)
-
-        [SerializeField]
-        private float _punctuationDelay = 0.12f;
-
-        [SerializeField]
-        private TextSpeed _textSpeed = TextSpeed.Normal;
-
-        [SerializeField]
-        [Range(0.05f, 1f)]
-        private float _fastForwardMultiplier = 0.2f;
-
-        [SerializeField]
-        private AudioSource _typingAudioSource;
-
-        [SerializeField]
-        private AudioClip _typingSound;
-
-        [SerializeField]
-        private float _windowEnterDuration = 0.2f;
-
-        [SerializeField]
-        private float _windowEnterOffsetY = -24f;
+        private AudioClip _typingSound; // 立ち絵側にタイプ音が無いときに鳴らす音
 
         [Header("オートモード")]
-        [SerializeField]
-        private TMP_Text _autoModeIndicator;
-
-        [SerializeField]
-        private TMP_Text _controlGuide;
-
-        [SerializeField]
-        private Image _autoProgressFill;
-
         [SerializeField]
         private float _autoAdvanceDelay = 1.2f;
 
         [SerializeField]
-        private string _autoModeLabel = "AUTO";
-
-        [SerializeField]
         private DialogueHistoryPanel _historyPanel;
 
-        [SerializeField]
-        private float _indicatorBounceHeight = 8f; // 基準位置から上へ動く距離(px)
-
-        [SerializeField]
-        private float _indicatorBounceDuration = 0.6f; // 上昇して基準位置へ戻るまでの時間(秒)
-
         [Header("演出コマンドの素材(events.json にはキーだけ書く)")]
-        [SerializeField]
-        [Tooltip("sound.se / sound.bgm のキーと SoundCue(Audio/SoundCue に置いたものを割り当てる)")]
-        private DialogueSoundEntry[] _sounds = Array.Empty<DialogueSoundEntry>();
-
         [SerializeField]
         [Tooltip("background.image のキーと背景画像")]
         private DialogueBackgroundEntry[] _backgrounds = Array.Empty<DialogueBackgroundEntry>();
@@ -149,26 +87,12 @@ namespace CreativeAI.UI
         [SerializeField]
         private ConversationControlButton _skipControl;
 
-        [SerializeField]
-        private ConversationControlButton _speedControl;
-
-        [SerializeField]
-        private TMP_Text _speedControlLabel;
-
-        [SerializeField]
-        private TMP_Text _speedToast;
-
-        [SerializeField]
-        private ConversationControlButton _hideControl;
-
-        private readonly DialogueTextPlayer _textPlayer = new();
-        private ConversationChrome _chrome;
         private Sprite _dialogueWindowSprite; // 名前欄つきの背景(地の文から戻すときに使う)
         private DialogueStageCommands _commands;
         private DialogueBackdrop _backdrop;
         private DialogueEndingCaption _endingCaption;
         private float _autoProgress; // AUTO 送りまでの進み具合(0〜1)。送り待ちの間だけ動く
-        private bool _windowManuallyHidden;
+        private bool _windowHidden; // window.hide コマンドで隠している間
 
         // 既読はプレイの状態に記録する(UI はプレイを始めてから作られる)。プレイ中でないプレビューではこの画面だけで持つ
         private readonly DialogueSessionState _sessionState = new(SessionState.Current?.ReadLines);
@@ -181,7 +105,6 @@ namespace CreativeAI.UI
         {
             BuildParts();
             _chrome.SetAutoMode(IsAutoMode);
-            _chrome.SetTextSpeed(_textSpeed, false);
             BindControlButtons();
             if (_historyPanel != null)
             {
@@ -194,23 +117,9 @@ namespace CreativeAI.UI
         private void BuildParts()
         {
             ResolveParts();
-            _chrome = new ConversationChrome(
-                this,
-                _root,
-                _windowRoot,
-                _nextIndicator,
-                _autoModeIndicator,
-                _controlGuide,
-                _autoProgressFill,
-                _speedControlLabel,
-                _speedToast,
-                _indicatorBounceHeight,
-                _indicatorBounceDuration,
-                _windowEnterDuration,
-                _windowEnterOffsetY,
-                _autoModeLabel
+            _backdrop = new DialogueBackdrop(
+                _chrome.Root != null ? _chrome.Root.transform : transform
             );
-            _backdrop = new DialogueBackdrop(_root != null ? _root.transform : transform);
             _endingCaption = new DialogueEndingCaption(
                 _backdrop.Parent,
                 _bodyText != null ? _bodyText.font : null
@@ -219,8 +128,6 @@ namespace CreativeAI.UI
                 _backdrop,
                 _portraits,
                 SetWindowHidden,
-                () => HideAnimated(),
-                FindSound,
                 FindBackground,
                 _endingCaption,
                 GameStarter.ReturnToTitle
@@ -231,6 +138,8 @@ namespace CreativeAI.UI
         // 部品が未設定なら同じ GameObject から探し、無ければ足す(テストや組み立て途中でも落ちないように)
         private void ResolveParts()
         {
+            _chrome = GetOrAdd(_chrome);
+            _textPlayer = GetOrAdd(_textPlayer);
             _portraits = GetOrAdd(_portraits);
             _choices = GetOrAdd(_choices);
             _rewards = GetOrAdd(_rewards);
@@ -265,7 +174,7 @@ namespace CreativeAI.UI
         private void Update()
         {
             bool historyOpen = IsHistoryOpen;
-            bool hidden = _windowManuallyHidden || State == ConversationState.Hidden;
+            bool hidden = _windowHidden || State == ConversationState.Hidden;
             bool choices = State == ConversationState.ShowingChoices;
 
             // 押せるかどうかはここだけで決める。クリックもショートカットもこれに従う。
@@ -276,18 +185,12 @@ namespace CreativeAI.UI
             _skipControl.SetAvailable(
                 !historyOpen && !hidden && !_rewardPresentationActive && !choices && skippable
             );
-            _speedControl.SetAvailable(!historyOpen && !hidden);
-            _hideControl.SetAvailable(!historyOpen && !_rewardPresentationActive && !choices);
 
             if (UIInputActionMap.WasPressedThisFrame(UIInputActionMap.DialogueAuto))
                 _autoControl.PressByShortcut();
             // SKIP キーは押している間の既読スキップ(送り側が見る)。ここでは押した見た目だけ出す
             if (UIInputActionMap.WasPressedThisFrame(UIInputActionMap.DialogueSkip))
                 _skipControl.PlayShortcutFeedback();
-            if (UIInputActionMap.WasPressedThisFrame(UIInputActionMap.DialogueHide))
-                _hideControl.PressByShortcut();
-            if (UIInputActionMap.WasPressedThisFrame(UIInputActionMap.DialogueSpeed))
-                _speedControl.PressByShortcut();
 
             if (choices && !historyOpen)
             {
@@ -300,15 +203,12 @@ namespace CreativeAI.UI
             if (State == ConversationState.Hidden)
                 return;
             bool autoProgressVisible =
-                State == ConversationState.WaitingForAdvance
-                && !_windowManuallyHidden
-                && !historyOpen;
+                State == ConversationState.WaitingForAdvance && !_windowHidden && !historyOpen;
             _chrome.Tick(IsAutoMode, autoProgressVisible, _autoProgress);
         }
 
         private void OnDisable()
         {
-            _chrome?.CancelSpeedToast();
             if (_itemPicker != null)
                 _itemPicker.Dismiss();
             _rewardPresentationActive = false;
@@ -572,20 +472,15 @@ namespace CreativeAI.UI
         private IEnumerator TypeBody(string text)
         {
             State = ConversationState.Typing;
-            _chrome?.StopBounce();
+            _chrome.StopBounce();
 
             yield return _textPlayer.Play(
                 _bodyText,
                 text,
-                _textSpeed,
-                _charInterval,
-                _punctuationDelay,
-                _fastForwardMultiplier,
                 _sessionState.CurrentLineWasRead || DialogueDebugSkip.Active,
-                _typingAudioSource,
                 _currentTypingSound,
                 () => _skipMode || DialogueDebugSkip.Active,
-                () => _windowManuallyHidden,
+                () => _windowHidden,
                 () => IsHistoryOpen || Time.unscaledTime < _advanceBlockedUntil
             );
         }
@@ -608,11 +503,7 @@ namespace CreativeAI.UI
 
             while (true)
             {
-                if (
-                    _windowManuallyHidden
-                    || IsHistoryOpen
-                    || Time.unscaledTime < _advanceBlockedUntil
-                )
+                if (_windowHidden || IsHistoryOpen || Time.unscaledTime < _advanceBlockedUntil)
                 {
                     // AUTO は止めたら数え直す。<auto=秒> は止めた所から続ける
                     if (!fixedWait)
@@ -707,66 +598,18 @@ namespace CreativeAI.UI
                 _skipMode = !_skipMode;
                 _skipControl.SetActiveState(_skipMode);
             });
-            _speedControl.OnClick.AddListener(() =>
-                SetTextSpeed((TextSpeed)(((int)_textSpeed + 1) % 4))
-            );
-            _hideControl.OnClick.AddListener(() => SetWindowHidden(!_windowManuallyHidden));
         }
 
         public void SetWindowHidden(bool hidden)
         {
-            _windowManuallyHidden = hidden;
+            _windowHidden = hidden;
             _chrome.SetWindowHidden(hidden);
-            _hideControl.SetActiveState(hidden);
         }
-
-        public void SetTextSpeed(TextSpeed speed)
-        {
-            _textSpeed = speed;
-            _chrome.SetTextSpeed(speed, true);
-        }
-
-        public bool IsLineRead(string speaker, string portrait, string text) =>
-            _sessionState.IsLineRead(speaker, portrait, text);
-
-        public void MarkLineRead(string speaker, string portrait, string text) =>
-            _sessionState.MarkLineRead(speaker, portrait, text);
 
         /// <summary>IDialogueView 実装: 以降の行を、このイベントの行として既読を数える。</summary>
         public void BeginEvent(string eventId) => _sessionState.BeginScope(eventId);
 
-        public void SetPortraitVisible(DialoguePortraitSide side, bool visible)
-        {
-            _portraits.SetVisible(side, visible);
-        }
-
-        public IEnumerator PlayPortraitEffect(
-            DialoguePortraitSide side,
-            PortraitEffect effect,
-            float duration = 0.28f
-        )
-        {
-            yield return _portraits.PlayEffect(side, effect, duration);
-        }
-
-        public IEnumerator SetPortraitObscured(
-            DialoguePortraitSide side,
-            bool obscured,
-            float duration = 0.5f
-        )
-        {
-            yield return _portraits.SetObscured(side, obscured, duration);
-        }
-
-        // 登録した素材からキーで引く。同じキーが複数あれば先に登録したほうを使う。
-        private SoundCue FindSound(string key)
-        {
-            foreach (var entry in _sounds ?? Array.Empty<DialogueSoundEntry>())
-                if (entry.Key == key)
-                    return entry.Cue;
-            return null;
-        }
-
+        // 登録した画像からキーで引く。同じキーが複数あれば先に登録したほうを使う。
         private Sprite FindBackground(string key)
         {
             foreach (var entry in _backgrounds ?? Array.Empty<DialogueBackgroundEntry>())
@@ -825,7 +668,7 @@ namespace CreativeAI.UI
         private void SetChoicesActive(bool active)
         {
             _choices.SetActive(active);
-            _chrome?.SetChoiceGuide(active);
+            _chrome.SetChoiceGuide(active);
         }
 
         private void HandleHistoryClosed() => BlockAdvanceInput(0.12f);
@@ -871,7 +714,7 @@ namespace CreativeAI.UI
             if (_itemPicker != null)
                 _itemPicker.Dismiss();
             ResetTransientModes();
-            _chrome?.HideImmediate();
+            _chrome.HideImmediate();
             State = ConversationState.Hidden;
         }
 
@@ -881,10 +724,9 @@ namespace CreativeAI.UI
             _endingCaption?.Reset();
             _rewardPresentationActive = false;
             _skipMode = false;
-            _windowManuallyHidden = false;
+            _windowHidden = false;
             _advanceBlockedUntil = 0f;
             _skipControl.SetActiveState(false);
-            _hideControl.SetActiveState(false);
             if (_historyPanel != null && _historyPanel.IsOpen)
                 _historyPanel.SetOpen(false);
         }
@@ -894,17 +736,6 @@ namespace CreativeAI.UI
             _rewards.HideAll();
             _rewardPresentationActive = false;
         }
-    }
-
-    /// <summary>
-    /// 演出コマンド(sound.se / sound.bgm)のキーと SoundCue の対応。ConversationPanel に登録する。
-    /// SoundCue 自体は Audio/SoundCue に置いたまま Inspector で割り当てる(他の音と同じ)。
-    /// </summary>
-    [Serializable]
-    public struct DialogueSoundEntry
-    {
-        public string Key;
-        public SoundCue Cue;
     }
 
     /// <summary>演出コマンド(background.image)のキーと背景画像の対応。ConversationPanel に登録する。</summary>
