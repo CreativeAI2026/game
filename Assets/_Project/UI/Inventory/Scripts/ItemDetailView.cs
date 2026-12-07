@@ -31,14 +31,17 @@ namespace CreativeAI.UI
         [SerializeField]
         private float _iconSpinDuration = 1f;
 
-        [SerializeField, Min(1f)]
-        private float _charactersPerSecond = 60f;
+        [SerializeField, Min(0.001f)]
+        private float _characterInterval = 1f / 60f;
 
         private ItemStack _displayedStack;
         private bool _hasDisplayedContent;
         private string _displayedEmptyLabel;
         private FontStyles _defaultNameFontStyle;
         private bool _hasDefaultNameFontStyle;
+        private TmpTypewriterPlayer _typewriter;
+
+        private TmpTypewriterPlayer Typewriter => _typewriter ??= new TmpTypewriterPlayer(this);
 
         private void Awake()
         {
@@ -168,13 +171,12 @@ namespace CreativeAI.UI
             LayoutRebuilder.ForceRebuildLayoutImmediate(rectTransform);
         }
 
+        // 閉じると文字送りのコルーチンが止まるので、途中で止まったままにならないよう全文を出しておく
+        private void OnDisable() => _typewriter?.CompleteAll();
+
         private void KillTweens()
         {
             DOTween.Kill(this);
-            DOTween.Kill(_name);
-            DOTween.Kill(_category);
-            DOTween.Kill(_stats);
-            DOTween.Kill(_description);
             if (_icon != null)
                 _icon.rectTransform.DOKill();
         }
@@ -204,48 +206,12 @@ namespace CreativeAI.UI
             if (target == null)
                 return;
 
-            DOTween.Kill(target);
             target.text = text;
             target.maxVisibleCharacters = int.MaxValue;
         }
 
-        private void TypeText(TMP_Text target, string text)
-        {
-            if (target == null)
-                return;
-
-            DOTween.Kill(target);
-            text ??= string.Empty;
-            target.text = text;
-            target.ForceMeshUpdate();
-
-            int characterCount = target.textInfo.characterCount;
-            if (characterCount <= 0)
-            {
-                target.maxVisibleCharacters = 0;
-                return;
-            }
-
-            target.maxVisibleCharacters = 0;
-            float duration = characterCount / Mathf.Max(1f, _charactersPerSecond);
-
-            DOTween
-                .To(
-                    () => 0f,
-                    value =>
-                        target.maxVisibleCharacters = Mathf.Clamp(
-                            Mathf.FloorToInt(value),
-                            0,
-                            characterCount
-                        ),
-                    characterCount,
-                    duration
-                )
-                .SetEase(Ease.Linear)
-                .SetUpdate(true)
-                .SetTarget(target)
-                .OnComplete(() => target.maxVisibleCharacters = characterCount);
-        }
+        private void TypeText(TMP_Text target, string text) =>
+            Typewriter.Play(target, text, 0f, _characterInterval);
 
         private void PlayIconSpin()
         {

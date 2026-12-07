@@ -3234,7 +3234,7 @@ MonoBehaviour:
   _description: {fileID: 8731880290605362319}
   _parameters: {fileID: 3402607985782199616}
   _iconSpinDuration: 1
-  _charactersPerSecond: 60
+  _characterInterval: 0.016666668
 --- !u!114 &5952901056304197831
 MonoBehaviour:
   m_ObjectHideFlags: 0
