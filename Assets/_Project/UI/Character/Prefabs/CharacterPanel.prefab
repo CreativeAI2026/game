@@ -257,7 +257,7 @@ MonoBehaviour:
   _textStartDelay: 0.08
   _characterInterval: 0.045
   _rowDelay: 0.04
-  _useTestValues: 1
+  _useTestValues: 0
   _testCurrentHp: 80
   _testMaxHp: 100
   _testAttack: 70
