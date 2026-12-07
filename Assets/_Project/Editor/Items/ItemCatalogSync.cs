@@ -24,6 +24,7 @@ namespace CreativeAI.EditorTools
         private const string ImageRoot = "Assets/_Project/Art/UI/Items";
         private const string LogTag = "[ItemCatalogSync]";
         private const int IconMaxSize = 512;
+        private const int IconSourceSize = 1024;
 
         private static readonly Regex NamePart = new("^[a-z0-9]+(-[a-z0-9]+)*$");
 
@@ -79,6 +80,14 @@ namespace CreativeAI.EditorTools
         {
             if (!Sync())
                 EditorApplication.Exit(1);
+        }
+
+        /// <summary>アイコン画像の置き場所・ファイル名・サイズの誤りを集める。カタログは変えない。</summary>
+        public static List<string> ValidateImages()
+        {
+            var errors = new List<string>();
+            CollectEntries(errors);
+            return errors;
         }
 
         /// <summary>同期する。エラーがあれば何も変えずに false。</summary>
@@ -260,8 +269,10 @@ namespace CreativeAI.EditorTools
                     if (AssetImporter.GetAtPath(path) is TextureImporter importer)
                     {
                         importer.GetSourceTextureWidthAndHeight(out int width, out int height);
-                        if (width != height)
-                            errors.Add($"画像が正方形ではありません: {path}({width}×{height})");
+                        if (width != IconSourceSize || height != IconSourceSize)
+                            errors.Add(
+                                $"画像が {IconSourceSize}×{IconSourceSize} ではありません: {path}({width}×{height})"
+                            );
                     }
 
                     entries.Add(
@@ -274,6 +285,12 @@ namespace CreativeAI.EditorTools
                     );
                 }
             }
+
+            // どのグループのフォルダにも入っていない画像は同期で拾われず、気づかれないまま残る
+            var groupDirs = new HashSet<string>(Groups.Select(group => group.ImageDir));
+            foreach (string path in FindImagesRecursive(ImageRoot))
+                if (!groupDirs.Contains(Path.GetDirectoryName(path)?.Replace('\\', '/')))
+                    errors.Add($"画像の置き場所が違います: {path}");
 
             foreach (var duplicate in entries.GroupBy(entry => entry.Key).Where(g => g.Count() > 1))
                 errors.Add(
@@ -317,13 +334,14 @@ namespace CreativeAI.EditorTools
         }
 
         private static IEnumerable<string> FindImages(string folder) =>
+            FindImagesRecursive(folder)
+                .Where(path => Path.GetDirectoryName(path)?.Replace('\\', '/') == folder);
+
+        private static IEnumerable<string> FindImagesRecursive(string folder) =>
             AssetDatabase
                 .FindAssets("t:Texture2D", new[] { folder })
                 .Select(AssetDatabase.GUIDToAssetPath)
-                .Where(path =>
-                    Path.GetDirectoryName(path)?.Replace('\\', '/') == folder
-                    && path.EndsWith(".png", StringComparison.OrdinalIgnoreCase)
-                )
+                .Where(path => path.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
                 .OrderBy(path => path, StringComparer.Ordinal);
 
         private static int NextId(Group group, IEnumerable<Entry> entries)
