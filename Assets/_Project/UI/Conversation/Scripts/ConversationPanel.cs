@@ -26,13 +26,6 @@ namespace CreativeAI.UI
             Exiting,
         }
 
-        public enum PortraitEffect
-        {
-            Shake,
-            Jump,
-            Fade,
-        }
-
         public ConversationState State { get; private set; } = ConversationState.Hidden;
         public bool IsAutoMode { get; private set; }
 
@@ -83,10 +76,6 @@ namespace CreativeAI.UI
         private DialogueHistoryPanel _historyPanel;
 
         [Header("演出コマンドの素材(events.json にはキーだけ書く)")]
-        [SerializeField]
-        [Tooltip("sound.se / sound.bgm のキーと SoundCue(Audio/SoundCue に置いたものを割り当てる)")]
-        private DialogueSoundEntry[] _sounds = Array.Empty<DialogueSoundEntry>();
-
         [SerializeField]
         [Tooltip("background.image のキーと背景画像")]
         private DialogueBackgroundEntry[] _backgrounds = Array.Empty<DialogueBackgroundEntry>();
@@ -139,8 +128,6 @@ namespace CreativeAI.UI
                 _backdrop,
                 _portraits,
                 SetWindowHidden,
-                () => HideAnimated(),
-                FindSound,
                 FindBackground,
                 _endingCaption,
                 GameStarter.ReturnToTitle
@@ -619,47 +606,10 @@ namespace CreativeAI.UI
             _chrome.SetWindowHidden(hidden);
         }
 
-        public bool IsLineRead(string speaker, string portrait, string text) =>
-            _sessionState.IsLineRead(speaker, portrait, text);
-
-        public void MarkLineRead(string speaker, string portrait, string text) =>
-            _sessionState.MarkLineRead(speaker, portrait, text);
-
         /// <summary>IDialogueView 実装: 以降の行を、このイベントの行として既読を数える。</summary>
         public void BeginEvent(string eventId) => _sessionState.BeginScope(eventId);
 
-        public void SetPortraitVisible(DialoguePortraitSide side, bool visible)
-        {
-            _portraits.SetVisible(side, visible);
-        }
-
-        public IEnumerator PlayPortraitEffect(
-            DialoguePortraitSide side,
-            PortraitEffect effect,
-            float duration = 0.28f
-        )
-        {
-            yield return _portraits.PlayEffect(side, effect, duration);
-        }
-
-        public IEnumerator SetPortraitObscured(
-            DialoguePortraitSide side,
-            bool obscured,
-            float duration = 0.5f
-        )
-        {
-            yield return _portraits.SetObscured(side, obscured, duration);
-        }
-
-        // 登録した素材からキーで引く。同じキーが複数あれば先に登録したほうを使う。
-        private SoundCue FindSound(string key)
-        {
-            foreach (var entry in _sounds ?? Array.Empty<DialogueSoundEntry>())
-                if (entry.Key == key)
-                    return entry.Cue;
-            return null;
-        }
-
+        // 登録した画像からキーで引く。同じキーが複数あれば先に登録したほうを使う。
         private Sprite FindBackground(string key)
         {
             foreach (var entry in _backgrounds ?? Array.Empty<DialogueBackgroundEntry>())
@@ -786,17 +736,6 @@ namespace CreativeAI.UI
             _rewards.HideAll();
             _rewardPresentationActive = false;
         }
-    }
-
-    /// <summary>
-    /// 演出コマンド(sound.se / sound.bgm)のキーと SoundCue の対応。ConversationPanel に登録する。
-    /// SoundCue 自体は Audio/SoundCue に置いたまま Inspector で割り当てる(他の音と同じ)。
-    /// </summary>
-    [Serializable]
-    public struct DialogueSoundEntry
-    {
-        public string Key;
-        public SoundCue Cue;
     }
 
     /// <summary>演出コマンド(background.image)のキーと背景画像の対応。ConversationPanel に登録する。</summary>

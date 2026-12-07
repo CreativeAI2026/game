@@ -206,11 +206,8 @@ namespace CreativeAI.DevTools
             );
             yield return Line(view, Protagonist, "しゃべった……。君が助けてくれたのか？");
             yield return Narration(view, "待合室の奥、壊れた照明の下で人影が動いた。");
-            if (view is ConversationPanel mysteryView)
-            {
-                mysteryView.SetPortraitVisible(DialoguePortraitSide.Right, false);
-                yield return mysteryView.SetPortraitObscured(DialoguePortraitSide.Right, true, 0f);
-            }
+            yield return view.RunCommand("portrait.right.hide", null);
+            yield return view.RunCommand("portrait.right.obscure", null);
             yield return LineAs(
                 view,
                 "？？？",
@@ -218,12 +215,7 @@ namespace CreativeAI.DevTools
                 "<whisper>あの……倒れていたあなたを運んだのは、その子です。私は毛布を掛けただけで……。</whisper>"
             );
             yield return Line(view, Protagonist, "そこに誰かいるのか？　暗くて顔が見えない。");
-            if (view is ConversationPanel revealView)
-                yield return revealView.SetPortraitObscured(
-                    DialoguePortraitSide.Right,
-                    false,
-                    0.75f
-                );
+            yield return view.RunCommand("portrait.right.reveal", null);
             yield return Line(
                 view,
                 FragileGirlWorried,
@@ -239,11 +231,6 @@ namespace CreativeAI.DevTools
                 Protagonist,
                 "<wait=0.25><shake><shout>蓄音機までしゃべるのか……。</shout></shake>でも、敵意はなさそうだ。"
             );
-            if (view is ConversationPanel conversationView)
-                yield return conversationView.PlayPortraitEffect(
-                    DialoguePortraitSide.Left,
-                    ConversationPanel.PortraitEffect.Jump
-                );
         }
 
         private static IEnumerator PlayFirstResponse(IDialogueView view, string response)
@@ -350,9 +337,7 @@ namespace CreativeAI.DevTools
 
         private static IEnumerator PlayShortSceneTransition(ConversationPanel view)
         {
-            yield return view.RunCommand("window.hide");
             yield return view.RunCommand("wait", "0.45");
-            yield return view.RunCommand("window.show");
             yield return Narration(view, "少女と蓄音機が、ホーム脇の倉庫から旅支度を運んできた。");
         }
 

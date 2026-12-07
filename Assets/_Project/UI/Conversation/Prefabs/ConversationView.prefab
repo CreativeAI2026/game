@@ -4023,7 +4023,6 @@ MonoBehaviour:
   _typingSound: {fileID: 0}
   _autoAdvanceDelay: 1.2
   _historyPanel: {fileID: 1016094104555985928}
-  _sounds: []
   _backgrounds:
   - Key: end_nt
     Sprite: {fileID: 21300000, guid: 5c2f8e1a7d3b4a9e86f0b1d4c7a23e95, type: 3}

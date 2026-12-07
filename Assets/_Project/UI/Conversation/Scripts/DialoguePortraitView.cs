@@ -125,14 +125,6 @@ namespace CreativeAI.UI
                     _defaultSide
                 );
 
-        /// <summary>セリフなしで、キーの立ち絵をその人の立ち位置に出す。</summary>
-        public IEnumerator ShowByKey(string portraitKey)
-        {
-            if (string.IsNullOrEmpty(portraitKey))
-                yield break;
-            yield return Set(Resolve(portraitKey));
-        }
-
         /// <summary>解決した立ち絵を出し、話している側を明るく・大きくする。</summary>
         internal IEnumerator Set(ResolvedPortrait resolved)
         {
@@ -260,46 +252,6 @@ namespace CreativeAI.UI
                 yield return null;
             }
             portrait.color = target;
-        }
-
-        /// <summary>その側の立ち絵に揺れ・跳ね・点滅の演出をかける。</summary>
-        public IEnumerator PlayEffect(
-            DialoguePortraitSide side,
-            ConversationPanel.PortraitEffect effect,
-            float duration
-        )
-        {
-            var portrait = side == DialoguePortraitSide.Left ? _left : _right;
-            if (portrait == null || !portrait.enabled)
-                yield break;
-            var rect = portrait.rectTransform;
-            Vector2 basePosition = rect.anchoredPosition;
-            Color baseColor = portrait.color;
-            duration = Mathf.Max(0.01f, duration);
-            for (
-                float elapsed = 0f;
-                elapsed < duration;
-                elapsed += Mathf.Max(Time.unscaledDeltaTime, 1f / 60f)
-            )
-            {
-                float t = elapsed / duration;
-                if (effect == ConversationPanel.PortraitEffect.Shake)
-                    rect.anchoredPosition =
-                        basePosition + Vector2.right * (Mathf.Sin(t * Mathf.PI * 8f) * 10f);
-                else if (effect == ConversationPanel.PortraitEffect.Jump)
-                    rect.anchoredPosition =
-                        basePosition + Vector2.up * (Mathf.Sin(t * Mathf.PI) * 28f);
-                else if (effect == ConversationPanel.PortraitEffect.Fade)
-                    portrait.color = new Color(
-                        baseColor.r,
-                        baseColor.g,
-                        baseColor.b,
-                        Mathf.Abs(Mathf.Cos(t * Mathf.PI))
-                    );
-                yield return null;
-            }
-            rect.anchoredPosition = basePosition;
-            portrait.color = baseColor;
         }
 
         /// <summary>出ている立ち絵をすべて消していく(会話を閉じるとき用)。</summary>

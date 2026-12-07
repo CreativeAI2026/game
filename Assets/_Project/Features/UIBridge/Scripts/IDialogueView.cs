@@ -35,7 +35,7 @@ namespace CreativeAI.Gameplay
         IEnumerator ShowWeaponGet(string weaponKey, string message);
 
         /// <summary>
-        /// command ステップの演出コマンド(window.hide / portrait.left.shake / wait など)を実行する。
+        /// command ステップの演出コマンド(window.hide / portrait.left.hide / wait など)を実行する。
         /// </summary>
         IEnumerator RunCommand(string command, string argument);
 

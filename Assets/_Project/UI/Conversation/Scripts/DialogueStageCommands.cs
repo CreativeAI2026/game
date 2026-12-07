@@ -1,41 +1,33 @@
 using System;
 using System.Collections;
 using System.Globalization;
-using CreativeAI.Gameplay;
 using UnityEngine;
 
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// events.json の command ステップ(演出コマンド)を実行する。ウィンドウ・立ち絵・待ち・会話を閉じる操作と、
-    /// 背景(暗転・フラッシュ・画像)・音(SE/BGM)・カメラ揺れを受け持つ。
-    /// 音と背景画像は、events.json にはキーだけを書き、キーと素材の対応は ConversationPanel に登録したものから引く
-    /// (キャラの portrait キーと同じ作り)。素材が登録されていなければ警告だけ出して続行する。
+    /// events.json の command ステップ(演出コマンド)を実行する。ウィンドウ・立ち絵・待ちの操作と、
+    /// 背景(暗転・画像)・エンディングの題名・タイトルへ戻る操作を受け持つ。
+    /// 背景画像は、events.json にはキーだけを書き、キーと画像の対応は ConversationPanel に登録したものから引く
+    /// (キャラの portrait キーと同じ作り)。画像が登録されていなければ警告だけ出して続行する。
     /// </summary>
     internal sealed class DialogueStageCommands
     {
         public const float DefaultFadeSeconds = 1f;
-        public const float DefaultFlashSeconds = 0.4f;
         public const float DefaultPictureFadeSeconds = 0.5f;
-        public const float DefaultShakeAmplitude = 0.5f;
 
         private const float PortraitFadeSeconds = 0.5f;
-        private const float PortraitEffectSeconds = 0.28f;
         private const float MaxWaitSeconds = 10f;
 
         private readonly DialogueBackdrop _backdrop;
         private readonly DialoguePortraitView _portraits;
         private readonly Action<bool> _setWindowHidden;
-        private readonly Func<IEnumerator> _close;
-        private readonly Func<string, SoundCue> _findSound;
         private readonly Func<string, Sprite> _findBackground;
         private readonly DialogueEndingCaption _endingCaption;
         private readonly Func<bool> _returnToTitle;
 
         /// <param name="portraits">portrait.* の対象</param>
-        /// <param name="setWindowHidden">window.hide / window.show で呼ぶ</param>
-        /// <param name="close">conversation.close で呼ぶ</param>
-        /// <param name="findSound">sound.se / sound.bgm のキーから SoundCue を引く。無ければ null。</param>
+        /// <param name="setWindowHidden">window.hide で呼ぶ</param>
         /// <param name="findBackground">background.image のキーから背景画像を引く。無ければ null。</param>
         /// <param name="endingCaption">ending.caption の表示先</param>
         /// <param name="returnToTitle">game.title で呼ぶ。タイトルへ戻る処理を始められたら true を返す</param>
@@ -43,8 +35,6 @@ namespace CreativeAI.UI
             DialogueBackdrop backdrop,
             DialoguePortraitView portraits = null,
             Action<bool> setWindowHidden = null,
-            Func<IEnumerator> close = null,
-            Func<string, SoundCue> findSound = null,
             Func<string, Sprite> findBackground = null,
             DialogueEndingCaption endingCaption = null,
             Func<bool> returnToTitle = null
@@ -53,8 +43,6 @@ namespace CreativeAI.UI
             _backdrop = backdrop;
             _portraits = portraits;
             _setWindowHidden = setWindowHidden;
-            _close = close;
-            _findSound = findSound;
             _findBackground = findBackground;
             _endingCaption = endingCaption;
             _returnToTitle = returnToTitle;
@@ -68,14 +56,8 @@ namespace CreativeAI.UI
             {
                 case "window.hide":
                     return Run(() => _setWindowHidden(true));
-                case "window.show":
-                    return Run(() => _setWindowHidden(false));
-                case "conversation.close":
-                    return _close();
                 case "wait":
                     return Wait(ParseNumber(Arg(args, 0), 0f));
-                case "portrait.show":
-                    return _portraits.ShowByKey(argument?.Trim());
                 case "portrait.left.hide":
                     return Run(() => _portraits.SetVisible(DialoguePortraitSide.Left, false));
                 case "portrait.right.hide":
@@ -104,82 +86,24 @@ namespace CreativeAI.UI
                         false,
                         PortraitFadeSeconds
                     );
-                case "portrait.left.shake":
-                    return _portraits.PlayEffect(
-                        DialoguePortraitSide.Left,
-                        ConversationPanel.PortraitEffect.Shake,
-                        PortraitEffectSeconds
-                    );
-                case "portrait.right.shake":
-                    return _portraits.PlayEffect(
-                        DialoguePortraitSide.Right,
-                        ConversationPanel.PortraitEffect.Shake,
-                        PortraitEffectSeconds
-                    );
-                case "portrait.left.jump":
-                    return _portraits.PlayEffect(
-                        DialoguePortraitSide.Left,
-                        ConversationPanel.PortraitEffect.Jump,
-                        PortraitEffectSeconds
-                    );
-                case "portrait.right.jump":
-                    return _portraits.PlayEffect(
-                        DialoguePortraitSide.Right,
-                        ConversationPanel.PortraitEffect.Jump,
-                        PortraitEffectSeconds
-                    );
                 case "background.black":
                     return Run(() => _backdrop.SetColor(Color.black));
-                case "background.color":
-                    return Run(() => _backdrop.SetColor(ParseColor(Arg(args, 0), Color.black)));
                 case "background.black.fill":
                     return _backdrop.FadeTo(
                         Color.black,
                         ParseSeconds(Arg(args, 0), DefaultFadeSeconds)
                     );
-                case "background.fill":
-                    return _backdrop.FadeTo(
-                        ParseColor(Arg(args, 0), Color.black),
-                        ParseSeconds(Arg(args, 1), DefaultFadeSeconds)
-                    );
                 case "background.black.clear":
-                case "background.clear":
                     return _backdrop.FadeToClear(ParseSeconds(Arg(args, 0), DefaultFadeSeconds));
-                case "background.flash":
-                    return _backdrop.Flash(
-                        ParseColor(Arg(args, 0), Color.white),
-                        ParseSeconds(Arg(args, 1), DefaultFlashSeconds)
-                    );
                 case "background.image":
                     return ShowPicture(
                         Arg(args, 0),
                         ParseSeconds(Arg(args, 1), DefaultPictureFadeSeconds)
                     );
-                case "background.image.clear":
-                    return _backdrop.ClearPicture(
-                        ParseSeconds(Arg(args, 0), DefaultPictureFadeSeconds)
-                    );
                 case "ending.caption":
                     return ShowEndingCaption(argument);
                 case "game.title":
                     return ReturnToTitle();
-                case "camera.shake":
-                    return Run(() =>
-                        CameraShakeManager.Shake(ParseNumber(Arg(args, 0), DefaultShakeAmplitude))
-                    );
-                case "sound.se":
-                    return Run(() => PlaySe(Arg(args, 0)));
-                case "sound.bgm":
-                    return Run(() =>
-                        PlayBgm(
-                            Arg(args, 0),
-                            ParseSeconds(Arg(args, 1), GameBgm.DefaultFadeDuration)
-                        )
-                    );
-                case "sound.bgm.stop":
-                    return Run(() =>
-                        GameBgm.Stop(ParseSeconds(Arg(args, 0), GameBgm.DefaultFadeDuration))
-                    );
                 default:
                     return null;
             }
@@ -223,31 +147,6 @@ namespace CreativeAI.UI
             Debug.LogWarning("[ConversationPanel] タイトルへ戻れなかったため、そのまま続けます。");
         }
 
-        private void PlaySe(string key)
-        {
-            var cue = LoadCue(key);
-            if (cue != null)
-                GameAudio.PlaySe(cue, null);
-        }
-
-        private void PlayBgm(string key, float fadeSeconds)
-        {
-            var cue = LoadCue(key);
-            if (cue != null)
-                GameBgm.Play(cue, fadeSeconds);
-        }
-
-        private SoundCue LoadCue(string key)
-        {
-            var cue = string.IsNullOrEmpty(key) ? null : _findSound?.Invoke(key);
-            if (cue == null)
-                Debug.LogWarning(
-                    $"[ConversationPanel] 音 '{key}' が登録されていません"
-                        + "(ConversationPanel の Sounds にキーと SoundCue を登録してください)。"
-                );
-            return cue;
-        }
-
         private static IEnumerator Run(Action action)
         {
             action();
@@ -279,10 +178,5 @@ namespace CreativeAI.UI
 
         private static float ParseSeconds(string text, float fallback) =>
             Mathf.Clamp(ParseNumber(text, fallback), 0f, DialogueBackdrop.MaxFadeSeconds);
-
-        private static Color ParseColor(string text, Color fallback) =>
-            !string.IsNullOrEmpty(text) && ColorUtility.TryParseHtmlString(text, out Color color)
-                ? color
-                : fallback;
     }
 }

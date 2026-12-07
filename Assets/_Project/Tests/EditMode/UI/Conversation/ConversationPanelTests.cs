@@ -368,10 +368,11 @@ namespace CreativeAI.Tests.EditMode
             SetPortraitCatalog(entries: new[] { ("mystery", sprite) });
             Drive(_view.ShowLine("？？？", "mystery", "……"));
 
-            Drive(_view.SetPortraitObscured(DialoguePortraitSide.Left, true, 0.01f));
+            var portraits = TestReflection.GetField<DialoguePortraitView>(_view, "_portraits");
+            Drive(portraits.SetObscured(DialoguePortraitSide.Left, true, 0.01f));
             Assert.Less(_portrait.color.r, 0.1f);
 
-            Drive(_view.SetPortraitObscured(DialoguePortraitSide.Left, false, 0.01f));
+            Drive(portraits.SetObscured(DialoguePortraitSide.Left, false, 0.01f));
             Assert.Greater(_portrait.color.r, 0.9f);
         }
 
@@ -460,16 +461,6 @@ namespace CreativeAI.Tests.EditMode
 
             _view.SetAutoMode(false);
             Assert.IsFalse(_view.IsAutoMode);
-        }
-
-        [Test]
-        public void ReadHistory_CanBeMarkedAndQueried()
-        {
-            Assert.IsFalse(_view.IsLineRead("主人公", "hero_normal", "既読行"));
-
-            _view.MarkLineRead("主人公", "hero_normal", "既読行");
-
-            Assert.IsTrue(_view.IsLineRead("主人公", "hero_normal", "既読行"));
         }
 
         [Test]

@@ -541,7 +541,7 @@ namespace CreativeAI.Tests.EditMode
                 new[]
                 {
                     EventStep.Line("主人公", "hero_surprised", "地面が揺れた。"),
-                    EventStep.Command("portrait.left.shake"),
+                    EventStep.Command("portrait.left.hide"),
                     EventStep.Command("wait", "0.5"),
                     EventStep.Line("主人公", "hero_normal", "…収まったか。"),
                 },
@@ -550,7 +550,7 @@ namespace CreativeAI.Tests.EditMode
 
             Drive(_player.Play(ev));
 
-            CollectionAssert.AreEqual(new[] { "portrait.left.shake", "wait:0.5" }, _view.Commands);
+            CollectionAssert.AreEqual(new[] { "portrait.left.hide", "wait:0.5" }, _view.Commands);
         }
 
         [Test]
