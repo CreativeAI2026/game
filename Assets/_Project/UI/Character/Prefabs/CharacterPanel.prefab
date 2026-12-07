@@ -7841,10 +7841,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: HP
       objectReference: {fileID: 0}
-    - target: {fileID: 1575499892261573658, guid: 4cc0e03b53e8b2d40a7fd0be2a519033, type: 3}
-      propertyPath: m_Sprite
-      value: 
-      objectReference: {fileID: 0}
     - target: {fileID: 3524820919518071121, guid: 4cc0e03b53e8b2d40a7fd0be2a519033, type: 3}
       propertyPath: m_text
       value: "\u4F53\u529B"
@@ -9908,22 +9904,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: SLOT-1
       objectReference: {fileID: 0}
-    - target: {fileID: 7781063012559577231, guid: c406f50d777d34143abc4e5ff75f0afb, type: 3}
-      propertyPath: m_Pivot.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7781063012559577231, guid: c406f50d777d34143abc4e5ff75f0afb, type: 3}
-      propertyPath: m_SizeDelta.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7781063012559577231, guid: c406f50d777d34143abc4e5ff75f0afb, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7781063012559577231, guid: c406f50d777d34143abc4e5ff75f0afb, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 8615730744164542391, guid: c406f50d777d34143abc4e5ff75f0afb, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -10795,7 +10775,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
-    - {fileID: 7564219936837131588, guid: 853b20c2a69656e4ea515365b53e5f31, type: 3}
     - {fileID: 484767681914634052, guid: 853b20c2a69656e4ea515365b53e5f31, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []

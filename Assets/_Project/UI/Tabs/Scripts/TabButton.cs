@@ -88,17 +88,6 @@ namespace CreativeAI.UI
             _hoverScale.SetGroup(group);
         }
 
-        private void SetIcon(Sprite icon)
-        {
-            if (_icon != null)
-                _icon.sprite = icon;
-        }
-
-        public void Bind(TabDefinition definition)
-        {
-            SetIcon(definition != null ? definition.Icon : null);
-        }
-
         public void SetIconColor(Color color)
         {
             if (_icon == null)
@@ -106,23 +95,6 @@ namespace CreativeAI.UI
 
             _icon.DOKill();
             _icon.color = color;
-        }
-
-        public void AlignUnderlineTo(RectTransform alignmentTarget)
-        {
-            if (_selectedUnderline == null || alignmentTarget == null)
-                return;
-
-            RectTransform parent = _selectedUnderline.parent as RectTransform;
-            if (parent == null)
-                return;
-
-            var corners = new Vector3[4];
-            alignmentTarget.GetWorldCorners(corners);
-            Vector3 localBottom = parent.InverseTransformPoint((corners[0] + corners[3]) * 0.5f);
-            Vector2 position = _selectedUnderline.anchoredPosition;
-            position.y = localBottom.y;
-            _selectedUnderline.anchoredPosition = position;
         }
 
         public void SetActive(
