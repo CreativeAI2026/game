@@ -4759,6 +4759,8 @@ GameObject:
   - component: {fileID: 7690648428277098482}
   - component: {fileID: 7771014806859842720}
   - component: {fileID: 1016094104555985928}
+  - component: {fileID: 3915708994615143168}
+  - component: {fileID: 4759624098780306174}
   m_Layer: 0
   m_Name: ConversationView
   m_TagString: Untagged
@@ -4815,29 +4817,16 @@ MonoBehaviour:
   _choices: {fileID: 7690648428277098482}
   _rewards: {fileID: 7771014806859842720}
   _itemPicker: {fileID: 1902472655666263975}
-  _root: {fileID: 5832508917756522041}
-  _windowRoot: {fileID: 2921108077164726442}
+  _chrome: {fileID: 3915708994615143168}
+  _textPlayer: {fileID: 4759624098780306174}
   _nameText: {fileID: 2454184974057207030}
   _bodyText: {fileID: 8029960978434174145}
   _windowImage: {fileID: 488061409599984110}
   _narrationWindowSprite: {fileID: 21300000, guid: d7ff1368a98f66b3c61fba1e20644624, type: 3}
-  _nextIndicator: {fileID: 231409308591423045}
-  _charInterval: 0.03
-  _punctuationDelay: 0.12
   _textSpeed: 1
-  _fastForwardMultiplier: 0.2
-  _typingAudioSource: {fileID: 0}
   _typingSound: {fileID: 0}
-  _windowEnterDuration: 0.2
-  _windowEnterOffsetY: -24
-  _autoModeIndicator: {fileID: 3322829803562412240}
-  _controlGuide: {fileID: 5491469065126824513}
-  _autoProgressFill: {fileID: 3118605492325237284}
   _autoAdvanceDelay: 1.2
-  _autoModeLabel: AUTO
   _historyPanel: {fileID: 1016094104555985928}
-  _indicatorBounceHeight: 8
-  _indicatorBounceDuration: 0.6
   _sounds: []
   _backgrounds:
   - Key: end_nt
@@ -4845,8 +4834,6 @@ MonoBehaviour:
   _autoControl: {fileID: 2696726095153382812}
   _skipControl: {fileID: 6068018115425197366}
   _speedControl: {fileID: 5925614561218619926}
-  _speedControlLabel: {fileID: 4900119530313202009}
-  _speedToast: {fileID: 8936770999648836912}
   _hideControl: {fileID: 4277690952432172256}
 --- !u!114 &2617963843171750779
 MonoBehaviour:
@@ -4948,6 +4935,47 @@ MonoBehaviour:
   _latestButton: {fileID: 9007092685082722671}
   _searchField: {fileID: 9203689352270653329}
   _scrollIndicator: {fileID: 1158731919420538219}
+--- !u!114 &3915708994615143168
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5021097638024929326}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5f60718293a4b5c6d7e8f9012345678, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.ConversationChrome
+  _root: {fileID: 5832508917756522041}
+  _window: {fileID: 2921108077164726442}
+  _nextIndicator: {fileID: 231409308591423045}
+  _bounceHeight: 8
+  _bounceDuration: 0.6
+  _enterDuration: 0.2
+  _enterOffsetY: -24
+  _autoIndicator: {fileID: 3322829803562412240}
+  _autoLabel: AUTO
+  _controlGuide: {fileID: 5491469065126824513}
+  _autoProgress: {fileID: 3118605492325237284}
+  _speedLabel: {fileID: 4900119530313202009}
+  _speedToast: {fileID: 8936770999648836912}
+--- !u!114 &4759624098780306174
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5021097638024929326}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8e2d4f607184a9bb1c2d3e4f5061728, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.DialogueTextPlayer
+  _charInterval: 0.03
+  _punctuationDelay: 0.12
+  _fastForwardMultiplier: 0.2
+  _audioSource: {fileID: 0}
 --- !u!1 &5203870546227344280
 GameObject:
   m_ObjectHideFlags: 0

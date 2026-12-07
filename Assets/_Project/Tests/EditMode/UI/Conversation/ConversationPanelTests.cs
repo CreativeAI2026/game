@@ -64,10 +64,12 @@ namespace CreativeAI.Tests.EditMode
             TestReflection.SetField(_choices, "_buttonTemplate", _choiceTemplate);
             TestReflection.SetField(_choices, "_container", _choiceContainer);
 
+            var textPlayer = _viewGo.AddComponent<DialogueTextPlayer>();
+            TestReflection.SetField(textPlayer, "_charInterval", 0f); // タイプ演出を待たない
+
             _view = _viewGo.AddComponent<ConversationPanel>();
             TestReflection.SetField(_view, "_nameText", _nameText);
             TestReflection.SetField(_view, "_bodyText", _bodyText);
-            TestReflection.SetField(_view, "_charInterval", 0f); // タイプ演出を待たない
             ConversationTestControls.Attach(_view);
             TestReflection.Invoke(_view, "Awake"); // EditMode では Awake が走らないので、本番と同じ初期化を通す
         }

@@ -5,18 +5,34 @@ using UnityEngine;
 
 namespace CreativeAI.UI
 {
-    /// <summary>本文のタイプライター表示、文字ウェイト、早送りとタイプ音を担当する。</summary>
-    internal sealed class DialogueTextPlayer
+    /// <summary>
+    /// 本文のタイプライター表示、文字ウェイト、早送りとタイプ音を担当する。
+    /// 会話UI(<see cref="ConversationPanel"/>)と同じ GameObject に置き、文字送りの間隔やタイプ音の鳴らし先は自分の Inspector で持つ。
+    /// </summary>
+    public sealed class DialogueTextPlayer : MonoBehaviour
     {
-        public IEnumerator Play(
+        [SerializeField]
+        private float _charInterval = 0.03f; // タイプライターの1文字あたり待ち時間(秒)
+
+        [SerializeField]
+        private float _punctuationDelay = 0.12f;
+
+        [SerializeField]
+        [Range(0.05f, 1f)]
+        private float _fastForwardMultiplier = 0.2f;
+
+        [SerializeField]
+        private AudioSource _audioSource;
+
+        /// <summary>
+        /// 本文を1文字ずつ出す(コルーチン)。既読(<paramref name="wasRead"/>)なら送り入力・SKIP で残りを一気に出す。
+        /// <paramref name="paused"/> が true の間は進めず、<paramref name="inputBlocked"/> が true の間は送り入力で飛ばさない。
+        /// </summary>
+        internal IEnumerator Play(
             TMP_Text body,
             string source,
             ConversationPanel.TextSpeed speed,
-            float characterInterval,
-            float punctuationDelay,
-            float fastForwardMultiplier,
             bool wasRead,
-            AudioSource audioSource,
             AudioClip typingSound,
             Func<bool> skipMode,
             Func<bool> paused,
@@ -56,19 +72,18 @@ namespace CreativeAI.UI
                 if (parsed.TryGetSpeedChange(shown - 1, out float changedScale))
                     speedScale = changedScale;
                 body.maxVisibleCharacters = shown;
-                if (audioSource != null && typingSound != null && shown % 2 == 0)
-                    audioSource.PlayOneShot(typingSound);
+                if (_audioSource != null && typingSound != null && shown % 2 == 0)
+                    _audioSource.PlayOneShot(typingSound);
                 body.rectTransform.anchoredPosition = parsed.IsShaking(shown - 1)
                     ? basePosition + UnityEngine.Random.insideUnitCircle * 2.5f
                     : basePosition;
 
-                float delay =
-                    Mathf.Max(0f, characterInterval) * SpeedMultiplier(speed) / speedScale;
+                float delay = Mathf.Max(0f, _charInterval) * SpeedMultiplier(speed) / speedScale;
                 if (IsPunctuation(body.textInfo.characterInfo[shown - 1].character))
-                    delay += Mathf.Max(0f, punctuationDelay);
+                    delay += Mathf.Max(0f, _punctuationDelay);
                 delay += parsed.GetWaitAfter(shown - 1);
                 if (FastForwardHeld())
-                    delay *= Mathf.Clamp(fastForwardMultiplier, 0.05f, 1f);
+                    delay *= Mathf.Clamp(_fastForwardMultiplier, 0.05f, 1f);
                 yield return WaitUnlessSkipped(delay, CanSkip, () => skipped = true);
             }
 

@@ -59,12 +59,12 @@ namespace CreativeAI.UI
         [SerializeField]
         private DialogueItemPicker _itemPicker;
 
-        [Header("ルート表示")]
+        [Header("部品(同じ GameObject に置く)")]
         [SerializeField]
-        private CanvasGroup _root; // ウィンドウ全体の表示/非表示。非会話時は alpha=0
+        private ConversationChrome _chrome; // ウィンドウ・ガイド・AUTO表示・送りインジケーター
 
         [SerializeField]
-        private RectTransform _windowRoot;
+        private DialogueTextPlayer _textPlayer; // 本文のタイプライター表示とタイプ音
 
         [Header("表示要素")]
         [SerializeField]
@@ -79,59 +79,19 @@ namespace CreativeAI.UI
         [SerializeField]
         private Sprite _narrationWindowSprite; // 立ち絵のない地の文で使う、名前欄なしの背景
 
-        [SerializeField]
-        private GameObject _nextIndicator; // 送り待ちに小さくバウンドするインジケーター
-
-        [Header("演出")]
-        [SerializeField]
-        private float _charInterval = 0.03f; // タイプライターの1文字あたり待ち時間(秒)
-
-        [SerializeField]
-        private float _punctuationDelay = 0.12f;
-
+        [Header("文字送り")]
         [SerializeField]
         private TextSpeed _textSpeed = TextSpeed.Normal;
 
         [SerializeField]
-        [Range(0.05f, 1f)]
-        private float _fastForwardMultiplier = 0.2f;
-
-        [SerializeField]
-        private AudioSource _typingAudioSource;
-
-        [SerializeField]
-        private AudioClip _typingSound;
-
-        [SerializeField]
-        private float _windowEnterDuration = 0.2f;
-
-        [SerializeField]
-        private float _windowEnterOffsetY = -24f;
+        private AudioClip _typingSound; // 立ち絵側にタイプ音が無いときに鳴らす音
 
         [Header("オートモード")]
-        [SerializeField]
-        private TMP_Text _autoModeIndicator;
-
-        [SerializeField]
-        private TMP_Text _controlGuide;
-
-        [SerializeField]
-        private Image _autoProgressFill;
-
         [SerializeField]
         private float _autoAdvanceDelay = 1.2f;
 
         [SerializeField]
-        private string _autoModeLabel = "AUTO";
-
-        [SerializeField]
         private DialogueHistoryPanel _historyPanel;
-
-        [SerializeField]
-        private float _indicatorBounceHeight = 8f; // 基準位置から上へ動く距離(px)
-
-        [SerializeField]
-        private float _indicatorBounceDuration = 0.6f; // 上昇して基準位置へ戻るまでの時間(秒)
 
         [Header("演出コマンドの素材(events.json にはキーだけ書く)")]
         [SerializeField]
@@ -153,16 +113,8 @@ namespace CreativeAI.UI
         private ConversationControlButton _speedControl;
 
         [SerializeField]
-        private TMP_Text _speedControlLabel;
-
-        [SerializeField]
-        private TMP_Text _speedToast;
-
-        [SerializeField]
         private ConversationControlButton _hideControl;
 
-        private readonly DialogueTextPlayer _textPlayer = new();
-        private ConversationChrome _chrome;
         private Sprite _dialogueWindowSprite; // 名前欄つきの背景(地の文から戻すときに使う)
         private DialogueStageCommands _commands;
         private DialogueBackdrop _backdrop;
@@ -194,23 +146,9 @@ namespace CreativeAI.UI
         private void BuildParts()
         {
             ResolveParts();
-            _chrome = new ConversationChrome(
-                this,
-                _root,
-                _windowRoot,
-                _nextIndicator,
-                _autoModeIndicator,
-                _controlGuide,
-                _autoProgressFill,
-                _speedControlLabel,
-                _speedToast,
-                _indicatorBounceHeight,
-                _indicatorBounceDuration,
-                _windowEnterDuration,
-                _windowEnterOffsetY,
-                _autoModeLabel
+            _backdrop = new DialogueBackdrop(
+                _chrome.Root != null ? _chrome.Root.transform : transform
             );
-            _backdrop = new DialogueBackdrop(_root != null ? _root.transform : transform);
             _endingCaption = new DialogueEndingCaption(
                 _backdrop.Parent,
                 _bodyText != null ? _bodyText.font : null
@@ -231,6 +169,8 @@ namespace CreativeAI.UI
         // 部品が未設定なら同じ GameObject から探し、無ければ足す(テストや組み立て途中でも落ちないように)
         private void ResolveParts()
         {
+            _chrome = GetOrAdd(_chrome);
+            _textPlayer = GetOrAdd(_textPlayer);
             _portraits = GetOrAdd(_portraits);
             _choices = GetOrAdd(_choices);
             _rewards = GetOrAdd(_rewards);
@@ -308,7 +248,7 @@ namespace CreativeAI.UI
 
         private void OnDisable()
         {
-            _chrome?.CancelSpeedToast();
+            _chrome.CancelSpeedToast();
             if (_itemPicker != null)
                 _itemPicker.Dismiss();
             _rewardPresentationActive = false;
@@ -572,17 +512,13 @@ namespace CreativeAI.UI
         private IEnumerator TypeBody(string text)
         {
             State = ConversationState.Typing;
-            _chrome?.StopBounce();
+            _chrome.StopBounce();
 
             yield return _textPlayer.Play(
                 _bodyText,
                 text,
                 _textSpeed,
-                _charInterval,
-                _punctuationDelay,
-                _fastForwardMultiplier,
                 _sessionState.CurrentLineWasRead || DialogueDebugSkip.Active,
-                _typingAudioSource,
                 _currentTypingSound,
                 () => _skipMode || DialogueDebugSkip.Active,
                 () => _windowManuallyHidden,
@@ -825,7 +761,7 @@ namespace CreativeAI.UI
         private void SetChoicesActive(bool active)
         {
             _choices.SetActive(active);
-            _chrome?.SetChoiceGuide(active);
+            _chrome.SetChoiceGuide(active);
         }
 
         private void HandleHistoryClosed() => BlockAdvanceInput(0.12f);
@@ -871,7 +807,7 @@ namespace CreativeAI.UI
             if (_itemPicker != null)
                 _itemPicker.Dismiss();
             ResetTransientModes();
-            _chrome?.HideImmediate();
+            _chrome.HideImmediate();
             State = ConversationState.Hidden;
         }
 
