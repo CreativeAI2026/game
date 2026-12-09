@@ -1,10 +1,13 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using CreativeAI.Gameplay;
 using CreativeAI.UI;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
@@ -123,6 +126,92 @@ namespace CreativeAI.Tests.PlayMode
                 new ChoiceOption("一緒に行く", "together"),
                 new ChoiceOption("ひとりで行く", "alone"),
             };
+
+        [UnityTest]
+        public IEnumerator ShowLine_SkipButtonFinishesFirstTimeLineDuringTyping()
+        {
+            var textPlayer = _viewGo.GetComponent<DialogueTextPlayer>();
+            TestReflection.SetField(textPlayer, "_charInterval", 1f);
+            var skip = TestReflection.GetField<ConversationControlButton>(_view, "_skipControl");
+            var body = TestReflection.GetField<TMP_Text>(_view, "_bodyText");
+            bool finished = false;
+            _view.StartCoroutine(ShowFirstLine());
+
+            yield return PlayModeWait.Until(
+                () => _view.State == ConversationPanel.ConversationState.Typing,
+                "初めての行の文字送りが始まる"
+            );
+            var button = skip.GetComponent<Button>();
+            Assert.IsTrue(button.IsInteractable());
+            Assert.IsFalse(finished);
+            button.OnPointerClick(new PointerEventData(EventSystem.current));
+
+            yield return PlayModeWait.Until(() => finished, "SKIP で文字送りと送り待ちが終わる");
+            Assert.AreEqual(body.textInfo.characterCount, body.maxVisibleCharacters);
+
+            IEnumerator ShowFirstLine()
+            {
+                yield return _view.ShowLine(null, null, "This dialogue line has never been shown.");
+                finished = true;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ShowWeaponGet_SkipButtonAdvancesFirstTimeMessage()
+        {
+            var skip = TestReflection.GetField<ConversationControlButton>(_view, "_skipControl");
+            var button = skip.GetComponent<Button>();
+            bool finished = false;
+            _view.StartCoroutine(ShowFirstReward());
+
+            yield return PlayModeWait.Until(
+                () => _view.State == ConversationPanel.ConversationState.WaitingForAdvance,
+                "初めての入手メッセージが送り待ちになる"
+            );
+            Assert.IsTrue(button.IsInteractable());
+            button.OnPointerClick(new PointerEventData(EventSystem.current));
+
+            yield return PlayModeWait.Until(() => finished, "SKIP で入手メッセージが終わる");
+
+            IEnumerator ShowFirstReward()
+            {
+                yield return _view.ShowWeaponGet(acquiredMessage: "A new weapon was acquired.");
+                finished = true;
+            }
+        }
+
+#if UNITY_EDITOR
+        [UnityTest]
+        public IEnumerator ShowLine_STapDuringEntranceAdvancesFirstTimeLine()
+        {
+            var asset = UnityEditor.AssetDatabase.LoadAssetAtPath<InputActionAsset>(
+                "Assets/_Project/Settings/Input/PlayerInputActions.inputactions"
+            );
+            Assert.IsNotNull(asset);
+            var skip = asset.FindAction("UI/DialogueSkip", true);
+            Assert.That(
+                skip.bindings.Select(binding => binding.path),
+                Does.Contain("<Keyboard>/s")
+            );
+
+            _viewGo.GetComponent<CanvasGroup>().alpha = 0f;
+            bool finished = false;
+            _view.StartCoroutine(ShowFirstLine());
+            Assert.AreEqual(ConversationPanel.ConversationState.Entering, _view.State);
+
+            // 入力割り当てを確認した上で、会話 UI が受け取る1フレーム分の押下を渡す。
+            TestReflection.Invoke(_view, "UpdateSkipControl", true);
+            TestReflection.Invoke(_view, "UpdateSkipControl", false);
+
+            yield return PlayModeWait.Until(() => finished, "登場演出中の S で初見の行が進む");
+
+            IEnumerator ShowFirstLine()
+            {
+                yield return _view.ShowLine(null, null, "<wait=5>First time dialogue.");
+                finished = true;
+            }
+        }
+#endif
 
         [UnityTest]
         public IEnumerator ShowChoice_ClickingAnOption_ReturnsItsValueAndCleansUp()

@@ -54,10 +54,8 @@ namespace CreativeAI.UI
         /// 選択肢を出して、選ばれるまで待つ。選ばれたら確定演出のあと片付けて、値と表示文を <paramref name="onPicked"/> で返す。
         /// 出せる選択肢が1つもなければ、<paramref name="onPicked"/> を呼ばずに終わる。
         /// </summary>
-        /// <param name="selectedValues">以前に選んだ値。該当する選択肢は暗く表示する。</param>
         public IEnumerator Choose(
             IReadOnlyList<ChoiceOption> options,
-            ISet<string> selectedValues,
             Action<string, string> onPicked
         )
         {
@@ -67,7 +65,6 @@ namespace CreativeAI.UI
             Button pickedButton = null;
             int count = Spawn(
                 options,
-                selectedValues,
                 (value, text, button) =>
                 {
                     hasPicked = true;
@@ -96,7 +93,6 @@ namespace CreativeAI.UI
 
         private int Spawn(
             IReadOnlyList<ChoiceOption> options,
-            ISet<string> selectedValues,
             Action<string, string, Button> picked
         )
         {
@@ -138,8 +134,6 @@ namespace CreativeAI.UI
                 string text = option.Text;
                 button.onClick.AddListener(() => picked(value, text, button));
                 RegisterFocusFeedback(button);
-                if (selectedValues != null && selectedValues.Contains(value))
-                    SetPreviouslySelected(button, label);
                 _spawned.Add(button.gameObject);
                 _spawnedHeights.Add(buttonHeight);
             }
@@ -293,26 +287,6 @@ namespace CreativeAI.UI
                 && _baseColors.TryGetValue(button, out var color)
             )
                 graphic.color = focused ? color * FocusTint : color;
-        }
-
-        private void SetPreviouslySelected(Button button, TMP_Text label)
-        {
-            if (button.targetGraphic is Graphic graphic)
-            {
-                Color selectedColor = new(
-                    graphic.color.r * 0.5f,
-                    graphic.color.g * 0.5f,
-                    graphic.color.b * 0.5f,
-                    graphic.color.a
-                );
-                graphic.color = selectedColor;
-                _baseColors[button] = selectedColor;
-            }
-            if (label != null)
-            {
-                Color color = label.color;
-                label.color = new Color(color.r * 0.72f, color.g * 0.72f, color.b * 0.72f, 0.78f);
-            }
         }
 
         private int ButtonIndex(Button button)
