@@ -25,10 +25,6 @@ namespace CreativeAI.UI
         [SerializeField]
         private Image _activeAccent;
 
-        [SerializeField]
-        [Tooltip("マウスを乗せたときに出す説明")]
-        private string _description;
-
         private readonly Color _normalColor = new(0.035f, 0.045f, 0.07f, 0.86f);
         private readonly Color _hoverColor = new(0.075f, 0.13f, 0.2f, 0.94f);
         private readonly Color _activeColor = new(0.16f, 0.42f, 0.62f, 0.96f);
@@ -151,18 +147,12 @@ namespace CreativeAI.UI
         public void OnPointerEnter(PointerEventData eventData)
         {
             _hovered = true;
-            var controlBar = ResolveControlBar();
-            if (controlBar != null)
-                controlBar.RequestTooltip(_description, transform as RectTransform);
         }
 
         public void OnPointerExit(PointerEventData eventData)
         {
             _hovered = false;
             _pressed = false;
-            var controlBar = ResolveControlBar();
-            if (controlBar != null)
-                controlBar.HideTooltip();
         }
 
         public void OnPointerDown(PointerEventData eventData)

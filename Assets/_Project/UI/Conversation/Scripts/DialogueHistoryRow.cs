@@ -59,14 +59,14 @@ namespace CreativeAI.UI
         /// <summary>この行に記録を出す。</summary>
         internal void Set(DialogueHistoryEntry entry)
         {
-            _recordNumber.text = $"{Mathf.Max(1, entry.Sequence):000}";
+            _recordNumber.text = $"{entry.Sequence:000}";
             switch (entry.Kind)
             {
                 case DialogueHistoryEntryKind.Dialogue:
                     SetDialogue(entry);
                     break;
                 case DialogueHistoryEntryKind.Choice:
-                    _choiceToggle.SetText(entry.Body);
+                    _choiceToggle.SetText(entry.Body, entry.ChoiceList);
                     break;
                 case DialogueHistoryEntryKind.RewardItem:
                 case DialogueHistoryEntryKind.RewardWeapon:

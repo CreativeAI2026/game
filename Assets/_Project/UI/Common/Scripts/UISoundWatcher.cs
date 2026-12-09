@@ -79,9 +79,6 @@ namespace CreativeAI.UI
                 GameSounds.Play(s => s.Decide, this);
             _hovered = hover;
 
-            if (pointerMoved && hover != previousHover && IsHoverable(hover))
-                GameSounds.Play(s => s.Select, this);
-
             var selected = eventSystem.currentSelectedGameObject;
             if (selected != _lastSelected)
             {
@@ -139,10 +136,10 @@ namespace CreativeAI.UI
             return selectable;
         }
 
-        private static bool IsHoverable(Selectable selectable) =>
-            selectable != null && selectable.isActiveAndEnabled && selectable.IsInteractable();
-
         private static bool IsPressable(Selectable selectable) =>
-            IsHoverable(selectable) && (selectable is Button || selectable is Toggle);
+            selectable != null
+            && selectable.isActiveAndEnabled
+            && selectable.IsInteractable()
+            && (selectable is Button || selectable is Toggle);
     }
 }

@@ -24,10 +24,10 @@ namespace CreativeAI.UI
         [SerializeField]
         private AudioSource _audioSource;
 
-        /// <summary>
-        /// 本文を1文字ずつ出す(コルーチン)。送り入力・SKIP で残りを一気に出す。
-        /// <paramref name="paused"/> が true の間は進めず、<paramref name="inputBlocked"/> が true の間は送り入力で飛ばさない。
-        /// </summary>
+        /// <summary>文字送りの速さの倍率。1 文字ごとの待ちと句読点の待ちを、この値で割る。</summary>
+        internal float SpeedMultiplier { get; set; } = 1f;
+
+        /// <summary>本文を1文字ずつ出す。送り入力・SKIP で残りを一気に出す。</summary>
         internal IEnumerator Play(
             TMP_Text body,
             string source,
@@ -82,6 +82,7 @@ namespace CreativeAI.UI
                 float delay = Mathf.Max(0f, _charInterval) / speedScale;
                 if (IsPunctuation(body.textInfo.characterInfo[shown - 1].character))
                     delay += Mathf.Max(0f, _punctuationDelay);
+                delay /= SpeedMultiplier;
                 delay += parsed.GetWaitAfter(shown - 1);
                 if (FastForwardHeld())
                     delay *= Mathf.Clamp(_fastForwardMultiplier, 0.05f, 1f);

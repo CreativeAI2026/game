@@ -12,7 +12,7 @@ namespace CreativeAI.Tests
     {
         public static void Attach(ConversationPanel view)
         {
-            foreach (string field in new[] { "_autoControl", "_skipControl" })
+            foreach (string field in new[] { "_autoControl", "_skipControl", "_speedControl" })
             {
                 var go = new GameObject(
                     field,

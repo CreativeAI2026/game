@@ -34,7 +34,7 @@ namespace CreativeAI.Tests.EditMode
         {
             _panel.AddEntry("主人公", "最初の発言", null, DialoguePortraitSide.Left);
             _panel.AddEntry("相手", "次の発言", null, DialoguePortraitSide.Right);
-            _panel.AddChoiceEntry("一緒に行く");
+            _panel.AddChoiceEntry(null, "一緒に行く");
             _panel.AddRewardEntry("鍵を手に入れた。", false);
 
             Assert.AreEqual(4, _panel.EntryCount);
@@ -55,6 +55,21 @@ namespace CreativeAI.Tests.EditMode
 
             Assert.AreEqual(2, _panel.EntryCount);
             Assert.AreEqual(2, _content.childCount);
+        }
+
+        [Test]
+        public void AddEntry_OverMaximum_KeepsCountingRecordNumbers()
+        {
+            TestReflection.SetField(_panel, "_maxEntries", 2);
+            for (int i = 0; i < 4; i++)
+                _panel.AddEntry("A", $"line {i}", null, DialoguePortraitSide.Left);
+
+            var last = _content.GetChild(_content.childCount - 1);
+            var recordNumber = TestReflection.GetField<TMPro.TMP_Text>(
+                last.GetComponent<DialogueHistoryRow>(),
+                "_recordNumber"
+            );
+            Assert.AreEqual("004", recordNumber.text);
         }
     }
 }

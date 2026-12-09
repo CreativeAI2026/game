@@ -804,6 +804,15 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
+                },
+                {
+                    "name": "DialogueSpeed",
+                    "type": "Button",
+                    "id": "c7f31c18-50e4-4c72-9d6a-3b9496139082",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -1497,6 +1506,28 @@
                     "processors": "",
                     "groups": "Gamepad",
                     "action": "DialogueHistory",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "d1239b71-a0db-4d53-9398-77f99066d354",
+                    "path": "<Keyboard>/t",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "KeyboardMouse",
+                    "action": "DialogueSpeed",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "d1239b71-a0db-4d53-9398-77f99066d355",
+                    "path": "<Gamepad>/leftShoulder",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "DialogueSpeed",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

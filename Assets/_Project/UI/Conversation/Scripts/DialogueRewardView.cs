@@ -42,13 +42,13 @@ namespace CreativeAI.UI
         [SerializeField]
         private Vector3 _weaponModelEuler = new(10f, -20f, 0f); // 静止表示するモデルの傾き(見栄えの3/4アングル)
 
-        [SerializeField]
+        [SerializeField, Min(64)]
         private int _weaponTextureSize = 512; // RenderTexture の解像度
 
-        [SerializeField]
+        [SerializeField, Min(1f)]
         private Vector2 _weaponImageSize = new(640f, 360f); // 武器表示枠(横長。刀に合わせた比率)
 
-        [SerializeField]
+        [SerializeField, Min(0.1f)]
         private float _weaponFrameFill = 1.3f; // 投影サイズへの余白率(1.0でぴったり。小さいほど大きく写る)
 
         [SerializeField]
@@ -58,8 +58,6 @@ namespace CreativeAI.UI
         private RenderTexture _renderTexture;
 
         private void OnDisable() => HideAll();
-
-        private void OnDestroy() => HideAll();
 
         /// <summary>アイテム画像を登場前の状態で出す。<paramref name="icon"/> が null なら既定の画像を使う。</summary>
         public void ShowItem(Sprite icon)
@@ -119,11 +117,7 @@ namespace CreativeAI.UI
                 return false;
             }
 
-            Vector2 boxSize =
-                _weaponImageSize.x > 1f && _weaponImageSize.y > 1f
-                    ? _weaponImageSize
-                    : new Vector2(640f, 360f);
-            float aspect = boxSize.x / Mathf.Max(1f, boxSize.y);
+            float aspect = _weaponImageSize.x / _weaponImageSize.y;
             float radius = Mathf.Max(0.01f, bounds.extents.magnitude);
             float distance = radius * 2f + 1f;
             var cameraObject = new GameObject("WeaponGetCamera");
@@ -137,13 +131,8 @@ namespace CreativeAI.UI
             camera.enabled = false;
             camera.cullingMask = 1 << RewardLayer;
             camera.orthographic = true;
-            float neededSize = Mathf.Max(
-                bounds.extents.y,
-                bounds.extents.x / Mathf.Max(0.01f, aspect)
-            );
-            camera.orthographicSize =
-                Mathf.Max(0.01f, neededSize)
-                * Mathf.Clamp(_weaponFrameFill > 0.01f ? _weaponFrameFill : 1.3f, 0.6f, 3f);
+            float neededSize = Mathf.Max(bounds.extents.y, bounds.extents.x / aspect);
+            camera.orthographicSize = Mathf.Max(0.01f, neededSize) * _weaponFrameFill;
             camera.nearClipPlane = 0.01f;
             camera.farClipPlane = distance + radius * 2f + 1f;
             camera.clearFlags = CameraClearFlags.SolidColor;
@@ -166,20 +155,21 @@ namespace CreativeAI.UI
                 1.5f
             );
 
-            int height = Mathf.Clamp(_weaponTextureSize, 64, 2048);
-            int width = Mathf.Clamp(Mathf.RoundToInt(height * aspect), 64, 2048);
-            _renderTexture = new RenderTexture(width, height, 16, RenderTextureFormat.ARGB32);
+            int width = Mathf.RoundToInt(_weaponTextureSize * aspect);
+            _renderTexture = new RenderTexture(
+                width,
+                _weaponTextureSize,
+                16,
+                RenderTextureFormat.ARGB32
+            );
             _renderTexture.Create();
             camera.targetTexture = _renderTexture;
             RenderOnce(camera, _renderTexture);
 
-            _weaponBackdrop.color =
-                _weaponBackdropColor.a > 0.001f
-                    ? _weaponBackdropColor
-                    : new Color(0f, 0f, 0f, 0.35f);
-            SetRect(_weaponBackdrop.rectTransform, _position, boxSize);
+            _weaponBackdrop.color = _weaponBackdropColor;
+            SetRect(_weaponBackdrop.rectTransform, _position, _weaponImageSize);
             _weaponImage.texture = _renderTexture;
-            SetRect(_weaponImage.rectTransform, _position, boxSize);
+            SetRect(_weaponImage.rectTransform, _position, _weaponImageSize);
             _weaponBackdrop.gameObject.SetActive(true);
             _weaponImage.gameObject.SetActive(true);
             PrepareEntrance(_weaponBackdrop.gameObject);
@@ -191,21 +181,21 @@ namespace CreativeAI.UI
         public IEnumerator AnimateItemIn()
         {
             GameSounds.Play(s => s.ItemGet, this);
-            return AnimateIn(Targets(_itemBackdrop, _itemImage));
+            return AnimateIn(ItemTargets);
         }
 
         /// <summary>アイテム画像の退場演出。</summary>
-        public IEnumerator AnimateItemOut() => AnimateOut(Targets(_itemBackdrop, _itemImage));
+        public IEnumerator AnimateItemOut() => AnimateOut(ItemTargets);
 
         /// <summary>武器の登場演出。</summary>
         public IEnumerator AnimateWeaponIn()
         {
             GameSounds.Play(s => s.WeaponGet, this);
-            return AnimateIn(Targets(_weaponBackdrop, _weaponImage));
+            return AnimateIn(WeaponTargets);
         }
 
         /// <summary>武器の退場演出。</summary>
-        public IEnumerator AnimateWeaponOut() => AnimateOut(Targets(_weaponBackdrop, _weaponImage));
+        public IEnumerator AnimateWeaponOut() => AnimateOut(WeaponTargets);
 
         /// <summary>出ている入手表示をすべて片付ける。</summary>
         public void HideAll()
@@ -235,6 +225,13 @@ namespace CreativeAI.UI
             Destroy(_renderTexture);
             _renderTexture = null;
         }
+
+        // 演出のたびに配列を作らないよう、最初に使うときに作って使い回す
+        private GameObject[] _itemTargets;
+        private GameObject[] _weaponTargets;
+        private GameObject[] ItemTargets => _itemTargets ??= Targets(_itemBackdrop, _itemImage);
+        private GameObject[] WeaponTargets =>
+            _weaponTargets ??= Targets(_weaponBackdrop, _weaponImage);
 
         private static GameObject[] Targets(Graphic backdrop, Graphic image) =>
             new[]
