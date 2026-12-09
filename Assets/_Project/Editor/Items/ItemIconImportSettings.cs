@@ -5,7 +5,7 @@ namespace CreativeAI.EditorTools
 {
     /// <summary>
     /// アイテムアイコンPNG(Art/UI/Items 配下)のインポート設定を標準へ自動で揃える AssetPostprocessor(冪等)。
-    /// Sprite / Alpha Is Transparency ON、Mip Maps + Trilinear で縮小時のジャギを抑える。
+    /// Sprite / Alpha Is Transparency ON; mipmaps OFF and Bilinear filtering.
     /// Inspector で変えても再インポートで戻る。武器プレースホルダ(他班素材)は対象外。
     /// </summary>
     public sealed class ItemIconImportSettings : AssetPostprocessor
@@ -27,8 +27,8 @@ namespace CreativeAI.EditorTools
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
             importer.alphaIsTransparency = true;
-            importer.mipmapEnabled = true; // 縮小時に事前縮小mipをサンプル → ジャギ低減
-            importer.filterMode = FilterMode.Trilinear; // mip間を補間して滑らかに
+            importer.mipmapEnabled = false;
+            importer.filterMode = FilterMode.Bilinear;
         }
 
         private static bool IsTarget(string path)
