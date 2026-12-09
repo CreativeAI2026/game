@@ -3,6 +3,9 @@ using UnityEngine;
 
 namespace CreativeAI.UI
 {
+    /// <summary>
+    /// 文字を1つずつ時間をずらして上へ跳ねさせ、テキストに波打つ動きを付ける。
+    /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(TMP_Text))]
     public sealed class TextWaveAnimation : MonoBehaviour
@@ -44,7 +47,7 @@ namespace CreativeAI.UI
 
         private void LateUpdate()
         {
-            if (_text == null || _waveHeight <= 0f)
+            if (_waveHeight <= 0f)
                 return;
 
             TMP_TextInfo textInfo = _text.textInfo;
@@ -57,7 +60,7 @@ namespace CreativeAI.UI
             }
 
             float time = _useUnscaledTime ? Time.unscaledTime : Time.time;
-            float angularSpeed = Mathf.PI * 2f / Mathf.Max(0.01f, _cycleDuration);
+            float angularSpeed = Mathf.PI * 2f / _cycleDuration;
 
             for (int i = 0; i < textInfo.characterCount; i++)
             {
@@ -65,7 +68,7 @@ namespace CreativeAI.UI
                 if (!character.isVisible)
                     continue;
 
-                // Only the positive half of the sine wave lifts a character upward.
+                // 正弦波の上半分だけを使い、文字を上へ持ち上げる
                 float phase = (time - i * _characterDelay) * angularSpeed;
                 float offsetY = Mathf.Max(0f, Mathf.Sin(phase)) * _waveHeight;
                 int vertexIndex = character.vertexIndex;
@@ -86,18 +89,8 @@ namespace CreativeAI.UI
         private void OnDisable()
         {
             TMPro_EventManager.TEXT_CHANGED_EVENT.Remove(OnTextChanged);
-            if (_text == null)
-                return;
-
             _text.ForceMeshUpdate();
             _text.UpdateVertexData(TMP_VertexDataUpdateFlags.Vertices);
-        }
-
-        private void OnValidate()
-        {
-            _waveHeight = Mathf.Max(0f, _waveHeight);
-            _characterDelay = Mathf.Max(0f, _characterDelay);
-            _cycleDuration = Mathf.Max(0.01f, _cycleDuration);
         }
     }
 }

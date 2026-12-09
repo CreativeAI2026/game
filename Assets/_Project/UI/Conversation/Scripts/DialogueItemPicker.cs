@@ -7,10 +7,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// useItem の持ち物ピッカー。持ち物をアイコンのグリッドで並べ、選択中の名前と所持数を下に出し、「やめる」を置く。
-    /// 選択はマウスと、上下左右 + 決定 / キャンセルの入力。使わない間は非表示。
-    /// </summary>
+    /// <summary>useItem の持ち物ピッカー。持ち物をアイコンのグリッドで並べ、「やめる」を置く。</summary>
     public sealed class DialogueItemPicker : MonoBehaviour
     {
         private const string DefaultPrompt = "何を使う?";
@@ -43,10 +40,7 @@ namespace CreativeAI.UI
         private int ItemCount => _names.Count;
         private RectTransform Content => (RectTransform)_grid.transform;
 
-        /// <summary>
-        /// 一覧を出す。選ぶと選んだ itemKey、やめるなら null で <paramref name="onPicked"/> を呼ぶ。
-        /// 持ち物が無くても「やめる」だけは出す。
-        /// </summary>
+        /// <summary>一覧を出し、選んだ itemKey(やめたら null)で <paramref name="onPicked"/> を呼ぶ。</summary>
         internal void Show(
             string prompt,
             IReadOnlyList<(ItemData Data, int Count)> entries,
@@ -132,8 +126,7 @@ namespace CreativeAI.UI
         private void Add(DialogueItemPickerCell cell, Action onClick)
         {
             int index = _cells.Count;
-            // マウスを乗せたら、その位置を選択する(キーボードの選択と同じ見た目にそろえる)。
-            // 色と名前だけ変える。スクロール位置は動かさない(動かすと、止めたマウスの下に別のマスが来て連鎖する)。
+            // スクロールさせると、止めたマウスの下に別のマスが来て連鎖するので色と名前だけ変える
             cell.Bind(onClick, () => Select(index, false));
             _cells.Add(cell);
             _actions.Add(onClick);
@@ -152,8 +145,7 @@ namespace CreativeAI.UI
             return 0;
         }
 
-        // 選択位置を変える。scroll が true のときだけ、選んだマスが見える範囲に入るよう最小限スクロールする
-        // (キーボード用。マウスのホバーでは色と名前だけ変える)。
+        // scroll が true(キーボード)のときだけ、選んだマスが見えるよう最小限スクロールする
         private void Select(int index, bool scroll = true)
         {
             if (_cells.Count == 0)
@@ -191,10 +183,7 @@ namespace CreativeAI.UI
         }
     }
 
-    /// <summary>
-    /// useItem の持ち物ピッカーの選択位置を、上下左右の入力で動かす計算。
-    /// 添字 0..itemCount-1 がグリッドの各マス(左上から行ごと)、itemCount が「やめる」。
-    /// </summary>
+    /// <summary>持ち物ピッカーの選択位置の移動計算。添字 0..itemCount-1 が各マス(左上から行ごと)、itemCount が「やめる」。</summary>
     internal static class ItemPickerGridNavigation
     {
         /// <summary>

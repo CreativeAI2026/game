@@ -7,7 +7,7 @@ using UnityEngine.Playables;
 
 namespace CreativeAI.UI
 {
-    // Isolated render rig; only its own Animator and PlayableGraph drive preview poses.
+    // 独立した描画用リグ。自前の Animator と PlayableGraph だけで姿勢を動かす。
     internal sealed class CharacterPreviewPose : IDisposable
     {
         private readonly Dictionary<Transform, Transform> _transforms = new();
@@ -160,7 +160,7 @@ namespace CreativeAI.UI
         public PlayerModel Source => _source;
 
         /// <summary>
-        /// 描画対象のコピー。同じリストを使い回し、中身だけ <see cref="SynchronizeAppearance"/> で更新する。
+        /// 描画対象のコピー。同じリストのまま <see cref="SynchronizeAppearance"/> で中身を更新する。
         /// </summary>
         public IReadOnlyList<Renderer> Renderers => _renderers;
 
@@ -168,8 +168,7 @@ namespace CreativeAI.UI
         public WeaponData Weapon { get; private set; }
 
         /// <summary>
-        /// 画面に収める範囲(<see cref="Root"/> のローカル座標)。素手の待機の最初の姿勢の体だけから1回決める。
-        /// 武器や動きを含めないので、持ち替えてもキャラクターの大きさと位置は変わらない。
+        /// 画面に収める範囲(<see cref="Root"/> のローカル座標)。持ち替えても変わらないよう、素手の待機姿勢で1回だけ決める。
         /// </summary>
         public Bounds Framing { get; }
 
@@ -244,8 +243,7 @@ namespace CreativeAI.UI
                 _standing[copy] = (copy.localPosition, copy.localRotation, copy.localScale);
             SetLayer(_root.transform, ModelPreview.Layer);
             SynchronizeAppearance();
-            // 素手の待機を始め(武器を持たせるまでは SetWeapon が呼ばれない)、その最初の姿勢で範囲を1回決める。
-            // 立ち姿で測ると、待機の姿勢とは腰の高さが違い、頭が範囲からはみ出す。
+            // 立ち姿で測ると待機とは腰の高さが違い、頭が範囲からはみ出す。
             StartIdle(_unarmedIdle);
             Framing = BodyBounds();
         }

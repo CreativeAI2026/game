@@ -3,8 +3,7 @@ using UnityEngine;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// HP を「通常の HP バー」と「バフで増えた分のゲージ」に分けた表示用の値。
-    /// バフ分は通常の HP の上に積まれる扱いで、ダメージはバフ分から先に減り、回復は通常分から先に戻る。
+    /// HP を通常の HP バーとバフ分のゲージに分けた表示用の値。ダメージはバフ分から減り、回復は通常分から戻る。
     /// </summary>
     public readonly struct HpGaugeSplit
     {
@@ -28,10 +27,7 @@ namespace CreativeAI.UI
             HasBonus = hasBonus;
         }
 
-        /// <summary>
-        /// 現在HP・最大HP(バフ込み)・バフで増えた最大HPから、表示用に分ける。
-        /// バフで増えた分が 0 以下(バフ無し・最大HPが下がる装備)のときは、全部を通常の HP バーに出す。
-        /// </summary>
+        /// <summary>表示用に分ける。バフ分が 0 以下(最大HPが下がる装備など)なら全部を通常の HP バーに出す。</summary>
         public static HpGaugeSplit Calculate(float currentHp, float maxHp, float bonusMaxHp)
         {
             float bonus = Mathf.Clamp(bonusMaxHp, 0f, maxHp);

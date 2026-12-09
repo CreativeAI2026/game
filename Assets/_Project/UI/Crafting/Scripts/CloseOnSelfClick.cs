@@ -5,23 +5,14 @@ using UnityEngine.EventSystems;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// 自分自身(子ではなくこの GameObject)を左クリックされたら、<see cref="SetClickAction"/> で渡された処理を呼ぶ。
+    /// 自分自身(子ではなくこの GameObject)を左クリックされたら、<see cref="Clicked"/> を出す。
     /// </summary>
     public sealed class CloseOnSelfClick : MonoBehaviour, IPointerClickHandler
     {
-        private Action _runtimeSelfClickAction;
+        /// <summary>この GameObject 自身が左クリックされたときに呼ばれる。</summary>
+        public event Action Clicked;
 
-        public void SetClickAction(Action clickAction)
-        {
-            _runtimeSelfClickAction = clickAction;
-        }
-
-        public void ClearClickAction(Action clickAction)
-        {
-            if (_runtimeSelfClickAction == clickAction)
-                _runtimeSelfClickAction = null;
-        }
-
+        /// <summary>押したところと離したところが、どちらもこの GameObject 自身なら <see cref="Clicked"/> を出す。</summary>
         public void OnPointerClick(PointerEventData eventData)
         {
             if (
@@ -33,7 +24,7 @@ namespace CreativeAI.UI
                 return;
             }
 
-            _runtimeSelfClickAction?.Invoke();
+            Clicked?.Invoke();
         }
     }
 }

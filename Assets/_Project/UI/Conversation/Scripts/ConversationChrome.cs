@@ -5,10 +5,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// 会話ウィンドウ、操作ガイド、AUTO表示、送りインジケーターを担当する。
-    /// 会話UI(<see cref="ConversationPanel"/>)と同じ GameObject に置き、表示に使う部品は自分の Inspector で持つ。
-    /// </summary>
+    /// <summary>会話ウィンドウ、操作ガイド、AUTO表示、送りインジケーターを担当する。</summary>
     public sealed class ConversationChrome : MonoBehaviour
     {
         [Header("ルート表示")]
@@ -43,9 +40,6 @@ namespace CreativeAI.UI
         private string _autoLabel = "AUTO";
 
         [SerializeField]
-        private TMP_Text _controlGuide;
-
-        [SerializeField]
         private Image _autoProgress;
 
         private Coroutine _bounceCoroutine;
@@ -63,11 +57,12 @@ namespace CreativeAI.UI
         private int _autoProbeVertex;
         private Vector3 _autoProbeValue;
         private Coroutine _lineTextAnimation;
+        private RectTransform _nameRect;
+        private RectTransform _bodyRect;
         private CanvasGroup _nameGroup;
         private CanvasGroup _bodyGroup;
         private Vector2 _nameBasePosition;
         private Vector2 _bodyBasePosition;
-        private bool _hasLineTextPositions;
 
         /// <summary>ウィンドウ全体の表示を切り替える CanvasGroup。背景などの演出はこの下に作る。</summary>
         public CanvasGroup Root => _root;
@@ -111,59 +106,50 @@ namespace CreativeAI.UI
         {
             if (_window != null)
                 _window.gameObject.SetActive(!hidden);
-            if (_controlGuide != null)
-                _controlGuide.text = hidden ? string.Empty : DefaultGuide;
         }
 
-        internal void SetChoiceGuide(bool choicesVisible)
+        /// <summary>名前と本文の出入りを動かす対象を受け取り、元の位置を覚える。</summary>
+        internal void BindLineText(TMP_Text name, TMP_Text body)
         {
-            if (_controlGuide != null)
-                _controlGuide.text = choicesVisible
-                    ? "SELECT   UP / DOWN     CONFIRM   ENTER"
-                    : DefaultGuide;
+            if (name == null || body == null)
+                return;
+            _nameRect = name.rectTransform;
+            _bodyRect = body.rectTransform;
+            _nameGroup = ResidentUIVisibility.GetOrAddGroup(name.gameObject);
+            _bodyGroup = ResidentUIVisibility.GetOrAddGroup(body.gameObject);
+            _nameBasePosition = _nameRect.anchoredPosition;
+            _bodyBasePosition = _bodyRect.anchoredPosition;
         }
 
-        internal void PrepareLineText(TMP_Text name, TMP_Text body)
+        internal void PrepareLineText()
         {
             if (_lineTextAnimation != null)
             {
                 StopCoroutine(_lineTextAnimation);
                 _lineTextAnimation = null;
             }
-            if (name == null || body == null)
-                return;
-            _nameGroup = name.GetComponent<CanvasGroup>();
             if (_nameGroup == null)
-                _nameGroup = name.gameObject.AddComponent<CanvasGroup>();
-            _bodyGroup = body.GetComponent<CanvasGroup>();
-            if (_bodyGroup == null)
-                _bodyGroup = body.gameObject.AddComponent<CanvasGroup>();
-            if (!_hasLineTextPositions)
-            {
-                _nameBasePosition = name.rectTransform.anchoredPosition;
-                _bodyBasePosition = body.rectTransform.anchoredPosition;
-                _hasLineTextPositions = true;
-            }
+                return;
             _nameGroup.alpha = 0f;
             _bodyGroup.alpha = 0f;
-            name.rectTransform.anchoredPosition = _nameBasePosition + Vector2.down * 12f;
-            body.rectTransform.anchoredPosition = _bodyBasePosition;
+            _nameRect.anchoredPosition = _nameBasePosition + Vector2.down * 12f;
+            _bodyRect.anchoredPosition = _bodyBasePosition;
         }
 
-        internal void PlayLineTextEntrance(TMP_Text name, TMP_Text body, bool showName)
+        internal void PlayLineTextEntrance(bool showName)
         {
-            if (name == null || body == null || _nameGroup == null || _bodyGroup == null)
+            if (_nameGroup == null)
                 return;
-            name.gameObject.SetActive(showName);
+            _nameRect.gameObject.SetActive(showName);
             if (!Application.isPlaying)
             {
                 _nameGroup.alpha = showName ? 1f : 0f;
                 _bodyGroup.alpha = 1f;
-                name.rectTransform.anchoredPosition = _nameBasePosition;
-                body.rectTransform.anchoredPosition = _bodyBasePosition;
+                _nameRect.anchoredPosition = _nameBasePosition;
+                _bodyRect.anchoredPosition = _bodyBasePosition;
                 return;
             }
-            _lineTextAnimation = StartCoroutine(AnimateLineText(name, showName));
+            _lineTextAnimation = StartCoroutine(AnimateLineText(showName));
         }
 
         internal void StartBounce()
@@ -258,7 +244,7 @@ namespace CreativeAI.UI
             _autoIndicator.UpdateVertexData(TMP_VertexDataUpdateFlags.Vertices);
         }
 
-        /// <summary>元の頂点を取り直す必要があるか(まだ取っていない、または TMP が文字を作り直した)。</summary>
+        // 元の頂点を取り直す必要があるか(未取得、または TMP が文字を作り直した)
         private bool AutoBaseIsStale(TMP_TextInfo textInfo)
         {
             if (_autoBaseMeshInfo == null || _autoProbeMaterial < 0)
@@ -286,8 +272,6 @@ namespace CreativeAI.UI
         }
 
         private static float FrameDelta() => Mathf.Max(Time.unscaledDeltaTime, 1f / 60f);
-
-        private const string DefaultGuide = "NEXT   ENTER / SPACE";
 
         internal IEnumerator Show()
         {
@@ -377,10 +361,11 @@ namespace CreativeAI.UI
             }
         }
 
-        private float CalculateIndicatorBounceOffset(float phase, float height) =>
+        // 1 周期(phase 0〜1)で 0 → height → 0 と跳ねる高さ
+        internal static float CalculateIndicatorBounceOffset(float phase, float height) =>
             Mathf.Sin(Mathf.Clamp01(phase) * Mathf.PI) * height;
 
-        private IEnumerator AnimateLineText(TMP_Text name, bool showName)
+        private IEnumerator AnimateLineText(bool showName)
         {
             const float duration = 0.24f;
             const float bodyDelay = 0.06f;
@@ -394,7 +379,7 @@ namespace CreativeAI.UI
                 );
                 _nameGroup.alpha = showName ? nameT : 0f;
                 _bodyGroup.alpha = bodyT;
-                name.rectTransform.anchoredPosition = Vector2.Lerp(
+                _nameRect.anchoredPosition = Vector2.Lerp(
                     _nameBasePosition + Vector2.down * 12f,
                     _nameBasePosition,
                     nameT
@@ -403,7 +388,7 @@ namespace CreativeAI.UI
             }
             _nameGroup.alpha = showName ? 1f : 0f;
             _bodyGroup.alpha = 1f;
-            name.rectTransform.anchoredPosition = _nameBasePosition;
+            _nameRect.anchoredPosition = _nameBasePosition;
             _lineTextAnimation = null;
         }
     }

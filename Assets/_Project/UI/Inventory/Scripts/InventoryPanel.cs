@@ -99,7 +99,7 @@ namespace CreativeAI.UI
 
         private void OnSlotDoubleClicked(ItemStack stack) => FocusUseButton(stack);
 
-        // 一覧の幅に合わせて、列数を保ったまま正方形のマスの大きさを決め直す
+        // 列数を保ったまま正方形のマスにする
         private void FitGridCellsToWidth()
         {
             float width = ((RectTransform)_grid.transform).rect.width;
@@ -114,7 +114,6 @@ namespace CreativeAI.UI
             _grid.cellSize = Vector2.one * cellWidth;
         }
 
-        // 選んでいるアイテムの個数・種類と、「使う」ボタンを出すかを更新する
         private void RefreshSelectionInfo()
         {
             var selected = _inventory.SelectedStack;
@@ -134,7 +133,6 @@ namespace CreativeAI.UI
             _useLabel.color = canUse ? UIVisualTheme.ActionInk : UIVisualTheme.Muted;
         }
 
-        // 各タブに所持数を書く
         private void RefreshCounts()
         {
             var items = _manager != null ? _manager.GetAllItems() : null;
@@ -163,7 +161,7 @@ namespace CreativeAI.UI
                 FoodUse.TryEat(status, _inventory.SelectedStack);
         }
 
-        // 食材をダブルクリックしたら、「使う」ボタンを選んでマウスカーソルもそこへ動かす
+        // マウスカーソルも「使う」ボタンへ動かす
         private void FocusUseButton(ItemStack stack)
         {
             if (stack?.Data is not FoodData || stack.Count <= 0)

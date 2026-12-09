@@ -8,10 +8,7 @@ using UnityEngine.UI;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// 全画面マップ(M で開く)。北を上に固定し、1つの階の全体が画面に収まるように描いて、プレイヤーの現在地とマップピンを重ねる。
-    /// 右の階ボタン(建物ごとに上の階から並ぶ)や上下キーで別の階を見られる(階を替えるたびに全体表示に戻る)。
-    /// ホイールで拡大・縮小、ドラッグで移動でき、ピンにマウスを乗せると階と距離を出す。
-    /// ダブルクリックで閉じる(M・Esc では <see cref="UIManager"/> 側が閉じる)。
+    /// 全画面マップ。北を上にして1つの階を描き、現在地とマップピンを重ねる。ホイールで拡大、ドラッグで移動する。
     /// </summary>
     public sealed class MapPanel
         : MonoBehaviour,
@@ -88,12 +85,12 @@ namespace CreativeAI.UI
         [SerializeField, Range(0f, 1f), Tooltip("階を替えた直後の、地図の不透明度")]
         private float _fadeStartAlpha = 0.15f;
 
-        private const float PinHoverRadius = 18f; // ピンの記号にマウスが近いと見なす距離(px)
+        private const float PinHoverRadius = 18f; // px
 
         private readonly MinimapLayout.Level[] _shown = new MinimapLayout.Level[1];
-        private Canvas _rootCanvas; // マウスの位置を、階ボタンの上かどうか調べるのに使う
+        private Canvas _rootCanvas;
         private MapPanZoom _view;
-        private MapFloorList _floorList; // 階ボタンが作れないときは null
+        private MapFloorList _floorList;
         private MapPinTooltip _tooltip;
         private MapPinIconPool _pins;
         private Transform _player;
@@ -101,7 +98,7 @@ namespace CreativeAI.UI
         private int _levelIndex = -1;
         private bool _opening; // 開いた直後(拡大を戻すだけでフェードしない)
         private bool _dragging;
-        private CanvasGroup _viewGroup; // 階を替えたときのフェードに使う
+        private CanvasGroup _viewGroup;
         private float _fadeTime;
 
         private void Awake()
@@ -111,49 +108,37 @@ namespace CreativeAI.UI
             _rootCanvas = canvas != null ? canvas.rootCanvas : null;
             _view = new MapPanZoom(_fitRatio, _maxZoom);
             _pins = new MapPinIconPool(_pinTemplate);
-            _viewGroup = _viewport.GetComponent<CanvasGroup>();
-            if (_viewGroup == null)
-                _viewGroup = _viewport.gameObject.AddComponent<CanvasGroup>();
-            if (_floorButtonTemplate != null)
-            {
-                _floorButtonTemplate.gameObject.SetActive(false);
-                if (_layout != null)
-                    _floorList = new MapFloorList(
-                        _layout,
-                        _floorButtonTemplate,
-                        new MapFloorList.Style(
-                            _floorButtonColor,
-                            _floorButtonSelectedColor,
-                            _cursorColor,
-                            _pinTemplate.color,
-                            _playerGraphic.color,
-                            _selectedPopOut,
-                            _slideSpeed,
-                            _buildingGap
-                        ),
-                        IsPointerOver,
-                        ShowLevel
-                    );
-            }
-            _tooltip = new MapPinTooltip(
-                (RectTransform)transform,
-                _floorTitle != null ? _floorTitle.font : null
+            _viewGroup = ResidentUIVisibility.GetOrAddGroup(_viewport.gameObject);
+            _floorButtonTemplate.gameObject.SetActive(false);
+            _floorList = new MapFloorList(
+                _layout,
+                _floorButtonTemplate,
+                new MapFloorList.Style
+                {
+                    ButtonColor = _floorButtonColor,
+                    SelectedColor = _floorButtonSelectedColor,
+                    CursorColor = _cursorColor,
+                    PinColor = _pinTemplate.color,
+                    HereColor = _playerGraphic.color,
+                    SelectedPopOut = _selectedPopOut,
+                    SlideSpeed = _slideSpeed,
+                    BuildingGap = _buildingGap,
+                },
+                IsPointerOver,
+                ShowLevel
             );
+            _tooltip = new MapPinTooltip((RectTransform)transform, _floorTitle.font);
         }
 
         private void OnEnable()
         {
-            if (_closeButton != null)
-                _closeButton.onClick.AddListener(Close);
+            _closeButton.onClick.AddListener(Close);
             PlayerRegistry.Changed += Bind;
             Bind(PlayerRegistry.Current);
             _opening = true;
-            _floorList?.SnapNextUpdate();
+            _floorList.SnapNextUpdate();
 
-            // 開くたびに、いる階を出す
-            if (_layout == null)
-                ShowLevel(-1);
-            else if (_player != null)
+            if (_player != null)
                 ShowLevel(_layout.FindLevel(_player.position));
             else
                 ShowLevel(_layout.Levels.Count > 0 ? 0 : -1);
@@ -161,8 +146,7 @@ namespace CreativeAI.UI
 
         private void OnDisable()
         {
-            if (_closeButton != null)
-                _closeButton.onClick.RemoveListener(Close);
+            _closeButton.onClick.RemoveListener(Close);
             PlayerRegistry.Changed -= Bind;
         }
 
@@ -176,18 +160,15 @@ namespace CreativeAI.UI
         {
             if (_levelIndex < 0)
                 return;
-            Fit(); // 画面の大きさが変わっても収まるよう毎回合わせる(計算だけ)
+            Fit(); // 画面の大きさが変わっても収まるよう毎回合わせる
             HandleZoomInput();
             var content = _map.RectTransform;
             content.localScale = new Vector3(_view.PixelsPerUnit, _view.PixelsPerUnit, 1f);
             content.anchoredPosition = -_view.Center * _view.PixelsPerUnit;
             UpdatePlayer();
             _pins.Refresh(_layout, this, _otherFloorAlpha);
-            if (_floorList != null)
-            {
-                _floorList.UpdateMarks(_pins, PlayerLevel);
-                _floorList.Animate(_levelIndex);
-            }
+            _floorList.UpdateMarks(_pins, PlayerLevel);
+            _floorList.Animate(_levelIndex);
             UpdateFade();
             UpdatePinTooltip();
             _opening = false;
@@ -195,17 +176,17 @@ namespace CreativeAI.UI
 
         private int PlayerLevel => _player != null ? _layout.FindLevel(_player.position) : -1;
 
-        // 階を替えた直後は地図を薄くして、元の濃さへ戻す。止まらない時間で動かす。
+        // 階を替えた直後は地図を薄くして戻す
         private void UpdateFade()
         {
             if (_fadeTime >= _fadeSeconds)
-                return; // 戻りきっている間は何もしない
+                return;
             _fadeTime = Mathf.Min(_fadeTime + Time.unscaledDeltaTime, _fadeSeconds);
             var t = _fadeSeconds > 0f ? _fadeTime / _fadeSeconds : 1f;
             _viewGroup.alpha = Mathf.Lerp(_fadeStartAlpha, 1f, t);
         }
 
-        // 地図の上でホイールを回すと、マウスの位置を動かさないまま拡大・縮小する(階ボタンの上のホイールは階の切り替え)。
+        // 階ボタンの上のホイールは階の切り替えに使う
         private void HandleZoomInput()
         {
             var mouse = Mouse.current;
@@ -215,7 +196,7 @@ namespace CreativeAI.UI
             if (scroll == 0f)
                 return;
             var pointer = mouse.position.ReadValue();
-            if (IsOverFloorList(pointer) || !IsPointerOver(_viewport, pointer))
+            if (_floorList.IsOver(pointer) || !IsPointerOver(_viewport, pointer))
                 return;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(
                 _viewport,
@@ -223,15 +204,14 @@ namespace CreativeAI.UI
                 EventCamera(),
                 out var local
             );
-            // 表示範囲の中心からの位置にそろえる
             _view.ZoomAt(local - _viewport.rect.center, scroll > 0f ? _zoomStep : 1f / _zoomStep);
         }
 
-        /// <summary>左ボタンのドラッグで地図を動かす(階ボタンの上から始めたものは除く)。</summary>
+        /// <summary>左ボタンのドラッグを始める(階ボタンの上から始めたものは除く)。</summary>
         public void OnBeginDrag(PointerEventData eventData) =>
             _dragging =
                 eventData.button == PointerEventData.InputButton.Left
-                && !IsOverFloorList(eventData.position);
+                && !_floorList.IsOver(eventData.position);
 
         /// <summary>ドラッグを終える。</summary>
         public void OnEndDrag(PointerEventData eventData) => _dragging = false;
@@ -254,9 +234,6 @@ namespace CreativeAI.UI
         private bool IsPointerOver(RectTransform rect, Vector2 screenPoint) =>
             RectTransformUtility.RectangleContainsScreenPoint(rect, screenPoint, EventCamera());
 
-        private bool IsOverFloorList(Vector2 screenPoint) =>
-            _floorList != null && _floorList.IsOver(screenPoint);
-
         /// <summary>ダブルクリックで閉じる。</summary>
         public void OnPointerClick(PointerEventData eventData)
         {
@@ -264,7 +241,6 @@ namespace CreativeAI.UI
                 Close();
         }
 
-        // ピンの記号の近くにマウスがあれば、そのピンのある階と、現在地からの距離を出す。
         private void UpdatePinTooltip()
         {
             var mouse = Mouse.current;
@@ -273,7 +249,7 @@ namespace CreativeAI.UI
                 var pointer = mouse.position.ReadValue();
                 if (
                     IsPointerOver(_viewport, pointer)
-                    && !IsOverFloorList(pointer)
+                    && !_floorList.IsOver(pointer)
                     && _pins.TryFindPinAt(
                         pointer,
                         EventCamera(),
@@ -316,11 +292,9 @@ namespace CreativeAI.UI
                 return;
 
             Fit();
-            if (_floorTitle != null)
-                _floorTitle.text = level.Title;
+            _floorTitle.text = level.Title;
         }
 
-        /// <summary>今の階の全体が表示範囲に収まる大きさを基準に、拡大とずれを重ねて、中心と拡大率を決める。</summary>
         private void Fit() => _view.Fit(_layout.Levels[_levelIndex].Bounds, _viewport.rect.size);
 
         private void UpdatePlayer()

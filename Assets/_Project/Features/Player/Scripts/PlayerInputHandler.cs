@@ -249,7 +249,8 @@ namespace CreativeAI.Gameplay
 
         private void ApplyCursorLock()
         {
-            bool locked = cursorLocked && !GameModeManager.MenuOpen;
+            // 会話中もボタン(ログ・AUTO・選択肢など)を押せるよう、カーソルを放す
+            bool locked = cursorLocked && !Blocked;
             Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
         }
     }

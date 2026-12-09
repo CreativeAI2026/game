@@ -7,9 +7,7 @@ using UnityEngine.UI;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// キャラクター画面の右の詳細欄。選んだアイテムのアイコン・名前・説明・所持数・パラメータと、
-    /// 「登録 / 装備 / 解除」のボタンを出す。名前と説明は1文字ずつ出す。
-    /// パラメータが無いアイテムのときは、パラメータ行の分だけ欄を縮める。
+    /// キャラクター画面の右の詳細欄。選んだアイテムの詳細と「登録 / 装備 / 解除」のボタンを出す。
     /// </summary>
     public sealed class LoadoutDetailView : MonoBehaviour
     {
@@ -49,7 +47,7 @@ namespace CreativeAI.UI
 
         [Header("パラメータ")]
         [SerializeField]
-        private LayoutElement _areaLayout; // この欄の高さ
+        private LayoutElement _areaLayout;
 
         [SerializeField]
         private LayoutElement _parameterRow;

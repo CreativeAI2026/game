@@ -1,27 +1,17 @@
-using TMPro;
 using UnityEngine;
 
 namespace CreativeAI.UI
 {
-    /// <summary>会話操作バーの登場、無操作時の減光、ツールチップを管理する。</summary>
+    /// <summary>会話操作バーの登場と、無操作時の減光を管理する。</summary>
     public sealed class ConversationControlBar : MonoBehaviour
     {
         [SerializeField]
         private CanvasGroup _group;
 
-        [SerializeField]
-        private TMP_Text _tooltip;
-
-        [SerializeField]
-        private CanvasGroup _tooltipGroup;
-
         private RectTransform _rect;
         private Vector2 _basePosition;
         private float _enabledAt;
         private float _lastInteractionAt;
-        private float _tooltipRequestedAt;
-        private string _pendingTooltip;
-        private RectTransform _tooltipSource;
         private ConversationControlButton[] _controls;
         private bool _idleDimmed;
 
@@ -37,7 +27,6 @@ namespace CreativeAI.UI
                 _group.alpha = 0f;
             if (_rect != null)
                 _rect.anchoredPosition = _basePosition + Vector2.down * 10f;
-            HideTooltip();
         }
 
         private void Update()
@@ -53,40 +42,12 @@ namespace CreativeAI.UI
                     _basePosition,
                     Mathf.SmoothStep(0f, 1f, intro)
                 );
-
-            bool shouldShowTooltip =
-                !string.IsNullOrEmpty(_pendingTooltip)
-                && Time.unscaledTime - _tooltipRequestedAt >= 0.45f;
-            if (_tooltipGroup != null)
-                _tooltipGroup.alpha = Mathf.MoveTowards(
-                    _tooltipGroup.alpha,
-                    shouldShowTooltip ? 1f : 0f,
-                    Time.unscaledDeltaTime * 8f
-                );
-            if (shouldShowTooltip)
-                PositionTooltip();
         }
 
         public void NotifyInteraction()
         {
             _lastInteractionAt = Time.unscaledTime;
             SetIdleDimmed(false);
-        }
-
-        public void RequestTooltip(string description, RectTransform source)
-        {
-            NotifyInteraction();
-            _pendingTooltip = description;
-            _tooltipSource = source;
-            _tooltipRequestedAt = Time.unscaledTime;
-            if (_tooltip != null)
-                _tooltip.text = description;
-        }
-
-        public void HideTooltip()
-        {
-            _pendingTooltip = null;
-            _tooltipSource = null;
         }
 
         private void CacheView()
@@ -106,19 +67,6 @@ namespace CreativeAI.UI
             foreach (var control in _controls)
                 if (control != null)
                     control.SetIdleDimmed(dimmed);
-        }
-
-        private void PositionTooltip()
-        {
-            if (_tooltip == null || _tooltipSource == null)
-                return;
-            var tooltipRect = _tooltip.rectTransform.parent as RectTransform;
-            if (tooltipRect == null)
-                return;
-            tooltipRect.anchoredPosition = new Vector2(
-                _tooltipSource.anchoredPosition.x,
-                _tooltipSource.anchoredPosition.y + 50f
-            );
         }
     }
 }

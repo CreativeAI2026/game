@@ -7,9 +7,7 @@ using UnityEngine.UI;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// マップピンの距離表示と、画面の外にあるピンの方向を示す矢印。
-    /// 画面内のピンには頭の上に「23m」と出し、画面外のピンには画面の端に矢印と距離を出す。
-    /// UIRoot の MapPinHudUI(Canvas)の中に画面いっぱいに広げて置き、ピンが無いときは何も出さない。
+    /// マップピンまでの距離を、画面内ならピンの上に、画面外なら画面の端の矢印と一緒に出す。Canvas いっぱいに広げて置く。
     /// </summary>
     public sealed class MapPinHud : MonoBehaviour
     {
@@ -157,7 +155,6 @@ namespace CreativeAI.UI
                 return;
             }
 
-            // 画面の外: 中心から見たピンの向きに沿って、画面の端へ矢印を置く。
             var center = new Vector2(width, height) * 0.5f;
             var direction = (Vector2)top - center;
             if (top.z < 0f)
@@ -181,7 +178,7 @@ namespace CreativeAI.UI
                 Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg
             );
 
-            // 距離は矢印の内側(画面の中心寄り)に置く。端に出ると切れるため。
+            // 端に出ると切れるので、距離は矢印の内側に置く
             marker.Label.rectTransform.anchoredPosition =
                 -(arrowSize * 1.1f) * direction.normalized;
         }

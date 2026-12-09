@@ -7,7 +7,7 @@ namespace CreativeAI.Tests.EditMode
     /// <summary>
     /// 立ち絵キーからキャラ定義の表情・名前・配置を引き、見つからなければ既定表示に戻す処理の検証。
     /// </summary>
-    public class DialoguePortraitResolverTests
+    public class DialoguePortraitViewResolveTests
     {
         private Texture2D _texture;
         private Sprite _heroSprite;
@@ -53,7 +53,7 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void KnownKey_ReturnsCharacterVisualAndMetadata()
         {
-            var resolved = DialoguePortraitResolver.Resolve(
+            var resolved = DialoguePortraitView.ResolveCharacter(
                 "hero_normal",
                 new[] { _hero },
                 _defaultSprite,
@@ -71,7 +71,7 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void KnownKey_SkipsNullEntriesAndFindsLaterCharacter()
         {
-            var resolved = DialoguePortraitResolver.Resolve(
+            var resolved = DialoguePortraitView.ResolveCharacter(
                 "hero_normal",
                 new DialogueCharacterDefinition[] { null, _hero },
                 _defaultSprite,
@@ -86,7 +86,7 @@ namespace CreativeAI.Tests.EditMode
         [TestCase(null)]
         public void UnknownOrEmptyKey_FallsBackToDefaults(string key)
         {
-            var resolved = DialoguePortraitResolver.Resolve(
+            var resolved = DialoguePortraitView.ResolveCharacter(
                 key,
                 new[] { _hero },
                 _defaultSprite,
@@ -104,7 +104,7 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void NullCharacterList_FallsBackToDefaults()
         {
-            var resolved = DialoguePortraitResolver.Resolve(
+            var resolved = DialoguePortraitView.ResolveCharacter(
                 "hero_normal",
                 null,
                 _defaultSprite,

@@ -4,10 +4,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// 会話の操作ボタン(AUTO / SKIP / LOG)1つ分。押せるかどうか・オンかどうかを持ち、
-    /// ホバー・押下・トグルの見た目を出す。クリックとショートカットは同じ <see cref="OnClick"/> を通る。
-    /// </summary>
+    /// <summary>会話の操作ボタン(AUTO / SKIP / SPEED / LOG)1つ分。クリックとショートカットは同じ <see cref="OnClick"/> を通る。</summary>
     [RequireComponent(typeof(Button))]
     public sealed class ConversationControlButton
         : MonoBehaviour,
@@ -24,10 +21,6 @@ namespace CreativeAI.UI
 
         [SerializeField]
         private Image _activeAccent;
-
-        [SerializeField]
-        [Tooltip("マウスを乗せたときに出す説明")]
-        private string _description;
 
         private readonly Color _normalColor = new(0.035f, 0.045f, 0.07f, 0.86f);
         private readonly Color _hoverColor = new(0.075f, 0.13f, 0.2f, 0.94f);
@@ -151,18 +144,12 @@ namespace CreativeAI.UI
         public void OnPointerEnter(PointerEventData eventData)
         {
             _hovered = true;
-            var controlBar = ResolveControlBar();
-            if (controlBar != null)
-                controlBar.RequestTooltip(_description, transform as RectTransform);
         }
 
         public void OnPointerExit(PointerEventData eventData)
         {
             _hovered = false;
             _pressed = false;
-            var controlBar = ResolveControlBar();
-            if (controlBar != null)
-                controlBar.HideTooltip();
         }
 
         public void OnPointerDown(PointerEventData eventData)

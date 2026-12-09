@@ -25,6 +25,19 @@ namespace CreativeAI.Tests.EditMode
             var slotObject = new GameObject("ItemSlot");
             slotObject.transform.SetParent(_root.transform);
             _slot = slotObject.AddComponent<ItemSlot>();
+            foreach (
+                string marker in new[]
+                {
+                    "_equippedMarker",
+                    "_craftAssignedMarker",
+                    "_equippedDimOverlay",
+                }
+            )
+            {
+                var markerObject = new GameObject(marker);
+                markerObject.transform.SetParent(slotObject.transform);
+                TestReflection.SetField(_slot, marker, markerObject);
+            }
             _item = ScriptableObject.CreateInstance<ItemData>();
             _stack = new ItemStack(_item);
             _slot.SetItem(_stack);

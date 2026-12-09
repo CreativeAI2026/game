@@ -9,11 +9,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// 会話UIの実体。<see cref="IDialogueView"/> を実装し、UI 一式の根元の <see cref="UIManager"/> が子から見つけて EventPlayer に渡す。
-    /// UIRoot Prefab の子として同梱され、常駐・DDOL は <see cref="UIManager"/> が担う。状態は保存しない。
-    /// 再生時は Awake でウィンドウを隠し、編集時は Prefab の見た目がそのままプレビューになる。
-    /// </summary>
+    /// <summary>会話UIの実体。<see cref="UIManager"/> が子から見つけて EventPlayer に渡す。</summary>
     public sealed class ConversationPanel : MonoBehaviour, IDialogueView
     {
         public enum ConversationState
@@ -53,10 +49,10 @@ namespace CreativeAI.UI
 
         [Header("表示要素")]
         [SerializeField]
-        private TMP_Text _nameText; // 名前プレート
+        private TMP_Text _nameText;
 
         [SerializeField]
-        private TMP_Text _bodyText; // 本文
+        private TMP_Text _bodyText;
 
         [SerializeField]
         private Image _windowImage; // ウィンドウの背景(名前欄つき)
@@ -87,41 +83,36 @@ namespace CreativeAI.UI
         [SerializeField]
         private ConversationControlButton _skipControl;
 
+        [SerializeField]
+        private ConversationControlButton _speedControl;
+
+        [SerializeField]
+        private TMP_Text _speedLabel;
+
         private Sprite _dialogueWindowSprite; // 名前欄つきの背景(地の文から戻すときに使う)
         private DialogueStageCommands _commands;
         private DialogueBackdrop _backdrop;
         private DialogueEndingCaption _endingCaption;
         private float _autoProgress; // AUTO 送りまでの進み具合(0〜1)。送り待ちの間だけ動く
         private bool _windowHidden; // window.hide コマンドで隠している間
+        private int _textSpeedIndex; // TextSpeeds の何番目の速さで文字を送るか
 
         private AudioClip _currentTypingSound;
         private bool _skipMode;
         private bool _skipLineRequested;
         private float _advanceBlockedUntil;
 
+        private static readonly float[] TextSpeeds = { 1f, 2f, 3f };
+
+        /// <summary>文字送りの速さ(倍率)。SPEED ボタンで 1・2・3 倍を順に切り替える。</summary>
+        internal float TextSpeed => TextSpeeds[_textSpeedIndex];
+
         private void Awake()
         {
-            BuildParts();
-            _chrome.SetAutoMode(IsAutoMode);
-            BindControlButtons();
-            if (_historyPanel != null)
-            {
-                _historyPanel.Initialize();
-                _historyPanel.Closed += HandleHistoryClosed;
-            }
-            HideImmediate(); // 会話開始まで隠す(編集時は Awake が走らずプレビューが見える)
-        }
-
-        private void BuildParts()
-        {
-            ResolveParts();
             _backdrop = new DialogueBackdrop(
                 _chrome.Root != null ? _chrome.Root.transform : transform
             );
-            _endingCaption = new DialogueEndingCaption(
-                _backdrop.Parent,
-                _bodyText != null ? _bodyText.font : null
-            );
+            _endingCaption = new DialogueEndingCaption(_backdrop.Parent, _bodyText.font);
             _commands = new DialogueStageCommands(
                 _backdrop,
                 _portraits,
@@ -130,43 +121,16 @@ namespace CreativeAI.UI
                 _endingCaption,
                 GameStarter.ReturnToTitle
             );
-            ConfigureTextOverflow();
-        }
-
-        // 部品が未設定なら同じ GameObject から探し、無ければ足す(テストや組み立て途中でも落ちないように)
-        private void ResolveParts()
-        {
-            _chrome = GetOrAdd(_chrome);
-            _textPlayer = GetOrAdd(_textPlayer);
-            _portraits = GetOrAdd(_portraits);
-            _choices = GetOrAdd(_choices);
-            _rewards = GetOrAdd(_rewards);
-        }
-
-        private T GetOrAdd<T>(T current)
-            where T : Component
-        {
-            if (current != null)
-                return current;
-            return TryGetComponent(out T found) ? found : gameObject.AddComponent<T>();
-        }
-
-        private void ConfigureTextOverflow()
-        {
-            if (_nameText != null)
+            _chrome.BindLineText(_nameText, _bodyText);
+            _chrome.SetAutoMode(IsAutoMode);
+            ApplyTextSpeed();
+            BindControlButtons();
+            if (_historyPanel != null)
             {
-                _nameText.enableAutoSizing = true;
-                _nameText.fontSizeMin = 24f;
-                _nameText.fontSizeMax = 36f;
-                _nameText.textWrappingMode = TextWrappingModes.NoWrap;
+                _historyPanel.Initialize();
+                _historyPanel.Closed += HandleHistoryClosed;
             }
-            if (_bodyText != null)
-            {
-                _bodyText.enableAutoSizing = true;
-                _bodyText.fontSizeMin = 24f;
-                _bodyText.fontSizeMax = 34f;
-                _bodyText.textWrappingMode = TextWrappingModes.Normal;
-            }
+            HideImmediate(); // 会話開始まで隠す(編集時は Awake が走らずプレビューが見える)
         }
 
         private void Update()
@@ -177,11 +141,14 @@ namespace CreativeAI.UI
 
             _autoControl.SetAvailable(!historyOpen && !hidden);
             _skipControl.SetAvailable(CanRequestLineSkip);
+            _speedControl.SetAvailable(!historyOpen && !hidden);
             if (UIInputActionMap.WasPressedThisFrame(UIInputActionMap.DialogueSkip))
                 RequestLineSkip();
 
             if (UIInputActionMap.WasPressedThisFrame(UIInputActionMap.DialogueAuto))
                 _autoControl.PressByShortcut();
+            if (UIInputActionMap.WasPressedThisFrame(UIInputActionMap.DialogueSpeed))
+                _speedControl.PressByShortcut();
             if (choices && !historyOpen)
             {
                 _choices.HandleKeyboardInput();
@@ -202,16 +169,17 @@ namespace CreativeAI.UI
             if (_itemPicker != null)
                 _itemPicker.Dismiss();
             _skipLineRequested = false;
+            Cursor.visible = true;
         }
 
         /// <summary>1行を立ち絵付きで表示し、タイプライター送出後にプレイヤーの送り入力を待つ。</summary>
         public IEnumerator ShowLine(string speaker, string portrait, string text)
         {
-            CancelRewardPresentation();
+            _rewards.HideAll();
             State = ConversationState.Entering;
-            _chrome.PrepareLineText(_nameText, _bodyText);
+            _chrome.PrepareLineText();
             yield return ShowAnimated();
-            SetChoicesActive(false);
+            _choices.SetActive(false);
             yield return PrepareLine(speaker, portrait, text);
 
             yield return TypeBody(text ?? string.Empty);
@@ -227,14 +195,12 @@ namespace CreativeAI.UI
             Action<string> onSelected
         )
         {
-            CancelRewardPresentation();
+            _rewards.HideAll();
             State = ConversationState.ShowingChoices;
             SetSkipMode(false);
-            SetWindowHidden(false);
             _chrome.StopBounce();
             yield return ShowAnimated();
 
-            _chrome.SetChoiceGuide(true);
             bool hasPicked = false;
             string picked = null;
             string pickedText = null;
@@ -247,7 +213,6 @@ namespace CreativeAI.UI
                     pickedText = text;
                 }
             );
-            _chrome.SetChoiceGuide(false);
             if (hasPicked)
             {
                 if (_historyPanel != null)
@@ -258,21 +223,16 @@ namespace CreativeAI.UI
             State = ConversationState.Entering;
         }
 
-        /// <summary>
-        /// IDialogueView 実装: useItem ステップの持ち物ピッカー。未装備の持ち物の一覧と「やめる」を出し、
-        /// 選んだ itemKey(やめたら null)を <paramref name="onPicked"/> で返す。
-        /// </summary>
+        /// <summary>useItem ステップの持ち物ピッカー。選んだ itemKey(やめたら null)を <paramref name="onPicked"/> で返す。</summary>
         public IEnumerator ShowItemPicker(string prompt, Action<string> onPicked)
         {
-            CancelRewardPresentation();
+            _rewards.HideAll();
             State = ConversationState.ShowingChoices; // 送り入力を止め、キー入力をピッカーへ回す
             SetSkipMode(false);
-            SetWindowHidden(false);
             _chrome.StopBounce();
             yield return ShowAnimated();
 
-            // 直前のセリフを送った決定キーと同じフレームで一覧を出すと、そのキーで一覧の決定まで通ってしまい、
-            // 選ぶ前に(前回選んだ物に合ったカーソルのまま)選び終わってしまう。送った次のフレームから出す。
+            // セリフを送った決定キーで一覧の決定まで通らないよう、次のフレームから出す
             yield return null;
 
             var inventory = SessionState.Current?.Inventory;
@@ -291,7 +251,7 @@ namespace CreativeAI.UI
             );
             while (!hasPicked)
             {
-                // 選ぶ前にこの UI ごとシーンが消えたら、やめた扱いで返す(待ち続けるとイベントが終わらず操作が戻らない)。
+                // 選ぶ前にシーンごと消えたら、やめた扱いで返す(待ち続けるとイベントが終わらない)
                 if (this == null)
                 {
                     onPicked?.Invoke(null);
@@ -306,15 +266,13 @@ namespace CreativeAI.UI
             onPicked?.Invoke(picked);
         }
 
-        /// <summary>
-        /// 受け取ったアイテムの画像を表示し、送り入力まで待って片付ける。<paramref name="sprite"/> 未指定なら既定の画像を出す。
-        /// </summary>
+        /// <summary>受け取ったアイテムの画像を表示し、送り入力まで待って片付ける。</summary>
         public IEnumerator ShowItemGet(Sprite sprite = null, string acquiredMessage = null)
         {
-            CancelRewardPresentation();
+            _rewards.HideAll();
             State = ConversationState.Entering;
             yield return ShowAnimated();
-            SetChoicesActive(false);
+            _choices.SetActive(false);
             _rewards.ShowItem(sprite);
             yield return PlayReward(
                 _rewards.AnimateItemIn(),
@@ -325,18 +283,16 @@ namespace CreativeAI.UI
             _rewards.HideItem();
         }
 
-        /// <summary>
-        /// 受け取った武器の3Dモデルを <see cref="ShowItemGet"/> と同じ位置に表示し、送り入力まで待って片付ける。
-        /// </summary>
+        /// <summary>受け取った武器の3Dモデルを表示し、送り入力まで待って片付ける。</summary>
         public IEnumerator ShowWeaponGet(
             GameObject modelPrefab = null,
             string acquiredMessage = null
         )
         {
-            CancelRewardPresentation();
+            _rewards.HideAll();
             State = ConversationState.Entering;
             yield return ShowAnimated();
-            SetChoicesActive(false);
+            _choices.SetActive(false);
 
             // モデルを出せなくても、入手メッセージは出して送り入力を待つ(黙って素通りしない)
             bool hasModel = _rewards.ShowWeapon(modelPrefab);
@@ -354,8 +310,6 @@ namespace CreativeAI.UI
             yield break;
         }
 
-        // ---- 内部 ----
-
         // 立ち絵・名前・本文の見た目を1行分そろえ、ログへの記録をする
         private IEnumerator PrepareLine(string speaker, string portrait, string text)
         {
@@ -370,16 +324,11 @@ namespace CreativeAI.UI
                 : resolved.DisplayName;
             bool showName = !narration && !string.IsNullOrEmpty(displayName);
             SetWindowSprite(narration);
-            if (_nameText != null)
-            {
-                _nameText.text = displayName;
-                _nameText.color = resolved.ThemeColor;
-                _nameText.gameObject.SetActive(showName);
-            }
-            // 地の文も台詞も左揃え(折り返した2行目以降も左端から始める)。
-            if (_bodyText != null)
-                _bodyText.alignment = TextAlignmentOptions.MidlineLeft;
-            _chrome.PlayLineTextEntrance(_nameText, _bodyText, showName);
+            _nameText.text = displayName;
+            _nameText.color = resolved.ThemeColor;
+            // 折り返した2行目以降も左端から始める
+            _bodyText.alignment = TextAlignmentOptions.MidlineLeft;
+            _chrome.PlayLineTextEntrance(showName); // 名前欄の出し入れもここでする
 
             bool portraitObscured =
                 !narration
@@ -431,21 +380,15 @@ namespace CreativeAI.UI
         private void PrepareRewardText(string message, bool weapon)
         {
             SetWindowSprite(true);
-            _chrome.PrepareLineText(_nameText, _bodyText);
-            if (_nameText != null)
-            {
-                _nameText.text = string.Empty;
-                _nameText.gameObject.SetActive(false);
-            }
-            if (_bodyText != null)
-            {
-                _bodyText.text = string.Empty;
-                _bodyText.alignment = TextAlignmentOptions.Center;
-            }
+            _chrome.PrepareLineText();
+            _nameText.text = string.Empty;
+            _nameText.gameObject.SetActive(false);
+            _bodyText.text = string.Empty;
+            _bodyText.alignment = TextAlignmentOptions.Center;
             if (message == null)
                 return;
             _currentTypingSound = _typingSound;
-            _chrome.PlayLineTextEntrance(_nameText, _bodyText, false);
+            _chrome.PlayLineTextEntrance(false);
             if (_historyPanel != null)
                 _historyPanel.AddRewardEntry(DialogueMarkupParser.Parse(message).Text, weapon);
         }
@@ -465,12 +408,8 @@ namespace CreativeAI.UI
             );
         }
 
-        /// <summary>
-        /// 送り入力を待つ。<paramref name="fixedSeconds"/> を渡すと(&lt;auto=秒&gt; の行)、その秒数で送り入力なしに進む。
-        /// 渡さなければ、AUTO のときだけ本文の長さに応じた時間で進む。
-        /// ウィンドウを隠している間・ログを開いている間・入力ブロック中は、時間を数えず送り入力も受け付けない。
-        /// SKIP ボタンがオンの間や SKIP キーによるスキップ中は待たずに進む。
-        /// </summary>
+        // 送り入力を待つ。fixedSeconds(<auto=秒>)を渡すとその秒数で、無ければ AUTO のときだけ本文の長さに応じて進む。
+        // 隠している間・ログ表示中・入力ブロック中は時間を数えない
         private IEnumerator WaitForAdvance(float? fixedSeconds = null)
         {
             State = ConversationState.WaitingForAdvance;
@@ -525,7 +464,7 @@ namespace CreativeAI.UI
         // AUTO で次へ進むまでの時間。本文が長いほど長く待つ
         private float AutoAdvanceDelay()
         {
-            int length = _bodyText != null ? _bodyText.textInfo.characterCount : 0;
+            int length = _bodyText.textInfo.characterCount;
             return Mathf.Max(0.1f, _autoAdvanceDelay + Mathf.Clamp(length * 0.025f, 0f, 2.5f));
         }
 
@@ -561,10 +500,7 @@ namespace CreativeAI.UI
                     or ConversationState.Typing
                     or ConversationState.WaitingForAdvance;
 
-        /// <summary>
-        /// SKIP キー1回分の要求。今の行の文字送りと送り待ちを飛ばす。
-        /// 登場演出中や送り待ちの直前に押した分も、次の送りまで保持する。
-        /// </summary>
+        /// <summary>今の行の文字送りと送り待ちを飛ばす。登場演出中に押した分も次の送りまで保持する。</summary>
         internal void RequestLineSkip()
         {
             if (!CanRequestLineSkip)
@@ -593,6 +529,21 @@ namespace CreativeAI.UI
         {
             _autoControl.OnClick.AddListener(() => SetAutoMode(!IsAutoMode));
             _skipControl.OnClick.AddListener(() => SetSkipMode(!_skipMode));
+            _speedControl.OnClick.AddListener(CycleTextSpeed);
+        }
+
+        /// <summary>文字送りの速さを次の倍率に切り替える(最後まで行ったら 1 倍に戻る)。</summary>
+        internal void CycleTextSpeed()
+        {
+            _textSpeedIndex = (_textSpeedIndex + 1) % TextSpeeds.Length;
+            ApplyTextSpeed();
+        }
+
+        private void ApplyTextSpeed()
+        {
+            _textPlayer.SpeedMultiplier = TextSpeed;
+            if (_speedLabel != null)
+                _speedLabel.text = $"SPEED x{TextSpeed:0}";
         }
 
         // SKIP ボタンのオン・オフ。選択肢を出すときにも切る(選択肢の間はボタンを押せないため)
@@ -602,13 +553,16 @@ namespace CreativeAI.UI
             _skipControl.SetActiveState(enabled);
         }
 
+        /// <summary>会話ウィンドウを隠す・出す(window.hide 用)。隠している間は送りを止め、カーソルも消す。</summary>
         public void SetWindowHidden(bool hidden)
         {
             _windowHidden = hidden;
             _chrome.SetWindowHidden(hidden);
+            // 押せるボタンが無い間(エンディングの暗転など)は、カーソルを画面に残さない
+            Cursor.visible = !hidden;
         }
 
-        // 登録した画像からキーで引く。同じキーが複数あれば先に登録したほうを使う。
+        // 同じキーが複数あれば先に登録したほうを使う
         private Sprite FindBackground(string key)
         {
             foreach (var entry in _backgrounds ?? Array.Empty<DialogueBackgroundEntry>())
@@ -617,11 +571,7 @@ namespace CreativeAI.UI
             return null;
         }
 
-        /// <summary>
-        /// IDialogueView 実装: giveItem ステップの入手演出。itemKey→アイコン/名前の解決はここで行う
-        /// (見せ方は UI の担当なので、EventPlayer はキーだけ渡す)。
-        /// message 省略時は「〜を手に入れた。」を名前から組み立てる。
-        /// </summary>
+        /// <summary>giveItem ステップの入手演出。message 省略時は「〜を手に入れた。」を名前から組み立てる。</summary>
         public IEnumerator ShowItemGet(string itemKey, string message)
         {
             var data =
@@ -634,10 +584,7 @@ namespace CreativeAI.UI
             yield return ShowItemGet(data != null ? data.icon : null, body);
         }
 
-        /// <summary>
-        /// IDialogueView 実装: giveWeapon ステップの入手演出。weaponKey から WeaponCatalog の
-        /// <see cref="WeaponData.modelPrefab"/> を引いて見せる(見せ方は UI の担当なので、EventPlayer はキーだけ渡す)。
-        /// </summary>
+        /// <summary>giveWeapon ステップの入手演出。weaponKey から武器モデルを引いて見せる。</summary>
         public IEnumerator ShowWeaponGet(string weaponKey, string message)
         {
             var data =
@@ -645,7 +592,7 @@ namespace CreativeAI.UI
             yield return ShowWeaponGet(data != null ? data.modelPrefab : null, message);
         }
 
-        /// <summary>IDialogueView 実装: command ステップの演出コマンド。知らないコマンドは警告して飛ばす。</summary>
+        /// <summary>command ステップの演出コマンド。知らないコマンドは警告して飛ばす。</summary>
         public IEnumerator RunCommand(string command, string argument = null)
         {
             IEnumerator run = _commands.Create(command, argument);
@@ -664,12 +611,6 @@ namespace CreativeAI.UI
             yield return HideAnimated();
         }
 
-        private void SetChoicesActive(bool active)
-        {
-            _choices.SetActive(active);
-            _chrome.SetChoiceGuide(active);
-        }
-
         private void HandleHistoryClosed() => BlockAdvanceInput(0.12f);
 
         private void BlockAdvanceInput(float duration)
@@ -682,18 +623,17 @@ namespace CreativeAI.UI
 
         private IEnumerator ShowAnimated()
         {
+            SetWindowHidden(false); // window.hide で隠したままだと、文字送りも送り入力も止まったままになる
             yield return _chrome.Show();
         }
 
-        public IEnumerator HideAnimated(float duration = 0.2f)
+        /// <summary>本文・立ち絵・ウィンドウの順に消して会話を閉じる。</summary>
+        public IEnumerator HideAnimated()
         {
             State = ConversationState.Exiting;
-            float textDuration = Mathf.Max(0.05f, duration * 0.35f);
-            float portraitDuration = Mathf.Max(0.06f, duration * 0.4f);
-            float windowDuration = Mathf.Max(0.07f, duration * 0.45f);
-            yield return _chrome.HideLineText(textDuration);
-            yield return _portraits.FadeOutAll(portraitDuration);
-            yield return _chrome.Hide(windowDuration);
+            yield return _chrome.HideLineText(0.07f);
+            yield return _portraits.FadeOutAll(0.08f, false);
+            yield return _chrome.Hide(0.09f);
             _rewards.HideAll();
             _choices.Clear();
             _choices.SetActive(false);
@@ -703,13 +643,13 @@ namespace CreativeAI.UI
             State = ConversationState.Hidden;
         }
 
-        /// <summary>IDialogueView 実装: 演出なしでその場で隠す。</summary>
+        /// <summary>演出なしでその場で隠す。</summary>
         public void HideImmediate()
         {
             State = ConversationState.Exiting;
             _rewards.HideAll();
             _portraits.HideImmediate();
-            SetChoicesActive(false);
+            _choices.SetActive(false);
             if (_itemPicker != null)
                 _itemPicker.Dismiss();
             ResetTransientModes();
@@ -723,15 +663,10 @@ namespace CreativeAI.UI
             _endingCaption?.Reset();
             _skipLineRequested = false;
             SetSkipMode(false);
-            _windowHidden = false;
+            SetWindowHidden(false);
             _advanceBlockedUntil = 0f;
             if (_historyPanel != null && _historyPanel.IsOpen)
                 _historyPanel.SetOpen(false);
-        }
-
-        private void CancelRewardPresentation()
-        {
-            _rewards.HideAll();
         }
     }
 

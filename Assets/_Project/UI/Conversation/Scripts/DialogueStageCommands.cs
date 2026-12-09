@@ -5,12 +5,7 @@ using UnityEngine;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// events.json の command ステップ(演出コマンド)を実行する。ウィンドウ・立ち絵・待ちの操作と、
-    /// 背景(暗転・画像)・エンディングの題名・タイトルへ戻る操作を受け持つ。
-    /// 背景画像は、events.json にはキーだけを書き、キーと画像の対応は ConversationPanel に登録したものから引く
-    /// (キャラの portrait キーと同じ作り)。画像が登録されていなければ警告だけ出して続行する。
-    /// </summary>
+    /// <summary>command ステップ(演出コマンド)を実行する。背景画像が未登録なら警告だけ出して続行する。</summary>
     internal sealed class DialogueStageCommands
     {
         public const float DefaultFadeSeconds = 1f;

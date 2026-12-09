@@ -6,8 +6,7 @@ using UnityEngine;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// 持ち物一覧をカテゴリで絞り込むタブ列。Prefab に置いたボタンとカテゴリを一対一で対応させる
-    /// (ボタンは実行時に作らないので、見た目は Prefab のまま確認・調整できる)。
+    /// 持ち物一覧をカテゴリで絞り込むタブ列。ボタンは実行時に作らず、Prefab に置いたものを使う。
     /// </summary>
     public sealed class ItemCategoryTabs : MonoBehaviour
     {

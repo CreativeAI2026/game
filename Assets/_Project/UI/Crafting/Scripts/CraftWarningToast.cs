@@ -27,8 +27,7 @@ namespace CreativeAI.UI
             _host = host;
             _text = text;
             _canvasGroup = canvasGroup;
-            if (text != null)
-                _basePosition = text.rectTransform.anchoredPosition;
+            _basePosition = text.rectTransform.anchoredPosition;
         }
 
         public void Show(string message)
@@ -43,10 +42,8 @@ namespace CreativeAI.UI
         public void Hide()
         {
             StopAnimation();
-            if (_canvasGroup != null)
-                _canvasGroup.alpha = 0f;
-            if (_text != null)
-                _text.gameObject.SetActive(false);
+            _canvasGroup.alpha = 0f;
+            _text.gameObject.SetActive(false);
         }
 
         private IEnumerator PlayRoutine()
@@ -87,8 +84,7 @@ namespace CreativeAI.UI
                 _routine = null;
             }
 
-            if (_text != null)
-                _text.rectTransform.anchoredPosition = _basePosition;
+            _text.rectTransform.anchoredPosition = _basePosition;
         }
     }
 }

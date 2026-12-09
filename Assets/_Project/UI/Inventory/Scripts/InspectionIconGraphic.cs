@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    /// <summary>Resolution-independent magnifying glass for detail panel headings.</summary>
+    /// <summary>詳細欄の見出しに出す、解像度に依らない虫眼鏡アイコン。</summary>
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class InspectionIconGraphic : MaskableGraphic
     {

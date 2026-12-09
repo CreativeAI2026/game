@@ -212,7 +212,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: de97a092d0767164a8dea3eeb7ec6ad3, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.EquipmentSlot
+  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.QuickFoodSlot
   _iconView: {fileID: 8242714837329203167}
   _countBadgeView: {fileID: 5865920083399750121}
   _frameView: {fileID: 7994108168212412794}
@@ -501,7 +501,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: de97a092d0767164a8dea3eeb7ec6ad3, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.EquipmentSlot
+  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.QuickFoodSlot
   _iconView: {fileID: 4078483840452768434}
   _countBadgeView: {fileID: 5321646688176686904}
   _frameView: {fileID: 153979705258152058}
@@ -2305,7 +2305,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: de97a092d0767164a8dea3eeb7ec6ad3, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.EquipmentSlot
+  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.QuickFoodSlot
   _iconView: {fileID: 618371011844982774}
   _countBadgeView: {fileID: 7367644296938805180}
   _frameView: {fileID: 6417742696781714016}

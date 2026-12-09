@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    // Copies only render data. No gameplay object, Animator, collider or script is instantiated.
+    // 描画データだけを写す。Animator・コライダー・スクリプトは複製しない。
     [RequireComponent(typeof(RawImage))]
     public sealed class ModelPreview
         : MonoBehaviour,
@@ -24,7 +24,7 @@ namespace CreativeAI.UI
         [SerializeField]
         private TMPro.TMP_Text _emptyLabel;
 
-        // モデルを囲む球に対して、どれだけ余白を取って映すか(1 で球がちょうど収まる。小さいほど大きく映る)
+        // 1 でモデルを囲む球がちょうど収まる。小さいほど大きく映る
         [SerializeField, Min(0.1f)]
         private float _framePadding = 1.12f;
 
@@ -206,8 +206,7 @@ namespace CreativeAI.UI
             _pivot.localRotation = Quaternion.Euler(0, _yaw, 0);
         }
 
-        // Reproduce the transform chain rather than decomposing a matrix into lossyScale.
-        // This preserves weapon meshes beneath rotated, nonuniformly scaled authoring nodes.
+        // lossyScale では回転と不均一スケールが重なった武器が崩れるので、親子をそのまま再現する
         private Transform CopyTransform(
             Transform source,
             Transform origin,
@@ -243,13 +242,11 @@ namespace CreativeAI.UI
         }
 
         /// <summary>
-        /// 動いているモデルを複製せず、そのままプレビュー用カメラで撮る。
-        /// カメラの距離と画面の中央は <paramref name="framing"/> だけで決まる。<paramref name="renderers"/> は持ち主が更新するリストを参照し続ける。
-        /// モデルは <see cref="Layer"/> に置いてあり、普段は描画を切っておくこと(撮る間だけこちらで入れる)。
+        /// 動いているモデルを複製せず撮る。モデルは <see cref="Layer"/> に置き、普段は描画を切っておくこと。
         /// </summary>
         /// <param name="root">回転させる根元。拡縮しないこと。</param>
-        /// <param name="renderers">撮る対象。null か空なら何も映さない。</param>
-        /// <param name="framing">画面に収める範囲(<paramref name="root"/> のローカル座標)。</param>
+        /// <param name="renderers">持ち主が更新するリストを参照し続ける。</param>
+        /// <param name="framing"><paramref name="root"/> のローカル座標。</param>
         public void SetLiveTarget(Transform root, IReadOnlyList<Renderer> renderers, Bounds framing)
         {
             _sourceOrigin = null;

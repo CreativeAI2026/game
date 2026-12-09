@@ -4,10 +4,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// 弓を構えている間だけクロスヘアーを表示する。クロスヘアーの Image と同じ GameObject に置く。
-    /// プレイヤーは入れ替わるので PlayerRegistry から受け取り、構えの変化を購読する。
-    /// </summary>
+    /// <summary>弓を構えている間だけクロスヘアーを表示する。クロスヘアーの Image と同じ GameObject に置く。</summary>
     [RequireComponent(typeof(Image))]
     public sealed class CrosshairView : MonoBehaviour
     {

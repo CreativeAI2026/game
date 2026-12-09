@@ -4,9 +4,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// 会話ログの1行。種類(セリフ・選択肢・地の文・入手)ごとに Prefab があり、その種類で使う欄だけを設定してある。
-    /// </summary>
+    /// <summary>会話ログの1行。種類ごとに Prefab があり、使う欄だけを設定してある。</summary>
     public sealed class DialogueHistoryRow : MonoBehaviour
     {
         private const float PortraitZoom = 1.25f;
@@ -59,14 +57,14 @@ namespace CreativeAI.UI
         /// <summary>この行に記録を出す。</summary>
         internal void Set(DialogueHistoryEntry entry)
         {
-            _recordNumber.text = $"{Mathf.Max(1, entry.Sequence):000}";
+            _recordNumber.text = $"{entry.Sequence:000}";
             switch (entry.Kind)
             {
                 case DialogueHistoryEntryKind.Dialogue:
                     SetDialogue(entry);
                     break;
                 case DialogueHistoryEntryKind.Choice:
-                    _choiceToggle.SetText(entry.Body);
+                    _choiceToggle.SetText(entry.Body, entry.ChoiceList);
                     break;
                 case DialogueHistoryEntryKind.RewardItem:
                 case DialogueHistoryEntryKind.RewardWeapon:

@@ -64,6 +64,15 @@ namespace CreativeAI.Tests.PlayMode
             TestReflection.SetField(textPlayer, "_charInterval", 0f);
 
             _view = _viewGo.AddComponent<ConversationPanel>();
+            TestReflection.SetField(
+                _view,
+                "_portraits",
+                _viewGo.AddComponent<DialoguePortraitView>()
+            );
+            TestReflection.SetField(_view, "_choices", _choices);
+            TestReflection.SetField(_view, "_rewards", _viewGo.AddComponent<DialogueRewardView>());
+            TestReflection.SetField(_view, "_chrome", chrome);
+            TestReflection.SetField(_view, "_textPlayer", textPlayer);
             TestReflection.SetField(_view, "_nameText", nameText);
             TestReflection.SetField(_view, "_bodyText", bodyText);
             ConversationTestControls.Attach(_view);

@@ -1,5 +1,5 @@
+using System;
 using System.Collections.Generic;
-using CreativeAI.Gameplay;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -8,10 +8,8 @@ using UnityEngine.InputSystem.UI;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// <see cref="EventSystem"/> の <see cref="InputSystemUIInputModule"/> に紐づく <c>UI</c> アクションマップから
-    /// UI 入力（移動・決定・キャンセル・タブ切替・会話ショートカット等）を取得する。
-    /// 各 UI クラスが物理デバイス（Keyboard / Gamepad / Mouse）を直接参照せず、InputSystem と EventSystem ベースで入力を扱うための窓口。
-    /// キー割り当ての正本は PlayerInputActions だけ。見つからないときはコード側で代わりを作らず警告する。
+    /// EventSystem に紐づく <c>UI</c> アクションマップから UI 入力を取る窓口。各 UI はデバイスを直接見ない。
+    /// キー割り当ての正本は PlayerInputActions だけ。見つからないときは代わりを作らず警告する。
     /// </summary>
     public static class UIInputActionMap
     {
@@ -32,6 +30,7 @@ namespace CreativeAI.UI
         public const string DialogueSkip = "DialogueSkip";
         public const string DialogueAuto = "DialogueAuto";
         public const string DialogueHistory = "DialogueHistory";
+        public const string DialogueSpeed = "DialogueSpeed";
 
         private const float MoveThreshold = 0.5f;
         private const float DefaultRepeatDelay = 0.5f;
@@ -39,7 +38,7 @@ namespace CreativeAI.UI
 
         private static readonly HashSet<string> _warnedMissing = new();
 
-        // 名前で毎回探さないよう、EventSystem のアクション資産から見つけたアクションを覚えておく
+        // 名前で毎回探さないよう覚えておく
         private static InputActionAsset _cachedAsset;
         private static InputActionMap _cachedUiMap;
         private static readonly Dictionary<string, InputAction> _cachedActions = new();
@@ -62,45 +61,31 @@ namespace CreativeAI.UI
 
         public static bool WasSubmitPressedThisFrame()
         {
-            var module = GetUIInputModule();
-            var submitAction =
-                module != null && module.submit != null ? module.submit.action : null;
-            submitAction ??= ResolveAction(Submit);
+            var submitAction = ModuleActionOrResolve(m => m.submit, Submit);
             return submitAction != null && submitAction.WasPressedThisFrame();
         }
 
         public static bool WasCancelPressedThisFrame()
         {
-            var module = GetUIInputModule();
-            var cancelAction =
-                module != null && module.cancel != null ? module.cancel.action : null;
-            cancelAction ??= ResolveAction(Cancel);
+            var cancelAction = ModuleActionOrResolve(m => m.cancel, Cancel);
             return cancelAction != null && cancelAction.WasPressedThisFrame();
         }
 
         public static bool WasClickPressedThisFrame()
         {
-            var module = GetUIInputModule();
-            var clickAction =
-                module != null && module.leftClick != null ? module.leftClick.action : null;
-            clickAction ??= ResolveAction(Click);
+            var clickAction = ModuleActionOrResolve(m => m.leftClick, Click);
             return clickAction != null && clickAction.WasPressedThisFrame();
         }
 
         public static bool IsClickPressed()
         {
-            var module = GetUIInputModule();
-            var clickAction =
-                module != null && module.leftClick != null ? module.leftClick.action : null;
-            clickAction ??= ResolveAction(Click);
+            var clickAction = ModuleActionOrResolve(m => m.leftClick, Click);
             return clickAction != null && clickAction.IsPressed();
         }
 
         public static bool TryReadPointerPosition(out Vector2 position)
         {
-            var module = GetUIInputModule();
-            var pointAction = module != null && module.point != null ? module.point.action : null;
-            pointAction ??= ResolveAction(Point);
+            var pointAction = ModuleActionOrResolve(m => m.point, Point);
             if (pointAction != null)
             {
                 position = pointAction.ReadValue<Vector2>();
@@ -113,14 +98,12 @@ namespace CreativeAI.UI
 
         public static Vector2 ReadNavigate()
         {
-            var module = GetUIInputModule();
-            var moveAction = module != null && module.move != null ? module.move.action : null;
-            moveAction ??= ResolveAction(Navigate);
+            var moveAction = ModuleActionOrResolve(m => m.move, Navigate);
             return moveAction != null ? moveAction.ReadValue<Vector2>() : Vector2.zero;
         }
 
         /// <summary>
-        /// <c>UI/Navigate</c> アクションから、グリッド・リスト移動用の離散ステップ（押下瞬間＋長押しリピート）を取得する。
+        /// <c>UI/Navigate</c> から、押した瞬間と長押しリピートの1マス移動を取る。
         /// </summary>
         public static bool TryReadDiscreteMove(out Vector2Int step)
         {
@@ -195,6 +178,18 @@ namespace CreativeAI.UI
             return eventSystem.GetComponent<InputSystemUIInputModule>();
         }
 
+        // モジュールに割り当てたアクションを優先し、無ければ UI マップから名前で探す
+        private static InputAction ModuleActionOrResolve(
+            Func<InputSystemUIInputModule, InputActionReference> select,
+            string actionName
+        )
+        {
+            var module = GetUIInputModule();
+            var reference = module != null ? select(module) : null;
+            var action = reference != null ? reference.action : null;
+            return action ?? ResolveAction(actionName);
+        }
+
         private static InputAction ResolveAction(string actionName)
         {
             var module = GetUIInputModule();
@@ -218,23 +213,6 @@ namespace CreativeAI.UI
                     }
                     if (action != null)
                         return action;
-                }
-            }
-
-            var player = PlayerRegistry.Current;
-            if (
-                player != null
-                && player.TryGetComponent<PlayerInput>(out var playerInput)
-                && playerInput.actions != null
-            )
-            {
-                var uiMap = playerInput.actions.FindActionMap(UIMapName, false);
-                var action = uiMap?.FindAction(actionName, false);
-                if (action != null)
-                {
-                    if (!action.enabled)
-                        action.Enable();
-                    return action;
                 }
             }
 

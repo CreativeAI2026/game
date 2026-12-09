@@ -58,8 +58,14 @@ namespace CreativeAI.Tests.EditMode
             labelGo.AddComponent<TextMeshProUGUI>();
             templateGo.SetActive(false);
 
+            var rightGo = new GameObject("PortraitRight", typeof(RectTransform));
+            rightGo.transform.SetParent(_viewGo.transform);
+            var rightPortrait = rightGo.AddComponent<Image>();
+            rightPortrait.enabled = false;
+
             _portraits = _viewGo.AddComponent<DialoguePortraitView>();
             TestReflection.SetField(_portraits, "_left", _portrait);
+            TestReflection.SetField(_portraits, "_right", rightPortrait);
             _choices = _viewGo.AddComponent<DialogueChoiceView>();
             TestReflection.SetField(_choices, "_buttonTemplate", _choiceTemplate);
             TestReflection.SetField(_choices, "_container", _choiceContainer);
@@ -68,6 +74,11 @@ namespace CreativeAI.Tests.EditMode
             TestReflection.SetField(textPlayer, "_charInterval", 0f); // タイプ演出を待たない
 
             _view = _viewGo.AddComponent<ConversationPanel>();
+            TestReflection.SetField(_view, "_portraits", _portraits);
+            TestReflection.SetField(_view, "_choices", _choices);
+            TestReflection.SetField(_view, "_rewards", _viewGo.AddComponent<DialogueRewardView>());
+            TestReflection.SetField(_view, "_chrome", _viewGo.AddComponent<ConversationChrome>());
+            TestReflection.SetField(_view, "_textPlayer", textPlayer);
             TestReflection.SetField(_view, "_nameText", _nameText);
             TestReflection.SetField(_view, "_bodyText", _bodyText);
             ConversationTestControls.Attach(_view);
@@ -172,6 +183,31 @@ namespace CreativeAI.Tests.EditMode
 
             Assert.AreEqual(string.Empty, _nameText.text);
             Assert.AreEqual(string.Empty, _bodyText.text);
+        }
+
+        [Test]
+        public void ShowLine_AfterWindowHide_ShowsTheWindowAndWaitsForAdvance()
+        {
+            _view.SetWindowHidden(true);
+
+            Drive(_view.ShowLine("主人公", null, "見えている?"));
+
+            Assert.AreEqual(ConversationPanel.ConversationState.WaitingForAdvance, _view.State);
+        }
+
+        [Test]
+        public void CycleTextSpeed_GoesThroughOneTwoThreeTimesAndBack()
+        {
+            var textPlayer = _viewGo.GetComponent<DialogueTextPlayer>();
+            var speeds = new List<float>();
+            for (int i = 0; i < 3; i++)
+            {
+                _view.CycleTextSpeed();
+                speeds.Add(_view.TextSpeed);
+                Assert.AreEqual(_view.TextSpeed, textPlayer.SpeedMultiplier);
+            }
+
+            CollectionAssert.AreEqual(new[] { 2f, 3f, 1f }, speeds);
         }
 
         [Test]
@@ -433,22 +469,13 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void NextIndicator_BouncesUpAndReturnsToBasePosition()
         {
-            var chrome = TestReflection.GetField<object>(_view, "_chrome");
-            Assert.AreEqual(
-                0f,
-                (float)TestReflection.Invoke(chrome, "CalculateIndicatorBounceOffset", 0f, 8f),
-                0.001f
-            );
+            Assert.AreEqual(0f, ConversationChrome.CalculateIndicatorBounceOffset(0f, 8f), 0.001f);
             Assert.AreEqual(
                 8f,
-                (float)TestReflection.Invoke(chrome, "CalculateIndicatorBounceOffset", 0.5f, 8f),
+                ConversationChrome.CalculateIndicatorBounceOffset(0.5f, 8f),
                 0.001f
             );
-            Assert.AreEqual(
-                0f,
-                (float)TestReflection.Invoke(chrome, "CalculateIndicatorBounceOffset", 1f, 8f),
-                0.001f
-            );
+            Assert.AreEqual(0f, ConversationChrome.CalculateIndicatorBounceOffset(1f, 8f), 0.001f);
         }
 
         [Test]

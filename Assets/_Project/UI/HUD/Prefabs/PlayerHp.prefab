@@ -789,8 +789,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 95508eeefd6b0004fa5392a35ee9e7d5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.PlayerHpView
-  _maxHpText: {fileID: 0}
-  _currentHpText: {fileID: 0}
   _hpSlider: {fileID: 6025033910899003790}
   _hpBarGradient: {fileID: 6378041821355454309}
   _ekgImage: {fileID: 3442420347130942101}

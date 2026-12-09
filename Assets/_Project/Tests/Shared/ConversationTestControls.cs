@@ -5,14 +5,14 @@ using UnityEngine.UI;
 namespace CreativeAI.Tests
 {
     /// <summary>
-    /// 手で組んだ会話UIに、Prefab と同じ操作ボタン(AUTO / SKIP)を付ける。
+    /// 手で組んだ会話UIに、Prefab と同じ操作ボタン(AUTO / SKIP / SPEED)を付ける。
     /// 会話UIは操作ボタンがそろっている前提で動くため、Prefab を使わないテストはこれで補う。
     /// </summary>
     public static class ConversationTestControls
     {
         public static void Attach(ConversationPanel view)
         {
-            foreach (string field in new[] { "_autoControl", "_skipControl" })
+            foreach (string field in new[] { "_autoControl", "_skipControl", "_speedControl" })
             {
                 var go = new GameObject(
                     field,

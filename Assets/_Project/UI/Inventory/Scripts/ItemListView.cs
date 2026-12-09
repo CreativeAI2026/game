@@ -4,7 +4,6 @@ using CreativeAI.Gameplay;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.Scripting.APIUpdating;
 using UnityEngine.UI;
 
 namespace CreativeAI.UI
@@ -12,14 +11,9 @@ namespace CreativeAI.UI
     /// <summary>
     /// 持ち物をタブごとに並べて選ばせる一覧。インベントリ・キャラクター・調合の各画面で使う。
     /// </summary>
-    [MovedFrom(
-        true,
-        sourceNamespace: "CreativeAI.UI.InventoryUI",
-        sourceAssembly: "CreativeAI.UI",
-        sourceClassName: "Inventory"
-    )]
     public sealed class ItemListView : MonoBehaviour
     {
+        /// <summary>一覧を並べ直したときのスクロール位置の扱い。</summary>
         public enum ScrollRefreshMode
         {
             KeepPosition,
@@ -51,16 +45,23 @@ namespace CreativeAI.UI
         [SerializeField]
         private bool _showOnlyBaseItems = false;
 
+        /// <summary>スロットをクリックで選んだとき。</summary>
         public event System.Action<ItemStack> OnSlotClicked;
+
+        /// <summary>スロットをダブルクリックしたとき。</summary>
         public event System.Action<ItemStack> OnSlotDoubleClicked;
+
+        /// <summary>選んでいるスロットを決定キーで決めたとき。</summary>
         public event System.Action<ItemStack> OnSlotSubmitted;
+
+        /// <summary>選んでいるアイテム。未選択なら null。</summary>
         public ItemStack SelectedStack => _selectedStack;
 
         /// <summary>選んでいるアイテムが変わったとき(選択を外したときは null)。</summary>
         public event System.Action<ItemStack> SelectionChanged;
 
         /// <summary>
-        /// 並べるアイテムを画面側で決めるときに設定する。未設定ならタブの定義に合わせて所持品から引く。
+        /// 並べるアイテムを画面側で決めるときに設定する。未設定なら所持品をタブで絞る。
         /// </summary>
         public System.Func<List<ItemStack>> ItemsProvider { private get; set; }
 
@@ -75,14 +76,12 @@ namespace CreativeAI.UI
         private readonly HashSet<ItemStack> _craftAssignedStacks = new();
         private ItemSlotPool _slotPool;
 
-        public void SetSelectFirstSlotOnRefresh(bool selectFirst) =>
-            _selectFirstSlotOnRefresh = selectFirst;
-
+        /// <summary>操作を受け付けるか。止めるとキー操作の対象からも外れる。</summary>
         public void SetInteractionEnabled(bool enabled)
         {
             _interactionEnabled = enabled;
             if (!enabled)
-                CreativeAI.UI.SlotKeyboardFocus.Release(this);
+                SlotKeyboardFocus.Release(this);
         }
 
         private ItemSlotPool SlotPool =>
@@ -125,8 +124,10 @@ namespace CreativeAI.UI
                 _tabGroup.Selected -= OnTabSelected;
         }
 
+        /// <summary>今のタブの一覧を、スクロール位置を保ったまま並べ直す。</summary>
         public void RefreshCurrentTab() => RefreshCurrentTab(ScrollRefreshMode.KeepPosition);
 
+        /// <summary>渡したアイテムで一覧を並べ直す。</summary>
         public void SetItems(List<ItemStack> items, ScrollRefreshMode scrollMode) =>
             RefreshSlots(FilterVisibleItems(items), scrollMode);
 
@@ -157,8 +158,6 @@ namespace CreativeAI.UI
         private void OnTabSelected(ItemCategory category) =>
             SetItems(ResolveItems(category), ScrollRefreshMode.ScrollToTop);
 
-        // 渡された一覧(ItemsProvider)があればそれを、無ければ所持品をタブのカテゴリで絞って出す
-        // (タブも渡された一覧も無ければ何も出さない)
         private List<ItemStack> ResolveItems(ItemCategory? category)
         {
             if (ItemsProvider != null)
@@ -264,7 +263,7 @@ namespace CreativeAI.UI
 
             if (_selectFirstSlotOnRefresh)
             {
-                CreativeAI.UI.SlotKeyboardFocus.Claim(this);
+                SlotKeyboardFocus.Claim(this);
                 SelectSlot(_visibleSlots[0]);
             }
             else
@@ -350,6 +349,7 @@ namespace CreativeAI.UI
             return null;
         }
 
+        /// <summary>スロットを選び、詳細欄に出す(通知はしない)。</summary>
         public void SelectSlot(ItemSlot slot)
         {
             if (slot == null || !_visibleSlots.Contains(slot) || !slot.gameObject.activeSelf)
@@ -367,6 +367,7 @@ namespace CreativeAI.UI
             DisableNavigationOnce();
         }
 
+        /// <summary>クリックでスロットを選び、キー操作の対象をこの一覧にする。</summary>
         public void SelectSlotByClick(ItemSlot slot)
         {
             if (
@@ -377,11 +378,12 @@ namespace CreativeAI.UI
             )
                 return;
 
-            CreativeAI.UI.SlotKeyboardFocus.Claim(this);
+            SlotKeyboardFocus.Claim(this);
             SelectSlot(slot);
             OnSlotClicked?.Invoke(slot.Stack);
         }
 
+        /// <summary>ダブルクリックでスロットを選ぶ。</summary>
         public void SelectSlotByDoubleClick(ItemSlot slot)
         {
             if (
@@ -392,11 +394,12 @@ namespace CreativeAI.UI
             )
                 return;
 
-            CreativeAI.UI.SlotKeyboardFocus.Claim(this);
+            SlotKeyboardFocus.Claim(this);
             SelectSlot(slot);
             OnSlotDoubleClicked?.Invoke(slot.Stack);
         }
 
+        /// <summary>アイテムを選んだ状態にする(見えているスロットがあればそれも選ぶ)。</summary>
         public void SelectItem(ItemStack stack)
         {
             if (_currentSelectedSlot != null)
@@ -408,6 +411,7 @@ namespace CreativeAI.UI
                 _currentSelectedSlot.Select();
         }
 
+        /// <summary>選択を外し、キー操作の対象からも外れる。</summary>
         public void ClearSelection()
         {
             if (_currentSelectedSlot != null)
@@ -415,7 +419,7 @@ namespace CreativeAI.UI
 
             _currentSelectedSlot = null;
             SetSelectedStack(null);
-            CreativeAI.UI.SlotKeyboardFocus.Release(this);
+            SlotKeyboardFocus.Release(this);
         }
 
         private void SetSelectedStack(ItemStack stack)
@@ -426,6 +430,7 @@ namespace CreativeAI.UI
             SelectionChanged?.Invoke(stack);
         }
 
+        /// <summary>選択と詳細欄を消し、先頭のタブに戻す。</summary>
         public void ResetViewState()
         {
             ClearSelection();
@@ -434,11 +439,11 @@ namespace CreativeAI.UI
 
             if (_tabGroup != null)
                 _tabGroup.ResetToFirstTab();
-
-            if (_tabGroup == null)
+            else
                 RefreshCurrentTab(ScrollRefreshMode.ScrollToTop);
         }
 
+        /// <summary>調合の素材に入れたアイテムに印を付ける。</summary>
         public void SetCraftAssignedStacks(IEnumerable<ItemStack> stacks)
         {
             _craftAssignedStacks.Clear();
@@ -483,10 +488,9 @@ namespace CreativeAI.UI
         private void Update()
         {
             if (
-                !isActiveAndEnabled
-                || !_interactionEnabled
+                !_interactionEnabled
                 || _currentSelectedSlot == null
-                || !CreativeAI.UI.SlotKeyboardFocus.IsFocused(this)
+                || !SlotKeyboardFocus.IsFocused(this)
             )
                 return;
 
@@ -507,6 +511,7 @@ namespace CreativeAI.UI
             }
         }
 
+        /// <summary>選んでいるスロット(無ければ先頭)を選び、キー操作の対象をこの一覧にする。選べなければ false。</summary>
         public bool SelectFirstVisibleSlotAndClaimFocus()
         {
             if (!_interactionEnabled || _visibleSlots.Count <= 0)
@@ -519,12 +524,13 @@ namespace CreativeAI.UI
             if (target == null || !target.gameObject.activeSelf)
                 return false;
 
-            CreativeAI.UI.SlotKeyboardFocus.Claim(this);
+            SlotKeyboardFocus.Claim(this);
             SelectSlot(target);
             OnSlotClicked?.Invoke(target.Stack);
             return true;
         }
 
+        /// <summary>選んでいるアイテムを決定として知らせる。</summary>
         public void SubmitSelectedSlot()
         {
             if (

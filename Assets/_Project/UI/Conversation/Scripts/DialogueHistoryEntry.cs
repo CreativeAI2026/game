@@ -30,17 +30,19 @@ namespace CreativeAI.UI
             Kind = string.IsNullOrWhiteSpace(speaker)
                 ? DialogueHistoryEntryKind.Narration
                 : DialogueHistoryEntryKind.Dialogue;
+            ChoiceList = string.Empty;
             Sequence = sequence;
         }
 
-        public DialogueHistoryEntry(string choiceText, int sequence)
+        public DialogueHistoryEntry(string selectedChoice, string choiceList, int sequence)
         {
             Speaker = string.Empty;
-            Body = choiceText;
+            Body = selectedChoice;
             Portrait = null;
             Side = DialoguePortraitSide.Left;
             PortraitObscured = false;
             Kind = DialogueHistoryEntryKind.Choice;
+            ChoiceList = choiceList;
             Sequence = sequence;
         }
 
@@ -54,6 +56,7 @@ namespace CreativeAI.UI
             Kind = weapon
                 ? DialogueHistoryEntryKind.RewardWeapon
                 : DialogueHistoryEntryKind.RewardItem;
+            ChoiceList = string.Empty;
             Sequence = sequence;
         }
 
@@ -64,5 +67,8 @@ namespace CreativeAI.UI
         public bool PortraitObscured { get; }
         public DialogueHistoryEntryKind Kind { get; }
         public int Sequence { get; }
+
+        /// <summary>選択肢の行だけ使う。出ていた候補をすべて並べた文(選んだものに ✓ を付ける)。</summary>
+        public string ChoiceList { get; }
     }
 }

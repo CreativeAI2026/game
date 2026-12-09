@@ -50,10 +50,7 @@ namespace CreativeAI.UI
 
         private void OnDisable() => Clear();
 
-        /// <summary>
-        /// 選択肢を出して、選ばれるまで待つ。選ばれたら確定演出のあと片付けて、値と表示文を <paramref name="onPicked"/> で返す。
-        /// 出せる選択肢が1つもなければ、<paramref name="onPicked"/> を呼ばずに終わる。
-        /// </summary>
+        /// <summary>選択肢を出して選ばれるまで待ち、値と表示文を <paramref name="onPicked"/> で返す(1つも出せなければ呼ばない)。</summary>
         public IEnumerator Choose(
             IReadOnlyList<ChoiceOption> options,
             Action<string, string> onPicked
@@ -99,7 +96,7 @@ namespace CreativeAI.UI
             Clear();
             if (options == null || _buttonTemplate == null || _container == null)
                 return 0;
-            // The template must never become visible when its parent container is opened.
+            // 置き場を開いたときに雛形が見えないようにする
             _buttonTemplate.gameObject.SetActive(false);
             SetActive(true);
 
@@ -221,7 +218,7 @@ namespace CreativeAI.UI
         {
             if (string.IsNullOrEmpty(text))
                 return _buttonHeight;
-            // Japanese text has few spaces, so character count is a more stable preview heuristic.
+            // 日本語は空白が少ないので、文字数で行数を見積もる
             int visualLines = Mathf.Clamp(Mathf.CeilToInt(text.Length / 19f), 1, 2);
             return _buttonHeight + (visualLines - 1) * 34f;
         }

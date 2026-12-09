@@ -6,7 +6,6 @@ namespace CreativeAI.UI
 {
     /// <summary>
     /// 持ち物の一覧のスロットを使い回す。空きは非アクティブにしておき、足りなければ Prefab から作る。
-    /// 最初に使うとき、並べる親に元から置いてあるスロットも空きとして取り込む。
     /// </summary>
     internal sealed class ItemSlotPool
     {
@@ -22,9 +21,6 @@ namespace CreativeAI.UI
             _prefab = prefab;
             _owner = owner;
         }
-
-        /// <summary>作ったスロット全部(表示中と空きの両方)。</summary>
-        public IReadOnlyList<ItemSlot> All => _slots;
 
         /// <summary>空きのスロットを返す。無ければ作る。Prefab にスロットが無ければ null。</summary>
         public ItemSlot Get()

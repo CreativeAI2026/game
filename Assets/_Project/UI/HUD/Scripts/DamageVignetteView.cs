@@ -9,14 +9,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// 被弾時の赤ビネット演出を管理する(シーン側の UI)。
-    /// 連続被弾時は前回の演出をキャンセルして再スタートすることで、
-    /// 被弾のたびに視覚フィードバックをリセットする。
-    ///
-    /// プレイヤーは UI を知らず、この UI が PlayerRegistry からプレイヤーを受け取って
-    /// PlayerStatus.Damaged を購読する(プレイヤーが後から生成されても購読できる)。
-    /// </summary>
+    /// <summary>被弾時の赤ビネット演出。連続で被弾したら最初からやり直す。</summary>
     public class DamageVignetteView : MonoBehaviour
     {
         [Tooltip("全画面を覆う赤いビネット用の Image コンポーネント")]
@@ -62,7 +55,6 @@ namespace CreativeAI.UI
             CancelVignette();
         }
 
-        /// <summary>購読先のプレイヤーを切り替える(未生成・破棄時は null)。</summary>
         private void Bind(PlayerController player)
         {
             if (_status != null)
@@ -74,10 +66,6 @@ namespace CreativeAI.UI
                 _status.Damaged += TriggerVignette;
         }
 
-        /// <summary>
-        /// 被弾ビネット演出を開始する。PlayerStatus.Damaged から呼ばれる。
-        /// 連続被弾時は前のコルーチンをキャンセルして最初からやり直す。
-        /// </summary>
         private void TriggerVignette()
         {
             CancelVignette();

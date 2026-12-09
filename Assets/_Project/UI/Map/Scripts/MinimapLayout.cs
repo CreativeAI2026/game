@@ -5,8 +5,7 @@ using UnityEngine;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// ミニマップに描く図を、建物の階ごとにまとめたデータ。
-    /// マップの文字図からエディタの Bake Minimap で作る(手では編集しない)。座標はワールドの XZ(x = X, y = Z)。
+    /// ミニマップの図を建物の階ごとにまとめたデータ。Bake Minimap で作る(手で編集しない)。座標はワールドの XZ。
     /// </summary>
     [CreateAssetMenu(menuName = "CreativeAI/UI/Minimap Layout", fileName = "MinimapLayout")]
     public sealed class MinimapLayout : ScriptableObject
@@ -47,7 +46,7 @@ namespace CreativeAI.UI
             /// <summary>線の種類を選ぶ ID 画像(R8。値は <see cref="MinimapField.LineKind"/>)。<see cref="Field"/> と同じ範囲。</summary>
             public Texture2D Ids;
 
-            /// <summary>階段の一覧。</summary>
+            /// <summary>階段。</summary>
             public List<Stair> Stairs = new();
 
             /// <summary>テクスチャが覆う XZ の範囲。</summary>
@@ -67,8 +66,7 @@ namespace CreativeAI.UI
         public IReadOnlyList<Level> Levels => _levels;
 
         /// <summary>
-        /// <paramref name="position"/> にいるときの階の番号。まず XZ がどの建物の範囲にあるか(無ければ一番近い建物)を決め、
-        /// その建物の中で床面が y 以下の一番高い階を選ぶ(どの階よりも低ければ一番下の階)。階が無ければ -1。
+        /// <paramref name="position"/> にいる階の番号。一番近い建物の中で、床面が y 以下の一番高い階を選ぶ。無ければ -1。
         /// </summary>
         public int FindLevel(Vector3 position)
         {
@@ -106,7 +104,7 @@ namespace CreativeAI.UI
             return below >= 0 ? below : lowest;
         }
 
-        /// <summary>床面が <paramref name="height"/> の階を(建物をまたいで)全部 <paramref name="result"/> に入れる。</summary>
+        /// <summary>床面が <paramref name="height"/> の階を建物をまたいで全部集める。</summary>
         public void LevelsAtHeight(float height, List<Level> result)
         {
             result.Clear();
@@ -122,7 +120,7 @@ namespace CreativeAI.UI
             return dx * dx + dy * dy;
         }
 
-        /// <summary>中身を差し替える(エディタの Bake から使う)。</summary>
+        /// <summary>中身を差し替える(Bake から使う)。</summary>
         public void SetLevels(List<Level> levels) => _levels = levels;
     }
 }

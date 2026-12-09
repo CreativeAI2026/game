@@ -4,10 +4,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// 会話の背景まわりの演出面。会話UIルートの子として実行時に生成する。
-    /// 下から 背景画像 → 色の幕(暗転) → (立ち絵・ウィンドウ) の順に重なる。
-    /// </summary>
+    /// <summary>会話の背景の演出面。下から 背景画像 → 色の幕(暗転) → 会話UI の順に重なる。</summary>
     internal sealed class DialogueBackdrop
     {
         public const float MaxFadeSeconds = 10f;
@@ -20,10 +17,7 @@ namespace CreativeAI.UI
         /// <summary>背景の演出面を置く親(会話UIルートの親)。</summary>
         public Transform Parent => _parent;
 
-        /// <param name="anchor">
-        /// 会話UIルート。会話UIは非会話中 alpha=0 なので、黒幕はその内側ではなく親の直下・ルートの背面に置く
-        /// (内側だと会話UIの出現に合わせて黒もフェードインし、開始直後に背景が一瞬見えてしまう)。
-        /// </param>
+        /// <param name="anchor">会話UIルート。内側だと黒幕も会話UIと一緒にフェードインして背景が一瞬見えるので、その背面に置く。</param>
         public DialogueBackdrop(Transform anchor)
         {
             _anchor = anchor;
@@ -93,9 +87,7 @@ namespace CreativeAI.UI
 
         private Image EnsureFill() => _fill != null ? _fill : _fill = Create("BackdropFill");
 
-        /// <summary>
-        /// 全画面の Image を会話UIルートの背面に作る(背景画像は色の幕のさらに下)。
-        /// </summary>
+        // 全画面の Image を会話UIルートの背面に作る
         private Image Create(string name)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Image));

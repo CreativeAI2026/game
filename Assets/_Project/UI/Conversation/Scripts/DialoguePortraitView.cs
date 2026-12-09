@@ -5,10 +5,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// 会話の立ち絵。キャラクター定義から立ち絵を引き、左右のスロットへの配置、話者のフォーカス、立ち絵の演出を担う。
-    /// 右スロットが未設定なら、左スロットを複製して作る。
-    /// </summary>
+    /// <summary>会話の立ち絵。左右のスロットへの配置、話者のフォーカス、立ち絵の演出を担う。</summary>
     public sealed class DialoguePortraitView : MonoBehaviour
     {
         internal readonly struct ResolvedPortrait
@@ -48,7 +45,7 @@ namespace CreativeAI.UI
         private Image _left; // 左側の立ち絵
 
         [SerializeField]
-        private Image _right; // 右側の立ち絵。空なら実行時に _left から作る
+        private Image _right; // 右側の立ち絵
 
         [SerializeField]
         private float _leftAnchorX = 0.12f; // 主人公など画面左側に立つキャラクター
@@ -86,8 +83,7 @@ namespace CreativeAI.UI
         private DialogueCharacterDefinition[] _characters =
             Array.Empty<DialogueCharacterDefinition>();
 
-        private Image _baseLeft;
-        private Image _baseRight;
+        private bool _slotsReady;
         private float _leftBaseTopY;
         private float _rightBaseTopY;
         private Vector2 _leftOffset;
@@ -104,9 +100,7 @@ namespace CreativeAI.UI
             HideImmediate();
         }
 
-        /// <summary>
-        /// 立ち絵キーから表示内容を引く。キーが空なら地の文(立ち絵なし)として扱う。
-        /// </summary>
+        /// <summary>立ち絵キーから表示内容を引く。キーが空なら地の文として扱う。</summary>
         internal ResolvedPortrait Resolve(string portraitKey) =>
             string.IsNullOrEmpty(portraitKey)
                 ? new ResolvedPortrait(
@@ -118,12 +112,43 @@ namespace CreativeAI.UI
                     null,
                     Vector2.zero
                 )
-                : DialoguePortraitResolver.Resolve(
-                    portraitKey,
-                    _characters,
-                    _defaultPortrait,
-                    _defaultSide
-                );
+                : ResolveCharacter(portraitKey, _characters, _defaultPortrait, _defaultSide);
+
+        // キャラクター定義から立ち絵キーに合う表示内容を引く。見つからなければ既定の立ち絵にする
+        internal static ResolvedPortrait ResolveCharacter(
+            string key,
+            DialogueCharacterDefinition[] characters,
+            Sprite defaultPortrait,
+            DialoguePortraitSide defaultSide
+        )
+        {
+            if (!string.IsNullOrEmpty(key) && characters != null)
+            {
+                foreach (var character in characters)
+                    if (
+                        character != null
+                        && character.TryResolveVisual(key, out var portrait, out var icon)
+                    )
+                        return new ResolvedPortrait(
+                            portrait,
+                            icon,
+                            character.Side,
+                            character.DisplayName,
+                            character.ThemeColor,
+                            character.TypingSound,
+                            character.PortraitOffset
+                        );
+            }
+            return new ResolvedPortrait(
+                defaultPortrait,
+                defaultPortrait,
+                defaultSide,
+                string.Empty,
+                new Color(0.75f, 0.9f, 1f, 1f),
+                null,
+                Vector2.zero
+            );
+        }
 
         /// <summary>解決した立ち絵を出し、話している側を明るく・大きくする。</summary>
         internal IEnumerator Set(ResolvedPortrait resolved)
@@ -133,7 +158,7 @@ namespace CreativeAI.UI
             EnsureSlots();
             if (resolved.Sprite == null)
             {
-                yield return FadeOutAll();
+                yield return FadeOutAll(Mathf.Max(0.12f, _fadeDuration * 0.75f), true);
                 yield break;
             }
 
@@ -141,8 +166,7 @@ namespace CreativeAI.UI
             var inactive = resolved.Side == DialoguePortraitSide.Left ? _right : _left;
             _activeSide = resolved.Side;
             bool wasShown = resolved.Side == DialoguePortraitSide.Left ? _leftShown : _rightShown;
-            // An expression change on an occupied side is not another entrance. Treating it as
-            // new caused reveal -> brighten -> grow to play as two visibly separate motions.
+            // 表情の差し替えは登場扱いにしない(登場扱いだと演出が2回に分かれて見える)
             bool isNew = !wasShown;
             active.sprite = resolved.Sprite;
             active.enabled = true;
@@ -254,111 +278,62 @@ namespace CreativeAI.UI
             portrait.color = target;
         }
 
-        /// <summary>出ている立ち絵をすべて消していく(会話を閉じるとき用)。</summary>
-        public IEnumerator FadeOutAll(float duration)
+        // EditMode テストは Awake を通らないので、使う直前にも呼ぶ
+        private void EnsureSlots()
         {
-            Color leftStart = _left != null ? _left.color : Color.clear;
-            Color rightStart = _right != null ? _right.color : Color.clear;
-            duration = Mathf.Max(0.01f, duration);
-            for (float elapsed = 0f; elapsed < duration; elapsed += FrameDelta())
+            if (_slotsReady || _left == null || _right == null)
+                return;
+            _leftBaseTopY = ResolveTopY(_left);
+            _rightBaseTopY = ResolveTopY(_right);
+            ApplySide(_right, DialoguePortraitSide.Right);
+            _slotsReady = true;
+        }
+
+        /// <summary>出ている立ち絵をすべて消していく。<paramref name="shrink"/> なら少し縮めながら消す。</summary>
+        internal IEnumerator FadeOutAll(float duration, bool shrink)
+        {
+            bool leftVisible = _left != null && _left.enabled;
+            bool rightVisible = _right != null && _right.enabled;
+            if (leftVisible || rightVisible)
             {
-                float alpha = 1f - Mathf.SmoothStep(0f, 1f, elapsed / duration);
-                if (_left != null && _left.enabled)
-                    _left.color = new Color(
-                        leftStart.r,
-                        leftStart.g,
-                        leftStart.b,
-                        leftStart.a * alpha
-                    );
-                if (_right != null && _right.enabled)
-                    _right.color = new Color(
-                        rightStart.r,
-                        rightStart.g,
-                        rightStart.b,
-                        rightStart.a * alpha
-                    );
-                yield return null;
+                Color leftStart = leftVisible ? _left.color : Color.clear;
+                Color rightStart = rightVisible ? _right.color : Color.clear;
+                float leftScale = leftVisible ? Mathf.Abs(_left.rectTransform.localScale.x) : 1f;
+                float rightScale = rightVisible ? Mathf.Abs(_right.rectTransform.localScale.x) : 1f;
+                duration = Mathf.Max(0.01f, duration);
+                for (float elapsed = 0f; elapsed < duration; elapsed += FrameDelta())
+                {
+                    float t = Mathf.SmoothStep(0f, 1f, elapsed / duration);
+                    if (leftVisible)
+                        FadeStep(_left, DialoguePortraitSide.Left, leftStart, leftScale, t, shrink);
+                    if (rightVisible)
+                        FadeStep(
+                            _right,
+                            DialoguePortraitSide.Right,
+                            rightStart,
+                            rightScale,
+                            t,
+                            shrink
+                        );
+                    yield return null;
+                }
             }
             // 透明のまま有効にしておくと、次の会話で表示中とみなされて一瞬映るので、無効にする
             HideImmediate();
         }
 
-        private void EnsureSlots()
+        private void FadeStep(
+            Image portrait,
+            DialoguePortraitSide side,
+            Color start,
+            float startScale,
+            float t,
+            bool shrink
+        )
         {
-            if (_left == null)
-                return;
-            SyncBasePositions();
-            if (_right == null)
-            {
-                ApplySide(_left, DialoguePortraitSide.Left);
-                _right = Instantiate(_left, _left.transform.parent);
-                _baseRight = _right;
-                _rightBaseTopY = _leftBaseTopY;
-                _right.name = "PortraitRight";
-                _right.transform.SetSiblingIndex(_left.transform.GetSiblingIndex() + 1);
-                _right.enabled = false;
-                SetScale(_right, DialoguePortraitSide.Right, 1f);
-            }
-            ApplySide(_right, DialoguePortraitSide.Right);
-        }
-
-        private IEnumerator FadeOutAll()
-        {
-            bool leftVisible = _left != null && _left.enabled;
-            bool rightVisible = _right != null && _right.enabled;
-            if (!leftVisible && !rightVisible)
-                yield break;
-
-            Color leftStart = leftVisible ? _left.color : Color.clear;
-            Color rightStart = rightVisible ? _right.color : Color.clear;
-            float leftScale = leftVisible ? Mathf.Abs(_left.rectTransform.localScale.x) : 1f;
-            float rightScale = rightVisible ? Mathf.Abs(_right.rectTransform.localScale.x) : 1f;
-            float duration = Mathf.Max(0.12f, _fadeDuration * 0.75f);
-            for (float elapsed = 0f; elapsed < duration; elapsed += FrameDelta())
-            {
-                float t = Mathf.SmoothStep(0f, 1f, elapsed / duration);
-                if (leftVisible)
-                {
-                    _left.color = new Color(leftStart.r, leftStart.g, leftStart.b, 1f - t);
-                    SetScale(
-                        _left,
-                        DialoguePortraitSide.Left,
-                        Mathf.Lerp(leftScale, leftScale * 0.96f, t)
-                    );
-                }
-                if (rightVisible)
-                {
-                    _right.color = new Color(rightStart.r, rightStart.g, rightStart.b, 1f - t);
-                    SetScale(
-                        _right,
-                        DialoguePortraitSide.Right,
-                        Mathf.Lerp(rightScale, rightScale * 0.96f, t)
-                    );
-                }
-                yield return null;
-            }
-
-            if (_left != null)
-                _left.enabled = false;
-            if (_right != null)
-                _right.enabled = false;
-            _leftShown = false;
-            _rightShown = false;
-        }
-
-        // 立ち絵の上端の基準位置を、差し替えられた Image から取り直す
-        private void SyncBasePositions()
-        {
-            if (_left != _baseLeft)
-            {
-                _baseLeft = _left;
-                _leftBaseTopY = ResolveTopY(_left);
-            }
-            if (_right != _baseRight)
-            {
-                _baseRight = _right;
-                _rightBaseTopY = _right != null ? ResolveTopY(_right) : _leftBaseTopY;
-            }
+            portrait.color = new Color(start.r, start.g, start.b, start.a * (1f - t));
+            if (shrink)
+                SetScale(portrait, side, Mathf.Lerp(startScale, startScale * 0.96f, t));
         }
 
         private void ApplySide(Image portrait, DialoguePortraitSide side)
@@ -393,8 +368,6 @@ namespace CreativeAI.UI
 
         private static float ResolveTopY(Image portrait)
         {
-            if (portrait == null)
-                return 0f;
             var rect = portrait.rectTransform;
             return rect.anchoredPosition.y + (1f - rect.pivot.y) * rect.rect.height;
         }

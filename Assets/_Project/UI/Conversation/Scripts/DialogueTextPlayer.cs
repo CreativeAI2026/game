@@ -5,10 +5,7 @@ using UnityEngine;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// 本文のタイプライター表示、文字ウェイト、早送りとタイプ音を担当する。
-    /// 会話UI(<see cref="ConversationPanel"/>)と同じ GameObject に置き、文字送りの間隔やタイプ音の鳴らし先は自分の Inspector で持つ。
-    /// </summary>
+    /// <summary>本文のタイプライター表示、文字ウェイト、早送りとタイプ音を担当する。</summary>
     public sealed class DialogueTextPlayer : MonoBehaviour
     {
         [SerializeField]
@@ -24,10 +21,10 @@ namespace CreativeAI.UI
         [SerializeField]
         private AudioSource _audioSource;
 
-        /// <summary>
-        /// 本文を1文字ずつ出す(コルーチン)。送り入力・SKIP で残りを一気に出す。
-        /// <paramref name="paused"/> が true の間は進めず、<paramref name="inputBlocked"/> が true の間は送り入力で飛ばさない。
-        /// </summary>
+        /// <summary>文字送りの速さの倍率。1 文字ごとの待ちと句読点の待ちを、この値で割る。</summary>
+        internal float SpeedMultiplier { get; set; } = 1f;
+
+        /// <summary>本文を1文字ずつ出す。送り入力・SKIP で残りを一気に出す。</summary>
         internal IEnumerator Play(
             TMP_Text body,
             string source,
@@ -82,6 +79,7 @@ namespace CreativeAI.UI
                 float delay = Mathf.Max(0f, _charInterval) / speedScale;
                 if (IsPunctuation(body.textInfo.characterInfo[shown - 1].character))
                     delay += Mathf.Max(0f, _punctuationDelay);
+                delay /= SpeedMultiplier;
                 delay += parsed.GetWaitAfter(shown - 1);
                 if (FastForwardHeld())
                     delay *= Mathf.Clamp(_fastForwardMultiplier, 0.05f, 1f);
@@ -92,8 +90,7 @@ namespace CreativeAI.UI
             body.maxVisibleCharacters = total;
         }
 
-        // 待ち中も毎フレーム送り入力を見る(押したフレームしか true にならないので、待ち中に見逃さない)。
-        // 少なくとも 1 フレームは待つ。
+        // 押したフレームしか true にならないので、待ち中も毎フレーム送り入力を見る。最低 1 フレームは待つ
         private static IEnumerator WaitUnlessSkipped(
             float seconds,
             Func<bool> canSkip,
