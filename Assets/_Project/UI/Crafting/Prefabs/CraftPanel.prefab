@@ -4748,6 +4748,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 5317380575716178114, guid: 853b20c2a69656e4ea515365b53e5f31, type: 3}
+      propertyPath: _selectFirstSlotOnRefresh
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5317380575716178114, guid: 853b20c2a69656e4ea515365b53e5f31, type: 3}
       propertyPath: _slotPrefab
       value: 
       objectReference: {fileID: 6035284858512808244, guid: 4ca06f0ded07e394db3912cf66bb53a4, type: 3}

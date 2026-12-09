@@ -20,11 +20,9 @@ namespace CreativeAI.UI
         private readonly GameObject _loadingRoot;
         private readonly RectTransform _loadingGear;
         private readonly CanvasGroup _canvasGroup;
-        private readonly CloseOnSelfClick _closeOnClick;
         private readonly Image _itemImage;
         private readonly TMP_Text _itemName;
         private readonly TMP_Text _itemParameters;
-        private readonly Action _closeRequested;
         private Action _closedAction;
         private Sequence _sequence;
 
@@ -33,33 +31,30 @@ namespace CreativeAI.UI
             GameObject loadingRoot,
             RectTransform loadingGear,
             CanvasGroup canvasGroup,
-            CloseOnSelfClick closeOnClick,
             Image itemImage,
             TMP_Text itemName,
-            TMP_Text itemParameters,
-            Action closeRequested
+            TMP_Text itemParameters
         )
         {
             _loadingRoot = loadingRoot;
             _loadingGear = loadingGear;
             _canvasGroup = canvasGroup;
-            _closeOnClick = closeOnClick;
             _itemImage = itemImage;
             _itemName = itemName;
             _itemParameters = itemParameters;
-            _closeRequested = closeRequested;
         }
 
         /// <summary>結果パネルが出きっていて、閉じる入力を受け付ける状態か。</summary>
-        public bool IsWaitingForClose =>
-            _canvasGroup != null && Root.activeSelf && _canvasGroup.interactable;
+        public bool IsWaitingForClose => Root.activeSelf && _canvasGroup.interactable;
 
         private GameObject Root => _canvasGroup.gameObject;
+
+        private RectTransform RootRect => (RectTransform)_canvasGroup.transform;
 
         /// <summary>毎フレーム呼ぶ。ローディング中なら歯車を回す。</summary>
         public void Tick()
         {
-            if (_loadingGear != null && _loadingGear.gameObject.activeInHierarchy)
+            if (_loadingGear.gameObject.activeInHierarchy)
                 _loadingGear.Rotate(0f, 0f, -GearRotationSpeed * Time.unscaledDeltaTime);
         }
 
@@ -72,13 +67,9 @@ namespace CreativeAI.UI
 
         public void HideLoading()
         {
-            if (_loadingGear != null)
-            {
-                _loadingGear.localRotation = Quaternion.identity;
-                _loadingGear.gameObject.SetActive(false);
-            }
-            if (_loadingRoot != null)
-                _loadingRoot.SetActive(false);
+            _loadingGear.localRotation = Quaternion.identity;
+            _loadingGear.gameObject.SetActive(false);
+            _loadingRoot.SetActive(false);
         }
 
         /// <summary>結果パネルを出す。閉じ終わったら closeAction を呼ぶ。</summary>
@@ -91,21 +82,14 @@ namespace CreativeAI.UI
                 item != null ? item.itemName : string.Empty,
                 ItemStatTextFormatter.BuildStatsText(crafted)
             );
-            if (_closeOnClick != null)
-                _closeOnClick.SetClickAction(_closeRequested);
             PlayIn();
         }
 
         /// <summary>アニメーションしながら閉じ、閉じ終わったら Show で渡された処理を呼ぶ。</summary>
         public void Close()
         {
-            if (_canvasGroup == null)
-                return;
-
             Action closedAction = _closedAction;
             _closedAction = null;
-            if (_closeOnClick != null)
-                _closeOnClick.ClearClickAction(_closeRequested);
             PlayOut(() =>
             {
                 SetContent(null, string.Empty, string.Empty);
@@ -116,12 +100,7 @@ namespace CreativeAI.UI
         /// <summary>アニメーションせずに隠す。Show で渡された処理は呼ばない。</summary>
         public void HideImmediately()
         {
-            if (_canvasGroup == null)
-                return;
-
             _closedAction = null;
-            if (_closeOnClick != null)
-                _closeOnClick.ClearClickAction(_closeRequested);
             ResetPanel();
             SetContent(null, string.Empty, string.Empty);
         }
@@ -131,37 +110,23 @@ namespace CreativeAI.UI
         {
             _sequence?.Kill();
             _sequence = null;
-            if (_closeOnClick != null)
-                _closeOnClick.ClearClickAction(_closeRequested);
             _closedAction = null;
         }
 
         private void SetContent(Sprite icon, string itemName, string itemParameters)
         {
-            if (_itemImage != null)
-            {
-                _itemImage.sprite = icon;
-                _itemImage.color = icon != null ? Color.white : Color.clear;
-                _itemImage.gameObject.SetActive(icon != null);
-            }
-
-            if (_itemName != null)
-                _itemName.text = itemName ?? string.Empty;
-
-            if (_itemParameters != null)
-            {
-                _itemParameters.text = itemParameters ?? string.Empty;
-                _itemParameters.gameObject.SetActive(!string.IsNullOrWhiteSpace(itemParameters));
-            }
+            _itemImage.sprite = icon;
+            _itemImage.color = icon != null ? Color.white : Color.clear;
+            _itemImage.gameObject.SetActive(icon != null);
+            _itemName.text = itemName ?? string.Empty;
+            _itemParameters.text = itemParameters ?? string.Empty;
+            _itemParameters.gameObject.SetActive(!string.IsNullOrWhiteSpace(itemParameters));
         }
 
         private void PlayIn()
         {
-            var rect = Root.transform as RectTransform;
-            KillTweens(rect);
-
-            if (rect != null)
-                rect.localScale = Vector3.one * HiddenScale;
+            KillTweens();
+            RootRect.localScale = Vector3.one * HiddenScale;
             _canvasGroup.alpha = 0f;
             _canvasGroup.interactable = false;
             _canvasGroup.blocksRaycasts = true;
@@ -169,8 +134,7 @@ namespace CreativeAI.UI
             Root.SetActive(true);
 
             var sequence = _sequence = DOTween.Sequence().SetTarget(Root).SetUpdate(true);
-            if (rect != null)
-                sequence.Join(rect.DOScale(Vector3.one, AnimationDuration).SetEase(Ease.OutBack));
+            sequence.Join(RootRect.DOScale(Vector3.one, AnimationDuration).SetEase(Ease.OutBack));
             sequence.Join(_canvasGroup.DOFade(1f, FadeDuration));
             sequence.OnComplete(() =>
             {
@@ -187,18 +151,14 @@ namespace CreativeAI.UI
                 return;
             }
 
-            var rect = Root.transform as RectTransform;
-            KillTweens(rect);
+            KillTweens();
             _canvasGroup.interactable = false;
             _canvasGroup.blocksRaycasts = false;
 
             var sequence = _sequence = DOTween.Sequence().SetTarget(Root).SetUpdate(true);
-            if (rect != null)
-            {
-                sequence.Join(
-                    rect.DOScale(Vector3.one * HiddenScale, AnimationDuration).SetEase(Ease.InBack)
-                );
-            }
+            sequence.Join(
+                RootRect.DOScale(Vector3.one * HiddenScale, AnimationDuration).SetEase(Ease.InBack)
+            );
             sequence.Join(_canvasGroup.DOFade(0f, FadeDuration));
             sequence.OnComplete(() =>
             {
@@ -210,23 +170,20 @@ namespace CreativeAI.UI
         // アニメーションを止め、結果パネルを非表示の初期状態に戻す。
         private void ResetPanel()
         {
-            var rect = Root.transform as RectTransform;
-            KillTweens(rect);
-            if (rect != null)
-                rect.localScale = Vector3.one;
+            KillTweens();
+            RootRect.localScale = Vector3.one;
             _canvasGroup.alpha = 1f;
             _canvasGroup.interactable = true;
             _canvasGroup.blocksRaycasts = true;
             Root.SetActive(false);
         }
 
-        private void KillTweens(RectTransform rect)
+        private void KillTweens()
         {
             _sequence?.Kill();
             _sequence = null;
             DOTween.Kill(Root);
-            if (rect != null)
-                rect.DOKill();
+            RootRect.DOKill();
             _canvasGroup.DOKill();
         }
     }

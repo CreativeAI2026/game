@@ -6,10 +6,11 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    public class ItemDetailView : MonoBehaviour
+    /// <summary>
+    /// 選んだ所持品1つ分の詳細(アイコン・名前・分類・性能・説明・パラメータ)を表示する。
+    /// </summary>
+    public sealed class ItemDetailView : MonoBehaviour
     {
-        private const string DefaultEmptyLabel = "\uFF08\u672A\u88C5\u5099\uFF09";
-
         [SerializeField]
         private Image _icon;
 
@@ -35,27 +36,18 @@ namespace CreativeAI.UI
         private float _characterInterval = 1f / 60f;
 
         private ItemStack _displayedStack;
-        private bool _hasDisplayedContent;
-        private string _displayedEmptyLabel;
         private FontStyles _defaultNameFontStyle;
         private bool _hasDefaultNameFontStyle;
         private TextTypewriter _typewriter;
 
         private TextTypewriter Typewriter => _typewriter ??= new TextTypewriter(this);
 
-        private void Awake()
-        {
-            CaptureDefaultNameFontStyle();
-            Clear();
-        }
+        private void Awake() => Clear();
 
         public void Clear()
         {
-            CaptureDefaultNameFontStyle();
             KillTweens();
             _displayedStack = null;
-            _hasDisplayedContent = false;
-            _displayedEmptyLabel = null;
 
             if (_icon != null)
             {
@@ -76,49 +68,25 @@ namespace CreativeAI.UI
         // 個体ごとにロール値が違うので、ItemData ではなく所持品1つ分(ItemStack)を表示する。
         public void Show(ItemStack stack)
         {
-            Show(stack, DefaultEmptyLabel);
-        }
-
-        public void Show(ItemStack stack, string emptyLabel)
-        {
-            Show(stack, emptyLabel, false);
-        }
-
-        public void Show(ItemStack stack, string emptyLabel, bool forceTextRefresh)
-        {
-            CaptureDefaultNameFontStyle();
             if (stack?.Data == null)
-                stack = null;
-            bool hasItem = stack != null;
-            ApplyNameUnderline(hasItem);
-
-            if (!forceTextRefresh && IsSameDisplay(stack, emptyLabel))
             {
-                if (hasItem)
-                    PlayIconSpin();
+                Clear();
+                return;
+            }
+
+            ApplyNameUnderline(true);
+
+            if (stack == _displayedStack)
+            {
+                PlayIconSpin(0f);
                 return;
             }
 
             KillTweens();
             _displayedStack = stack;
-            _hasDisplayedContent = true;
-            _displayedEmptyLabel = stack == null ? emptyLabel : null;
 
-            RefreshIcon(stack?.Data);
-            RefreshTexts(stack, emptyLabel);
-        }
-
-        private bool IsSameDisplay(ItemStack stack, string emptyLabel)
-        {
-            bool hasItem = stack != null;
-            bool sameItem = hasItem && stack == _displayedStack;
-            bool sameEmptyState =
-                !hasItem
-                && _hasDisplayedContent
-                && _displayedStack == null
-                && _displayedEmptyLabel == emptyLabel;
-
-            return sameItem || sameEmptyState;
+            RefreshIcon(stack.Data);
+            RefreshTexts(stack);
         }
 
         private void RefreshIcon(ItemData item)
@@ -126,31 +94,25 @@ namespace CreativeAI.UI
             if (_icon == null)
                 return;
 
-            bool hasIcon = item != null && item.icon != null;
+            bool hasIcon = item.icon != null;
             _icon.sprite = hasIcon ? item.icon : null;
             _icon.color = hasIcon ? Color.white : Color.clear;
 
             if (hasIcon)
-                PlayIconReveal();
+                PlayIconSpin(180f);
             else
                 _icon.rectTransform.localRotation = Quaternion.identity;
         }
 
-        private void RefreshTexts(ItemStack stack, string emptyLabel)
+        private void RefreshTexts(ItemStack stack)
         {
-            var item = stack?.Data;
-            bool hasItem = item != null;
-            SetTextImmediately(_name, hasItem ? item.itemName : emptyLabel);
-            SetTextImmediately(
-                _category,
-                hasItem ? $"[{item.category.ToDisplayName()}]" : string.Empty
-            );
-            TypeText(_stats, hasItem ? ItemStatTextFormatter.BuildStatsText(stack) : string.Empty);
-            TypeText(_description, hasItem ? item.description : string.Empty);
+            var item = stack.Data;
+            SetTextImmediately(_name, item.itemName);
+            SetTextImmediately(_category, $"[{item.category.ToDisplayName()}]");
+            TypeText(_stats, ItemStatTextFormatter.BuildStatsText(stack));
+            TypeText(_description, item.description);
             if (_parameters != null && _description != null)
-                _description.gameObject.SetActive(
-                    hasItem && !string.IsNullOrWhiteSpace(item.description)
-                );
+                _description.gameObject.SetActive(!string.IsNullOrWhiteSpace(item.description));
             if (_parameters != null)
                 _parameters.SetItem(stack);
             RebuildLayout();
@@ -213,29 +175,14 @@ namespace CreativeAI.UI
         private void TypeText(TMP_Text target, string text) =>
             Typewriter.Play(target, text, 0f, _characterInterval);
 
-        private void PlayIconSpin()
+        private void PlayIconSpin(float startYaw)
         {
             if (_icon == null || _icon.sprite == null)
                 return;
 
             var iconRect = _icon.rectTransform;
             iconRect.DOKill();
-            iconRect.localRotation = Quaternion.identity;
-
-            iconRect
-                .DORotate(new Vector3(0f, 360f, 0f), _iconSpinDuration, RotateMode.FastBeyond360)
-                .SetEase(Ease.OutQuint)
-                .SetUpdate(true);
-        }
-
-        private void PlayIconReveal()
-        {
-            if (_icon == null || _icon.sprite == null)
-                return;
-
-            var iconRect = _icon.rectTransform;
-            iconRect.DOKill();
-            iconRect.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            iconRect.localRotation = Quaternion.Euler(0f, startYaw, 0f);
 
             iconRect
                 .DORotate(new Vector3(0f, 360f, 0f), _iconSpinDuration, RotateMode.FastBeyond360)

@@ -279,13 +279,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.WeaponHudView
   _panelTemplate: {fileID: 2532164677342186585}
   _templateIcon: {fileID: 2884665758545383268}
-  duration: 0.3
-  panelSpacingX: 225
-  panelSpacingY: 100
+  _rotateDuration: 0.3
+  _radiusX: 225
+  _radiusY: 100
   _unselectedBackground: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   _unselectedIconTint: {r: 0.6, g: 0.6, b: 0.6, a: 1}
   _group: {fileID: 1869553971437658984}
-  switchUI: {fileID: 2023643866642084400}
+  _switchHint: {fileID: 2023643866642084400}
 --- !u!225 &1869553971437658984
 CanvasGroup:
   m_ObjectHideFlags: 0

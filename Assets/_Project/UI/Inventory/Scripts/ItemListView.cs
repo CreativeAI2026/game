@@ -4,7 +4,6 @@ using CreativeAI.Gameplay;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.Scripting.APIUpdating;
 using UnityEngine.UI;
 
 namespace CreativeAI.UI
@@ -12,12 +11,6 @@ namespace CreativeAI.UI
     /// <summary>
     /// 持ち物をタブごとに並べて選ばせる一覧。インベントリ・キャラクター・調合の各画面で使う。
     /// </summary>
-    [MovedFrom(
-        true,
-        sourceNamespace: "CreativeAI.UI.InventoryUI",
-        sourceAssembly: "CreativeAI.UI",
-        sourceClassName: "Inventory"
-    )]
     public sealed class ItemListView : MonoBehaviour
     {
         public enum ScrollRefreshMode
@@ -75,14 +68,12 @@ namespace CreativeAI.UI
         private readonly HashSet<ItemStack> _craftAssignedStacks = new();
         private ItemSlotPool _slotPool;
 
-        public void SetSelectFirstSlotOnRefresh(bool selectFirst) =>
-            _selectFirstSlotOnRefresh = selectFirst;
-
+        /// <summary>操作を受け付けるか。止めるとキー操作の対象からも外れる。</summary>
         public void SetInteractionEnabled(bool enabled)
         {
             _interactionEnabled = enabled;
             if (!enabled)
-                CreativeAI.UI.SlotKeyboardFocus.Release(this);
+                SlotKeyboardFocus.Release(this);
         }
 
         private ItemSlotPool SlotPool =>
@@ -264,7 +255,7 @@ namespace CreativeAI.UI
 
             if (_selectFirstSlotOnRefresh)
             {
-                CreativeAI.UI.SlotKeyboardFocus.Claim(this);
+                SlotKeyboardFocus.Claim(this);
                 SelectSlot(_visibleSlots[0]);
             }
             else
@@ -377,7 +368,7 @@ namespace CreativeAI.UI
             )
                 return;
 
-            CreativeAI.UI.SlotKeyboardFocus.Claim(this);
+            SlotKeyboardFocus.Claim(this);
             SelectSlot(slot);
             OnSlotClicked?.Invoke(slot.Stack);
         }
@@ -392,7 +383,7 @@ namespace CreativeAI.UI
             )
                 return;
 
-            CreativeAI.UI.SlotKeyboardFocus.Claim(this);
+            SlotKeyboardFocus.Claim(this);
             SelectSlot(slot);
             OnSlotDoubleClicked?.Invoke(slot.Stack);
         }
@@ -415,7 +406,7 @@ namespace CreativeAI.UI
 
             _currentSelectedSlot = null;
             SetSelectedStack(null);
-            CreativeAI.UI.SlotKeyboardFocus.Release(this);
+            SlotKeyboardFocus.Release(this);
         }
 
         private void SetSelectedStack(ItemStack stack)
@@ -434,8 +425,7 @@ namespace CreativeAI.UI
 
             if (_tabGroup != null)
                 _tabGroup.ResetToFirstTab();
-
-            if (_tabGroup == null)
+            else
                 RefreshCurrentTab(ScrollRefreshMode.ScrollToTop);
         }
 
@@ -483,10 +473,9 @@ namespace CreativeAI.UI
         private void Update()
         {
             if (
-                !isActiveAndEnabled
-                || !_interactionEnabled
+                !_interactionEnabled
                 || _currentSelectedSlot == null
-                || !CreativeAI.UI.SlotKeyboardFocus.IsFocused(this)
+                || !SlotKeyboardFocus.IsFocused(this)
             )
                 return;
 
@@ -519,7 +508,7 @@ namespace CreativeAI.UI
             if (target == null || !target.gameObject.activeSelf)
                 return false;
 
-            CreativeAI.UI.SlotKeyboardFocus.Claim(this);
+            SlotKeyboardFocus.Claim(this);
             SelectSlot(target);
             OnSlotClicked?.Invoke(target.Stack);
             return true;

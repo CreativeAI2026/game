@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using CreativeAI.Gameplay;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -8,7 +9,7 @@ using UnityEngine.UI;
 namespace CreativeAI.UI
 {
     [RequireComponent(typeof(Button), typeof(Image))]
-    public class MaterialSlot : BaseItemSlot, IPointerClickHandler
+    public sealed class MaterialSlot : BaseItemSlot, IPointerClickHandler
     {
         private const float EmptyIconAlpha = 0f;
 
@@ -37,14 +38,9 @@ namespace CreativeAI.UI
             SetSelected(false);
         }
 
-        public void SetMaterial(ItemStack stack)
-        {
-            SetItem(stack?.Data, stack == null ? 0 : 1);
-        }
-
         public void SetMaterialAnimated(ItemStack stack)
         {
-            SetMaterial(stack);
+            SetItem(stack?.Data, stack == null ? 0 : 1);
             PlayMaterialChangedAnimation();
         }
 
@@ -118,7 +114,7 @@ namespace CreativeAI.UI
             while (elapsed < duration)
             {
                 float t = Mathf.Clamp01(elapsed / duration);
-                float scale = Mathf.LerpUnclamped(0.55f, 1f, EaseOutBack(t));
+                float scale = DOVirtual.EasedValue(0.55f, 1f, t, Ease.OutBack);
 
                 if (animatedRect != null)
                     animatedRect.localScale = Vector3.one * scale;
@@ -171,13 +167,6 @@ namespace CreativeAI.UI
         private RectTransform GetAnimatedVisualRect()
         {
             return _visualRootRect != transform ? _visualRootRect : null;
-        }
-
-        private static float EaseOutBack(float t)
-        {
-            const float c1 = 1.70158f;
-            const float c3 = c1 + 1f;
-            return 1f + c3 * Mathf.Pow(t - 1f, 3f) + c1 * Mathf.Pow(t - 1f, 2f);
         }
     }
 }

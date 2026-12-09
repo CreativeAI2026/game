@@ -121,8 +121,7 @@ namespace CreativeAI.UI
             var go = new GameObject("FloorBanner", typeof(RectTransform), typeof(TextMeshProUGUI));
             go.transform.SetParent(transform, false);
             _banner = go.GetComponent<TextMeshProUGUI>();
-            if (_floorLabel != null)
-                _banner.font = _floorLabel.font;
+            _banner.font = _floorLabel.font;
             _banner.fontSize = BannerFontSize;
             _banner.alignment = TextAlignmentOptions.Center;
             _banner.textWrappingMode = TextWrappingModes.NoWrap;
@@ -181,9 +180,7 @@ namespace CreativeAI.UI
 
         private void LateUpdate()
         {
-            SetShown(
-                _layout != null && _player != null && GameModeManager.Current == GameMode.Field
-            );
+            SetShown(_player != null && GameModeManager.Current == GameMode.Field);
             if (_shown != true)
                 return;
             if (_camera == null || !_camera.isActiveAndEnabled)
@@ -214,8 +211,7 @@ namespace CreativeAI.UI
             _playerIcon.localRotation = Quaternion.Euler(0f, 0f, viewYaw - playerYaw);
 
             var radius = _frame.rect.width * 0.5f;
-            if (_northMarker != null)
-                _northMarker.anchoredPosition = _viewRotation * new Vector2(0f, radius);
+            _northMarker.anchoredPosition = _viewRotation * new Vector2(0f, radius);
 
             _pinMaxRadius = radius - _pinEdgeInset;
             _pins.Refresh(_layout, this, _otherFloorPinAlpha);
@@ -237,7 +233,7 @@ namespace CreativeAI.UI
             _drawn.Clear();
             var level = levelIndex >= 0 ? _layout.Levels[levelIndex] : null;
             // 最初の階の決定では出さず、階を移ったときだけ名前を出す
-            if (previous >= 0 && level != null && _banner != null)
+            if (previous >= 0 && level != null)
             {
                 _banner.text = level.Title;
                 _bannerTime = 0f;
@@ -245,8 +241,7 @@ namespace CreativeAI.UI
             if (level != null)
                 _layout.LevelsAtHeight(level.Height, _drawn);
             _map.Show(_drawn);
-            if (_floorLabel != null)
-                _floorLabel.text = level != null ? level.Label : string.Empty;
+            _floorLabel.text = level != null ? level.Label : string.Empty;
         }
 
         Vector2 MapPinIconPool.IPlacement.ToIconPosition(Vector3 world)

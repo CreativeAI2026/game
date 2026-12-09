@@ -11,9 +11,9 @@ namespace CreativeAI.UI
     /// </summary>
     public sealed class QuickFoodBarView : MonoBehaviour
     {
-        [Header("Slots (最大3。子の EquipmentSlot を順に割り当て)")]
+        [Header("Slots (最大3。子の QuickFoodSlot を順に割り当て)")]
         [SerializeField]
-        private List<EquipmentSlot> _slots = new();
+        private List<QuickFoodSlot> _slots = new();
 
         // 購読中の所持品。未購読なら null
         private InventoryManager _inventory;
@@ -23,76 +23,41 @@ namespace CreativeAI.UI
         private void Awake()
         {
             _group = ResidentUIVisibility.GetOrAddGroup(gameObject);
-            InitializeSlots();
+            foreach (var slot in _slots)
+            {
+                slot.Clear();
+                slot.Clicked += OnSlotClicked;
+            }
         }
 
         private void OnEnable()
         {
             TryBind();
             RefreshSlots();
-            SubscribeVisibility();
-            ApplyVisibility();
-        }
 
-        // パネル(インベ/キャラ/セーブ/調合)表示中・会話中はバーを隠す。CanvasGroup で隠すので購読は生き続ける。
-        // UI はプレイの状態より後に作られるので、ここで取れる。
-        private void SubscribeVisibility()
-        {
+            // CanvasGroup で隠すので、隠している間も購読は生き続ける
             _gameMode = SessionState.Current?.GameMode;
             if (_gameMode != null)
-                _gameMode.Changed += OnModeChanged;
+                _gameMode.Changed += ApplyVisibility;
+            ApplyVisibility();
         }
-
-        private void UnsubscribeVisibility()
-        {
-            if (_gameMode != null)
-                _gameMode.Changed -= OnModeChanged;
-        }
-
-        private void OnModeChanged() => ApplyVisibility();
 
         private void ApplyVisibility()
         {
             // 会話中は使用不可なので隠す。戦闘中(会話の battle ステップも含む)は常時表示。
             bool hide = GameModeManager.MenuOpen || GameModeManager.Current == GameMode.Dialogue;
-            if (_group != null)
-                _group.SetShown(!hide);
+            _group.SetShown(!hide);
         }
 
         private void OnDisable()
         {
             Unbind();
-            UnsubscribeVisibility();
+            if (_gameMode != null)
+                _gameMode.Changed -= ApplyVisibility;
         }
 
-        private void OnDestroy()
-        {
-            UnbindSlots();
-            Unbind();
-        }
-
-        private void InitializeSlots()
-        {
-            foreach (var slot in _slots)
-            {
-                if (slot == null)
-                    continue;
-                slot.Init();
-                slot.Clear();
-                slot.Clicked -= OnSlotClicked;
-                slot.Clicked += OnSlotClicked;
-            }
-        }
-
-        private void UnbindSlots()
-        {
-            foreach (var slot in _slots)
-                if (slot != null)
-                    slot.Clicked -= OnSlotClicked;
-        }
-
-        /// <summary>枠タップで即時使用。FoodUse.TryEat が HP回復+在庫1消費まで行う(使い切って空いた枠は QuickFoodSlots.Changed 経由で反映)。</summary>
-        private void OnSlotClicked(EquipmentSlot slot)
+        // 使い切って空いた枠は QuickFoodSlots.Changed 経由で反映される
+        private void OnSlotClicked(QuickFoodSlot slot)
         {
             int index = _slots.IndexOf(slot);
             var stack = QuickFoodStackAt(index);
@@ -117,8 +82,6 @@ namespace CreativeAI.UI
             var data = quickFood != null ? quickFood.GetSlots() : null;
             for (int i = 0; i < _slots.Count; i++)
             {
-                if (_slots[i] == null)
-                    continue;
                 var stack = data != null && i < data.Count ? data[i] : null;
                 if (stack != null)
                     _slots[i].SetStack(stack);
@@ -129,12 +92,10 @@ namespace CreativeAI.UI
 
         private void TryBind()
         {
-            if (_inventory != null)
-                return;
             _inventory = SessionState.Current?.Inventory;
             if (_inventory == null)
                 return;
-            _inventory.QuickFood.Changed += OnQuickFoodChanged;
+            _inventory.QuickFood.Changed += RefreshSlots;
             _inventory.Changed += OnInventoryChanged;
         }
 
@@ -143,18 +104,16 @@ namespace CreativeAI.UI
         {
             if (_inventory == null)
                 return;
-            _inventory.QuickFood.Changed -= OnQuickFoodChanged;
+            _inventory.QuickFood.Changed -= RefreshSlots;
             _inventory.Changed -= OnInventoryChanged;
             _inventory = null;
         }
-
-        private void OnQuickFoodChanged() => RefreshSlots();
 
         private void OnInventoryChanged()
         {
             // 使用で在庫数が変わった枠の数量表示を更新(空になった枠は所持品から消すときに外れ、QuickFoodSlots.Changed で届く)。
             foreach (var slot in _slots)
-                if (slot != null && slot.Stack != null)
+                if (slot.Stack != null)
                     slot.UpdateCount();
         }
     }

@@ -45,8 +45,7 @@ namespace CreativeAI.UI
         /// </summary>
         public static int CountLitPoints(float ratio, int pointCount)
         {
-            int lit = Mathf.CeilToInt(Mathf.Clamp01(ratio) * pointCount - SegmentEpsilon);
-            return Mathf.Clamp(lit, 0, pointCount);
+            return Mathf.CeilToInt(Mathf.Clamp01(ratio) * pointCount - SegmentEpsilon);
         }
 
         private void Awake()

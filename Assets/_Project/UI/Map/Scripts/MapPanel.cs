@@ -111,49 +111,37 @@ namespace CreativeAI.UI
             _rootCanvas = canvas != null ? canvas.rootCanvas : null;
             _view = new MapPanZoom(_fitRatio, _maxZoom);
             _pins = new MapPinIconPool(_pinTemplate);
-            _viewGroup = _viewport.GetComponent<CanvasGroup>();
-            if (_viewGroup == null)
-                _viewGroup = _viewport.gameObject.AddComponent<CanvasGroup>();
-            if (_floorButtonTemplate != null)
-            {
-                _floorButtonTemplate.gameObject.SetActive(false);
-                if (_layout != null)
-                    _floorList = new MapFloorList(
-                        _layout,
-                        _floorButtonTemplate,
-                        new MapFloorList.Style(
-                            _floorButtonColor,
-                            _floorButtonSelectedColor,
-                            _cursorColor,
-                            _pinTemplate.color,
-                            _playerGraphic.color,
-                            _selectedPopOut,
-                            _slideSpeed,
-                            _buildingGap
-                        ),
-                        IsPointerOver,
-                        ShowLevel
-                    );
-            }
-            _tooltip = new MapPinTooltip(
-                (RectTransform)transform,
-                _floorTitle != null ? _floorTitle.font : null
+            _viewGroup = ResidentUIVisibility.GetOrAddGroup(_viewport.gameObject);
+            _floorButtonTemplate.gameObject.SetActive(false);
+            _floorList = new MapFloorList(
+                _layout,
+                _floorButtonTemplate,
+                new MapFloorList.Style
+                {
+                    ButtonColor = _floorButtonColor,
+                    SelectedColor = _floorButtonSelectedColor,
+                    CursorColor = _cursorColor,
+                    PinColor = _pinTemplate.color,
+                    HereColor = _playerGraphic.color,
+                    SelectedPopOut = _selectedPopOut,
+                    SlideSpeed = _slideSpeed,
+                    BuildingGap = _buildingGap,
+                },
+                IsPointerOver,
+                ShowLevel
             );
+            _tooltip = new MapPinTooltip((RectTransform)transform, _floorTitle.font);
         }
 
         private void OnEnable()
         {
-            if (_closeButton != null)
-                _closeButton.onClick.AddListener(Close);
+            _closeButton.onClick.AddListener(Close);
             PlayerRegistry.Changed += Bind;
             Bind(PlayerRegistry.Current);
             _opening = true;
-            _floorList?.SnapNextUpdate();
+            _floorList.SnapNextUpdate();
 
-            // 開くたびに、いる階を出す
-            if (_layout == null)
-                ShowLevel(-1);
-            else if (_player != null)
+            if (_player != null)
                 ShowLevel(_layout.FindLevel(_player.position));
             else
                 ShowLevel(_layout.Levels.Count > 0 ? 0 : -1);
@@ -161,8 +149,7 @@ namespace CreativeAI.UI
 
         private void OnDisable()
         {
-            if (_closeButton != null)
-                _closeButton.onClick.RemoveListener(Close);
+            _closeButton.onClick.RemoveListener(Close);
             PlayerRegistry.Changed -= Bind;
         }
 
@@ -183,11 +170,8 @@ namespace CreativeAI.UI
             content.anchoredPosition = -_view.Center * _view.PixelsPerUnit;
             UpdatePlayer();
             _pins.Refresh(_layout, this, _otherFloorAlpha);
-            if (_floorList != null)
-            {
-                _floorList.UpdateMarks(_pins, PlayerLevel);
-                _floorList.Animate(_levelIndex);
-            }
+            _floorList.UpdateMarks(_pins, PlayerLevel);
+            _floorList.Animate(_levelIndex);
             UpdateFade();
             UpdatePinTooltip();
             _opening = false;
@@ -215,7 +199,7 @@ namespace CreativeAI.UI
             if (scroll == 0f)
                 return;
             var pointer = mouse.position.ReadValue();
-            if (IsOverFloorList(pointer) || !IsPointerOver(_viewport, pointer))
+            if (_floorList.IsOver(pointer) || !IsPointerOver(_viewport, pointer))
                 return;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(
                 _viewport,
@@ -231,7 +215,7 @@ namespace CreativeAI.UI
         public void OnBeginDrag(PointerEventData eventData) =>
             _dragging =
                 eventData.button == PointerEventData.InputButton.Left
-                && !IsOverFloorList(eventData.position);
+                && !_floorList.IsOver(eventData.position);
 
         /// <summary>ドラッグを終える。</summary>
         public void OnEndDrag(PointerEventData eventData) => _dragging = false;
@@ -254,9 +238,6 @@ namespace CreativeAI.UI
         private bool IsPointerOver(RectTransform rect, Vector2 screenPoint) =>
             RectTransformUtility.RectangleContainsScreenPoint(rect, screenPoint, EventCamera());
 
-        private bool IsOverFloorList(Vector2 screenPoint) =>
-            _floorList != null && _floorList.IsOver(screenPoint);
-
         /// <summary>ダブルクリックで閉じる。</summary>
         public void OnPointerClick(PointerEventData eventData)
         {
@@ -273,7 +254,7 @@ namespace CreativeAI.UI
                 var pointer = mouse.position.ReadValue();
                 if (
                     IsPointerOver(_viewport, pointer)
-                    && !IsOverFloorList(pointer)
+                    && !_floorList.IsOver(pointer)
                     && _pins.TryFindPinAt(
                         pointer,
                         EventCamera(),
@@ -316,8 +297,7 @@ namespace CreativeAI.UI
                 return;
 
             Fit();
-            if (_floorTitle != null)
-                _floorTitle.text = level.Title;
+            _floorTitle.text = level.Title;
         }
 
         /// <summary>今の階の全体が表示範囲に収まる大きさを基準に、拡大とずれを重ねて、中心と拡大率を決める。</summary>

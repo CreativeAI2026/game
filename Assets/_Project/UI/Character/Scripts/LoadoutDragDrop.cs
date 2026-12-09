@@ -58,8 +58,7 @@ namespace CreativeAI.UI
                 : Contains(_slots.EquipmentSlots, target) ? "装備スロットには装備品のみ登録できます"
                 : "このスロットには登録できません";
 
-            if (_errorFeedback != null)
-                _errorFeedback.Show(message, target.transform as RectTransform);
+            _errorFeedback.Show(message, target.transform as RectTransform);
         }
 
         // 落とす先の枠には持っているアイテムを、入れ替えになるなら元の枠には落とす先のアイテムを見せる。

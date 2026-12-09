@@ -17,38 +17,17 @@ namespace CreativeAI.UI
         private const float CursorSize = 22f; // 三角のカーソルの大きさ(px)
         private const float CursorGap = 4f; // カーソルと、ずれたボタンの左端のすき間(px)
 
-        /// <summary>見た目の設定。</summary>
-        public readonly struct Style
+        /// <summary>階ボタン一覧の色・動きの設定。</summary>
+        public struct Style
         {
-            public readonly Color ButtonColor;
-            public readonly Color SelectedColor;
-            public readonly Color CursorColor;
-            public readonly Color PinColor;
-            public readonly Color HereColor;
-            public readonly float SelectedPopOut; // 選んでいる階のボタンを、左へずらす幅(px)
-            public readonly float SlideSpeed; // ボタンのスライドとカーソルの上下の速さ
-            public readonly float BuildingGap; // 建物が替わるところに足す、区切りの高さ(px)
-
-            public Style(
-                Color buttonColor,
-                Color selectedColor,
-                Color cursorColor,
-                Color pinColor,
-                Color hereColor,
-                float selectedPopOut,
-                float slideSpeed,
-                float buildingGap
-            )
-            {
-                ButtonColor = buttonColor;
-                SelectedColor = selectedColor;
-                CursorColor = cursorColor;
-                PinColor = pinColor;
-                HereColor = hereColor;
-                SelectedPopOut = selectedPopOut;
-                SlideSpeed = slideSpeed;
-                BuildingGap = buildingGap;
-            }
+            public Color ButtonColor;
+            public Color SelectedColor;
+            public Color CursorColor;
+            public Color PinColor;
+            public Color HereColor;
+            public float SelectedPopOut; // 選んでいる階のボタンを、左へずらす幅(px)
+            public float SlideSpeed; // ボタンのスライドとカーソルの上下の速さ
+            public float BuildingGap; // 建物が替わるところに足す、区切りの高さ(px)
         }
 
         /// <summary>階ボタン1つぶんの部品。</summary>

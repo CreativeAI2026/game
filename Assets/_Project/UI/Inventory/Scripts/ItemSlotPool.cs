@@ -23,9 +23,6 @@ namespace CreativeAI.UI
             _owner = owner;
         }
 
-        /// <summary>作ったスロット全部(表示中と空きの両方)。</summary>
-        public IReadOnlyList<ItemSlot> All => _slots;
-
         /// <summary>空きのスロットを返す。無ければ作る。Prefab にスロットが無ければ null。</summary>
         public ItemSlot Get()
         {

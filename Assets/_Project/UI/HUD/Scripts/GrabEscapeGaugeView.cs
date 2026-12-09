@@ -135,33 +135,20 @@ namespace CreativeAI.UI
             }
         }
 
-        private void SetIconSprite(Sprite sprite)
-        {
-            if (_iconImage == null)
-                return;
-
-            _iconImage.sprite = sprite;
-        }
+        private void SetIconSprite(Sprite sprite) => _iconImage.sprite = sprite;
 
         private void SetVisible(bool visible)
         {
             _isVisible = visible;
-            if (_canvasGroup != null)
-            {
-                _canvasGroup.alpha = visible ? 1f : 0f;
-                _canvasGroup.blocksRaycasts = visible;
-                _canvasGroup.interactable = visible;
-            }
+            _canvasGroup.alpha = visible ? 1f : 0f;
+            _canvasGroup.blocksRaycasts = visible;
+            _canvasGroup.interactable = visible;
         }
 
         private void RefreshLabel()
         {
             float ratio = _maxValue > 0f ? Mathf.Clamp01(_currentValue / _maxValue) : 0f;
-
-            if (_labelText != null)
-            {
-                _labelText.SetText("{0}%", Mathf.RoundToInt(ratio * 100f));
-            }
+            _labelText.SetText("{0}%", Mathf.RoundToInt(ratio * 100f));
         }
     }
 }

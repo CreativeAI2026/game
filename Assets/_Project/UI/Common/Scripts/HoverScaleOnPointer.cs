@@ -50,7 +50,6 @@ namespace CreativeAI.UI
         private Vector3 _baseLocalPosition;
         private Vector3 _baseLocalScale = Vector3.one;
         private bool _isLocked;
-        private bool _bounceAllowed = true;
 
         // 揺れる向きを決める時の四隅。毎回作らずに使い回す
         private static readonly Vector3[] s_targetCorners = new Vector3[4];
@@ -66,17 +65,6 @@ namespace CreativeAI.UI
         {
             _currentTween?.Kill();
             _bounceTween?.Kill();
-        }
-
-        /// <summary>固定のグループを変える。同じグループで同時に固定できるのは1つ。</summary>
-        public void SetGroup(string group) => _group = group;
-
-        /// <summary>固定中に揺らしてよいかを切り替える。</summary>
-        public void SetBounceAllowed(bool allowed)
-        {
-            _bounceAllowed = allowed;
-            if (!_bounceAllowed)
-                StopBounce();
         }
 
         /// <summary>外側をクリックしたら固定を外すかを切り替える。</summary>
@@ -105,7 +93,7 @@ namespace CreativeAI.UI
 
         private void StartBounce()
         {
-            if (!_bounceEnabled || !_bounceAllowed || _targetRect == null || _bounceHeight <= 0f)
+            if (!_bounceEnabled || _targetRect == null || _bounceHeight <= 0f)
                 return;
 
             StopBounce();

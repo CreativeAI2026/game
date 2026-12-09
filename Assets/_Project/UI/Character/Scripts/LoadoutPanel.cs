@@ -28,10 +28,15 @@ namespace CreativeAI.UI
         [Serializable]
         private struct FilterTab
         {
-            public TabButton button;
+            [SerializeField]
+            private TabButton _button;
 
+            [SerializeField]
             [Tooltip("そのカテゴリの所持数")]
-            public TMP_Text count;
+            private TMP_Text _count;
+
+            public readonly TabButton Button => _button;
+            public readonly TMP_Text Count => _count;
         }
 
         [Header("部品")]
@@ -69,8 +74,6 @@ namespace CreativeAI.UI
 
         private Filter _filter;
         private ItemStack _selectedStack;
-        private bool _initialized;
-        private bool _eventsBound;
         private Coroutine _refreshRoutine;
         private InventoryManager _subscribedInventoryManager;
         private QuickFoodSlots _subscribedQuickFood;
@@ -85,53 +88,37 @@ namespace CreativeAI.UI
         {
             _slots = new LoadoutAssignment(_quickSlots, _equipmentSlots);
             _dragDrop = new LoadoutDragDrop(_slots, _dropErrorFeedback);
-            Initialize();
+            BindUIEvents();
+
+            _slots.SelectedQuick = 0;
+            _slots.SelectedEquipment = 0;
+            _filter = Filter.Quick;
+            RefreshTabVisuals();
         }
 
         private void OnEnable()
         {
-            Initialize();
-
             _selectedStack = null;
             _inventory.ClearSelection();
             ShowEmptyDetail(replayText: true);
             _slots.PlayAppearance(_slotAppearDuration, _slotAppearStagger, this);
             BindDataEvents();
-            RestartDeferredRefresh();
+            _refreshRoutine = StartCoroutine(RefreshNextFrame());
         }
 
         private void OnDisable()
         {
             _slots.StopAppearance();
             _detail.CompleteText();
-            StopDeferredRefresh();
+            if (_refreshRoutine != null)
+            {
+                StopCoroutine(_refreshRoutine);
+                _refreshRoutine = null;
+            }
             UnbindDataEvents();
         }
 
-        private void OnDestroy()
-        {
-            _slots.StopAppearance();
-            UnbindUIEvents();
-            UnbindDataEvents();
-        }
-
-        private void Initialize()
-        {
-            if (_initialized)
-                return;
-
-            BindUIEvents();
-
-            _inventory.SetSelectFirstSlotOnRefresh(false);
-
-            _slots.SelectedQuick = 0;
-            _slots.SelectedEquipment = 0;
-            _filter = Filter.Quick;
-            _initialized = true;
-
-            RefreshTabVisuals();
-            ShowEmptyDetail();
-        }
+        private void OnDestroy() => UnbindUIEvents();
 
         private static ItemCategory? GetCategory(ItemStack stack)
         {
@@ -141,15 +128,12 @@ namespace CreativeAI.UI
 
         private void BindUIEvents()
         {
-            if (_eventsBound)
-                return;
-
             for (int i = 0; i < _filterTabs.Length; i++)
             {
                 int index = i;
                 UnityAction action = () => SelectFilter(index);
                 _filterActions.Add(action);
-                _filterTabs[i].button.Button.onClick.AddListener(action);
+                _filterTabs[i].Button.Button.onClick.AddListener(action);
             }
 
             foreach (LoadoutAssignmentSlotView slot in _slots.QuickSlots)
@@ -174,16 +158,12 @@ namespace CreativeAI.UI
             _inventory.ItemsProvider = VisibleItems;
 
             _detail.AddActionListener(ExecuteDetailAction);
-            _eventsBound = true;
         }
 
         private void UnbindUIEvents()
         {
-            if (!_eventsBound)
-                return;
-
             for (int i = 0; i < _filterTabs.Length && i < _filterActions.Count; i++)
-                _filterTabs[i].button.Button.onClick.RemoveListener(_filterActions[i]);
+                _filterTabs[i].Button.Button.onClick.RemoveListener(_filterActions[i]);
             _filterActions.Clear();
             foreach (LoadoutAssignmentSlotView slot in _slots.QuickSlots)
             {
@@ -211,7 +191,6 @@ namespace CreativeAI.UI
             _inventory.ItemsProvider = null;
 
             _detail.RemoveActionListener(ExecuteDetailAction);
-            _eventsBound = false;
         }
 
         private void OnItemDragStarted(ItemSlotDragPayload payload)
@@ -231,15 +210,11 @@ namespace CreativeAI.UI
             {
                 UnbindInventoryEvents();
                 _subscribedInventoryManager = manager;
+                if (_subscribedInventoryManager != null)
+                    _subscribedInventoryManager.Changed += OnInventoryChanged;
             }
 
-            if (_subscribedInventoryManager != null)
-            {
-                _subscribedInventoryManager.Changed -= OnInventoryChanged;
-                _subscribedInventoryManager.Changed += OnInventoryChanged;
-            }
-
-            var quickFood = SessionState.Current?.Inventory.QuickFood;
+            var quickFood = manager?.QuickFood;
             if (_subscribedQuickFood != quickFood)
             {
                 if (_subscribedQuickFood != null)
@@ -249,7 +224,7 @@ namespace CreativeAI.UI
                     _subscribedQuickFood.Changed += OnQuickFoodChanged;
             }
 
-            var equipment = SessionState.Current?.Inventory.Equipment;
+            var equipment = manager?.Equipment;
             if (_subscribedEquipment != equipment)
             {
                 if (_subscribedEquipment != null)
@@ -279,21 +254,6 @@ namespace CreativeAI.UI
 
             _subscribedInventoryManager.Changed -= OnInventoryChanged;
             _subscribedInventoryManager = null;
-        }
-
-        private void RestartDeferredRefresh()
-        {
-            StopDeferredRefresh();
-            _refreshRoutine = StartCoroutine(RefreshNextFrame());
-        }
-
-        private void StopDeferredRefresh()
-        {
-            if (_refreshRoutine == null)
-                return;
-
-            StopCoroutine(_refreshRoutine);
-            _refreshRoutine = null;
         }
 
         private IEnumerator RefreshNextFrame()
@@ -339,9 +299,6 @@ namespace CreativeAI.UI
 
         private void Update()
         {
-            if (!_initialized)
-                return;
-
             if (
                 UIInputActionMap.WasPressedThisFrame(UIInputActionMap.SubTabPrev)
                 || UIInputActionMap.WasPressedThisFrame(UIInputActionMap.SubTabNext)
@@ -403,7 +360,7 @@ namespace CreativeAI.UI
         private void RefreshTabVisuals()
         {
             for (int i = 0; i < _filterTabs.Length; i++)
-                _filterTabs[i].button.SetSelected(i == (int)_filter);
+                _filterTabs[i].Button.SetSelected(i == (int)_filter);
 
             RefreshFilterCounts();
         }
@@ -434,7 +391,7 @@ namespace CreativeAI.UI
 
             int[] counts = { quickCount, equipmentCount };
             for (int i = 0; i < _filterTabs.Length && i < counts.Length; i++)
-                _filterTabs[i].count.text = counts[i].ToString(CultureInfo.InvariantCulture);
+                _filterTabs[i].Count.text = counts[i].ToString(CultureInfo.InvariantCulture);
         }
 
         private void RefreshInventory(ItemListView.ScrollRefreshMode scrollMode) =>

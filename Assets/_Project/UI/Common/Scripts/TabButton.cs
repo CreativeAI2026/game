@@ -31,10 +31,7 @@ namespace CreativeAI.UI
         private Button _button;
         private bool? _selected;
 
-        /// <summary>選んでいるか。</summary>
-        public bool IsSelected => _selected == true;
-
-        /// <summary>押されたとき、押されたタブを知らせる。</summary>
+        /// <summary>押されたときに知らせる。</summary>
         public event Action<TabButton> Clicked;
 
         /// <summary>タブのボタン。</summary>

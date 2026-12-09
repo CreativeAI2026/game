@@ -1,5 +1,4 @@
 using CreativeAI.Gameplay;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,17 +8,9 @@ namespace CreativeAI.UI
     /// PlayerStatusのHP変動イベントを購読し、UIスライダーとテキストに反映する。
     /// スライダーには装備のバフで増えた分を除いた HP を出す(増えた分は MaxHpBonusGaugeView が出す)。
     /// </summary>
-    public class PlayerHpView : MonoBehaviour
+    public sealed class PlayerHpView : MonoBehaviour
     {
         [Header("HPバー")]
-        [Tooltip("最大HPを表示するテキスト")]
-        [SerializeField]
-        private TextMeshProUGUI _maxHpText;
-
-        [Tooltip("現在のHPを表示するテキスト")]
-        [SerializeField]
-        private TextMeshProUGUI _currentHpText;
-
         [Tooltip("HPバー")]
         [SerializeField]
         private Slider _hpSlider;
@@ -126,29 +117,16 @@ namespace CreativeAI.UI
 
         private void Awake()
         {
-            if (_ekgImage != null)
-                _ekgOriginalImageType = _ekgImage.type;
+            _ekgOriginalImageType = _ekgImage.type;
 
-            // マテリアルをインスタンス化してImageに割り当てる。
-            // SharedマテリアルをそのままSetTexture/SetFloatするとアセットが汚染され
-            // Playモード開始時にテクスチャが黒くなる問題を防ぐ。
-            if (_ekgImage != null && _ekgMaterial != null)
-            {
-                _ekgMaterialInstance = new Material(_ekgMaterial);
-                _ekgImage.material = _ekgMaterialInstance;
-            }
+            // 共有マテリアルを直接書き換えるとアセットが汚れ、Play 開始時にテクスチャが黒くなる
+            _ekgMaterialInstance = new Material(_ekgMaterial);
+            _ekgImage.material = _ekgMaterialInstance;
         }
 
-        private void OnDestroy()
-        {
-            // 動的生成したインスタンスはDestroy時に明示的に破棄する
-            if (_ekgMaterialInstance != null)
-            {
-                Destroy(_ekgMaterialInstance);
-            }
-        }
+        private void OnDestroy() => Destroy(_ekgMaterialInstance);
 
-        void OnEnable()
+        private void OnEnable()
         {
             PlayerRegistry.Changed += Bind;
             Bind(PlayerRegistry.Current);
@@ -160,17 +138,6 @@ namespace CreativeAI.UI
             Bind(null);
         }
 
-        private void Start()
-        {
-            // PlayerStatus.Start()がPlayerHpView.OnEnable()より先に実行された場合、
-            // HpChanged の発火を受け取れないため、Start()で明示的に初期UIを更新する。
-            if (_playerStatus != null)
-            {
-                UpdateUI(_playerStatus.CurrentHp, _playerStatus.CurrentMaxHp);
-            }
-        }
-
-        /// <summary>購読先のプレイヤーを切り替える(未生成・破棄時は null)。</summary>
         private void Bind(PlayerController player)
         {
             if (_playerStatus != null)
@@ -227,19 +194,6 @@ namespace CreativeAI.UI
             _hpSlider.maxValue = barMaxHp;
             _hpSlider.value = barHp;
 
-            // 数値はバフ分も含めた HP を出す(プレビュー中はバーの値)
-            if (_currentHpText != null)
-            {
-                float shownHp = _previewHpRatio.HasValue ? barHp : _actualHp;
-                _currentHpText.text = shownHp.ToString("0");
-            }
-
-            if (_maxHpText != null)
-            {
-                float shownMaxHp = _hasActualHp ? _actualMaxHp : barMaxHp;
-                _maxHpText.text = shownMaxHp.ToString("0");
-            }
-
             // 色・心電図はバーの見た目と揃える(バフ分が残っている間はバーが満タンなので満タンの帯)
             float ratio = barMaxHp > 0f ? barHp / barMaxHp : 0f;
             EkgPhase phase = SelectPhase(ratio);
@@ -254,9 +208,6 @@ namespace CreativeAI.UI
         /// </summary>
         private void ApplyEkgArea()
         {
-            if (_ekgImage == null)
-                return;
-
             if (_ekgArea == EkgDisplayArea.WholeBar)
             {
                 _ekgImage.type = _ekgOriginalImageType;
@@ -301,29 +252,13 @@ namespace CreativeAI.UI
         /// </summary>
         private void ApplyEkgPhase(EkgPhase phase)
         {
-            // Awake実行時にフィールドが未設定だった場合の遅延初期化
-            if (_ekgMaterialInstance == null && _ekgImage != null && _ekgMaterial != null)
-            {
-                _ekgMaterialInstance = new Material(_ekgMaterial);
-                _ekgImage.material = _ekgMaterialInstance;
-            }
-
-            if (_ekgMaterialInstance == null)
-                return;
-
             if (phase.texture != null)
             {
                 _ekgMaterialInstance.SetTexture("_MainTexture", phase.texture);
             }
             _ekgMaterialInstance.SetFloat("_ScrollSpeed", phase.scrollSpeed);
 
-            // UI (Canvas) 側にマテリアルの変更を通知して再描画させる
-            if (_ekgImage != null)
-            {
-                _ekgImage.SetMaterialDirty();
-                // 念のため再代入でも更新をトリガーする
-                _ekgImage.material = _ekgMaterialInstance;
-            }
+            _ekgImage.SetMaterialDirty();
         }
 
         /// <summary>
@@ -331,9 +266,6 @@ namespace CreativeAI.UI
         /// </summary>
         private void ApplyHpBarColor(EkgPhase phase)
         {
-            if (_hpBarGradient == null)
-                return;
-
             _hpBarGradient.leftColor = _reverseHpBarGradient
                 ? phase.hpBarRightColor
                 : phase.hpBarLeftColor;

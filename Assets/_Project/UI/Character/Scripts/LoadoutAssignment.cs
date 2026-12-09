@@ -45,8 +45,6 @@ namespace CreativeAI.UI
             int index = 0;
             foreach (var slot in _quickSlots.Concat(_equipmentSlots))
             {
-                if (slot == null)
-                    continue;
                 var transform = slot.transform;
                 if (!_restScales.TryGetValue(transform, out var restScale))
                 {

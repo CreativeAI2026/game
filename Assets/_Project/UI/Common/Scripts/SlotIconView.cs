@@ -1,20 +1,12 @@
-using System;
-using System.Runtime.CompilerServices;
 using CreativeAI.Gameplay;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-[assembly: InternalsVisibleTo("CreativeAI.Tests.EditMode")]
-[assembly: InternalsVisibleTo("CreativeAI.Tests.PlayMode")]
-// Editor の DialogueDebugSkipHotkey が、会話の全スキップの旗(DialogueDebugSkip)を立てるため。
-[assembly: InternalsVisibleTo("CreativeAI.EditorTools")]
-// DevTools の DialogueSkipDebugLabel が、同じ旗を読んで画面に表示するため。
-[assembly: InternalsVisibleTo("CreativeAI.DevTools")]
-
 namespace CreativeAI.UI
 {
-    public class SlotIconView : MonoBehaviour
+    /// <summary>スロットのアイテムアイコン。枠(_fitRect)に合わせて大きさと位置をそろえ、空のときは薄くするか隠す。</summary>
+    public sealed class SlotIconView : MonoBehaviour
     {
         [SerializeField]
         private Image _image;

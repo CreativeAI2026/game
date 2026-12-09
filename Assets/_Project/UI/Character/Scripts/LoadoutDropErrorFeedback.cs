@@ -39,8 +39,7 @@ namespace CreativeAI.UI
         private void Awake()
         {
             ResolveReferences();
-            if (_canvasGroup != null)
-                _canvasGroup.alpha = 0f;
+            _canvasGroup.alpha = 0f;
         }
 
         private void OnDisable()
@@ -51,8 +50,6 @@ namespace CreativeAI.UI
         public void Show(string message, RectTransform target)
         {
             ResolveReferences();
-            if (_label == null || _canvasGroup == null)
-                return;
 
             KillSequence();
             PositionAbove(target);
@@ -82,11 +79,7 @@ namespace CreativeAI.UI
 
         private void PositionAbove(RectTransform target)
         {
-            if (
-                target == null
-                || _rectTransform == null
-                || _rectTransform.parent is not RectTransform parent
-            )
+            if (target == null || _rectTransform.parent is not RectTransform parent)
                 return;
 
             var corners = new Vector3[4];
@@ -113,11 +106,8 @@ namespace CreativeAI.UI
             if (_label == null)
                 TryGetComponent(out _label);
 
-            if (_canvasGroup != null)
-            {
-                _canvasGroup.interactable = false;
-                _canvasGroup.blocksRaycasts = false;
-            }
+            _canvasGroup.interactable = false;
+            _canvasGroup.blocksRaycasts = false;
         }
 
         private void KillSequence()

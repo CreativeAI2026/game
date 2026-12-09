@@ -9,18 +9,8 @@ namespace CreativeAI.UI
     /// </summary>
     public sealed class CloseOnSelfClick : MonoBehaviour, IPointerClickHandler
     {
-        private Action _runtimeSelfClickAction;
-
-        public void SetClickAction(Action clickAction)
-        {
-            _runtimeSelfClickAction = clickAction;
-        }
-
-        public void ClearClickAction(Action clickAction)
-        {
-            if (_runtimeSelfClickAction == clickAction)
-                _runtimeSelfClickAction = null;
-        }
+        /// <summary>この GameObject 自身が左クリックされたときに呼ばれる。</summary>
+        public event Action Clicked;
 
         public void OnPointerClick(PointerEventData eventData)
         {
@@ -33,7 +23,7 @@ namespace CreativeAI.UI
                 return;
             }
 
-            _runtimeSelfClickAction?.Invoke();
+            Clicked?.Invoke();
         }
     }
 }

@@ -39,7 +39,7 @@ namespace CreativeAI.UI
     ///   以降は楕円の上にあるほど手前、下にあるほど奥(真下が最背面)。
     ///   4本なら手前から「上(選択) → 左右 → 下」の順に重なる。
     /// </summary>
-    public class WeaponHudView : MonoBehaviour
+    public sealed class WeaponHudView : MonoBehaviour
     {
         [Header("パネル")]
         [Tooltip(
@@ -54,17 +54,15 @@ namespace CreativeAI.UI
         private Image _templateIcon;
 
         [SerializeField]
-        private float duration = 0.3f;
+        private float _rotateDuration = 0.3f;
 
         [SerializeField]
-        [Tooltip("左右方向の楕円半径（px）。count=3 の左下・右下、count=4 の左右に使用。")]
-        private float panelSpacingX = 150f;
+        [Tooltip("左右方向の楕円半径（px）。")]
+        private float _radiusX = 150f;
 
         [SerializeField]
-        [Tooltip(
-            "上下方向の楕円半径（px）。選択スロット（上固定）の高さ、count=2/4 の下スロットに使用。switchUI は Y=panelSpacingY に配置すること。"
-        )]
-        private float panelSpacingY = 100f;
+        [Tooltip("上下方向の楕円半径（px）。_switchHint は Y=_radiusY に配置すること。")]
+        private float _radiusY = 100f;
 
         [Header("選択中以外のパネルの見え方")]
         [Tooltip("選択中以外のパネルの背景の色(選択中は白)")]
@@ -86,7 +84,7 @@ namespace CreativeAI.UI
             "Q/E・矢印をまとめた親オブジェクト。入手ずみが2本以上のとき表示、1本以下は非表示。常に最前面。"
                 + "パネルの雛形と同じ親の下に置くこと"
         )]
-        private GameObject switchUI;
+        private GameObject _switchHint;
 
         /// <summary>武器1本分のパネル。</summary>
         private sealed class WeaponPanel
@@ -111,12 +109,6 @@ namespace CreativeAI.UI
 
         // 依存。持っている武器と選択はプレイの状態の WeaponManager、アイコンは WeaponCatalog から読む(プレイヤーの見た目には頼らない)。
         private WeaponManager _weaponManager;
-
-        private void Awake()
-        {
-            if (_group == null)
-                _group = ResidentUIVisibility.GetOrAddGroup(gameObject);
-        }
 
         private void Start()
         {
@@ -176,8 +168,7 @@ namespace CreativeAI.UI
         /// </summary>
         private void ApplyVisibility()
         {
-            if (_group != null)
-                _group.SetShown(_weaponManager != null && _weaponManager.Owned.Count > 0);
+            _group.SetShown(_weaponManager != null && _weaponManager.Owned.Count > 0);
         }
 
         /// <summary>
@@ -187,7 +178,7 @@ namespace CreativeAI.UI
         private void BuildPanels()
         {
             var catalog = WeaponCatalog.Instance;
-            if (_panelTemplate == null || _weaponManager == null || catalog == null)
+            if (_weaponManager == null || catalog == null)
                 return;
 
             string iconPath = RelativePath(_templateIcon.transform, _panelTemplate);
@@ -232,8 +223,7 @@ namespace CreativeAI.UI
             int count = _weaponManager.Owned.Count;
             int selectedPosition = Mathf.Max(0, _weaponManager.PositionOf(_weaponManager.Selected));
 
-            if (switchUI != null)
-                switchUI.SetActive(count >= 2);
+            _switchHint.SetActive(count >= 2);
 
             var startAngles = new float[_panels.Count];
             var endAngles = new float[_panels.Count];
@@ -286,14 +276,14 @@ namespace CreativeAI.UI
         )
         {
             float elapsed = 0f;
-            while (elapsed < duration)
+            while (elapsed < _rotateDuration)
             {
                 // 途中で次の並べ直しが始まったら、この動きは捨てる(新しい動きが現在位置から引き継ぐ)
                 if (version != _layoutVersion)
                     return;
 
                 elapsed += Time.deltaTime;
-                float t = Mathf.Clamp01(elapsed / duration);
+                float t = Mathf.Clamp01(elapsed / _rotateDuration);
                 float smoothT = t * t * (3f - 2f * t);
 
                 for (int i = 0; i < _panels.Count; i++)
@@ -326,8 +316,8 @@ namespace CreativeAI.UI
         {
             panel.angle = angle;
             panel.rect.anchoredPosition = new Vector2(
-                panelSpacingX * Mathf.Cos(angle),
-                panelSpacingY * Mathf.Sin(angle)
+                _radiusX * Mathf.Cos(angle),
+                _radiusY * Mathf.Sin(angle)
             );
         }
 
@@ -376,8 +366,7 @@ namespace CreativeAI.UI
             if (selectedPanel != null)
                 selectedPanel.rect.SetAsLastSibling();
 
-            if (switchUI != null)
-                switchUI.transform.SetAsLastSibling();
+            _switchHint.transform.SetAsLastSibling();
         }
 
         /// <summary>root から見た target の相対パス(Transform.Find 用)。</summary>

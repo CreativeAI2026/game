@@ -120,15 +120,14 @@ namespace CreativeAI.UI
                 _loadingRoot,
                 _loadingGear,
                 _resultCanvasGroup,
-                _resultCloseOnClick,
                 _resultItemImage,
                 _resultItemName,
-                _resultItemParameters,
-                HideResult
+                _resultItemParameters
             );
             _warning = new CraftWarningToast(this, _warningText, _warningCanvasGroup);
 
             _closeButton.onClick.AddListener(HideResult);
+            _resultCloseOnClick.Clicked += HideResult;
             _craftButton.onClick.AddListener(StartCraft);
             _quickButton.Button.onClick.AddListener(() =>
                 SelectMaterialCategory(ItemCategory.Food)
@@ -138,7 +137,6 @@ namespace CreativeAI.UI
             );
             if (_craftedItemSlot.TryGetComponent(out SlotFrameView craftedFrame))
                 craftedFrame.SetRole(SlotFrameRole.ItemSet);
-            _inventory.SetSelectFirstSlotOnRefresh(false);
         }
 
         private void OnEnable()
@@ -447,13 +445,11 @@ namespace CreativeAI.UI
         private void SyncInventoryAssignedColors() =>
             _inventory.SetCraftAssignedStacks(_materials.Where(stack => stack != null).ToList());
 
-        private bool HasAllMaterials() => _materials.All(stack => stack != null);
-
         // 置いた素材2つでできる完成品。そろっていない・組み合わせが無ければ null
         private ItemData FindAssignedResult()
         {
             var catalog = ItemCatalog.Instance;
-            return HasAllMaterials() && catalog != null
+            return _materials.All(stack => stack != null) && catalog != null
                 ? catalog.FindCraftResult(_materials[0].Data, _materials[1].Data)
                 : null;
         }
@@ -509,17 +505,6 @@ namespace CreativeAI.UI
             _healValue.text = item is FoodData food ? ItemStatTextFormatter.Recovery(food) : "—";
         }
 
-        private void ShowResultParameters(ItemStack stack)
-        {
-            ShowHeader(stack?.Data);
-            var stats = ItemStatTextFormatter.EquipmentStats;
-            for (int i = 0; i < _equipmentValues.Length && i < stats.Count; i++)
-                _equipmentValues[i].text = ItemStatTextFormatter.Actual(stats[i], stack);
-            _healValue.text = stack?.Data is FoodData food
-                ? ItemStatTextFormatter.Recovery(food)
-                : "—";
-        }
-
         private void ShowHeader(ItemData item)
         {
             _predictionIcon.sprite = item != null ? item.icon : null;
@@ -564,7 +549,13 @@ namespace CreativeAI.UI
 
             var first = _materials[0];
             var second = _materials[1];
-            _craftRoutine = StartCoroutine(CraftRoutine(() => Craft(result, first, second)));
+            _craftRoutine = StartCoroutine(
+                CraftRoutine(() =>
+                    _crafting != null && _crafting.TryCraft(result, first, second, out var crafted)
+                        ? crafted
+                        : null
+                )
+            );
         }
 
         // ローディング → 調合 → 結果パネル → 閉じるまでを1本で進める。craft は作られた1個分を返し、失敗なら null。
@@ -596,24 +587,9 @@ namespace CreativeAI.UI
 
             while (!closed)
                 yield return null;
-            OnResultClosed();
-            FinishCraft();
-        }
-
-        private ItemStack Craft(
-            ItemData result,
-            ItemStack firstMaterial,
-            ItemStack secondMaterial
-        ) =>
-            _crafting != null
-            && _crafting.TryCraft(result, firstMaterial, secondMaterial, out var crafted)
-                ? crafted
-                : null;
-
-        private void OnResultClosed()
-        {
             ResetSlots(resetInventoryView: false);
             SelectFirstSlotIfNeeded();
+            FinishCraft();
         }
 
         // 調合を途中でやめる(画面を閉じたとき)。結果パネルも隠す。
@@ -643,7 +619,15 @@ namespace CreativeAI.UI
         {
             HideWarning();
             _result.Show(crafted, closeAction);
-            ShowResultParameters(crafted);
+
+            // 完成予想の欄にも、できたアイテムの実際の値を出す
+            ShowHeader(crafted?.Data);
+            var stats = ItemStatTextFormatter.EquipmentStats;
+            for (int i = 0; i < _equipmentValues.Length && i < stats.Count; i++)
+                _equipmentValues[i].text = ItemStatTextFormatter.Actual(stats[i], crafted);
+            _healValue.text = crafted?.Data is FoodData food
+                ? ItemStatTextFormatter.Recovery(food)
+                : "—";
         }
 
         // 閉じるボタン・結果パネルのクリックから呼ばれる。
