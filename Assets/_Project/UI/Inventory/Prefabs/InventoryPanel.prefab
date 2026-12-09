@@ -673,7 +673,6 @@ MonoBehaviour:
   - button: {fileID: 1050115596061424499}
     category: 3
   _resetToFirstTabOnEnable: 1
-  _allowSelectedBounce: 0
 --- !u!114 &800000000000001045
 MonoBehaviour:
   m_ObjectHideFlags: 0

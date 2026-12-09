@@ -29,9 +29,6 @@ namespace CreativeAI.UI
         private float _underlineHideDuration = 0.12f;
 
         private Button _button;
-        private HoverScaleOnPointer _hoverScale;
-        private bool _hoverResolved;
-        private bool _lockHoverWhenSelected;
         private bool? _selected;
 
         /// <summary>選んでいるか。</summary>
@@ -62,16 +59,6 @@ namespace CreativeAI.UI
             ApplyUnderline(_selected == true);
         }
 
-        /// <summary>同じ列のタブで、選んでいるタブの揺れを分け合う組を決める。決めたタブは、選んでいる間は拡大したままにする。</summary>
-        public void SetSelectionGroup(string group, bool allowSelectedBounce)
-        {
-            if (!TryGetHoverScale(out var hoverScale))
-                return;
-            _lockHoverWhenSelected = true;
-            hoverScale.SetGroup(group);
-            hoverScale.SetBounceAllowed(allowSelectedBounce);
-        }
-
         /// <summary>選んでいるかを切り替える。初めての呼び出しと非表示中はアニメーションせずに切り替える。</summary>
         public void SetSelected(bool selected)
         {
@@ -86,27 +73,9 @@ namespace CreativeAI.UI
                 if (ink != null)
                     ink.color = selected ? UIVisualTheme.Ink : UIVisualTheme.Muted;
             AnimateUnderline(selected, animate);
-
-            if (!_lockHoverWhenSelected || !TryGetHoverScale(out var hoverScale))
-                return;
-            if (selected)
-                hoverScale.AcquireLock();
-            else if (hoverScale.IsLocked())
-                hoverScale.ReleaseLock();
         }
 
         private void NotifyClicked() => Clicked?.Invoke(this);
-
-        private bool TryGetHoverScale(out HoverScaleOnPointer hoverScale)
-        {
-            if (!_hoverResolved)
-            {
-                TryGetComponent(out _hoverScale);
-                _hoverResolved = true;
-            }
-            hoverScale = _hoverScale;
-            return hoverScale != null;
-        }
 
         private void AnimateUnderline(bool visible, bool animate)
         {

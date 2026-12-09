@@ -200,18 +200,5 @@ namespace CreativeAI.UI
                 .SetUpdate(true)
                 .SetTarget(this);
         }
-
-#if UNITY_EDITOR
-        private void Reset() => AutoAssignReferences();
-
-        [ContextMenu("Auto Assign References")]
-        private void AutoAssignReferences()
-        {
-            if (_inventory == null)
-                _inventory = GetComponentInChildren<ItemListView>(true);
-            if (_tabs == null)
-                _tabs = GetComponentInChildren<ItemCategoryTabs>(true);
-        }
-#endif
     }
 }

@@ -65,21 +65,6 @@ namespace CreativeAI.UI
             Refresh();
         }
 
-#if UNITY_EDITOR
-        /// <summary>子から見た目の部品を探して欄を埋める。</summary>
-        protected void AutoAssignSlotViews()
-        {
-            if (_iconView == null)
-                _iconView = GetComponentInChildren<SlotIconView>(true);
-            if (_countBadgeView == null)
-                _countBadgeView = GetComponentInChildren<SlotCountBadgeView>(true);
-            if (_frameView == null)
-                _frameView = GetComponentInChildren<SlotFrameView>(true);
-            if (_hover == null)
-                _hover = GetComponentInChildren<HoverScaleOnPointer>(true);
-        }
-#endif
-
         protected virtual void Refresh()
         {
             if (IconView != null)

@@ -297,28 +297,6 @@ namespace CreativeAI.UI
             _dragging = false;
         }
 
-#if UNITY_EDITOR
-        private void Reset() => AutoAssignReferences();
-
-        [ContextMenu("Auto Assign References")]
-        private void AutoAssignReferences()
-        {
-            AutoAssignSlotViews();
-            if (_equippedMarker == null)
-                _equippedMarker = FindChild("VisualRoot/EquippedMarker");
-            if (_craftAssignedMarker == null)
-                _craftAssignedMarker = FindChild("VisualRoot/CraftAssignedMarker");
-            if (_equippedDimOverlay == null)
-                _equippedDimOverlay = FindChild("VisualRoot/EquippedDimOverlay");
-        }
-
-        private GameObject FindChild(string path)
-        {
-            var child = transform.Find(path);
-            return child != null ? child.gameObject : null;
-        }
-#endif
-
         protected override void RefreshSelectionVisuals()
         {
             if (FrameView != null)

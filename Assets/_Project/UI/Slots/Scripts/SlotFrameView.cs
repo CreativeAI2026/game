@@ -99,23 +99,5 @@ namespace CreativeAI.UI
             _frame.type = Image.Type.Simple;
             _frame.color = Color.white;
         }
-
-#if UNITY_EDITOR
-        private void Reset() => AutoAssignReferences();
-
-        [ContextMenu("Auto Assign References")]
-        private void AutoAssignReferences()
-        {
-            if (_frame == null)
-                TryGetComponent(out _frame);
-            if (_frame != null)
-                return;
-
-            var frameTransform = transform.Find("VisualRoot/Frame");
-            if (frameTransform == null)
-                frameTransform = transform.Find("Frame");
-            _frame = frameTransform != null ? frameTransform.GetComponent<Image>() : null;
-        }
-#endif
     }
 }

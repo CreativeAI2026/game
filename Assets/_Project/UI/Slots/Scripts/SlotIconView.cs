@@ -143,24 +143,6 @@ namespace CreativeAI.UI
             _hasCachedBaseColor = true;
         }
 
-#if UNITY_EDITOR
-        private void Reset() => AutoAssignReferences();
-
-        [ContextMenu("Auto Assign References")]
-        private void AutoAssignReferences()
-        {
-            if (_image != null)
-                return;
-
-            var iconTransform = transform.Find("VisualRoot/Icon");
-            if (iconTransform == null)
-                iconTransform = transform.Find("Icon");
-            _image = iconTransform != null ? iconTransform.GetComponent<Image>() : null;
-            if (_fitRect == null)
-                _fitRect = _image != null ? _image.rectTransform.parent as RectTransform : null;
-        }
-#endif
-
         private void ApplyVisibility(bool hasIcon)
         {
             bool visible = hasIcon || _emptyAlpha > 0f;

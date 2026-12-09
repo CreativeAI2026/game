@@ -182,19 +182,6 @@ namespace CreativeAI.UI
             return items.FindAll(stack => stack?.Data != null && stack.Data.IsBaseMaterial);
         }
 
-#if UNITY_EDITOR
-        private void Reset() => AutoAssignReferences();
-
-        [ContextMenu("Auto Assign References")]
-        private void AutoAssignReferences()
-        {
-            if (_tabGroup == null)
-                _tabGroup = GetComponentInChildren<ItemCategoryTabs>(true);
-            if (_detailPanel == null)
-                _detailPanel = GetComponentInChildren<ItemDetailView>(true);
-        }
-#endif
-
         private const float InitialSlotScale = 0f;
         private Tween _scrollTween;
 

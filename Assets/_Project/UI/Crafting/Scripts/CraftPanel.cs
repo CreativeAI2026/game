@@ -114,25 +114,6 @@ namespace CreativeAI.UI
         /// <summary>調合ボタンを押してから結果を閉じるまでの間か。この間は素材やタブを操作できない。</summary>
         public bool IsCrafting => _isCrafting;
 
-#if UNITY_EDITOR
-        private void Reset() => AutoAssignReferences();
-
-        [ContextMenu("Auto Assign References")]
-        private void AutoAssignReferences()
-        {
-            if (_inventory == null)
-                _inventory = GetComponentInChildren<ItemListView>(true);
-            if (_materialSlots.Any(slot => slot == null))
-                _materialSlots = GetComponentsInChildren<MaterialSlot>(true)
-                    .OrderBy(slot => slot.transform.GetSiblingIndex())
-                    .Take(MaterialSlotCount)
-                    .ToArray();
-            if (_craftButton == null)
-                _craftButton = GetComponentsInChildren<Button>(true)
-                    .FirstOrDefault(button => button.name == "CraftButton");
-        }
-#endif
-
         private void Awake()
         {
             _result = new CraftResultPopup(

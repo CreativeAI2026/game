@@ -179,22 +179,5 @@ namespace CreativeAI.UI
             const float c3 = c1 + 1f;
             return 1f + c3 * Mathf.Pow(t - 1f, 3f) + c1 * Mathf.Pow(t - 1f, 2f);
         }
-
-#if UNITY_EDITOR
-        private void Reset() => AutoAssignReferences();
-
-        [ContextMenu("Auto Assign References")]
-        private void AutoAssignReferences()
-        {
-            AutoAssignSlotViews();
-            if (_visualRootRect == null)
-                _visualRootRect = transform.Find("VisualRoot") as RectTransform;
-            if (_emptyObject == null)
-            {
-                var empty = transform.Find("VisualRoot/EmptyText");
-                _emptyObject = empty != null ? empty.gameObject : null;
-            }
-        }
-#endif
     }
 }
