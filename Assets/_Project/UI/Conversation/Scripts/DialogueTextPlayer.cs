@@ -25,15 +25,14 @@ namespace CreativeAI.UI
         private AudioSource _audioSource;
 
         /// <summary>
-        /// 本文を1文字ずつ出す(コルーチン)。既読(<paramref name="wasRead"/>)なら送り入力・SKIP で残りを一気に出す。
+        /// 本文を1文字ずつ出す(コルーチン)。送り入力・SKIP で残りを一気に出す。
         /// <paramref name="paused"/> が true の間は進めず、<paramref name="inputBlocked"/> が true の間は送り入力で飛ばさない。
         /// </summary>
         internal IEnumerator Play(
             TMP_Text body,
             string source,
-            bool wasRead,
             AudioClip typingSound,
-            Func<bool> skipMode,
+            Func<bool> skipRequested,
             Func<bool> paused,
             Func<bool> inputBlocked
         )
@@ -51,7 +50,10 @@ namespace CreativeAI.UI
             bool skipped = false;
 
             // 隠している間・ログを開いている間・入力ブロック中は、送り入力で全文表示にしない
-            bool CanSkip() => !paused() && !inputBlocked() && SkipRequested(wasRead, skipMode);
+            bool CanSkip() =>
+                !paused()
+                && !inputBlocked()
+                && (ConversationPanel.AdvancePressed() || skipRequested());
 
             // 本文の先頭に置いた <wait> は、最初の文字を出す前に待つ
             float leadingWait = parsed.GetWaitAfter(-1);
@@ -109,12 +111,6 @@ namespace CreativeAI.UI
                 }
             } while (Time.unscaledTime < waitUntil);
         }
-
-        // 送り入力・既読 SKIP のどれかで、残りを一気に出す合図が来ているか
-        private static bool SkipRequested(bool wasRead, Func<bool> skipMode) =>
-            ConversationPanel.AdvancePressed()
-            || ConversationPanel.SkipReadHeld(wasRead)
-            || (wasRead && skipMode());
 
         private static bool IsPunctuation(char character) =>
             character is '。' or '、' or '！' or '？' or '!' or '?' or '…' or '・' or ',';

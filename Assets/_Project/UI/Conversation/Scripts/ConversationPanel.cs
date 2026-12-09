@@ -94,11 +94,9 @@ namespace CreativeAI.UI
         private float _autoProgress; // AUTO 送りまでの進み具合(0〜1)。送り待ちの間だけ動く
         private bool _windowHidden; // window.hide コマンドで隠している間
 
-        // 既読はプレイの状態に記録する(UI はプレイを始めてから作られる)。プレイ中でないプレビューではこの画面だけで持つ
-        private readonly DialogueSessionState _sessionState = new(SessionState.Current?.ReadLines);
         private AudioClip _currentTypingSound;
         private bool _skipMode;
-        private bool _rewardPresentationActive;
+        private bool _skipLineRequested;
         private float _advanceBlockedUntil;
 
         private void Awake()
@@ -177,21 +175,13 @@ namespace CreativeAI.UI
             bool hidden = _windowHidden || State == ConversationState.Hidden;
             bool choices = State == ConversationState.ShowingChoices;
 
-            // 押せるかどうかはここだけで決める。クリックもショートカットもこれに従う。
             _autoControl.SetAvailable(!historyOpen && !hidden);
-            // SKIP は既読の行だけ飛ばせる。未読の行では暗くする(ただし SKIP 中は切るために押せるままにする)
-            bool skippable =
-                _sessionState.CurrentLineWasRead || DialogueDebugSkip.Active || _skipMode;
-            _skipControl.SetAvailable(
-                !historyOpen && !hidden && !_rewardPresentationActive && !choices && skippable
-            );
+            _skipControl.SetAvailable(CanRequestLineSkip);
+            if (UIInputActionMap.WasPressedThisFrame(UIInputActionMap.DialogueSkip))
+                RequestLineSkip();
 
             if (UIInputActionMap.WasPressedThisFrame(UIInputActionMap.DialogueAuto))
                 _autoControl.PressByShortcut();
-            // SKIP キーは押している間の既読スキップ(送り側が見る)。ここでは押した見た目だけ出す
-            if (UIInputActionMap.WasPressedThisFrame(UIInputActionMap.DialogueSkip))
-                _skipControl.PlayShortcutFeedback();
-
             if (choices && !historyOpen)
             {
                 _choices.HandleKeyboardInput();
@@ -211,7 +201,7 @@ namespace CreativeAI.UI
         {
             if (_itemPicker != null)
                 _itemPicker.Dismiss();
-            _rewardPresentationActive = false;
+            _skipLineRequested = false;
         }
 
         /// <summary>1行を立ち絵付きで表示し、タイプライター送出後にプレイヤーの送り入力を待つ。</summary>
@@ -229,7 +219,6 @@ namespace CreativeAI.UI
             yield return WaitForAdvance(
                 parsed.HasAutoAdvance ? parsed.AutoAdvanceSeconds : (float?)null
             );
-            _sessionState.MarkCurrentLineRead();
         }
 
         /// <summary>選択肢を提示し、選ばれた値を <paramref name="onSelected"/> で返す。</summary>
@@ -240,6 +229,7 @@ namespace CreativeAI.UI
         {
             CancelRewardPresentation();
             State = ConversationState.ShowingChoices;
+            SetSkipMode(false);
             SetWindowHidden(false);
             _chrome.StopBounce();
             yield return ShowAnimated();
@@ -250,7 +240,6 @@ namespace CreativeAI.UI
             string pickedText = null;
             yield return _choices.Choose(
                 options,
-                _sessionState.SelectedChoiceValues,
                 (value, text) =>
                 {
                     hasPicked = true;
@@ -263,7 +252,6 @@ namespace CreativeAI.UI
             {
                 if (_historyPanel != null)
                     _historyPanel.AddChoiceEntry(options, pickedText);
-                _sessionState.MarkChoiceSelected(picked);
                 BlockAdvanceInput(0.15f);
             }
             onSelected?.Invoke(picked);
@@ -278,6 +266,7 @@ namespace CreativeAI.UI
         {
             CancelRewardPresentation();
             State = ConversationState.ShowingChoices; // 送り入力を止め、キー入力をピッカーへ回す
+            SetSkipMode(false);
             SetWindowHidden(false);
             _chrome.StopBounce();
             yield return ShowAnimated();
@@ -323,7 +312,6 @@ namespace CreativeAI.UI
         public IEnumerator ShowItemGet(Sprite sprite = null, string acquiredMessage = null)
         {
             CancelRewardPresentation();
-            _rewardPresentationActive = true;
             State = ConversationState.Entering;
             yield return ShowAnimated();
             SetChoicesActive(false);
@@ -335,7 +323,6 @@ namespace CreativeAI.UI
                 false
             );
             _rewards.HideItem();
-            _rewardPresentationActive = false;
         }
 
         /// <summary>
@@ -347,7 +334,6 @@ namespace CreativeAI.UI
         )
         {
             CancelRewardPresentation();
-            _rewardPresentationActive = true;
             State = ConversationState.Entering;
             yield return ShowAnimated();
             SetChoicesActive(false);
@@ -361,7 +347,6 @@ namespace CreativeAI.UI
                 true
             );
             _rewards.HideWeapon();
-            _rewardPresentationActive = false;
         }
 
         private static IEnumerator NoAnimation()
@@ -371,7 +356,7 @@ namespace CreativeAI.UI
 
         // ---- 内部 ----
 
-        // 立ち絵・名前・本文の見た目を1行分そろえ、既読判定と履歴への記録をする
+        // 立ち絵・名前・本文の見た目を1行分そろえ、ログへの記録をする
         private IEnumerator PrepareLine(string speaker, string portrait, string text)
         {
             bool narration = string.IsNullOrEmpty(portrait);
@@ -385,7 +370,6 @@ namespace CreativeAI.UI
                 : resolved.DisplayName;
             bool showName = !narration && !string.IsNullOrEmpty(displayName);
             SetWindowSprite(narration);
-            _sessionState.BeginLine(displayName, portrait, text);
             if (_nameText != null)
             {
                 _nameText.text = displayName;
@@ -441,8 +425,6 @@ namespace CreativeAI.UI
             yield return animateOut;
             if (textExit != null)
                 yield return textExit;
-            if (hasMessage)
-                _sessionState.MarkCurrentLineRead();
         }
 
         // 入手メッセージは名前なし(地の文と同じ背景)・中央寄せで出し、履歴にも入手として残す
@@ -463,7 +445,6 @@ namespace CreativeAI.UI
             if (message == null)
                 return;
             _currentTypingSound = _typingSound;
-            _sessionState.BeginReward(message);
             _chrome.PlayLineTextEntrance(_nameText, _bodyText, false);
             if (_historyPanel != null)
                 _historyPanel.AddRewardEntry(DialogueMarkupParser.Parse(message).Text, weapon);
@@ -477,9 +458,8 @@ namespace CreativeAI.UI
             yield return _textPlayer.Play(
                 _bodyText,
                 text,
-                _sessionState.CurrentLineWasRead || DialogueDebugSkip.Active,
                 _currentTypingSound,
-                () => _skipMode || DialogueDebugSkip.Active,
+                IsSkipRequested,
                 () => _windowHidden,
                 () => IsHistoryOpen || Time.unscaledTime < _advanceBlockedUntil
             );
@@ -489,7 +469,7 @@ namespace CreativeAI.UI
         /// 送り入力を待つ。<paramref name="fixedSeconds"/> を渡すと(&lt;auto=秒&gt; の行)、その秒数で送り入力なしに進む。
         /// 渡さなければ、AUTO のときだけ本文の長さに応じた時間で進む。
         /// ウィンドウを隠している間・ログを開いている間・入力ブロック中は、時間を数えず送り入力も受け付けない。
-        /// 既読の行は、SKIP 中・SKIP キーを押している間・開発用の全スキップ中なら待たずに進む。
+        /// SKIP ボタンがオンの間や SKIP キーによるスキップ中は待たずに進む。
         /// </summary>
         private IEnumerator WaitForAdvance(float? fixedSeconds = null)
         {
@@ -497,7 +477,6 @@ namespace CreativeAI.UI
             bool fixedWait = fixedSeconds.HasValue;
             if (!fixedWait)
                 _chrome.StartBounce();
-            bool wasRead = _sessionState.CurrentLineWasRead || DialogueDebugSkip.Active;
             float elapsed = 0f;
             yield return null;
 
@@ -513,11 +492,7 @@ namespace CreativeAI.UI
                     continue;
                 }
 
-                if (
-                    AdvancePressed()
-                    || SkipReadHeld(wasRead)
-                    || (wasRead && (_skipMode || DialogueDebugSkip.Active))
-                )
+                if (AdvancePressed() || IsSkipRequested())
                     break;
 
                 float? limit =
@@ -540,6 +515,7 @@ namespace CreativeAI.UI
                 yield return null;
             }
 
+            _skipLineRequested = false;
             _autoProgress = 0f;
             if (!fixedWait)
                 _chrome.StopBounce();
@@ -576,9 +552,32 @@ namespace CreativeAI.UI
                 && PointerHits[0].gameObject.GetComponentInParent<Selectable>() != null;
         }
 
-        /// <summary>既読の行で SKIP キーを押し続けているか。</summary>
-        internal static bool SkipReadHeld(bool wasRead) =>
-            wasRead && UIInputActionMap.IsPressed(UIInputActionMap.DialogueSkip);
+        // SKIP を受け付けるのは、行の登場・文字送り・送り待ちの間だけ
+        private bool CanRequestLineSkip =>
+            !IsHistoryOpen
+            && !_windowHidden
+            && State
+                is ConversationState.Entering
+                    or ConversationState.Typing
+                    or ConversationState.WaitingForAdvance;
+
+        /// <summary>
+        /// SKIP キー1回分の要求。今の行の文字送りと送り待ちを飛ばす。
+        /// 登場演出中や送り待ちの直前に押した分も、次の送りまで保持する。
+        /// </summary>
+        internal void RequestLineSkip()
+        {
+            if (!CanRequestLineSkip)
+                return;
+            _skipLineRequested = true;
+            _skipControl.PlayShortcutFeedback();
+        }
+
+        private bool IsSkipRequested() =>
+            _skipLineRequested
+            || _skipMode
+            || DialogueDebugSkip.Active
+            || UIInputActionMap.IsPressed(UIInputActionMap.DialogueSkip);
 
         public void SetAutoMode(bool enabled)
         {
@@ -593,11 +592,14 @@ namespace CreativeAI.UI
         private void BindControlButtons()
         {
             _autoControl.OnClick.AddListener(() => SetAutoMode(!IsAutoMode));
-            _skipControl.OnClick.AddListener(() =>
-            {
-                _skipMode = !_skipMode;
-                _skipControl.SetActiveState(_skipMode);
-            });
+            _skipControl.OnClick.AddListener(() => SetSkipMode(!_skipMode));
+        }
+
+        // SKIP ボタンのオン・オフ。選択肢を出すときにも切る(選択肢の間はボタンを押せないため)
+        private void SetSkipMode(bool enabled)
+        {
+            _skipMode = enabled;
+            _skipControl.SetActiveState(enabled);
         }
 
         public void SetWindowHidden(bool hidden)
@@ -605,9 +607,6 @@ namespace CreativeAI.UI
             _windowHidden = hidden;
             _chrome.SetWindowHidden(hidden);
         }
-
-        /// <summary>IDialogueView 実装: 以降の行を、このイベントの行として既読を数える。</summary>
-        public void BeginEvent(string eventId) => _sessionState.BeginScope(eventId);
 
         // 登録した画像からキーで引く。同じキーが複数あれば先に登録したほうを使う。
         private Sprite FindBackground(string key)
@@ -722,11 +721,10 @@ namespace CreativeAI.UI
         {
             _backdrop?.Reset();
             _endingCaption?.Reset();
-            _rewardPresentationActive = false;
-            _skipMode = false;
+            _skipLineRequested = false;
+            SetSkipMode(false);
             _windowHidden = false;
             _advanceBlockedUntil = 0f;
-            _skipControl.SetActiveState(false);
             if (_historyPanel != null && _historyPanel.IsOpen)
                 _historyPanel.SetOpen(false);
         }
@@ -734,7 +732,6 @@ namespace CreativeAI.UI
         private void CancelRewardPresentation()
         {
             _rewards.HideAll();
-            _rewardPresentationActive = false;
         }
     }
 
