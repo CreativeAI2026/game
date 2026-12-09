@@ -10,6 +10,8 @@ namespace CreativeAI.Gameplay
     public class EnemyBaseController : MonoBehaviour
     {
         public NavMeshAgent Agent { get; private set; }
+
+        /// <summary>今のプレイヤー。<see cref="PlayerRegistry"/> から受け取るので、敵より後に生成されても入る。未生成なら null。</summary>
         public GameObject Player { get; private set; }
         public Animator Animator { get; private set; }
         public EnemyStatus Status { get; private set; }
@@ -49,8 +51,6 @@ namespace CreativeAI.Gameplay
                 Agent = GetComponentInChildren<NavMeshAgent>();
             }
 
-            Player = GameObject.FindGameObjectWithTag("Player");
-
             Animator = TryGetComponent(out Animator animator) ? animator : null;
             if (Animator == null)
             {
@@ -64,11 +64,27 @@ namespace CreativeAI.Gameplay
             }
 
             EnemyCollider = TryGetComponent(out Collider enemyCollider) ? enemyCollider : null;
-            if (Player != null)
-            {
-                PlayerCollider = Player.GetComponent<Collider>();
-            }
+
+            // プレイヤーはシーンの読み込み後に生成されるので、敵が先に起きても後から受け取れるようにする
+            PlayerRegistry.Changed += BindPlayer;
+            BindPlayer(PlayerRegistry.Current);
         }
+
+        private void BindPlayer(PlayerController player)
+        {
+            GameObject next = player != null ? player.gameObject : null;
+            if (next == Player)
+                return;
+            Player = next;
+            PlayerCollider = Player != null ? Player.GetComponent<Collider>() : null;
+            OnPlayerChanged();
+        }
+
+        /// <summary>
+        /// <see cref="Player"/> が入れ替わった直後に呼ばれる(Awake 中の最初の受け取りも含む)。
+        /// プレイヤーの部品を覚えておく敵は、ここで取り直す。
+        /// </summary>
+        protected virtual void OnPlayerChanged() { }
 
         protected virtual void OnEnable()
         {
@@ -102,6 +118,8 @@ namespace CreativeAI.Gameplay
 
         protected virtual void OnDestroy()
         {
+            PlayerRegistry.Changed -= BindPlayer;
+
             // オブジェクト破棄時やシーン遷移時に、現在のステートのExit処理（イベントの購読解除など）を確実に実行する
             if (currentState != null)
             {
@@ -166,6 +184,12 @@ namespace CreativeAI.Gameplay
         /// ステルス状態からの強制発覚等、感知手段や警戒への移行プロセスは敵ごとに固有となるため拡張ポイントとして開放する。
         /// </summary>
         public virtual void ForceAlert() { }
+
+        /// <summary>
+        /// イベントで出された敵が、見失わずにプレイヤーを追い続けるよう、居場所を教える。定期的に呼ばれる。
+        /// 既定では何もしない。
+        /// </summary>
+        public virtual void KeepTrackingPlayer() { }
 
         /// <summary>
         /// 死亡時の演出（ラグドール化、爆発、分裂など）のバリエーションを吸収するためのフックメソッド。

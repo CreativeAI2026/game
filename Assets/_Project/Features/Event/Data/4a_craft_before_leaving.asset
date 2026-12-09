@@ -1,0 +1,259 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 858f11bf7ac04ef1a88f80026e740e0f, type: 3}
+  m_Name: 4a_craft_before_leaving
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventDefinition
+  _id: 4a_craft_before_leaving
+  _conditions:
+  - _type: 0
+    _progressValue: 4
+    _isRange: 0
+    _min: -2147483648
+    _max: 2147483647
+    _flagKey: 
+    _flagValue: 
+    _itemKey: 
+    _negate: 0
+  - _type: 1
+    _progressValue: 0
+    _isRange: 0
+    _min: -2147483648
+    _max: 2147483647
+    _flagKey: craft_tutorial
+    _flagValue: 1
+    _itemKey: 
+    _negate: 0
+  - _type: 1
+    _progressValue: 0
+    _isRange: 0
+    _min: -2147483648
+    _max: 2147483647
+    _flagKey: crafted
+    _flagValue: 1
+    _itemKey: 
+    _negate: 1
+  _steps:
+  - _kind: 0
+    _speaker: 
+    _portrait: hero_question
+    _text: "\u300C\u304A\u3063\u3068\u3001\u51FA\u308B\u524D\u306B\u5408\u6210\u6A5F\u3067\u30A2\u30A4\u30C6\u30E0\u3092\u4F5C\u3063\u3068\u3044\u305F\u307B\u3046\u304C\u3044\u3044\u306A\u3002\u300D"
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: 
+    _arg: 
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 0
+    _speaker: 
+    _portrait: hero_normal
+    _text: "\u300C\u4F55\u304C\u3042\u308B\u304B\u5206\u304B\u3093\u306D\u30FC\u3057\u3001\u5148\u306B\u4F5C\u3063\u3066\u304B\u3089\u306B\u3059\u308B\u304B\u3002\u300D"
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: 
+    _arg: 
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: craft.checkMaterials
+    _arg: apple,banana
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 6
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: need_apple
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: 
+    _arg: 
+    _cases:
+    - _value: 1
+      _target: 4
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 6
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 2
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: apple
+    _weaponKey: 
+    _encounterId: 
+    _message: "\u30DD\u30B1\u30C3\u30C8\u304B\u3089\u300C\u308A\u3093\u3054\u300D\u304C\u51FA\u3066\u304D\u305F\u3002"
+    _command: 
+    _arg: 
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 7
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: 
+    _arg: 
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 6
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 6
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: need_banana
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: 
+    _arg: 
+    _cases:
+    - _value: 1
+      _target: 7
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 9
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 2
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: banana
+    _weaponKey: 
+    _encounterId: 
+    _message: "\u30DD\u30B1\u30C3\u30C8\u304B\u3089\u300C\u30D0\u30CA\u30CA\u300D\u304C\u51FA\u3066\u304D\u305F\u3002"
+    _command: 
+    _arg: 
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 7
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: 
+    _arg: 
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 9
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  _nextProgress: 0
+  _repeat: 2
+  _keepsProgress: 1
+  _activation: 1

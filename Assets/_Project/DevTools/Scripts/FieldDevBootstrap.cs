@@ -1,15 +1,11 @@
 using System.Collections;
 using CreativeAI.Gameplay;
-using CreativeAI.Session;
-using CreativeAI.UI;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.UI;
 
 namespace CreativeAI.DevTools
 {
     /// <summary>
-    /// 開発用シーンを Title を経由せず直接 Play したとき、常駐システム(マネージャ / Inventory / UIRoot / 会話UI)を
+    /// 開発用シーンを Title を経由せず直接 Play したとき、プレイの状態(SessionState)と UIRoot を
     /// Title と同じ手順(GameSession)で生成する開発用ブートストラップ。Title 経由なら何もしない(冪等)。
     /// Field シーン側に常駐のコピーを持たせないためのもの。直接 Play 時は所持品にテスト品を積み、
     /// <c>dev_state.json</c>(<see cref="DevState"/>)があればその進行度・フラグ・大事なもの・武器・HP で始める。
@@ -42,22 +38,17 @@ namespace CreativeAI.DevTools
 
         private void Awake()
         {
-            // タイトルから始めたときは、セーブの復元や「はじめから」の初期状態を上書きしないよう何もしない。
-            // (下の判定は「プレイヤーが居る」も見るが、プレイヤーはシーンの Awake より後に作られるので通り抜けてしまう)
-            if (GameSession.StartedFromTitle)
-                return;
-
-            // Title 経由で既に常駐が生成済みなら何もしない(UIManager の有無で判定)。
-            if (
-                UIManager.Instance != null
-                && InventoryManager.Instance != null
-                && (!_spawnPlayerRig || PlayerRegistry.Current != null)
-            )
-                return;
-
+            // シーン切り替えと UI 入力の常駐は、プレイの状態があってもなくても要る(既に在れば何もしない)
             var config = ResidentBootstrapConfig.Load();
-            GameSession.EnsureResidents(config != null ? config.uiRootPrefab : null);
-            EnsureEventSystem();
+            GameSession.EnsurePersistentSystems(
+                config != null ? config.PersistentSystemsPrefab : null
+            );
+
+            // タイトルから始めたとき(プレイの状態が既にある)は、セーブの復元や「はじめから」の初期状態を上書きしないよう、ここから先は何もしない。
+            if (SessionState.Current != null)
+                return;
+
+            GameSession.EnsureResidents(config != null ? config.UiRootPrefab : null);
 
             // dev_state はプレイヤーを置く前に読む(開始位置を上書きできるように)。
             _devState = LoadDevState();
@@ -67,9 +58,9 @@ namespace CreativeAI.DevTools
             if (_spawnPlayerRig)
             {
                 if (Camera.main == null)
-                    GameSession.EnsureCameraRig(config != null ? config.cameraRigPrefab : null);
+                    GameSession.EnsureCameraRig(config != null ? config.CameraRigPrefab : null);
                 var player = GameSession.EnsurePlayerRig(
-                    config != null ? config.playerRigPrefab : null
+                    config != null ? config.PlayerRigPrefab : null
                 );
                 if (player != null)
                 {
@@ -96,20 +87,9 @@ namespace CreativeAI.DevTools
 
             // 開発用: テスト品を積む(本番 Title フローでは呼ばれない = まっさら)。
             if (_seedTestItems)
-                DevTestItems.Seed(InventoryManager.Instance);
+                DevTestItems.Seed(SessionState.Current.Inventory);
 
-            _devState?.Apply(ProgressManager.Instance, InventoryManager.Instance);
-        }
-
-        // UI のクリックを受ける EventSystem は Title にしか置いていないので、直接 Play では無ければ作る(UI 確認シーンは自前で持つ)。
-        private static void EnsureEventSystem()
-        {
-            if (FindAnyObjectByType<EventSystem>() != null)
-                return;
-            var go = new GameObject(nameof(EventSystem));
-            go.AddComponent<EventSystem>();
-            go.AddComponent<InputSystemUIInputModule>();
-            go.AddComponent<PersistentEventSystem>();
+            _devState?.Apply(SessionState.Current.Progress, SessionState.Current.Inventory);
         }
 
         // 武器・HP はリグ側の部品が持つ。PlayerStatus.Start が HP を満タンに戻すので、1フレーム待ってから入れる。
@@ -122,7 +102,7 @@ namespace CreativeAI.DevTools
             var player = GameObject.FindWithTag("Player");
             if (player != null)
                 _devState.ApplyPlayer(
-                    WeaponManager.Instance,
+                    SessionState.Current?.Weapons,
                     player.GetComponentInChildren<PlayerStatus>()
                 );
         }

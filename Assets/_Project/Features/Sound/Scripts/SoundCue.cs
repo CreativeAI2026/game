@@ -6,13 +6,17 @@ using Random = UnityEngine.Random;
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// 1つの「音」の定義。鳴らす素材（複数なら毎回ランダム）、音量、音程の揺らぎ、種類（流し先）、聞こえる距離を持つ。
+    /// 1つの「音」の定義。鳴らす素材（複数なら毎回ランダム）、音量、音程の揺らぎ、種類（流し先）、立体音かを持つ。
     /// 鳴らす側はこれを受け取るだけにし、AudioSource の設定をあちこちに散らさない。
     /// 同じ音は1つの SoundCue を複数の物で使い回してよい。
     /// </summary>
     [CreateAssetMenu(menuName = "CreativeAI/Sound/SoundCue", fileName = "NewSoundCue")]
     public class SoundCue : ScriptableObject
     {
+        // 立体音が最大音量で聞こえる距離と、それより遠くても小さくならなくなる距離（m）。どの音も同じにする
+        private const float MinDistance = 1f;
+        private const float MaxDistance = 20f;
+
         [Tooltip("鳴らす音。複数入れると毎回ランダムに選ぶ（同じ音が続かないようにする）")]
         [SerializeField]
         private AudioClip[] _clips;
@@ -44,7 +48,7 @@ namespace CreativeAI.Gameplay
 
         [Tooltip("どの音量設定に従うか")]
         [SerializeField]
-        private SoundCategory _category = SoundCategory.Effect;
+        private SoundCategory _category = SoundCategory.Se;
 
         [Header("立体音（BGM・UI ではオフ）")]
         [Tooltip(
@@ -52,16 +56,6 @@ namespace CreativeAI.Gameplay
         )]
         [SerializeField]
         private bool _is3D = true;
-
-        [Tooltip("この距離までは最大音量で聞こえる（m）")]
-        [SerializeField]
-        [Min(0.01f)]
-        private float _minDistance = 1f;
-
-        [Tooltip("この距離より遠いと、それ以上は小さくならない（m）")]
-        [SerializeField]
-        [Min(0.01f)]
-        private float _maxDistance = 20f;
 
         /// <summary>直前に選んだ素材。複数あるときに同じ音が連続しないようにする。</summary>
         [NonSerialized]
@@ -109,18 +103,12 @@ namespace CreativeAI.Gameplay
         /// </summary>
         public void ApplyTo(AudioSource source)
         {
-            source.outputAudioMixerGroup = AudioMixerRouting.GetGroup(_category);
+            source.outputAudioMixerGroup = SoundSet.GroupFor(_category);
             source.volume = _volume;
             source.pitch = 1f + Random.Range(-_pitchVariation, _pitchVariation);
             source.spatialBlend = _is3D ? 1f : 0f;
-            source.minDistance = _minDistance;
-            source.maxDistance = _maxDistance;
-        }
-
-        private void OnValidate()
-        {
-            if (_maxDistance < _minDistance)
-                _maxDistance = _minDistance;
+            source.minDistance = MinDistance;
+            source.maxDistance = MaxDistance;
         }
     }
 }

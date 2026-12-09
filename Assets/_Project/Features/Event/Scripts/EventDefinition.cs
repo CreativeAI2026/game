@@ -395,7 +395,7 @@ namespace CreativeAI.Gameplay
 
         /// <summary>
         /// 武器を渡すステップ。weaponKey は剣/弓/鎌/ハンマー(sword/bow/scythe/hammer)のいずれか。
-        /// 実体はセッション常駐の WeaponManager(IWeaponGiver)で入手処理する。
+        /// 実体はプレイの状態の WeaponManager(IWeaponGiver)で入手処理する。
         /// </summary>
         public static EventStep GiveWeapon(string weaponKey, string message = null) =>
             new()
@@ -412,7 +412,7 @@ namespace CreativeAI.Gameplay
             new() { _kind = StepKind.Battle, _encounterId = encounterId };
 
         /// <summary>
-        /// 会話UIの演出コマンド1つ(window.hide / portrait.left.shake / wait など)。
+        /// 会話UIの演出コマンド1つ(window.hide / portrait.left.hide / wait など)。
         /// 実行は IDialogueView.RunCommand → ConversationPanel の演出コマンドルータ。
         /// </summary>
         public static EventStep Command(string command, string arg = null) =>

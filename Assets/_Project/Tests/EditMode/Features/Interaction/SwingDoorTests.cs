@@ -1,6 +1,8 @@
+using System.Text.RegularExpressions;
 using CreativeAI.Gameplay;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace CreativeAI.Tests.EditMode
 {
@@ -21,7 +23,7 @@ namespace CreativeAI.Tests.EditMode
         [SetUp]
         public void SetUp()
         {
-            _gmm = _residents.Add<GameModeManager>();
+            _gmm = _residents.Session().GameMode;
 
             _doorGo = new GameObject("Door", typeof(SphereCollider));
             _leafGo = new GameObject(SwingDoor.DefaultLeafName);
@@ -69,6 +71,45 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void CloseByName_ClosesTheOpenDoorWithThatName()
+        {
+            _door.Open();
+            _door.Step(1f);
+
+            SwingDoor.CloseByName("Door");
+
+            Assert.IsFalse(_door.IsOpen);
+        }
+
+        [Test]
+        public void CloseByName_AlreadyClosed_StaysClosed()
+        {
+            SwingDoor.CloseByName("Door");
+
+            Assert.IsFalse(_door.IsOpen);
+        }
+
+        [Test]
+        public void CloseByName_UnknownName_WarnsAndLeavesTheDoor()
+        {
+            _door.Open();
+            LogAssert.Expect(LogType.Warning, new Regex("no_such_door"));
+
+            SwingDoor.CloseByName("no_such_door");
+
+            Assert.IsTrue(_door.IsOpen);
+        }
+
+        [Test]
+        public void CloseByName_AfterTheDoorIsDestroyed_WarnsInsteadOfThrowing()
+        {
+            Object.DestroyImmediate(_doorGo);
+            LogAssert.Expect(LogType.Warning, new Regex("Door"));
+
+            SwingDoor.CloseByName("Door");
+        }
+
+        [Test]
         public void Step_MovesGradually_NotInstantly()
         {
             _door.Open();
@@ -98,11 +139,11 @@ namespace CreativeAI.Tests.EditMode
             _gmm.TryStartBattle();
             Assert.IsFalse(_interactor.TryInteract(), "戦闘中は開けない");
 
-            _gmm.ResetToField();
+            _gmm.EndBattle();
             _gmm.TryStartDialogue();
             Assert.IsFalse(_interactor.TryInteract(), "会話イベント中は開けない");
 
-            _gmm.ResetToField();
+            _gmm.EndDialogue();
             Assert.IsTrue(_interactor.TryInteract(), "移動中に戻れば開ける");
         }
 

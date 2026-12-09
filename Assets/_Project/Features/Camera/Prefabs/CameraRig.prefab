@@ -179,7 +179,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fadb5c9abe96444187f2ff69781b70c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.Gameplay::GrabCameraController
-  vcamMain: {fileID: 7295997148429932645}
   vcamPull: {fileID: 2028430304000000000}
   vcamDamage: {fileID: 1345845699000000000}
   vcamEscape: {fileID: 556764903000000000}
@@ -609,7 +608,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 59e63541c8effc24b85e2b4c40d1dc80, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.KurageRestraintCamera
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.KurageBossRestraintCamera
   _activePriority: 30
   _startYawOffset: 35
   _orbitSpeedStart: -5

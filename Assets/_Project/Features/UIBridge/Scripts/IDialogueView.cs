@@ -35,7 +35,7 @@ namespace CreativeAI.Gameplay
         IEnumerator ShowWeaponGet(string weaponKey, string message);
 
         /// <summary>
-        /// command ステップの演出コマンド(window.hide / portrait.left.shake / wait など)を実行する。
+        /// command ステップの演出コマンド(window.hide / portrait.left.hide / wait など)を実行する。
         /// </summary>
         IEnumerator RunCommand(string command, string argument);
 
@@ -54,11 +54,5 @@ namespace CreativeAI.Gameplay
         /// 別のイベントの同じ台詞を、初めてなのに既読として飛ばさない。EventPlayer がイベントの開始時に呼ぶ。
         /// </summary>
         void BeginEvent(string eventId) { }
-
-        /// <summary>既読の行をセーブに書く形(ID の一覧)で返す。既読を持たない実装は空。</summary>
-        IReadOnlyCollection<string> CaptureReadLines() => Array.Empty<string>();
-
-        /// <summary>セーブから既読の行を戻す。今の既読は消さず、足し合わせる。</summary>
-        void RestoreReadLines(IEnumerable<string> lineIds) { }
     }
 }

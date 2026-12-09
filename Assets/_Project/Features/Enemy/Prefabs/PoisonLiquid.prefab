@@ -154,7 +154,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fa96dc68915de5d4bab2cbc29a1c0151, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.MidBossLiquidProjectile
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.HakanageBossLiquidProjectile
   _playerLayer:
     serializedVersion: 2
     m_Bits: 128

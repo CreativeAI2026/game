@@ -1,0 +1,246 @@
+using CreativeAI.Gameplay;
+using DG.Tweening;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace CreativeAI.UI
+{
+    public class ItemDetailView : MonoBehaviour
+    {
+        private const string DefaultEmptyLabel = "\uFF08\u672A\u88C5\u5099\uFF09";
+
+        [SerializeField]
+        private Image _icon;
+
+        [SerializeField]
+        private TMP_Text _name;
+
+        [SerializeField]
+        private TMP_Text _category;
+
+        [SerializeField]
+        private TMP_Text _stats;
+
+        [SerializeField]
+        private TMP_Text _description;
+
+        [SerializeField]
+        private ItemParameterListView _parameters;
+
+        [SerializeField]
+        private float _iconSpinDuration = 1f;
+
+        [SerializeField, Min(0.001f)]
+        private float _characterInterval = 1f / 60f;
+
+        private ItemStack _displayedStack;
+        private bool _hasDisplayedContent;
+        private string _displayedEmptyLabel;
+        private FontStyles _defaultNameFontStyle;
+        private bool _hasDefaultNameFontStyle;
+        private TmpTypewriterPlayer _typewriter;
+
+        private TmpTypewriterPlayer Typewriter => _typewriter ??= new TmpTypewriterPlayer(this);
+
+        private void Awake()
+        {
+            CaptureDefaultNameFontStyle();
+            Clear();
+        }
+
+        public void Clear()
+        {
+            CaptureDefaultNameFontStyle();
+            KillTweens();
+            _displayedStack = null;
+            _hasDisplayedContent = false;
+            _displayedEmptyLabel = null;
+
+            if (_icon != null)
+            {
+                _icon.sprite = null;
+                _icon.color = Color.clear;
+                _icon.rectTransform.localRotation = Quaternion.identity;
+            }
+
+            ApplyNameUnderline(false);
+            SetTextImmediately(_name, string.Empty);
+            SetTextImmediately(_category, string.Empty);
+            SetTextImmediately(_stats, string.Empty);
+            SetTextImmediately(_description, string.Empty);
+            if (_parameters != null)
+                _parameters.SetItem(null);
+        }
+
+        // 個体ごとにロール値が違うので、ItemData ではなく所持品1つ分(ItemStack)を表示する。
+        public void Show(ItemStack stack)
+        {
+            Show(stack, DefaultEmptyLabel);
+        }
+
+        public void Show(ItemStack stack, string emptyLabel)
+        {
+            Show(stack, emptyLabel, false);
+        }
+
+        public void Show(ItemStack stack, string emptyLabel, bool forceTextRefresh)
+        {
+            CaptureDefaultNameFontStyle();
+            if (stack?.Data == null)
+                stack = null;
+            bool hasItem = stack != null;
+            ApplyNameUnderline(hasItem);
+
+            if (!forceTextRefresh && IsSameDisplay(stack, emptyLabel))
+            {
+                if (hasItem)
+                    PlayIconSpin();
+                return;
+            }
+
+            KillTweens();
+            _displayedStack = stack;
+            _hasDisplayedContent = true;
+            _displayedEmptyLabel = stack == null ? emptyLabel : null;
+
+            RefreshIcon(stack?.Data);
+            RefreshTexts(stack, emptyLabel);
+        }
+
+        private bool IsSameDisplay(ItemStack stack, string emptyLabel)
+        {
+            bool hasItem = stack != null;
+            bool sameItem = hasItem && stack == _displayedStack;
+            bool sameEmptyState =
+                !hasItem
+                && _hasDisplayedContent
+                && _displayedStack == null
+                && _displayedEmptyLabel == emptyLabel;
+
+            return sameItem || sameEmptyState;
+        }
+
+        private void RefreshIcon(ItemData item)
+        {
+            if (_icon == null)
+                return;
+
+            bool hasIcon = item != null && item.icon != null;
+            _icon.sprite = hasIcon ? item.icon : null;
+            _icon.color = hasIcon ? Color.white : Color.clear;
+
+            if (hasIcon)
+                PlayIconReveal();
+            else
+                _icon.rectTransform.localRotation = Quaternion.identity;
+        }
+
+        private void RefreshTexts(ItemStack stack, string emptyLabel)
+        {
+            var item = stack?.Data;
+            bool hasItem = item != null;
+            SetTextImmediately(_name, hasItem ? item.itemName : emptyLabel);
+            SetTextImmediately(
+                _category,
+                hasItem ? $"[{item.category.ToDisplayName()}]" : string.Empty
+            );
+            TypeText(_stats, hasItem ? ItemStatTextFormatter.BuildStatsText(stack) : string.Empty);
+            TypeText(_description, hasItem ? item.description : string.Empty);
+            if (_parameters != null && _description != null)
+                _description.gameObject.SetActive(
+                    hasItem && !string.IsNullOrWhiteSpace(item.description)
+                );
+            if (_parameters != null)
+                _parameters.SetItem(stack);
+            RebuildLayout();
+            if (_parameters != null)
+            {
+                var scroll = _parameters.GetComponentInParent<ScrollRect>();
+                if (scroll != null)
+                    scroll.verticalNormalizedPosition = 1;
+            }
+        }
+
+        private void RebuildLayout()
+        {
+            if (transform is not RectTransform rectTransform)
+                return;
+
+            Canvas.ForceUpdateCanvases();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(rectTransform);
+        }
+
+        // 閉じると文字送りのコルーチンが止まるので、途中で止まったままにならないよう全文を出しておく
+        private void OnDisable() => _typewriter?.CompleteAll();
+
+        private void KillTweens()
+        {
+            DOTween.Kill(this);
+            if (_icon != null)
+                _icon.rectTransform.DOKill();
+        }
+
+        private void CaptureDefaultNameFontStyle()
+        {
+            if (_hasDefaultNameFontStyle || _name == null)
+                return;
+
+            _defaultNameFontStyle = _name.fontStyle;
+            _hasDefaultNameFontStyle = true;
+        }
+
+        private void ApplyNameUnderline(bool hasItem)
+        {
+            if (_name == null)
+                return;
+
+            CaptureDefaultNameFontStyle();
+            _name.fontStyle = hasItem
+                ? _defaultNameFontStyle
+                : _defaultNameFontStyle & ~FontStyles.Underline;
+        }
+
+        private static void SetTextImmediately(TMP_Text target, string text)
+        {
+            if (target == null)
+                return;
+
+            target.text = text;
+            target.maxVisibleCharacters = int.MaxValue;
+        }
+
+        private void TypeText(TMP_Text target, string text) =>
+            Typewriter.Play(target, text, 0f, _characterInterval);
+
+        private void PlayIconSpin()
+        {
+            if (_icon == null || _icon.sprite == null)
+                return;
+
+            var iconRect = _icon.rectTransform;
+            iconRect.DOKill();
+            iconRect.localRotation = Quaternion.identity;
+
+            iconRect
+                .DORotate(new Vector3(0f, 360f, 0f), _iconSpinDuration, RotateMode.FastBeyond360)
+                .SetEase(Ease.OutQuint)
+                .SetUpdate(true);
+        }
+
+        private void PlayIconReveal()
+        {
+            if (_icon == null || _icon.sprite == null)
+                return;
+
+            var iconRect = _icon.rectTransform;
+            iconRect.DOKill();
+            iconRect.localRotation = Quaternion.Euler(0f, 180f, 0f);
+
+            iconRect
+                .DORotate(new Vector3(0f, 360f, 0f), _iconSpinDuration, RotateMode.FastBeyond360)
+                .SetEase(Ease.OutQuint)
+                .SetUpdate(true);
+        }
+    }
+}

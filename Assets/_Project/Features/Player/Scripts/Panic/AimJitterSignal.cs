@@ -93,13 +93,6 @@ namespace CreativeAI.Gameplay
             UpdateActiveState(ref _isSignalActive, Score >= SignalScore);
         }
 
-        public override void ResetState()
-        {
-            _hasPrevYaw = false;
-            ClearSwing();
-            _isSignalActive = false;
-        }
-
         /// <summary>1フレームの回転を、今の振りに足すか、切り返しとして数える。</summary>
         private void TrackSwing(float deltaDegrees)
         {

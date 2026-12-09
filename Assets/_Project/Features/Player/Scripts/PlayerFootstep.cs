@@ -70,13 +70,13 @@ namespace CreativeAI.Gameplay
             if (evt.animatorClipInfo.weight <= MinClipWeight)
                 return;
 
-            WorldSoundPlayer.Play(_landingSound, transform.position, this);
+            GameAudio.PlaySe(_landingSound, transform.position, this);
         }
 
         /// <summary>足音を1回再生し、NoiseEventBusに発行する。</summary>
         private void PlayFootstep(bool isSprinting)
         {
-            WorldSoundPlayer.Play(isSprinting ? _runSound : _walkSound, transform.position, this);
+            GameAudio.PlaySe(isSprinting ? _runSound : _walkSound, transform.position, this);
 
             // 音が鳴った瞬間のワールド座標を取得して敵AIへ通知
             NoiseType soundType = isSprinting ? NoiseType.Run : NoiseType.Walk;

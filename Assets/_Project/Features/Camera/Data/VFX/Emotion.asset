@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3d845fadd7fd9bd4e99b3bf49b8938b7, type: 3}
   m_Name: Emotion
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.VisualTeam.Emotion
-  valence: -0.5
-  arousal: 0.66
+  valence: -0.16148989
+  arousal: 0.31408176

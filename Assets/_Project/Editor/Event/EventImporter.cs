@@ -19,7 +19,7 @@ namespace CreativeAI.EditorTools
     {
         /// <summary>
         /// line ステップの portrait に書ける立ち絵キーのカタログ(打ち間違い検出)。DialogueCharacterDefinition の PortraitKey と同じ
-        /// ({キャラ _id}_{表情} の snake_case)なので、表情を足すときは定義アセット(Features/UI/Conversation/Data/Characters)にも足す。
+        /// ({キャラ _id}_{表情} の snake_case)なので、表情を足すときは定義アセット(UI/Conversation/Data/Characters)にも足す。
         /// </summary>
         public static readonly IReadOnlyCollection<string> PortraitKeys = new HashSet<string>(
             StringComparer.Ordinal
@@ -44,42 +44,25 @@ namespace CreativeAI.EditorTools
 
         /// <summary>
         /// command ステップで書ける演出コマンド名。会話UIの演出コマンド(DialogueStageCommands)に無い名前は何も起きないので取り込み時に弾く。
-        /// camera.* / background.* は外部委譲用に接頭辞だけ見て通す(IsKnownCommand)。
         /// </summary>
         public static readonly IReadOnlyCollection<string> CommandNames = new HashSet<string>(
             StringComparer.Ordinal
         )
         {
             "window.hide",
-            "window.show",
             "portrait.left.hide",
             "portrait.right.hide",
             "portrait.left.obscure",
             "portrait.right.obscure",
             "portrait.left.reveal",
             "portrait.right.reveal",
-            "portrait.left.shake",
-            "portrait.right.shake",
-            "portrait.left.jump",
-            "portrait.right.jump",
-            "portrait.show",
             "background.black",
             "background.black.fill",
             "background.black.clear",
-            "background.color",
-            "background.fill",
-            "background.clear",
-            "background.flash",
             "background.image",
-            "background.image.clear",
             "ending.caption",
             "game.title",
-            "camera.shake",
-            "sound.se",
-            "sound.bgm",
-            "sound.bgm.stop",
             "wait",
-            "conversation.close",
             EventPlayerMovement.MoveCommand,
             EventPlayerMovement.WalkCommand,
         };
@@ -103,21 +86,14 @@ namespace CreativeAI.EditorTools
         /// <summary>arg が無いと何も起きないコマンド(キーを引く系)。書き忘れを取り込み時に弾く。</summary>
         private static readonly HashSet<string> ArgRequiredCommands = new(StringComparer.Ordinal)
         {
-            "portrait.show",
-            "background.color",
-            "background.fill",
             "background.image",
             "ending.caption",
-            "sound.se",
-            "sound.bgm",
             EventPlayerMovement.MoveCommand,
             EventPlayerMovement.WalkCommand,
         };
 
         private static bool IsKnownCommand(string command) =>
-            CommandNames.Contains(command)
-            || command.StartsWith("camera.", StringComparison.Ordinal)
-            || command.StartsWith("background.", StringComparison.Ordinal);
+            CommandNames.Contains(command) || EventWorldCommands.Handles(command);
 
         /// <summary>
         /// itemKey を弾くための有効キー集合。null なら「未提供」= 警告どまり。
@@ -920,12 +896,17 @@ namespace CreativeAI.EditorTools
                         report.Error(id, $"{location} giveWeapon は weaponKey が必須。");
                         return null;
                     }
-                    // 武器は WeaponManager.WeaponKeys の4種で固定。それ以外は打ち間違いとして弾く。
-                    if (!WeaponManager.WeaponKeys.Contains(weaponKey))
+                    // 武器は WeaponCatalog に載っているものだけ。それ以外は打ち間違いとして弾く。
+                    var weapons = WeaponCatalog.Instance;
+                    if (weapons == null || weapons.Find(weaponKey) == null)
                     {
+                        var keys =
+                            weapons != null
+                                ? weapons.Weapons.Where(w => w != null).Select(w => w.key)
+                                : Enumerable.Empty<string>();
                         report.Error(
                             id,
-                            $"{location} giveWeapon の weaponKey '{weaponKey}' は不正({string.Join(" / ", WeaponManager.WeaponKeys)} のみ)。"
+                            $"{location} giveWeapon の weaponKey '{weaponKey}' は不正({string.Join(" / ", keys)} のみ)。"
                         );
                         return null;
                     }
@@ -950,7 +931,12 @@ namespace CreativeAI.EditorTools
                         return null;
                     }
                     var arg = (step["arg"] as JValue)?.Value?.ToString();
-                    if (ArgRequiredCommands.Contains(command) && string.IsNullOrWhiteSpace(arg))
+                    if (
+                        (
+                            ArgRequiredCommands.Contains(command)
+                            || EventWorldCommands.Handles(command)
+                        ) && string.IsNullOrWhiteSpace(arg)
+                    )
                     {
                         report.Error(id, $"{location} command '{command}' は arg が必須。");
                         return null;

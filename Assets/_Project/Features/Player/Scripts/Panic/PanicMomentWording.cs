@@ -25,9 +25,9 @@ namespace CreativeAI.Gameplay
         public static string BossAttackName(string bossStateName) =>
             bossStateName switch
             {
-                "TBossNormalAttackState" => "斬りかかり",
-                "TBossNormalAttack2State" => "鎌の攻撃",
-                "TBossSpecialAttackState" => "触手の攻撃",
+                "TutorialBossNormalAttackState" => "斬りかかり",
+                "TutorialBossNormalAttack2State" => "鎌の攻撃",
+                "TutorialBossSpecialAttackState" => "触手の攻撃",
                 _ => null,
             };
     }

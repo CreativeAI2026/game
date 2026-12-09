@@ -16,7 +16,7 @@ namespace CreativeAI.EditorTools
         private const string PanicLevelName = "焦り";
         private const string TenseLevelName = "動揺";
 
-        private const string CapturedStateName = "TBossCapturedState";
+        private const string CapturedStateName = "TutorialBossCapturedState";
 
         // HP の割合がこれ以上下がったら被弾とみなす（記録の丸め誤差を除くため）
         private const float HitHpDropThreshold = 0.001f;
@@ -221,9 +221,9 @@ namespace CreativeAI.EditorTools
         private static string AttackName(string bossState) =>
             bossState switch
             {
-                "TBossNormalAttackState" => "通常攻撃",
-                "TBossNormalAttack2State" => "鎌",
-                "TBossSpecialAttackState" => "触手",
+                "TutorialBossNormalAttackState" => "通常攻撃",
+                "TutorialBossNormalAttack2State" => "鎌",
+                "TutorialBossSpecialAttackState" => "触手",
                 "" => "種類不明",
                 _ => bossState,
             };

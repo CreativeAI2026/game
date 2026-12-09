@@ -11,7 +11,6 @@ namespace CreativeAI.Tests.EditMode
     /// </summary>
     public class InventoryKeyedUseTests
     {
-        private GameObject _go;
         private InventoryManager _service;
         private ItemData _gear;
         private readonly List<ItemData> _created = new();
@@ -19,8 +18,7 @@ namespace CreativeAI.Tests.EditMode
         [SetUp]
         public void SetUp()
         {
-            _go = new GameObject(nameof(InventoryManager));
-            _service = _go.AddComponent<InventoryManager>();
+            _service = new InventoryManager();
             _gear = ScriptableObject.CreateInstance<ItemData>();
             _gear.key = "gear";
             _gear.category = ItemCategory.Equipment;
@@ -29,7 +27,6 @@ namespace CreativeAI.Tests.EditMode
         [TearDown]
         public void TearDown()
         {
-            Object.DestroyImmediate(_go);
             Object.DestroyImmediate(_gear);
             foreach (var data in _created)
                 Object.DestroyImmediate(data);

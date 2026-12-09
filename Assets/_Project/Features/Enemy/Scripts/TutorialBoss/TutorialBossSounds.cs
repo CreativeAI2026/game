@@ -7,7 +7,7 @@ namespace CreativeAI.Gameplay
     /// TutorialBossController と同じ GameObject(Animator のある GameObject)に置く。
     ///
     /// 足音は移動クリップ(歩き・走り・横歩き・後ろ歩き)の AnimationEvent「OnFootstep」で鳴らす。
-    /// 他の音はステートから呼ばれる。発見音と BGM の切り替えは <see cref="TBossAlertAudio"/> が持つ。
+    /// 他の音はステートから呼ばれる。発見音と BGM の切り替えは <see cref="TutorialBossAlertAudio"/> が持つ。
     /// </summary>
     public class TutorialBossSounds : MonoBehaviour
     {
@@ -21,7 +21,7 @@ namespace CreativeAI.Gameplay
         private SoundCue _footstepSound;
 
         [Header("通常攻撃1（近接攻撃）")]
-        [Tooltip("鎌を振る音（AnimationEventで呼ばれる)")]
+        [Tooltip("鎌を振る音。鎌の軌跡を出す瞬間に鳴らす")]
         [SerializeField]
         private SoundCue _attack1SwingSound;
 
@@ -86,7 +86,7 @@ namespace CreativeAI.Gameplay
         private SoundCue _pressureCueSound;
 
         [Header("死亡")]
-        [Tooltip("倒れたときのSE。AnimationEventで呼ぶ")]
+        [Tooltip("倒れたときの音。死亡ステートに入った瞬間に鳴らす")]
         [SerializeField]
         private SoundCue _fallDownSound;
 
@@ -122,22 +122,21 @@ namespace CreativeAI.Gameplay
 
         /// <summary>攻撃を受け止めた音を、受け止めた位置から鳴らす。</summary>
         public void PlayGuardBlock(Vector3 position) =>
-            WorldSoundPlayer.Play(_guardBlockSound, position, this);
+            GameAudio.PlaySe(_guardBlockSound, position, this);
 
         /// <summary>はじき返した音を、はじいた攻撃が当たった位置から鳴らす。</summary>
-        public void PlayRepel(Vector3 position) =>
-            WorldSoundPlayer.Play(_repelSound, position, this);
+        public void PlayRepel(Vector3 position) => GameAudio.PlaySe(_repelSound, position, this);
 
         /// <summary>追い込み開始の合図の音を、目の位置から鳴らす。</summary>
         public void PlayPressureCue(Vector3 position) =>
-            WorldSoundPlayer.Play(_pressureCueSound, position, this);
+            GameAudio.PlaySe(_pressureCueSound, position, this);
 
         public void PlayFallDownSound() =>
-            WorldSoundPlayer.Play(_fallDownSound, transform.position, this);
+            GameAudio.PlaySe(_fallDownSound, transform.position, this);
 
         private void PlayAtSelf(SoundCue cue)
         {
-            WorldSoundPlayer.Play(cue, transform.position, this);
+            GameAudio.PlaySe(cue, transform.position, this);
         }
     }
 }

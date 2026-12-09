@@ -549,8 +549,8 @@ namespace CreativeAI.Gameplay
                 return;
             }
 
-            TBossPanicPressure pressure = _boss.PanicPressure;
-            bool isPressing = pressure.Mode == TBossPressureMode.Pressing;
+            TutorialBossPanicPressure pressure = _boss.PanicPressure;
+            bool isPressing = pressure.Mode == TutorialBossPressureMode.Pressing;
             row.Append(',').Append(_boss.CurrentStateName);
             row.Append(',').Append(pressure.Mode.ToDisplayName());
             row.Append(',').Append(isPressing ? pressure.Category.ToDisplayName() : string.Empty);

@@ -67,7 +67,7 @@ namespace CreativeAI.Gameplay
         {
             IsPoisoned = true;
             PoisonChanged?.Invoke(true);
-            WorldSoundPlayer.Play(_poisonAppliedSound, transform.position, this);
+            GameAudio.PlaySe(_poisonAppliedSound, transform.position, this);
 
             // 毒が付与された瞬間に即座に1回目のダメージが入るように初期値を設定
             float tickTimer = _currentTickInterval;
@@ -83,7 +83,7 @@ namespace CreativeAI.Gameplay
                     tickTimer = 0f;
                     // 毒ダメージはひるみを発生させない
                     _playerStatus.TakeDamage(_currentDamagePerTick, false, suppressFlinch: true);
-                    WorldSoundPlayer.Play(_poisonDamageSound, transform.position, this);
+                    GameAudio.PlaySe(_poisonDamageSound, transform.position, this);
                 }
 
                 yield return null;

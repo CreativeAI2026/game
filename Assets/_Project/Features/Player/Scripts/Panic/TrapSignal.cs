@@ -85,12 +85,6 @@ namespace CreativeAI.Gameplay
             UpdateActiveState(ref _isSignalActive, _timer >= SignalSeconds);
         }
 
-        public override void ResetState()
-        {
-            _timer = 0f;
-            _isSignalActive = false;
-        }
-
         private bool IsStuckNearEnemy(PanicContext context)
         {
             if (!context.IsInCombat || context.DesiredSpeed <= 0f)

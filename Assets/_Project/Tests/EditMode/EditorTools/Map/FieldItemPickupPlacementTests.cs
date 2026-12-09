@@ -18,7 +18,7 @@ namespace CreativeAI.Tests.EditMode
     {
         private const string ScenePath = "Assets/_Project/Scenes/Field/Field_Area01_Items.unity";
         private const string PrefabPath =
-            "Assets/_Project/Features/Field/Prefabs/ItemPickup.prefab";
+            "Assets/_Project/Features/Items/Prefabs/ItemPickup.prefab";
 
         private readonly List<GameObject> _created = new();
 
@@ -129,7 +129,7 @@ namespace CreativeAI.Tests.EditMode
             Assert.IsNull(catalog.GetItemByKey("magnet"), "磁石はカタログへ戻さない");
 
             var plan = AssetDatabase.LoadAssetAtPath<ItemPlacementPlan>(
-                "Assets/_Project/Features/Field/Data/ItemPlacementPlan.asset"
+                "Assets/_Project/Features/Items/Data/ItemPlacementPlan.asset"
             );
             Assert.IsNotNull(plan);
             Assert.That(plan.entries.Where(entry => entry.item == null), Is.Empty);
@@ -155,9 +155,8 @@ namespace CreativeAI.Tests.EditMode
                 _created.Add(clone);
                 var testPickup = clone.GetComponent<FieldItemPickup>();
                 TestReflection.SetField(testPickup, "_destroyOnPickup", false);
-                residents.Add<GameModeManager>();
-                var inventory = residents.Add<InventoryManager>();
-                var fieldItems = residents.Add<FieldItemManager>();
+                var inventory = residents.Session().Inventory;
+                var fieldItems = residents.Session().PickedItems;
 
                 Assert.IsTrue(testPickup.TryPickup());
                 Assert.AreEqual(1, inventory.GetItemCount(charger));

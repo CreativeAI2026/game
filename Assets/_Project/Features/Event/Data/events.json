@@ -52,8 +52,9 @@
               {"kind":"line","text":"「……ッ！！  ア……ガアァアアアアアッ！！」"},
               {"kind":"line","portrait":"hero_surprised","text":"「っ！？  やっばい！」"},
               {"kind":"line","portrait":"hero_surprised","text":"「うわあああっ！？  待て待て、話通じる感じじゃねーぞコレ！」"},
-              {"kind":"line","portrait":"hero_anger","text":"「クソッ、一旦逃げるか…！」"}
-                
+              {"kind":"line","portrait":"hero_anger","text":"「クソッ、一旦逃げるか…！」"},
+              {"kind":"command","command":"enemy.appear","arg":"tutorial_1"}
+
             ],
             "nextProgress":2
      },
@@ -70,6 +71,7 @@
             "steps": [
 
               {"kind": "command", "command": "background.black.fill", "arg": "0.5" },
+              {"kind":"command","command":"enemy.vanish","arg":"tutorial_1"},
               {"kind":"line","text":"視線を切るようにして、机の陰に潜り込む。"},
               {"kind":"line","text":"扉の向こう側で、ドォンと重い肉体がぶつかる音が響き、やがてズルズルと遠ざかっていく気配がする。"},
               {"kind":"line","portrait":"hero_confused","text":"「あ、危ねぇ… 死ぬかと思った…。」"},
@@ -127,17 +129,38 @@
 
     {
      "id":"4_item_combination_tutorial",
-      //回復アイテム合成チュートリアル
+      //回復アイテム合成チュートリアル(前半。合成を促すところまで)
+      "repeat": "once",
       "conditions":[
         {"type":"progress","value": 4 }
         //アイテム合成場所に行ったとき
       ],
       "steps":[
 
+        {"kind":"command","command":"door.close","arg":"Door_R_37_24"},
+        {"kind":"setFlag","flag":"crafted","value":""},
         {"kind":"line","portrait":"hero_question","text":"「ん、なんだこの機械。」"},
         {"kind":"line","portrait":"hero_confused","text":"「『マテリアル・ミキサー』… 合成機？」"},
         {"kind":"line","portrait":"hero_smile","text":"「『物質融合お手の物、何でも混ぜて差し上げます』…へぇ、面白」"},
         {"kind":"line","portrait":"hero_normal","text":"「ちょっとやってみるか…。」"},
+        {"kind":"line","text":"ポケットを探ると、<wait=0.3>いつの間にか素材が入っていた。"},
+        {"kind":"giveItem","itemKey":"apple","message":"「りんご」を手に入れた。"},
+        {"kind":"giveItem","itemKey":"banana","message":"「バナナ」を手に入れた。"},
+        {"kind":"setFlag","flag":"craft_tutorial","value":"1"}
+      ]
+    },
+
+    //合成機でアイテムを作り、合成画面を閉じたあと(crafted は合成すると立つ。画面を閉じてから会話が始まる)
+
+    {
+     "id":"4b_item_combination_done",
+      "conditions":[
+        {"type":"progress","value": 4 },
+        {"type":"flag","key":"craft_tutorial","value":"1"},
+        {"type":"flag","key":"crafted","value":"1"}
+      ],
+      "steps":[
+
         {"kind":"line","portrait":"hero_surprised","text":"「うおぉ、なんか出てきた」"},
         {"kind":"line","portrait":"hero_smile","text":"「へぇー、よく出来てんなぁ。 使えそうだ。」"},
         {"kind":"line","text":"……ジ…………"},
@@ -187,6 +210,30 @@
         {"kind":"line","portrait":"robot_normal","text":"「了解しました。サポート対象として同行を開始します。」"}
       ],
       "nextProgress":5
+    },
+
+    //合成してから出る(合成機でアイテムを作る前に研究棟の扉から出ようとしたとき。何度でも調べられる。素材が足りないとき、足りない方だけ渡す。食材を2種類以上持っていれば渡さない)
+
+    {
+     "id": "4a_craft_before_leaving",
+      "activation": "interact",
+      "repeat": "always",
+      "conditions": [
+        { "type": "progress", "value": 4 },
+        { "type": "flag", "key": "craft_tutorial", "value": "1" },
+        { "type": "flag", "key": "crafted", "value": "1", "not": true }
+      ],
+      "steps": [
+        {"kind":"line","portrait":"hero_question","text":"「おっと、出る前に合成機でアイテムを作っといたほうがいいな。」"},
+        {"kind":"line","portrait":"hero_normal","text":"「何があるか分かんねーし、先に作ってからにするか。」"},
+        {"kind":"command","command":"craft.checkMaterials","arg":"apple,banana"},
+        {"kind":"branch","flag":"need_apple","cases":{"1":[
+          {"kind":"giveItem","itemKey":"apple","message":"ポケットから「りんご」が出てきた。"}
+        ]}},
+        {"kind":"branch","flag":"need_banana","cases":{"1":[
+          {"kind":"giveItem","itemKey":"banana","message":"ポケットから「バナナ」が出てきた。"}
+        ]}}
+      ]
     },
 
     //探索に戻る
@@ -1791,7 +1838,7 @@
         {"kind":"command","command":"wait","arg":"1.5"},
         {"kind":"command","command":"window.hide"},
         {"kind":"command","command":"background.black.fill","arg":"1.5"},
-        {"kind":"command","command":"ending.caption","arg":"4,END1「CLOSED SPACE, CLOSED MIND」"},
+        {"kind":"command","command":"ending.caption","arg":"4,End B 『CLOSED SPACE, CLOSED MIND』"},
         {"kind":"command","command":"wait","arg":"1"},
         {"kind":"command","command":"game.title"}
       ],

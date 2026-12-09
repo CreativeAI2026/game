@@ -115,7 +115,6 @@ namespace CreativeAI.Tests.EditMode
             }
         }
 
-        private GameObject _pmGo;
         private ProgressManager _pm;
         private EventPlayer _player;
         private FakeDialogueView _view;
@@ -124,17 +123,10 @@ namespace CreativeAI.Tests.EditMode
         [SetUp]
         public void SetUp()
         {
-            _pmGo = new GameObject("PM");
-            _pm = _pmGo.AddComponent<ProgressManager>();
+            _pm = new ProgressManager();
             _view = new FakeDialogueView();
             _items = new FakeItemGiver();
             _player = new EventPlayer(_pm, view: _view, items: _items);
-        }
-
-        [TearDown]
-        public void TearDown()
-        {
-            UnityEngine.Object.DestroyImmediate(_pmGo);
         }
 
         private static EventDefinition OneLineEvent(
@@ -232,6 +224,35 @@ namespace CreativeAI.Tests.EditMode
                 },
                 1
             );
+
+        [Test]
+        public void Play_DoorClose_ClosesTheNamedDoor()
+        {
+            var doorGo = new GameObject("Test_Event_Door");
+            var leaf = new GameObject(SwingDoor.DefaultLeafName);
+            leaf.transform.SetParent(doorGo.transform, false);
+            var door = doorGo.AddComponent<SwingDoor>();
+            TestReflection.SetField(door, "_leaf", leaf.transform);
+            TestReflection.Invoke(door, "Awake");
+            door.Open();
+            var ev = EventDefinition.Create(
+                "close_door",
+                new[] { EventCondition.Progress(0) },
+                new[] { EventStep.Command(SwingDoor.CloseCommand, "Test_Event_Door") },
+                1
+            );
+            try
+            {
+                Drive(_player.Play(ev));
+
+                Assert.IsFalse(door.IsOpen);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(doorGo);
+                UnityEngine.Object.DestroyImmediate(ev);
+            }
+        }
 
         [Test]
         public void Play_PlayerMoveTo_PlacesPlayerAtSpawnPoint()
@@ -352,28 +373,20 @@ namespace CreativeAI.Tests.EditMode
         public void Abort_DuringBattle_StopsWithoutAdvancing()
         {
             // 戦闘に負けてセーブ再開(シーン再読込)すると、再生を回していたトリガーごと消えて打ち切られる。
-            var gmmGo = new GameObject("GMM");
-            var gmm = gmmGo.AddComponent<GameModeManager>();
+            var gmm = new GameModeManager();
             var runner = new FakeEventBattle { Hold = true };
             _player = new EventPlayer(_pm, gmm, _view, _items, battle: runner);
-            try
-            {
-                var routine = _player.Play(BattleEvent());
-                DriveUntil(routine, () => runner.Fought.Count > 0);
+            var routine = _player.Play(BattleEvent());
+            DriveUntil(routine, () => runner.Fought.Count > 0);
 
-                LogAssert.Expect(LogType.Warning, new Regex("打ち切りました"));
-                _player.Abort(); // コルーチンは発火側ごと止まるので、この先は回さない
+            LogAssert.Expect(LogType.Warning, new Regex("打ち切りました"));
+            _player.Abort(); // コルーチンは発火側ごと止まるので、この先は回さない
 
-                CollectionAssert.DoesNotContain(_view.Lines, "倒した!", "戦闘後の台詞は流さない");
-                Assert.AreEqual(0, _pm.Progress, "進行度は進めない(再開後にもう一度発火できる)");
-                Assert.IsTrue(_view.HiddenImmediately, "会話ウィンドウはその場で消す");
-                Assert.AreEqual(GameMode.Field, gmm.Mode, "フィールドへ戻す");
-                Assert.IsFalse(_player.IsPlaying, "再生中フラグは戻す");
-            }
-            finally
-            {
-                UnityEngine.Object.DestroyImmediate(gmmGo);
-            }
+            CollectionAssert.DoesNotContain(_view.Lines, "倒した!", "戦闘後の台詞は流さない");
+            Assert.AreEqual(0, _pm.Progress, "進行度は進めない(再開後にもう一度発火できる)");
+            Assert.IsTrue(_view.HiddenImmediately, "会話ウィンドウはその場で消す");
+            Assert.AreEqual(GameMode.Field, gmm.Mode, "フィールドへ戻す");
+            Assert.IsFalse(_player.IsPlaying, "再生中フラグは戻す");
         }
 
         [Test]
@@ -402,24 +415,16 @@ namespace CreativeAI.Tests.EditMode
         public void Play_OutsideFieldMode_IgnoresEvent()
         {
             // 別の EventPlayer が再生中(会話モード)なら、この EventPlayer も始めない。
-            var gmmGo = new GameObject("GMM");
-            var gmm = gmmGo.AddComponent<GameModeManager>();
+            var gmm = new GameModeManager();
             gmm.TryStartDialogue();
             _player = new EventPlayer(_pm, gmm, _view, _items);
-            try
-            {
-                LogAssert.Expect(LogType.Warning, new Regex("無視しました"));
+            LogAssert.Expect(LogType.Warning, new Regex("無視しました"));
 
-                Drive(_player.Play(OneLineEvent("a", 0, "A", 1)));
+            Drive(_player.Play(OneLineEvent("a", 0, "A", 1)));
 
-                CollectionAssert.IsEmpty(_view.Lines);
-                Assert.AreEqual(0, _pm.Progress);
-                Assert.AreEqual(GameMode.Dialogue, gmm.Mode, "再生中のモードを戻さない");
-            }
-            finally
-            {
-                UnityEngine.Object.DestroyImmediate(gmmGo);
-            }
+            CollectionAssert.IsEmpty(_view.Lines);
+            Assert.AreEqual(0, _pm.Progress);
+            Assert.AreEqual(GameMode.Dialogue, gmm.Mode, "再生中のモードを戻さない");
         }
 
         [Test]
@@ -454,29 +459,21 @@ namespace CreativeAI.Tests.EditMode
         public void Play_AnotherPlayerIsPlaying_IgnoresEvenInFieldMode()
         {
             // 別の発火元の EventPlayer が再生中なら、モードが Field に戻っていても2本目は始めない。
-            var gmmGo = new GameObject("GMM");
-            try
-            {
-                var gmm = gmmGo.AddComponent<GameModeManager>();
-                _player = new EventPlayer(_pm, gmm, _view, _items);
-                var other = new EventPlayer(_pm, gmm, _view, _items);
-                var first = _player.Play(OneLineEvent("first", 0, "1本目", 1));
-                first.MoveNext();
-                gmm.ResetToField(); // 途中で誰かがモードを戻した
+            var gmm = new GameModeManager();
+            _player = new EventPlayer(_pm, gmm, _view, _items);
+            var other = new EventPlayer(_pm, gmm, _view, _items);
+            var first = _player.Play(OneLineEvent("first", 0, "1本目", 1));
+            first.MoveNext();
+            gmm.EndDialogue(); // 途中で誰かがモードを戻した
 
-                Drive(other.Play(OneLineEvent("second", 0, "2本目", 5)));
+            Drive(other.Play(OneLineEvent("second", 0, "2本目", 5)));
 
-                CollectionAssert.DoesNotContain(_view.Lines, "2本目");
-                Assert.AreSame(_player, EventPlayer.Playing);
-                Assert.IsFalse(other.IsPlaying);
+            CollectionAssert.DoesNotContain(_view.Lines, "2本目");
+            Assert.AreSame(_player, EventPlayer.Playing);
+            Assert.IsFalse(other.IsPlaying);
 
-                Drive(first);
-                Assert.IsNull(EventPlayer.Playing, "終わったら再生中を空ける");
-            }
-            finally
-            {
-                UnityEngine.Object.DestroyImmediate(gmmGo);
-            }
+            Drive(first);
+            Assert.IsNull(EventPlayer.Playing, "終わったら再生中を空ける");
         }
 
         [Test]
@@ -544,7 +541,7 @@ namespace CreativeAI.Tests.EditMode
                 new[]
                 {
                     EventStep.Line("主人公", "hero_surprised", "地面が揺れた。"),
-                    EventStep.Command("portrait.left.shake"),
+                    EventStep.Command("portrait.left.hide"),
                     EventStep.Command("wait", "0.5"),
                     EventStep.Line("主人公", "hero_normal", "…収まったか。"),
                 },
@@ -553,7 +550,7 @@ namespace CreativeAI.Tests.EditMode
 
             Drive(_player.Play(ev));
 
-            CollectionAssert.AreEqual(new[] { "portrait.left.shake", "wait:0.5" }, _view.Commands);
+            CollectionAssert.AreEqual(new[] { "portrait.left.hide", "wait:0.5" }, _view.Commands);
         }
 
         [Test]

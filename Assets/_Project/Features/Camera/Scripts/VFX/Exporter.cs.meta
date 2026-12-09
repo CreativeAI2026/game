@@ -1,0 +1,13 @@
+fileFormatVersion: 2
+guid: 4ddca6e36fc56194280599dbe673c11f
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - sight: {fileID: 11400000, guid: 512e6f715ff22ca4b86ca74197fa80d3, type: 2}
+  - emotion: {fileID: 11400000, guid: 0aac0e9523d99b2428785729d2668846, type: 2}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

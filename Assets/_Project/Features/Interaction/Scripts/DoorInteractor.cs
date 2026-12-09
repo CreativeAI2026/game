@@ -8,6 +8,7 @@ namespace CreativeAI.Gameplay
     /// 解錠イベント(<see cref="_unlockEvent"/>)を設定した扉だけは鍵扉になり、そのイベントを見終えて進行度が進むまで開かない。
     /// 発火できる間は、キーで開閉の代わりにそのイベントを再生する。途中でやめたり間違えたりして打ち切られたら、進行度が進まないので何度でも調べられる。
     /// 解錠イベントがまだ起こせない間は、調べるだけのイベント(<see cref="_lockedEvent"/>)があればそれを再生する。
+    /// ブロックイベント(<see cref="_blockEvent"/>)は鍵とは別に、閉まっている扉を開けようとしたとき、条件を満たす間だけ扉を開けずに再生する(例: 合成してからでないと出られない)。
     /// 設定しない扉は従来どおり。
     /// </summary>
     [DisallowMultipleComponent]
@@ -37,6 +38,12 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private EventDefinition _lockedEvent;
 
+        [Tooltip(
+            "閉まっている扉を開けようとしたとき、条件を満たす間は扉を開けずに再生するイベント(events.json で activation が interact・repeat が always)。空なら何も起きない。"
+        )]
+        [SerializeField]
+        private EventDefinition _blockEvent;
+
         private readonly EventPlayer _player = new();
 
         /// <summary>鍵がかかっているか。解錠イベントがあり、進行度がそのイベントの終わり(nextProgress)に届くまでは true。</summary>
@@ -46,26 +53,31 @@ namespace CreativeAI.Gameplay
             {
                 if (_unlockEvent == null)
                     return false;
-                var progress = ProgressManager.Instance;
+                var progress = SessionState.Current?.Progress;
                 return progress == null || progress.Progress < _unlockEvent.NextProgress;
             }
         }
 
         /// <summary>
         /// 鍵がかかっている間に、いま調べて再生するイベント。解錠イベントが起こせればそれ、
-        /// まだなら調べるだけのイベント、どちらも起こせなければ null。鍵がかかっていなければ常に null。
+        /// まだなら調べるだけのイベント、どちらも起こせなければ null。
+        /// 鍵がかかっていなければ、閉まっていて条件を満たすときだけブロックイベント、それ以外は null。
         /// </summary>
         public EventDefinition ActiveEvent
         {
             get
             {
                 if (!IsLocked)
-                    return null;
+                    return IsBlocked ? _blockEvent : null;
                 if (EventAvailability.IsMet(_unlockEvent))
                     return _unlockEvent;
                 return EventAvailability.IsMet(_lockedEvent) ? _lockedEvent : null;
             }
         }
+
+        // 開いている扉は閉められるようにし、閉まっていて条件を満たす間だけ開けさせない。
+        private bool IsBlocked =>
+            (_door == null || !_door.IsOpen) && EventAvailability.IsMet(_blockEvent);
 
         protected override bool HasTarget => _door != null;
 
@@ -80,17 +92,8 @@ namespace CreativeAI.Gameplay
 
         private void OnValidate()
         {
-            if (
-                _lockedEvent != null
-                && (
-                    _lockedEvent.Activation != EventActivation.Interact
-                    || _lockedEvent.Repeat != EventRepeat.Always
-                )
-            )
-                Debug.LogWarning(
-                    $"[DoorInteractor] '{name}': イベント '{_lockedEvent.Id}' は activation が interact・repeat が always ではありません。何度も調べられません。",
-                    this
-                );
+            WarnIfNotRepeatableInteract(_lockedEvent);
+            WarnIfNotRepeatableInteract(_blockEvent);
             if (_unlockEvent == null)
                 return;
             if (_unlockEvent.Activation != EventActivation.Interact)
@@ -105,22 +108,35 @@ namespace CreativeAI.Gameplay
                 );
         }
 
+        private void WarnIfNotRepeatableInteract(EventDefinition ev)
+        {
+            if (
+                ev != null
+                && (ev.Activation != EventActivation.Interact || ev.Repeat != EventRepeat.Always)
+            )
+                Debug.LogWarning(
+                    $"[DoorInteractor] '{name}': イベント '{ev.Id}' は activation が interact・repeat が always ではありません。何度も調べられません。",
+                    this
+                );
+        }
+
         protected override void Perform()
         {
-            if (!IsLocked)
+            var active = ActiveEvent;
+            if (active == null && !IsLocked)
             {
                 _door.Toggle();
                 if (_door.IsOpen)
                     GameSounds.PlayAt(s => s.DoorOpen, transform.position, this);
                 return;
             }
-            var active = ActiveEvent;
-            if (active == _unlockEvent)
+            if (active != null && active == _unlockEvent)
             {
                 StartCoroutine(PlayThenOpen(active));
                 return;
             }
-            // 鍵を開けられない間は、開かないことを音で知らせる(調べるだけのイベントがあれば続けて再生する)
+            // 開けられない間(鍵がかかっている・ブロック中)は、開かないことを音で知らせる。
+            // 調べるだけのイベントやブロックイベントがあれば続けて再生する。
             GameSounds.PlayAt(s => s.DoorLocked, transform.position, this);
             if (active != null)
                 StartCoroutine(PlayThenOpen(active));
@@ -128,10 +144,11 @@ namespace CreativeAI.Gameplay
 
         // イベントを最後まで見て鍵が開いたら、続けて扉を開ける(会話では「扉が開きます」と言っているので)。
         // 途中でやめた・間違えて終わったときは進行度が進まず鍵がかかったままなので、開けない。
+        // ブロックイベントは、見終えても開けない(条件を外れてから、改めて開ける)。
         private IEnumerator PlayThenOpen(EventDefinition ev)
         {
             yield return _player.Play(ev);
-            if (IsLocked || _door.IsOpen)
+            if (ev == _blockEvent || IsLocked || _door.IsOpen)
                 yield break;
             GameSounds.PlayAt(s => s.DoorUnlock, transform.position, this);
             _door.Open();

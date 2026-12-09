@@ -75,11 +75,5 @@ namespace CreativeAI.Gameplay
                 _pressTimes.Count >= MinPressesForSpam && Rate >= SignalRate
             );
         }
-
-        public override void ResetState()
-        {
-            _pressTimes.Clear();
-            _isSignalActive = false;
-        }
     }
 }

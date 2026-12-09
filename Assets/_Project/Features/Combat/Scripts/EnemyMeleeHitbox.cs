@@ -87,7 +87,7 @@ namespace CreativeAI.Gameplay
                 )
                 {
                     SpawnHitEffect(hitPoint, hitNormal);
-                    WorldSoundPlayer.Play(_hitSound, hitPoint, this);
+                    GameAudio.PlaySe(_hitSound, hitPoint, this);
                 }
             }
         }

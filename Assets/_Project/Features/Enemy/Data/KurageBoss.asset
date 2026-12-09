@@ -16,6 +16,5 @@ MonoBehaviour:
   baseMaxLife: 50000
   baseAttackPower: 300
   baseDefense: 250
-  baseMoveSpeed: 6
   flinchCooldownTime: 10
   flinchDamageThreshold: 1800
