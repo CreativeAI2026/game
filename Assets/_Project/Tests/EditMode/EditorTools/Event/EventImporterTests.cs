@@ -351,7 +351,7 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
-        public void Parse_ActivationInteract_WithBattle_IsError()
+        public void Parse_ActivationInteract_WithBattle_IsOk()
         {
             const string json =
                 @"{ ""events"": [ { ""id"": ""x"", ""activation"": ""interact"", ""repeat"": ""once"",
@@ -363,8 +363,8 @@ namespace CreativeAI.Tests.EditMode
 
             var report = EventImporter.Parse(json);
 
-            Assert.IsTrue(report.HasErrors);
-            Assert.IsTrue(report.Diagnostics.Any(d => d.Message.Contains("battle")));
+            Assert.IsFalse(report.HasErrors);
+            Assert.AreEqual(StepKind.Battle, report.Events.Single().Steps[1].Kind);
         }
 
         [Test]
@@ -686,6 +686,51 @@ namespace CreativeAI.Tests.EditMode
                     ""id"": ""bad_battle"",
                     ""conditions"": [ { ""type"": ""progress"", ""value"": 0 } ],
                     ""steps"": [
+                        { ""kind"": ""battle"", ""arena"": ""boss_arena"" },
+                        { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""終わり"" }
+                    ],
+                    ""nextProgress"": 1
+                } ] }";
+
+            var report = EventImporter.Parse(json);
+
+            Assert.IsTrue(report.HasErrors);
+            Assert.IsTrue(report.Diagnostics.Any(d => d.Message.Contains("先頭")));
+        }
+
+        [Test]
+        public void Parse_BattleWithCommandsAroundTheLines_IsOk()
+        {
+            // 先頭・末尾の command(暗転など)は、line の外側なので許す。
+            const string json =
+                @"{ ""events"": [ {
+                    ""id"": ""framed_battle"",
+                    ""conditions"": [ { ""type"": ""progress"", ""value"": 0 } ],
+                    ""steps"": [
+                        { ""kind"": ""command"", ""command"": ""background.black.fill"", ""arg"": ""0.5"" },
+                        { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""前"" },
+                        { ""kind"": ""battle"", ""arena"": ""boss_arena"" },
+                        { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""後"" },
+                        { ""kind"": ""command"", ""command"": ""background.black.clear"", ""arg"": ""0.5"" }
+                    ],
+                    ""nextProgress"": 1
+                } ] }";
+
+            var report = EventImporter.Parse(json);
+
+            Assert.IsFalse(report.HasErrors);
+        }
+
+        [Test]
+        public void Parse_BattleRightAfterCommandsOnly_IsError()
+        {
+            // command を読み飛ばした先が battle なら、戦闘の前に会話が無いので弾く。
+            const string json =
+                @"{ ""events"": [ {
+                    ""id"": ""bad_framed_battle"",
+                    ""conditions"": [ { ""type"": ""progress"", ""value"": 0 } ],
+                    ""steps"": [
+                        { ""kind"": ""command"", ""command"": ""background.black.fill"", ""arg"": ""0.5"" },
                         { ""kind"": ""battle"", ""arena"": ""boss_arena"" },
                         { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""終わり"" }
                     ],

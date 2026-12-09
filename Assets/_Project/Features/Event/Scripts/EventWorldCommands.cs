@@ -20,6 +20,12 @@ namespace CreativeAI.Gameplay
                 CraftMaterialCheck.Run(arg, SessionState.Current?.Inventory, progress),
             [FieldEventEnemy.AppearCommand] = (arg, _) => FieldEventEnemy.AppearByName(arg),
             [FieldEventEnemy.VanishCommand] = (arg, _) => FieldEventEnemy.VanishByName(arg),
+            [EventCharacterPresence.HideCommand] = (arg, _) =>
+                EventCharacterPresence.HideByName(arg),
+            [EventCharacterPresence.ShowCommand] = (arg, _) =>
+                EventCharacterPresence.ShowByName(arg),
+            [EventCharacterPresence.MoveToCommand] = (arg, _) =>
+                EventCharacterPresence.MoveToByArg(arg),
         };
 
         /// <summary>command がここで扱うものか。</summary>

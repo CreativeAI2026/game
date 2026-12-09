@@ -1,0 +1,202 @@
+using System.Collections;
+using System.Text.RegularExpressions;
+using CreativeAI.Gameplay;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace CreativeAI.Tests.EditMode
+{
+    /// <summary>
+    /// イベントの前後に立たせる人物の出し入れの検証。
+    /// </summary>
+    public sealed class EventCharacterPresenceTests
+    {
+        // 決着しない戦闘。イベントを再生中のまま止める。
+        private sealed class EndlessBattle : IEventBattle
+        {
+            public IEnumerator Fight(string encounterId)
+            {
+                yield return null;
+            }
+        }
+
+        private readonly TestResidents _residents = new();
+        private ProgressManager _progress;
+        private GameObject _root;
+        private GameObject _model;
+        private EventDefinition _hideEvent;
+        private EventCharacterPresence _presence;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _progress = _residents.Session().Progress;
+            _hideEvent = EventDefinition.Create(
+                "10_go",
+                null,
+                new[] { EventStep.Battle("arena") },
+                nextProgress: 11
+            );
+
+            _root = new GameObject("Character");
+            _model = new GameObject("Model");
+            _model.transform.SetParent(_root.transform);
+            _presence = _root.AddComponent<EventCharacterPresence>();
+            TestReflection.SetField(_presence, "_model", _model);
+            TestReflection.SetField(_presence, "_fromProgress", 9);
+            TestReflection.SetField(_presence, "_hideOnEvents", new[] { _hideEvent });
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            TestReflection.Invoke(_presence, "OnDestroy");
+            _residents.Clear();
+            Object.DestroyImmediate(_root);
+            Object.DestroyImmediate(_hideEvent);
+        }
+
+        private bool VisibleAt(int progress)
+        {
+            _progress.AdvanceTo(progress);
+            TestReflection.Invoke(_presence, "Update");
+            return _model.activeSelf;
+        }
+
+        [TestCase(8, false)]
+        [TestCase(9, true)]
+        [TestCase(10, true)]
+        [TestCase(11, false)]
+        public void ShowsFromStartProgressUntilHideEventIsDone(int progress, bool expected)
+        {
+            Assert.AreEqual(expected, VisibleAt(progress));
+        }
+
+        [Test]
+        public void HidesWhileHideEventIsPlaying()
+        {
+            var player = new EventPlayer(_progress, battle: new EndlessBattle());
+            var playing = player.Play(_hideEvent);
+            playing.MoveNext();
+
+            Assert.IsFalse(VisibleAt(10));
+
+            player.Abort();
+            Assert.IsTrue(VisibleAt(10), "打ち切ったら、また立たせる");
+        }
+
+        // 消す対象のイベントとは関係なく、何かのイベントを再生中にする(command はイベントの再生中にだけ実行される)。
+        private EventPlayer StartUnrelatedEvent()
+        {
+            TestReflection.SetField(_presence, "_hideOnEvents", new EventDefinition[0]);
+            var player = new EventPlayer(_progress, battle: new EndlessBattle());
+            player.Play(_hideEvent).MoveNext();
+            return player;
+        }
+
+        [Test]
+        public void HideAndShowCommandsSwitchTheCharacterByObjectName()
+        {
+            TestReflection.Invoke(_presence, "Awake");
+            StartUnrelatedEvent();
+            Assert.IsTrue(VisibleAt(10));
+
+            EventWorldCommands.Run(EventCharacterPresence.HideCommand, _root.name, _progress);
+            Assert.IsFalse(_model.activeSelf, "command を実行した時点で消える");
+            Assert.IsFalse(VisibleAt(10), "次のフレームでも消えたまま");
+
+            EventWorldCommands.Run(EventCharacterPresence.ShowCommand, _root.name, _progress);
+            Assert.IsTrue(_model.activeSelf, "command を実行した時点で出る");
+            Assert.IsTrue(VisibleAt(10));
+        }
+
+        [Test]
+        public void HiddenCharacterComesBackWhenTheEventStopsWithoutShow()
+        {
+            TestReflection.Invoke(_presence, "Awake");
+            var player = StartUnrelatedEvent();
+
+            EventWorldCommands.Run(EventCharacterPresence.HideCommand, _root.name, _progress);
+            Assert.IsFalse(VisibleAt(10));
+
+            player.Abort();
+            Assert.IsTrue(VisibleAt(10), "イベントが show なしで終わっても、消したままにしない");
+        }
+
+        [Test]
+        public void HideOnlyAfterEnd_KeepsShowingWhileTheEventPlaysThenHides()
+        {
+            TestReflection.SetField(_presence, "_hideOnlyAfterEnd", true);
+            var player = new EventPlayer(_progress, battle: new EndlessBattle());
+            player.Play(_hideEvent).MoveNext();
+
+            Assert.IsTrue(VisibleAt(10), "再生中は消さない");
+            Assert.IsFalse(VisibleAt(11), "終わって進行度が進んだら消す");
+        }
+
+        [Test]
+        public void MoveToCommand_PlacesTheCharacterAtTheSpawnPoint()
+        {
+            TestReflection.Invoke(_presence, "Awake");
+            var point = new GameObject("Point", typeof(SpawnPoint));
+            TestReflection.SetField(point.GetComponent<SpawnPoint>(), "_id", "p1");
+            point.transform.SetPositionAndRotation(new Vector3(1f, 2f, 3f), Quaternion.Euler(0f, 90f, 0f));
+
+            EventWorldCommands.Run(
+                EventCharacterPresence.MoveToCommand,
+                _root.name + EventCharacterPresence.MoveToSeparator + "p1",
+                _progress
+            );
+            var moved = _root.transform;
+            Object.DestroyImmediate(point);
+
+            Assert.AreEqual(new Vector3(1f, 2f, 3f), moved.position);
+            Assert.AreEqual(90f, moved.eulerAngles.y, 0.01f);
+        }
+
+        [Test]
+        public void MoveToCommand_WithUnknownSpawnPoint_LeavesTheCharacterWhereItIs()
+        {
+            TestReflection.Invoke(_presence, "Awake");
+            _root.transform.position = new Vector3(5f, 0f, 5f);
+
+            LogAssert.Expect(LogType.Warning, new Regex("SpawnPoint"));
+            EventWorldCommands.Run(
+                EventCharacterPresence.MoveToCommand,
+                _root.name + EventCharacterPresence.MoveToSeparator + "nowhere",
+                _progress
+            );
+
+            Assert.AreEqual(new Vector3(5f, 0f, 5f), _root.transform.position);
+        }
+
+        [Test]
+        public void OnValidate_WarnsWhenTheModelIsOffsetFromTheRoot()
+        {
+            _model.transform.localPosition = new Vector3(7f, 0f, 45.7f);
+
+            LogAssert.Expect(LogType.Warning, new Regex("原点"));
+            TestReflection.Invoke(_presence, "OnValidate");
+        }
+
+        [Test]
+        public void OnValidate_IsQuietWhenTheModelIsAtTheRootOrigin()
+        {
+            _model.transform.localPosition = Vector3.zero;
+
+            TestReflection.Invoke(_presence, "OnValidate");
+
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        [Test]
+        public void HidesWithoutSession()
+        {
+            SessionState.End();
+            TestReflection.Invoke(_presence, "Update");
+
+            Assert.IsFalse(_model.activeSelf);
+        }
+    }
+}

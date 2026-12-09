@@ -527,19 +527,33 @@
 
     {
      "id": "9_battle_jellyfish",
+      "activation": "interact",
       "conditions": [
         { "type": "progress", "value": 9 },
         { "type": "flag", "key": "hero_choice", "value": "same" }
-        //デルタビスタにさらに近づいたら
       ],
       "steps": [
+        {"kind":"command","command":"background.black.fill","arg":"0.5"},
+        {"kind":"command","command":"player.moveTo","arg":"kurage9_talk_aoi"},
+        {"kind":"command","command":"character.moveTo","arg":"Sumire_9:kurage9_talk_sumire"},
+        {"kind":"command","command":"background.black.clear","arg":"0.5"},
         {"kind":"line","speaker":"？？？","portrait":"girl_fear","text":"「はぁ……はぁ……。誰か……いないの……？」"},
         {"kind":"line","portrait":"hero_surprised","text":"「無事か！？」"},
         {"kind":"line","portrait":"robot_normal","text":"「うーん。 無事とは言い難いね。」"},
         {"kind":"line","speaker":"？？？","portrait":"girl_fear","text":"「あなたは……？ 助けに来てくれたんですか……？」"},
         {"kind":"line","portrait":"hero_normal","text":"「ああ。 下がってろ。」"},
         {"kind":"line","portrait":"hero_anger","text":"「こいつは、俺が相手する！」"},
+        {"kind":"command","command":"background.black.fill","arg":"0.5"},
+        {"kind":"command","command":"character.hide","arg":"Sumire_9"},
+        {"kind":"command","command":"character.hide","arg":"Kurage_9"},
+        {"kind":"command","command":"player.moveTo","arg":"kurage9_battle_aoi"},
+        {"kind":"command","command":"background.black.clear","arg":"0.5"},
         { "kind": "battle", "arena": "kurage_9" },
+        {"kind":"command","command":"background.black.fill","arg":"0.5"},
+        {"kind":"command","command":"character.moveTo","arg":"Sumire_9:kurage9_after_sumire"},
+        {"kind":"command","command":"player.moveTo","arg":"kurage9_after_aoi"},
+        {"kind":"command","command":"character.show","arg":"Sumire_9"},
+        {"kind":"command","command":"background.black.clear","arg":"0.5"},
         {"kind":"line","portrait":"robot_normal","text":"「目標沈黙。 おつかれさまー。」"},
         {"kind":"line","portrait":"hero_normal","text":"「ふぅ……。」"},
         {"kind":"line","portrait":"hero_question","text":"「大丈夫か？」"},
@@ -577,7 +591,10 @@
         {"kind":"line","portrait":"hero_normal","text":"「アンタも、コイツの話は適当に聞き流していいからな。」"},
         {"kind":"line","portrait":"girl_normal","text":"「は、はい？」"},
         {"kind":"line","portrait":"robot_normal","text":"「ちぇっ。つまんないのー。」"},
-        {"kind":"line","portrait":"hero_normal","text":"「行くぞ。」"}
+        {"kind":"line","portrait":"hero_normal","text":"「行くぞ。」"},
+        {"kind":"command","command":"background.black.fill","arg":"0.5"},
+        {"kind":"command","command":"character.hide","arg":"Sumire_9"},
+        {"kind":"command","command":"background.black.clear","arg":"0.5"}
       ],
       "nextProgress": 10
     },
@@ -1438,12 +1455,16 @@
 
     {
      "id": "9nt_battle_jellyfish",
+      "activation": "interact",
       "conditions": [
         { "type": "progress", "value": 9 } ,
         { "type": "flag", "key": "hero_choice", "value": "notsame" }
-        //デルタビスタにさらに近づいたら
       ],
       "steps": [
+         {"kind":"command","command":"background.black.fill","arg":"0.5"},
+         {"kind":"command","command":"player.moveTo","arg":"kurage9_talk_aoi"},
+         {"kind":"command","command":"character.moveTo","arg":"Sumire_9:kurage9_talk_sumire"},
+         {"kind":"command","command":"background.black.clear","arg":"0.5"},
          {"kind":"line","portrait":"hero_confused","text":"「うわ、なんだアレ。 キモ…。」"},
          {"kind":"line","portrait":"robot_normal","text":"「外見的な特徴から推測するに、ヒドロ虫綱の群体… いわゆる『カツオノエボシ』と、哺乳類の胎児を強引に融合させたようなキメラ構造ですね。」"},
          {"kind":"line","portrait":"robot_normal","text":"「頭上の輪から垂れ下がっているのは消化器官でしょうか？ 悪趣味極まりない設計ですね。」"},
@@ -1460,7 +1481,17 @@
          {"kind":"line","portrait":"hero_normal","text":"「あいつを助ければ、このふざけた場所の情報が聞けるかもしれないだろ。 何が起きてるのか知るためにも、無視は愚策だろ。」"},
          {"kind":"line","portrait":"hero_anger","text":"「行くぞハリボテ。 サポートしろ！」"},
          {"kind":"line","portrait":"robot_normal","text":"「…相変わらず、合理的な言い訳を見つけるのがお上手ですね。」"},
-         { "kind": "battle", "arena": "kurage_9nt" },  
+         {"kind":"command","command":"background.black.fill","arg":"0.5"},
+         {"kind":"command","command":"character.hide","arg":"Sumire_9"},
+         {"kind":"command","command":"character.hide","arg":"Kurage_9"},
+         {"kind":"command","command":"player.moveTo","arg":"kurage9_battle_aoi"},
+         {"kind":"command","command":"background.black.clear","arg":"0.5"},
+         { "kind": "battle", "arena": "kurage_9nt" },
+         {"kind":"command","command":"background.black.fill","arg":"0.5"},
+         {"kind":"command","command":"character.moveTo","arg":"Sumire_9:kurage9_after_sumire"},
+         {"kind":"command","command":"player.moveTo","arg":"kurage9_after_aoi"},
+         {"kind":"command","command":"character.show","arg":"Sumire_9"},
+         {"kind":"command","command":"background.black.clear","arg":"0.5"},
          {"kind":"line","portrait":"hero_normal","text":"「はぁ… なんとかなったな。」"},
          {"kind":"line","portrait":"robot_normal","text":"「無惨な肉塊になるのはキミだと思っていましたが、見事な手際でしたよ。」"},
          {"kind":"line","portrait":"hero_smile","text":"「はーいはい、ありがとな。」"},
@@ -1512,7 +1543,10 @@
          {"kind":"line","portrait":"robot_normal","text":"「下へ降りるついでに探す分には、あながち非合理な行動とも言えませんね。」"},
          {"kind":"line","portrait":"hero_smile","text":"「だとよ。 出口を探すついでなら誰にも迷惑なんてかかんねーってことだ。」"},
          {"kind":"line","portrait":"hero_normal","text":"「よし、じゃあ一番下の階まで降りて、ソレ探しに行こうぜ。」"},
-         {"kind":"line","portrait":"girl_smile","text":"「っ…！ はい、ありがとうございます、アオイさん！」"}
+         {"kind":"line","portrait":"girl_smile","text":"「っ…！ はい、ありがとうございます、アオイさん！」"},
+         {"kind":"command","command":"background.black.fill","arg":"0.5"},
+         {"kind":"command","command":"character.hide","arg":"Sumire_9"},
+         {"kind":"command","command":"background.black.clear","arg":"0.5"}
       ],
       "nextProgress": 10
     },
