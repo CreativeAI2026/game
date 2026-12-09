@@ -47,7 +47,6 @@ namespace CreativeAI.UI
         private bool _hasVisibleCount;
 
         public bool HasVisibleCount => _hasVisibleCount;
-        public RectTransform FrameRect => _frame != null ? _frame.rectTransform : null;
         public Sprite CurrentSprite => _frame != null ? _frame.sprite : null;
 
         private void OnEnable() => ApplyVisual();

@@ -157,9 +157,9 @@ namespace CreativeAI.UI
                         label.SetText("{0}", count);
                         continue;
                     }
-                    label.color = selected ? Color.black : Color.white;
+                    label.color = selected ? UIVisualTheme.SelectedTabInk : Color.white;
                 }
-                button.SetIconColor(selected ? UIVisualTheme.Gold : UIVisualTheme.Ink);
+                button.SetIconColor(selected ? UIVisualTheme.SelectedTabInk : UIVisualTheme.Ink);
             }
         }
 

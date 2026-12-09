@@ -36,7 +36,6 @@ namespace CreativeAI.UI
                 return _button;
             }
         }
-        public Image Icon => _icon;
         private HoverScaleOnPointer _hoverScale;
         private Vector3 _selectionBackgroundScale = Vector3.one;
         private bool _isSelected;

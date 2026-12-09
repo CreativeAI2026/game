@@ -4553,7 +4553,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 236682508381312466, guid: 853b20c2a69656e4ea515365b53e5f31, type: 3}
       propertyPath: m_Value
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2464942745726559799, guid: 853b20c2a69656e4ea515365b53e5f31, type: 3}
       propertyPath: m_Pivot.x
@@ -4757,7 +4757,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5159119507101400855, guid: 853b20c2a69656e4ea515365b53e5f31, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -0.0009765625
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5317380575716178114, guid: 853b20c2a69656e4ea515365b53e5f31, type: 3}
       propertyPath: _tabGroup
@@ -4781,11 +4781,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6576759246903882195, guid: 853b20c2a69656e4ea515365b53e5f31, type: 3}
       propertyPath: m_AnchorMax.x
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6576759246903882195, guid: 853b20c2a69656e4ea515365b53e5f31, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6576759246903882195, guid: 853b20c2a69656e4ea515365b53e5f31, type: 3}
       propertyPath: m_AnchorMin.y
@@ -7718,6 +7718,10 @@ PrefabInstance:
     - target: {fileID: 1216446043623954188, guid: d7323666996b6284eb6795e2847b1f44, type: 3}
       propertyPath: m_Name
       value: "MaterialSlot-\u2160"
+      objectReference: {fileID: 0}
+    - target: {fileID: 3608920760392232978, guid: d7323666996b6284eb6795e2847b1f44, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4294960835
       objectReference: {fileID: 0}
     - target: {fileID: 3823712922015246223, guid: d7323666996b6284eb6795e2847b1f44, type: 3}
       propertyPath: _fillRatio

@@ -571,9 +571,9 @@ namespace CreativeAI.UI
                 ? UIVisualTheme.Tab
                 : UIVisualTheme.SelectedTab;
             foreach (var text in _quickButton.GetComponentsInChildren<TMP_Text>(true))
-                text.color = quick ? UIVisualTheme.Gold : UIVisualTheme.Ink;
+                text.color = quick ? UIVisualTheme.SelectedTabInk : UIVisualTheme.Ink;
             foreach (var text in _equipmentButton.GetComponentsInChildren<TMP_Text>(true))
-                text.color = quick ? UIVisualTheme.Ink : UIVisualTheme.Gold;
+                text.color = quick ? UIVisualTheme.Ink : UIVisualTheme.SelectedTabInk;
         }
 
         // --- 調合の流れ ---
