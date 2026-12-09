@@ -52,9 +52,11 @@ namespace CreativeAI.Tests.EditMode
                 );
                 Assert.AreEqual("+18.5%", Value("Defense"));
                 Assert.AreEqual("+24%", Value("CriticalDamage"));
-                Assert.AreEqual("0%", Value("Attack"));
-                Assert.AreEqual("0%", Value("CriticalRate"));
-                Assert.AreEqual("0%", Value("MaxHP"));
+                Assert.IsTrue(_view.transform.Find("Defense").gameObject.activeSelf);
+                // 上がらない(0%)能力は出さない
+                Assert.IsFalse(_view.transform.Find("Attack").gameObject.activeSelf);
+                Assert.IsFalse(_view.transform.Find("CriticalRate").gameObject.activeSelf);
+                Assert.IsFalse(_view.transform.Find("MaxHP").gameObject.activeSelf);
                 Assert.IsFalse(_view.transform.Find("Recovery").gameObject.activeSelf);
             }
             finally

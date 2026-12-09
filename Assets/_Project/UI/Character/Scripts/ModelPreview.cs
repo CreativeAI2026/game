@@ -24,6 +24,10 @@ namespace CreativeAI.UI
         [SerializeField]
         private TMPro.TMP_Text _emptyLabel;
 
+        // モデルを囲む球に対して、どれだけ余白を取って映すか(1 で球がちょうど収まる。小さいほど大きく映る)
+        [SerializeField, Min(0.1f)]
+        private float _framePadding = 1.12f;
+
         /// <summary>プレビュー専用のレイヤー。プレビュー用カメラとライトだけがこの層を映す。</summary>
         internal const int Layer = 31;
 
@@ -315,7 +319,7 @@ namespace CreativeAI.UI
         {
             var rect = _image.rectTransform.rect;
             _camera.aspect = Mathf.Max(.1f, rect.width / Mathf.Max(1, rect.height));
-            _camera.orthographicSize = _radius * 1.12f / Mathf.Min(1, _camera.aspect);
+            _camera.orthographicSize = _radius * _framePadding / Mathf.Min(1, _camera.aspect);
             _camera.transform.localPosition = new Vector3(0, 0, -_radius * 3 - 1);
             _camera.farClipPlane = _radius * 6 + 2;
         }

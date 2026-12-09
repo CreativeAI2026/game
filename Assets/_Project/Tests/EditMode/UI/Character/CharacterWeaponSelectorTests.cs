@@ -41,7 +41,7 @@ namespace CreativeAI.Tests.EditMode
                 Assert.AreEqual(
                     "+100%",
                     selector
-                        .transform.Find("WeaponStatusArea/CRTD/TextArea/ValueText")
+                        .transform.Find("WeaponStatusArea/CRTD/Value")
                         .GetComponent<TMP_Text>()
                         .text
                 );

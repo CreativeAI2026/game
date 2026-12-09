@@ -31,12 +31,16 @@ namespace CreativeAI.UI
             var stats = ItemStatTextFormatter.EquipmentStats;
             if (_equipmentRows != null)
                 for (int i = 0; i < _equipmentRows.Length && i < stats.Count; i++)
+                {
+                    // 上がらない(0%)能力は出さない
+                    float value = bonus.Get(stats[i]);
                     SetRow(
                         _equipmentRows[i],
-                        equipment,
+                        equipment && value != 0f,
                         ItemStatTextFormatter.Label(stats[i]),
-                        bonus.Get(stats[i])
+                        value
                     );
+                }
             var food = stack?.Data as FoodData;
             SetRow(
                 _recoveryRow,

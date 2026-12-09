@@ -1,4 +1,3 @@
-using System.Globalization;
 using CreativeAI.Gameplay;
 using TMPro;
 using UnityEngine;
@@ -176,18 +175,32 @@ namespace CreativeAI.UI
                 if (stack.IsInstance)
                     bonus.Add(stack.RolledStats);
 
-                SetParameterValue(_attackValue, bonus.attackPct);
-                SetParameterValue(_defenseValue, bonus.defensePct);
-                SetParameterValue(_maxHpValue, bonus.maxHpPct);
-                SetParameterValue(_criticalRateValue, bonus.criticalChance);
-                SetParameterValue(_criticalDamageValue, bonus.criticalDamage);
+                SetEquipmentValue(_attackValue, bonus.attackPct);
+                SetEquipmentValue(_defenseValue, bonus.defensePct);
+                SetEquipmentValue(_maxHpValue, bonus.maxHpPct);
+                SetEquipmentValue(_criticalRateValue, bonus.criticalChance);
+                SetEquipmentValue(_criticalDamageValue, bonus.criticalDamage);
+                // 上がらない(0%)能力は出さず、中身が空になった行も畳む
+                foreach (Transform row in _equipmentParameterPattern.transform)
+                {
+                    bool any = false;
+                    foreach (Transform parameter in row)
+                        any |= parameter.gameObject.activeSelf;
+                    row.gameObject.SetActive(any);
+                }
             }
         }
 
         private static void SetParameterValue(TMP_Text text, float value)
         {
-            string sign = value > 0f ? "+" : string.Empty;
-            text.text = $"{sign}{value.ToString("0.##", CultureInfo.InvariantCulture)}%";
+            text.text = ItemStatTextFormatter.SignedPercent(value);
+        }
+
+        // 装備の能力1つ分。値の文字の親が、その能力の枠。上がらない(0%)能力は枠ごと隠す。
+        private static void SetEquipmentValue(TMP_Text text, float value)
+        {
+            SetParameterValue(text, value);
+            text.transform.parent.gameObject.SetActive(value != 0f);
         }
 
         private void PlayText(TMP_Text text, string value, int sectionIndex, bool replay = false)
