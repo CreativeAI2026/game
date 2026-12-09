@@ -89,9 +89,9 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: -5109826223587608757, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
-  - {fileID: -5735432400691020414, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
-  - {fileID: 1022292590835394572, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
+  - {fileID: 2100000, guid: 3ca037741d603214ab0543354c51724c, type: 2}
+  - {fileID: 2100000, guid: 84c3a0b68a9210e44afac324189df3de, type: 2}
+  - {fileID: 2100000, guid: 0106de19822a0a04f9ff566bb5fc0c8f, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1355,7 +1355,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 3660426458545892627, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
+  - {fileID: 2100000, guid: 4111d55dc4466b0469254ba81e6d7738, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1720,15 +1720,15 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2641947963789518140, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
-  - {fileID: 3660426458545892627, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
-  - {fileID: 26825172763994265, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
-  - {fileID: 3915393320556526390, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
-  - {fileID: 5805531486083633411, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
-  - {fileID: 766518749051028128, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
-  - {fileID: 3883087864491826909, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
-  - {fileID: -1951146753162368553, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
-  - {fileID: 5166387622825339464, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
+  - {fileID: 2100000, guid: f2af13b6843db8946a26b8d6434662b1, type: 2}
+  - {fileID: 2100000, guid: 4111d55dc4466b0469254ba81e6d7738, type: 2}
+  - {fileID: 2100000, guid: f48c49adfd662524fb6c121273ccb5f2, type: 2}
+  - {fileID: 2100000, guid: 4d4c6bd236ece3e42bc3cc9c43d497a9, type: 2}
+  - {fileID: 2100000, guid: 83513ba95155820459ab1a666880b377, type: 2}
+  - {fileID: 2100000, guid: e50905eb57664464b940007271096d25, type: 2}
+  - {fileID: 2100000, guid: 6de5cb19175585043a6773be58234c8b, type: 2}
+  - {fileID: 2100000, guid: 015e189800ac68641a791802ac2c8c90, type: 2}
+  - {fileID: 2100000, guid: f2af13b6843db8946a26b8d6434662b1, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -3093,7 +3093,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: -6323844964185410916, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
+  - {fileID: 2100000, guid: 8a4e126e7ad3201478cecce7cea99a50, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -3360,9 +3360,9 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: -6716684403145362716, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
-  - {fileID: 3869411105113267375, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
-  - {fileID: -2419186198117616415, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
+  - {fileID: 2100000, guid: 66df8cad4b10f0549b499ac06614d9a4, type: 2}
+  - {fileID: 2100000, guid: dcb4f0f4a17aef84393522553d611ad1, type: 2}
+  - {fileID: 2100000, guid: 440345b4bf0d5b04ca18a87f545dc731, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -3937,7 +3937,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: -3724802376292325035, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
+  - {fileID: 2100000, guid: 745ea79e2ce90e245845c6b86aa57ecd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -4612,7 +4612,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 5166387622825339464, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
+  - {fileID: 2100000, guid: b0c5c1ae219136c468653820d38d13ba, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -5571,9 +5571,9 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: -6716684403145362716, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
-  - {fileID: 3869411105113267375, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
-  - {fileID: -2419186198117616415, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
+  - {fileID: 2100000, guid: 66df8cad4b10f0549b499ac06614d9a4, type: 2}
+  - {fileID: 2100000, guid: dcb4f0f4a17aef84393522553d611ad1, type: 2}
+  - {fileID: 2100000, guid: 440345b4bf0d5b04ca18a87f545dc731, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -6410,7 +6410,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 5580786999337949130, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
+  - {fileID: 2100000, guid: d8174646759dd26499ec9323d6572cf6, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -6500,6 +6500,53 @@ SkinnedMeshRenderer:
     m_Center: {x: -0.10252384, y: 0.26523188, z: 0.14523548}
     m_Extent: {x: 0.049840994, y: 0.048722535, z: 0.038397163}
   m_DirtyAABB: 0
+--- !u!1 &5653439592520645111
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3985900874461535961}
+  - component: {fileID: 4776930323859129518}
+  m_Layer: 0
+  m_Name: ArrowPool
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3985900874461535961
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5653439592520645111}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3894082549405657859}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4776930323859129518
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5653439592520645111}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fbc1ba787ae25a84d989b056f60fc624, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.ArrowPool
+  _arrowPrefab: {fileID: 2859334256637459657, guid: 2c88ff77d91f73a41ac43ebbdf2b54b2, type: 3}
+  _defaultCapacity: 5
+  _maxSize: 20
 --- !u!1 &5685525961527026075
 GameObject:
   m_ObjectHideFlags: 0
@@ -17257,7 +17304,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: -3724802376292325035, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
+  - {fileID: 2100000, guid: 745ea79e2ce90e245845c6b86aa57ecd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -17558,7 +17605,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2435084593327805895, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
+  - {fileID: 2100000, guid: 8745f9489194bff4090f6f212af48670, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -22835,7 +22882,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 3842795421835822245, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
+  - {fileID: 2100000, guid: 018e79d9cda09ab41b16010f4a29847b, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -23104,7 +23151,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2435084593327805895, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
+  - {fileID: 2100000, guid: 8745f9489194bff4090f6f212af48670, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -24733,8 +24780,8 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1512214892706229995, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
-  - {fileID: -2197691764797436891, guid: 56abcc5f6d9001f4e86a0363ac8c68ea, type: 3}
+  - {fileID: 2100000, guid: 8de483c161c186b4baf801660ab8c17b, type: 2}
+  - {fileID: 2100000, guid: 98f5c736ea9fb3646b67d1017e239d6e, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -24978,50 +25025,3 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &5653439592520645111
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 3985900874461535961}
-  - component: {fileID: 4776930323859129518}
-  m_Layer: 0
-  m_Name: ArrowPool
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &3985900874461535961
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5653439592520645111}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 3894082549405657859}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &4776930323859129518
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5653439592520645111}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fbc1ba787ae25a84d989b056f60fc624, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.ArrowPool
-  _arrowPrefab: {fileID: 2859334256637459657, guid: 2c88ff77d91f73a41ac43ebbdf2b54b2, type: 3}
-  _defaultCapacity: 5
-  _maxSize: 20
