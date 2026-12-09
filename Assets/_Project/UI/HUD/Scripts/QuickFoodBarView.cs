@@ -5,9 +5,7 @@ using UnityEngine;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// 即時食材使用UI(常駐)。キャラUIのロードアウト(<see cref="LoadoutPanel"/>)でセットした
-    /// 最大3枠(<see cref="QuickFoodSlots"/>)を常時表示し、タップで即時使用(HP回復+消費)する。
-    /// モードや所持で出し分けない。UIRoot Prefab の子として同梱され、常駐は <see cref="UIManager"/> が担う。状態は持たない。
+    /// ロードアウトでセットした即時食材(<see cref="QuickFoodSlots"/>)を常時表示し、タップで即時使用する常駐 UI。
     /// </summary>
     public sealed class QuickFoodBarView : MonoBehaviour
     {
@@ -44,7 +42,7 @@ namespace CreativeAI.UI
 
         private void ApplyVisibility()
         {
-            // 会話中は使用不可なので隠す。戦闘中(会話の battle ステップも含む)は常時表示。
+            // 会話中は使えないので隠す。会話の battle ステップ中は出す
             bool hide = GameModeManager.MenuOpen || GameModeManager.Current == GameMode.Dialogue;
             _group.SetShown(!hide);
         }
@@ -75,7 +73,6 @@ namespace CreativeAI.UI
             return data != null && index < data.Count ? data[index] : null;
         }
 
-        /// <summary>データ側(最大3)の内容を各枠へ反映。単一ソースはデータ側。</summary>
         private void RefreshSlots()
         {
             var quickFood = SessionState.Current?.Inventory.QuickFood;
@@ -99,7 +96,7 @@ namespace CreativeAI.UI
             _inventory.Changed += OnInventoryChanged;
         }
 
-        // 購読した相手から外す(プレイが変わって SessionState.Current が別物になっていても、購読先を取り違えない)。
+        // プレイが変わって SessionState.Current が別物になっていても、購読した相手から外す
         private void Unbind()
         {
             if (_inventory == null)
@@ -111,7 +108,7 @@ namespace CreativeAI.UI
 
         private void OnInventoryChanged()
         {
-            // 使用で在庫数が変わった枠の数量表示を更新(空になった枠は所持品から消すときに外れ、QuickFoodSlots.Changed で届く)。
+            // 空になった枠は QuickFoodSlots.Changed で届くので、ここでは数だけ更新する
             foreach (var slot in _slots)
                 if (slot.Stack != null)
                     slot.UpdateCount();

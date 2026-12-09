@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// 絞り込みタブのボタン1つ。選んでいる間は背景を少し明るくして下線を出し、選んでいないタブの文字を控えめにする。
+    /// 絞り込みタブのボタン1つ。選択中は背景を明るくして下線を出す。
     /// </summary>
     [RequireComponent(typeof(Button))]
     public sealed class TabButton : MonoBehaviour

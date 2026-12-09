@@ -4,9 +4,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// 会話ログの1行。種類(セリフ・選択肢・地の文・入手)ごとに Prefab があり、その種類で使う欄だけを設定してある。
-    /// </summary>
+    /// <summary>会話ログの1行。種類ごとに Prefab があり、使う欄だけを設定してある。</summary>
     public sealed class DialogueHistoryRow : MonoBehaviour
     {
         private const float PortraitZoom = 1.25f;

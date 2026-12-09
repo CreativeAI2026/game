@@ -27,7 +27,7 @@ namespace CreativeAI.UI
     }
 
     /// <summary>
-    /// キャラクター画面の武器ボタン、選択状態、武器詳細表示をまとめて管理する。
+    /// キャラクター画面の武器ボタン・選択・詳細表示を管理する。
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class CharacterWeaponSelector : MonoBehaviour
@@ -97,7 +97,7 @@ namespace CreativeAI.UI
         private bool IsOwned(WeaponData data) =>
             data != null && (_ownership == null || _ownership.IsOwned(data));
 
-        // 開いたときに選ぶ武器: 実際に選んでいる武器。所持を知らない(テストで単体の prefab を開いた)ときは並びの先頭。
+        // 所持を知らない(テストで単体の prefab を開いた)ときは並びの先頭。
         private WeaponData DefaultWeapon() =>
             _ownership != null
                 ? _ownership.Selected
@@ -140,7 +140,7 @@ namespace CreativeAI.UI
                 SelectRelative(direction > 0 ? 1 : -1);
         }
 
-        // 入手ずみの武器を、ゲーム中の切り替えと同じ順(WeaponCatalog の並び)で1つ進む/戻る。
+        // ゲーム中の切り替えと同じ順(WeaponCatalog の並び)で進む。
         private void SelectRelative(int step)
         {
             var owned = _ownership != null ? _ownership.Owned : null;

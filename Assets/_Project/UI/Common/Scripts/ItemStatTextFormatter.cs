@@ -6,8 +6,7 @@ using UnityEngine;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// アイテムの能力値を画面に出す文字の作り方。並び順・名前・数値の書式はここだけで決め、
-    /// 詳細欄・パラメータの行・調合画面が同じものを使う。
+    /// アイテムの能力値の表示文字。並び順・名前・書式はここだけで決める。
     /// </summary>
     public static class ItemStatTextFormatter
     {
@@ -74,7 +73,7 @@ namespace CreativeAI.UI
 
             if (item is FoodData food)
             {
-                // 食材はHP即時回復のみ。回復量は最大HPに対する割合(合成前20%/合成後50%)。
+                // 食材はHP即時回復のみ。回復量は最大HPに対する割合。
                 int percent = Mathf.RoundToInt(food.HealFraction * 100f);
                 return ColoredLine(HealLabel, percent.ToString(CultureInfo.InvariantCulture));
             }

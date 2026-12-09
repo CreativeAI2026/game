@@ -5,10 +5,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// 掴み・拘束から抜け出すゲージ(レバガチャの振りほどき度)の表示。
-    /// 敵から <see cref="GrabEscapeEvents"/> で届く表示・更新・非表示を受けて切り替える。
-    /// </summary>
+    /// <summary>掴み・拘束から抜け出すゲージ(レバガチャの振りほどき度)を、<see cref="GrabEscapeEvents"/> を受けて表示する。</summary>
     public sealed class GrabEscapeGaugeView : MonoBehaviour
     {
         [Header("アイコン")]
@@ -62,7 +59,6 @@ namespace CreativeAI.UI
 
             SetVisible(false);
 
-            // イベントの購読
             GrabEscapeEvents.OnShowGauge += Show;
             GrabEscapeEvents.OnUpdateGauge += UpdateValue;
             GrabEscapeEvents.OnHideGauge += Hide;
@@ -70,7 +66,6 @@ namespace CreativeAI.UI
 
         private void OnDestroy()
         {
-            // イベントの購読解除
             GrabEscapeEvents.OnShowGauge -= Show;
             GrabEscapeEvents.OnUpdateGauge -= UpdateValue;
             GrabEscapeEvents.OnHideGauge -= Hide;
@@ -81,7 +76,7 @@ namespace CreativeAI.UI
             if (!_isVisible)
                 return;
 
-            // 電撃演出：ゲージ全体を点滅させる
+            // 電撃演出
             float alpha = Mathf.Lerp(
                 _blinkAlphaMin,
                 1f,

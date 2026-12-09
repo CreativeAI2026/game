@@ -5,10 +5,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// 会話の立ち絵。キャラクター定義から立ち絵を引き、左右のスロットへの配置、話者のフォーカス、立ち絵の演出を担う。
-    /// 右スロットが未設定なら、左スロットを複製して作る。
-    /// </summary>
+    /// <summary>会話の立ち絵。左右のスロットへの配置、話者のフォーカス、立ち絵の演出を担う。</summary>
     public sealed class DialoguePortraitView : MonoBehaviour
     {
         internal readonly struct ResolvedPortrait
@@ -48,7 +45,7 @@ namespace CreativeAI.UI
         private Image _left; // 左側の立ち絵
 
         [SerializeField]
-        private Image _right; // 右側の立ち絵。空なら実行時に _left から作る
+        private Image _right; // 右側の立ち絵
 
         [SerializeField]
         private float _leftAnchorX = 0.12f; // 主人公など画面左側に立つキャラクター
@@ -103,9 +100,7 @@ namespace CreativeAI.UI
             HideImmediate();
         }
 
-        /// <summary>
-        /// 立ち絵キーから表示内容を引く。キーが空なら地の文(立ち絵なし)として扱う。
-        /// </summary>
+        /// <summary>立ち絵キーから表示内容を引く。キーが空なら地の文として扱う。</summary>
         internal ResolvedPortrait Resolve(string portraitKey) =>
             string.IsNullOrEmpty(portraitKey)
                 ? new ResolvedPortrait(
@@ -171,8 +166,7 @@ namespace CreativeAI.UI
             var inactive = resolved.Side == DialoguePortraitSide.Left ? _right : _left;
             _activeSide = resolved.Side;
             bool wasShown = resolved.Side == DialoguePortraitSide.Left ? _leftShown : _rightShown;
-            // An expression change on an occupied side is not another entrance. Treating it as
-            // new caused reveal -> brighten -> grow to play as two visibly separate motions.
+            // 表情の差し替えは登場扱いにしない(登場扱いだと演出が2回に分かれて見える)
             bool isNew = !wasShown;
             active.sprite = resolved.Sprite;
             active.enabled = true;

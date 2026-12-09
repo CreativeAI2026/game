@@ -5,10 +5,7 @@ using UnityEngine;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// 本文のタイプライター表示、文字ウェイト、早送りとタイプ音を担当する。
-    /// 会話UI(<see cref="ConversationPanel"/>)と同じ GameObject に置き、文字送りの間隔やタイプ音の鳴らし先は自分の Inspector で持つ。
-    /// </summary>
+    /// <summary>本文のタイプライター表示、文字ウェイト、早送りとタイプ音を担当する。</summary>
     public sealed class DialogueTextPlayer : MonoBehaviour
     {
         [SerializeField]
@@ -93,8 +90,7 @@ namespace CreativeAI.UI
             body.maxVisibleCharacters = total;
         }
 
-        // 待ち中も毎フレーム送り入力を見る(押したフレームしか true にならないので、待ち中に見逃さない)。
-        // 少なくとも 1 フレームは待つ。
+        // 押したフレームしか true にならないので、待ち中も毎フレーム送り入力を見る。最低 1 フレームは待つ
         private static IEnumerator WaitUnlessSkipped(
             float seconds,
             Func<bool> canSkip,

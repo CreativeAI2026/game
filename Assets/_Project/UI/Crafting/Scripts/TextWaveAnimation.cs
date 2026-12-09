@@ -3,6 +3,9 @@ using UnityEngine;
 
 namespace CreativeAI.UI
 {
+    /// <summary>
+    /// 文字を1つずつ時間をずらして上へ跳ねさせ、テキストに波打つ動きを付ける。
+    /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(TMP_Text))]
     public sealed class TextWaveAnimation : MonoBehaviour
@@ -65,7 +68,7 @@ namespace CreativeAI.UI
                 if (!character.isVisible)
                     continue;
 
-                // Only the positive half of the sine wave lifts a character upward.
+                // 正弦波の上半分だけを使い、文字を上へ持ち上げる
                 float phase = (time - i * _characterDelay) * angularSpeed;
                 float offsetY = Mathf.Max(0f, Mathf.Sin(phase)) * _waveHeight;
                 int vertexIndex = character.vertexIndex;

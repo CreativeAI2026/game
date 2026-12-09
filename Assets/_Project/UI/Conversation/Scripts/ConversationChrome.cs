@@ -5,10 +5,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// 会話ウィンドウ、操作ガイド、AUTO表示、送りインジケーターを担当する。
-    /// 会話UI(<see cref="ConversationPanel"/>)と同じ GameObject に置き、表示に使う部品は自分の Inspector で持つ。
-    /// </summary>
+    /// <summary>会話ウィンドウ、操作ガイド、AUTO表示、送りインジケーターを担当する。</summary>
     public sealed class ConversationChrome : MonoBehaviour
     {
         [Header("ルート表示")]
@@ -247,7 +244,7 @@ namespace CreativeAI.UI
             _autoIndicator.UpdateVertexData(TMP_VertexDataUpdateFlags.Vertices);
         }
 
-        /// <summary>元の頂点を取り直す必要があるか(まだ取っていない、または TMP が文字を作り直した)。</summary>
+        // 元の頂点を取り直す必要があるか(未取得、または TMP が文字を作り直した)
         private bool AutoBaseIsStale(TMP_TextInfo textInfo)
         {
             if (_autoBaseMeshInfo == null || _autoProbeMaterial < 0)

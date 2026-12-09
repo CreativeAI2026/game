@@ -4,10 +4,8 @@ using UnityEngine;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// ミニマップの図。階ごとの距離フィールド(<see cref="MinimapLevelGraphic"/>)を並べて描く(同じ高さの別の建物は複数)。
-    /// このオブジェクトの pivot をワールドの原点に当てるので、位置と拡大(1u = 何 px か)は呼び出し側が
-    /// <see cref="RectTransform"/> の anchoredPosition と localScale で決める。
-    /// 縁は距離フィールドから画面の 1px を基準に描くので、拡大・回転してもジャギーが出ない。色と線の太さの下限はここで決める。
+    /// ミニマップの図。階ごとの距離フィールドを並べて描く。pivot がワールドの原点で、位置と拡大は呼び出し側が
+    /// <see cref="RectTransform"/> で決める。
     /// </summary>
     public sealed class MinimapMap : MonoBehaviour
     {
@@ -53,7 +51,6 @@ namespace CreativeAI.UI
         [SerializeField, Tooltip("線の太さの下限(画面上の px)。これより細い線は、この太さで描く")]
         private float _minLinePixels = 1f;
 
-        // シェーダーの設定名(毎回文字列で引かないよう、番号にしておく)
         private static readonly int FloorColorId = Shader.PropertyToID("_FloorColor");
         private static readonly int EdgeColorId = Shader.PropertyToID("_EdgeColor");
         private static readonly int WallColorId = Shader.PropertyToID("_WallColor");
@@ -75,9 +72,7 @@ namespace CreativeAI.UI
         /// <summary>位置と拡大を決める RectTransform。</summary>
         public RectTransform RectTransform => (RectTransform)transform;
 
-        /// <summary>
-        /// 描く階(同じ高さの別の建物を並べて描くときは複数)。変わったときだけ呼ぶ。
-        /// </summary>
+        /// <summary>描く階(同じ高さの別の建物は複数)。変わったときだけ呼ぶ。</summary>
         public void Show(IReadOnlyList<MinimapLayout.Level> levels)
         {
             var count = levels?.Count ?? 0;
@@ -127,7 +122,7 @@ namespace CreativeAI.UI
             return graphic;
         }
 
-        // 色と太さを、シェーダーのマテリアルの設定へ写した型(階ごとのマテリアルはこれを複製する)
+        // 階ごとのマテリアルはこれを複製する
         private Material CreateTemplate()
         {
             var template = new Material(_material) { hideFlags = HideFlags.HideAndDontSave };

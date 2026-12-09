@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace CreativeAI.UI
 {
-    /// <summary>会話操作バーの登場、無操作時の減光、ツールチップを管理する。</summary>
+    /// <summary>会話操作バーの登場と、無操作時の減光を管理する。</summary>
     public sealed class ConversationControlBar : MonoBehaviour
     {
         [SerializeField]

@@ -4,8 +4,7 @@ using UnityEngine.UI;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// 汎用パネル基底。Close() で非表示にする(開くのは UIManager が SetActive で行う)。
-    /// 戻るボタン (_closeButton) があれば Awake で自動的に Close に配線する。
+    /// 汎用パネル基底。開くのは UIManager が SetActive で行う。
     /// </summary>
     public class UIPanel : MonoBehaviour
     {

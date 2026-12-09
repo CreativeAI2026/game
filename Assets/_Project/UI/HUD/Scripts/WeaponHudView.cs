@@ -9,35 +9,8 @@ using UnityEngine.UI;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// 武器切替UI(documents/Specification.md §5)。入手ずみの武器のパネルを楕円上に並べ、選択中の武器を上に置く。
-    ///
-    /// ■ パネルと武器の対応
-    ///   パネルは <b>武器1本につき1枚</b>、雛形(<see cref="_panelTemplate"/>)から武器の数だけ複製して作る。
-    ///   アイコンはその武器の定義(WeaponCatalog の WeaponData の Icon)から設定する。
-    ///   パネルとアイコンは常に同じ武器の組で、回転してもパネル同士でアイコンが入れ替わることはない。
-    ///   武器が増えても WeaponCatalog に足すだけでパネルも増える(Inspector でパネルを並べ直さなくてよい)。
-    ///
-    /// ■ 配置は「状態」から毎回決める
-    ///   入手ずみ武器(WeaponManager.Owned)と選択中(Selected)から各パネルの位置を計算する。
-    ///   通知は「いつ並べ直すか」と「どちら回りに動かすか」にしか使わない(1枠ずつ回すと表示と実際がずれる)。
-    ///
-    /// ■ 出し分け
-    ///   武器の所持本数: 0本で非表示・1本以上で表示。未入手の武器のパネルは出さない。
-    ///   GameObject ごと消すと <see cref="WeaponManager"/> の購読が切れて戻れないため、
-    ///   CanvasGroup で出し入れする。
-    ///
-    /// ■ アニメーション
-    ///   全パネルが楕円上を弧を描いて移動する（角度補間）。並びは「選択中が上、そこから時計回りに次の武器」なので、
-    ///   E(次の武器) を押すと右隣のパネルが上へ来る = パネルは反時計回りに動く。Q(前の武器) はその逆。
-    ///   アニメーション中に次の切替が来たら、その時点の位置から新しい配置へ向けて動き直す(入力を捨てない)。
-    ///
-    /// ■ アイコンの見え方(並べ直しのたびに決める)
-    ///   選択中のアイコンはそのまま、それ以外は _unselectedIconTint を掛けて暗く(薄く)する。
-    ///
-    /// ■ 描画順(アニメーション中も毎フレーム更新)
-    ///   switchUI → 常に最前面 / 選択中パネル → その直下 /
-    ///   以降は楕円の上にあるほど手前、下にあるほど奥(真下が最背面)。
-    ///   4本なら手前から「上(選択) → 左右 → 下」の順に重なる。
+    /// 武器切替UI。入手ずみの武器1本につき1枚のパネルを楕円上に並べ、選択中の武器を上に置く。
+    /// 配置は通知のたびに入手ずみ武器と選択中から計算し直す(1枠ずつ回すと表示と実際がずれる)。
     /// </summary>
     public sealed class WeaponHudView : MonoBehaviour
     {
@@ -86,7 +59,6 @@ namespace CreativeAI.UI
         )]
         private GameObject _switchHint;
 
-        /// <summary>武器1本分のパネル。</summary>
         private sealed class WeaponPanel
         {
             public WeaponData weapon;
@@ -94,20 +66,19 @@ namespace CreativeAI.UI
             public Image background;
             public Image icon;
 
-            /// <summary>楕円上の現在の角度(ラジアン)。上(選択位置)が π/2。</summary>
+            // 楕円上の現在の角度(ラジアン)。上(選択位置)が π/2
             public float angle;
 
-            /// <summary>前回の並べ直しで表示されていたか(新しく入手した武器は動かさずにその場へ出す)。</summary>
+            // 前回表示されていたか(新しく入手した武器は動かさずにその場へ出す)
             public bool wasShown;
         }
 
         private readonly List<WeaponPanel> _panels = new();
-        private readonly List<WeaponPanel> _depthOrderBuffer = new(); // 描画順の並べ替え用(毎フレームの確保を避ける)
+        private readonly List<WeaponPanel> _depthOrderBuffer = new(); // 毎フレームの確保を避ける
 
         // 並べ直しのたびに増やし、古いアニメーションを止めるための番号
         private int _layoutVersion;
 
-        // 依存。持っている武器と選択はプレイの状態の WeaponManager、アイコンは WeaponCatalog から読む(プレイヤーの見た目には頼らない)。
         private WeaponManager _weaponManager;
 
         private void Start()
@@ -135,7 +106,7 @@ namespace CreativeAI.UI
                 _weaponManager.SelectionChanged += HandleWeaponSwitched;
                 _weaponManager.OwnedChanged += HandleOwnedChanged;
             }
-            // Start より先に来ても効くように、購読と同時に現状を反映する。
+            // Start より先に来ても効くよう、購読と同時に現状を反映する
             ApplyVisibility();
         }
 
@@ -149,32 +120,25 @@ namespace CreativeAI.UI
             _weaponManager = null;
         }
 
-        /// <summary>所持本数が変わったとき(giveWeapon / セーブ復元)に出し入れし、アニメーションなしで並べ直す。</summary>
         private void HandleOwnedChanged()
         {
             ApplyVisibility();
             Layout(animate: false, clockwise: true);
         }
 
-        /// <summary>選択が変わったときに、その方向へ回して並べ直す。true: 前の武器(Q) = 時計回り。</summary>
+        // true: 前の武器(Q) = 時計回り
         private void HandleWeaponSwitched(bool isLeftRotation)
         {
             Layout(animate: true, clockwise: isLeftRotation);
         }
 
-        /// <summary>
-        /// 武器0本=非表示 / 1本以上=表示(モードでは変えない)。
-        /// GameObject ごと止めると WeaponManager の購読が切れて戻れないため CanvasGroup で隠すだけにする。
-        /// </summary>
+        // SetActive で止めると購読が切れて戻れないので、CanvasGroup で隠す
         private void ApplyVisibility()
         {
             _group.SetShown(_weaponManager != null && _weaponManager.Owned.Count > 0);
         }
 
-        /// <summary>
-        /// 武器1本につき1枚、雛形からパネルを作り直し、アイコンを武器のデータから設定する。
-        /// 雛形が未設定(EditMode テスト等)・プレイの状態が無いときは作らない。Start で1回だけ呼ぶ。
-        /// </summary>
+        // 武器1本につき1枚、雛形からパネルを作る。Start で1回だけ呼ぶ
         private void BuildPanels()
         {
             var catalog = WeaponCatalog.Instance;
@@ -189,7 +153,6 @@ namespace CreativeAI.UI
                 RectTransform rect = Instantiate(_panelTemplate, _panelTemplate.parent);
                 rect.name = $"Panel_{weapon.key}";
 
-                // 複製したパネルの中で、雛形のアイコンと同じ位置にある Image にこの武器のアイコンを入れる
                 Image icon = rect.Find(iconPath).GetComponent<Image>();
                 Sprite sprite = weapon.icon;
                 icon.sprite = sprite;
@@ -210,11 +173,7 @@ namespace CreativeAI.UI
             Layout(animate: false, clockwise: true);
         }
 
-        /// <summary>
-        /// 入手ずみの武器と選択中の武器から、各パネルの表示・位置・色・描画順を決める。
-        /// </summary>
-        /// <param name="animate">true なら現在位置から楕円に沿って動かす。</param>
-        /// <param name="clockwise">動かす向き。true で時計回り(Q = 前の武器。左隣が上へ来る)。</param>
+        // clockwise: true で時計回り(Q = 前の武器。左隣が上へ来る)
         private void Layout(bool animate, bool clockwise)
         {
             if (_panels.Count == 0 || _weaponManager == null)
@@ -249,7 +208,6 @@ namespace CreativeAI.UI
                 endAngles[i] = UnwrapToward(start, target, clockwise);
                 panel.wasShown = true;
 
-                // 選択中はそのまま、それ以外は暗くする
                 if (panel.background != null)
                     panel.background.color = slot == 0 ? Color.white : _unselectedBackground;
                 panel.icon.color =
@@ -301,7 +259,7 @@ namespace CreativeAI.UI
             SetAngles(endAngles);
         }
 
-        /// <summary>表示中のパネルを angles(_panels と同じ並び)の角度に置き、描画順を整える。</summary>
+        // angles は _panels と同じ並び
         private void SetAngles(float[] angles)
         {
             for (int i = 0; i < _panels.Count; i++)
@@ -321,14 +279,11 @@ namespace CreativeAI.UI
             );
         }
 
-        /// <summary>slot 番目の角度。slot 0 = 上(π/2)、そこから時計回りに等間隔(4本なら 上→右→下→左)。</summary>
+        // slot 0 = 上(π/2)、そこから時計回りに等間隔
         private static float SlotAngle(int slot, int count) =>
             Mathf.PI * 0.5f - slot * (2f * Mathf.PI / count);
 
-        /// <summary>
-        /// start から target へ、指定の向きに 1 周未満で回る角度を返す(target ± 2π の中から選ぶ)。
-        /// 時計回り = 角度が減る向き。
-        /// </summary>
+        // start から target へ、指定の向きに 1 周未満で回る角度。時計回り = 角度が減る向き
         private static float UnwrapToward(float start, float target, bool clockwise)
         {
             const float fullTurn = 2f * Mathf.PI;
@@ -338,11 +293,7 @@ namespace CreativeAI.UI
             return clockwise ? start - (fullTurn - delta) : start + delta;
         }
 
-        /// <summary>
-        /// 描画順: 楕円の下にあるもの(奥)から順に最前面へ送り、上にあるものほど手前にする。
-        /// 最後に選択中のパネル、さらに switchUI を送ると、それらが一番手前になる。
-        /// パネルの現在角度で決めるので、回転アニメーション中も重なりが自然に入れ替わる。
-        /// </summary>
+        // 楕円の上にあるほど手前、選択中と _switchHint は最前面。回転中も毎フレーム呼んで重なりを入れ替える
         private void ApplyDepthOrder()
         {
             WeaponData selected = _weaponManager.Selected;
@@ -358,7 +309,6 @@ namespace CreativeAI.UI
                     _depthOrderBuffer.Add(panel);
             }
 
-            // sin が小さい(楕円の下側)ほど奥 = 先に送る
             _depthOrderBuffer.Sort((a, b) => Mathf.Sin(a.angle).CompareTo(Mathf.Sin(b.angle)));
             foreach (var panel in _depthOrderBuffer)
                 panel.rect.SetAsLastSibling();
@@ -369,7 +319,7 @@ namespace CreativeAI.UI
             _switchHint.transform.SetAsLastSibling();
         }
 
-        /// <summary>root から見た target の相対パス(Transform.Find 用)。</summary>
+        // Transform.Find 用の相対パス
         private static string RelativePath(Transform target, Transform root)
         {
             string path = target.name;

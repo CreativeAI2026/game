@@ -9,11 +9,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// 会話UIの実体。<see cref="IDialogueView"/> を実装し、UI 一式の根元の <see cref="UIManager"/> が子から見つけて EventPlayer に渡す。
-    /// UIRoot Prefab の子として同梱され、常駐・DDOL は <see cref="UIManager"/> が担う。状態は保存しない。
-    /// 再生時は Awake でウィンドウを隠し、編集時は Prefab の見た目がそのままプレビューになる。
-    /// </summary>
+    /// <summary>会話UIの実体。<see cref="UIManager"/> が子から見つけて EventPlayer に渡す。</summary>
     public sealed class ConversationPanel : MonoBehaviour, IDialogueView
     {
         public enum ConversationState
@@ -53,10 +49,10 @@ namespace CreativeAI.UI
 
         [Header("表示要素")]
         [SerializeField]
-        private TMP_Text _nameText; // 名前プレート
+        private TMP_Text _nameText;
 
         [SerializeField]
-        private TMP_Text _bodyText; // 本文
+        private TMP_Text _bodyText;
 
         [SerializeField]
         private Image _windowImage; // ウィンドウの背景(名前欄つき)
@@ -227,10 +223,7 @@ namespace CreativeAI.UI
             State = ConversationState.Entering;
         }
 
-        /// <summary>
-        /// IDialogueView 実装: useItem ステップの持ち物ピッカー。未装備の持ち物の一覧と「やめる」を出し、
-        /// 選んだ itemKey(やめたら null)を <paramref name="onPicked"/> で返す。
-        /// </summary>
+        /// <summary>useItem ステップの持ち物ピッカー。選んだ itemKey(やめたら null)を <paramref name="onPicked"/> で返す。</summary>
         public IEnumerator ShowItemPicker(string prompt, Action<string> onPicked)
         {
             _rewards.HideAll();
@@ -239,8 +232,7 @@ namespace CreativeAI.UI
             _chrome.StopBounce();
             yield return ShowAnimated();
 
-            // 直前のセリフを送った決定キーと同じフレームで一覧を出すと、そのキーで一覧の決定まで通ってしまい、
-            // 選ぶ前に(前回選んだ物に合ったカーソルのまま)選び終わってしまう。送った次のフレームから出す。
+            // セリフを送った決定キーで一覧の決定まで通らないよう、次のフレームから出す
             yield return null;
 
             var inventory = SessionState.Current?.Inventory;
@@ -259,7 +251,7 @@ namespace CreativeAI.UI
             );
             while (!hasPicked)
             {
-                // 選ぶ前にこの UI ごとシーンが消えたら、やめた扱いで返す(待ち続けるとイベントが終わらず操作が戻らない)。
+                // 選ぶ前にシーンごと消えたら、やめた扱いで返す(待ち続けるとイベントが終わらない)
                 if (this == null)
                 {
                     onPicked?.Invoke(null);
@@ -274,9 +266,7 @@ namespace CreativeAI.UI
             onPicked?.Invoke(picked);
         }
 
-        /// <summary>
-        /// 受け取ったアイテムの画像を表示し、送り入力まで待って片付ける。<paramref name="sprite"/> 未指定なら既定の画像を出す。
-        /// </summary>
+        /// <summary>受け取ったアイテムの画像を表示し、送り入力まで待って片付ける。</summary>
         public IEnumerator ShowItemGet(Sprite sprite = null, string acquiredMessage = null)
         {
             _rewards.HideAll();
@@ -293,9 +283,7 @@ namespace CreativeAI.UI
             _rewards.HideItem();
         }
 
-        /// <summary>
-        /// 受け取った武器の3Dモデルを <see cref="ShowItemGet"/> と同じ位置に表示し、送り入力まで待って片付ける。
-        /// </summary>
+        /// <summary>受け取った武器の3Dモデルを表示し、送り入力まで待って片付ける。</summary>
         public IEnumerator ShowWeaponGet(
             GameObject modelPrefab = null,
             string acquiredMessage = null
@@ -321,8 +309,6 @@ namespace CreativeAI.UI
         {
             yield break;
         }
-
-        // ---- 内部 ----
 
         // 立ち絵・名前・本文の見た目を1行分そろえ、ログへの記録をする
         private IEnumerator PrepareLine(string speaker, string portrait, string text)
@@ -422,12 +408,8 @@ namespace CreativeAI.UI
             );
         }
 
-        /// <summary>
-        /// 送り入力を待つ。<paramref name="fixedSeconds"/> を渡すと(&lt;auto=秒&gt; の行)、その秒数で送り入力なしに進む。
-        /// 渡さなければ、AUTO のときだけ本文の長さに応じた時間で進む。
-        /// ウィンドウを隠している間・ログを開いている間・入力ブロック中は、時間を数えず送り入力も受け付けない。
-        /// SKIP ボタンがオンの間や SKIP キーによるスキップ中は待たずに進む。
-        /// </summary>
+        // 送り入力を待つ。fixedSeconds(<auto=秒>)を渡すとその秒数で、無ければ AUTO のときだけ本文の長さに応じて進む。
+        // 隠している間・ログ表示中・入力ブロック中は時間を数えない
         private IEnumerator WaitForAdvance(float? fixedSeconds = null)
         {
             State = ConversationState.WaitingForAdvance;
@@ -518,10 +500,7 @@ namespace CreativeAI.UI
                     or ConversationState.Typing
                     or ConversationState.WaitingForAdvance;
 
-        /// <summary>
-        /// SKIP キー1回分の要求。今の行の文字送りと送り待ちを飛ばす。
-        /// 登場演出中や送り待ちの直前に押した分も、次の送りまで保持する。
-        /// </summary>
+        /// <summary>今の行の文字送りと送り待ちを飛ばす。登場演出中に押した分も次の送りまで保持する。</summary>
         internal void RequestLineSkip()
         {
             if (!CanRequestLineSkip)
@@ -574,6 +553,7 @@ namespace CreativeAI.UI
             _skipControl.SetActiveState(enabled);
         }
 
+        /// <summary>会話ウィンドウを隠す・出す(window.hide 用)。隠している間は送りを止め、カーソルも消す。</summary>
         public void SetWindowHidden(bool hidden)
         {
             _windowHidden = hidden;
@@ -582,7 +562,7 @@ namespace CreativeAI.UI
             Cursor.visible = !hidden;
         }
 
-        // 登録した画像からキーで引く。同じキーが複数あれば先に登録したほうを使う。
+        // 同じキーが複数あれば先に登録したほうを使う
         private Sprite FindBackground(string key)
         {
             foreach (var entry in _backgrounds ?? Array.Empty<DialogueBackgroundEntry>())
@@ -591,11 +571,7 @@ namespace CreativeAI.UI
             return null;
         }
 
-        /// <summary>
-        /// IDialogueView 実装: giveItem ステップの入手演出。itemKey→アイコン/名前の解決はここで行う
-        /// (見せ方は UI の担当なので、EventPlayer はキーだけ渡す)。
-        /// message 省略時は「〜を手に入れた。」を名前から組み立てる。
-        /// </summary>
+        /// <summary>giveItem ステップの入手演出。message 省略時は「〜を手に入れた。」を名前から組み立てる。</summary>
         public IEnumerator ShowItemGet(string itemKey, string message)
         {
             var data =
@@ -608,10 +584,7 @@ namespace CreativeAI.UI
             yield return ShowItemGet(data != null ? data.icon : null, body);
         }
 
-        /// <summary>
-        /// IDialogueView 実装: giveWeapon ステップの入手演出。weaponKey から WeaponCatalog の
-        /// <see cref="WeaponData.modelPrefab"/> を引いて見せる(見せ方は UI の担当なので、EventPlayer はキーだけ渡す)。
-        /// </summary>
+        /// <summary>giveWeapon ステップの入手演出。weaponKey から武器モデルを引いて見せる。</summary>
         public IEnumerator ShowWeaponGet(string weaponKey, string message)
         {
             var data =
@@ -619,7 +592,7 @@ namespace CreativeAI.UI
             yield return ShowWeaponGet(data != null ? data.modelPrefab : null, message);
         }
 
-        /// <summary>IDialogueView 実装: command ステップの演出コマンド。知らないコマンドは警告して飛ばす。</summary>
+        /// <summary>command ステップの演出コマンド。知らないコマンドは警告して飛ばす。</summary>
         public IEnumerator RunCommand(string command, string argument = null)
         {
             IEnumerator run = _commands.Create(command, argument);
@@ -670,7 +643,7 @@ namespace CreativeAI.UI
             State = ConversationState.Hidden;
         }
 
-        /// <summary>IDialogueView 実装: 演出なしでその場で隠す。</summary>
+        /// <summary>演出なしでその場で隠す。</summary>
         public void HideImmediate()
         {
             State = ConversationState.Exiting;

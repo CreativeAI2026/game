@@ -9,9 +9,7 @@ namespace CreativeAI.UI
         public Color leftColor = Color.white;
         public Color rightColor = Color.gray;
 
-        /// <summary>
-        /// グラデーション色の変更後にメッシュを再構築するよう通知する。
-        /// </summary>
+        /// <summary>グラデーション色の変更後にメッシュを再構築するよう通知する。</summary>
         public void SetVerticesDirty()
         {
             if (graphic != null)

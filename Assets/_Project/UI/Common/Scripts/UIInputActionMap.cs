@@ -8,10 +8,8 @@ using UnityEngine.InputSystem.UI;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// <see cref="EventSystem"/> の <see cref="InputSystemUIInputModule"/> に紐づく <c>UI</c> アクションマップから
-    /// UI 入力（移動・決定・キャンセル・タブ切替・会話ショートカット等）を取得する。
-    /// 各 UI クラスが物理デバイス（Keyboard / Gamepad / Mouse）を直接参照せず、InputSystem と EventSystem ベースで入力を扱うための窓口。
-    /// キー割り当ての正本は PlayerInputActions だけ。見つからないときはコード側で代わりを作らず警告する。
+    /// EventSystem に紐づく <c>UI</c> アクションマップから UI 入力を取る窓口。各 UI はデバイスを直接見ない。
+    /// キー割り当ての正本は PlayerInputActions だけ。見つからないときは代わりを作らず警告する。
     /// </summary>
     public static class UIInputActionMap
     {
@@ -40,7 +38,7 @@ namespace CreativeAI.UI
 
         private static readonly HashSet<string> _warnedMissing = new();
 
-        // 名前で毎回探さないよう、EventSystem のアクション資産から見つけたアクションを覚えておく
+        // 名前で毎回探さないよう覚えておく
         private static InputActionAsset _cachedAsset;
         private static InputActionMap _cachedUiMap;
         private static readonly Dictionary<string, InputAction> _cachedActions = new();
@@ -105,7 +103,7 @@ namespace CreativeAI.UI
         }
 
         /// <summary>
-        /// <c>UI/Navigate</c> アクションから、グリッド・リスト移動用の離散ステップ（押下瞬間＋長押しリピート）を取得する。
+        /// <c>UI/Navigate</c> から、押した瞬間と長押しリピートの1マス移動を取る。
         /// </summary>
         public static bool TryReadDiscreteMove(out Vector2Int step)
         {

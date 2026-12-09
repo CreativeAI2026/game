@@ -10,10 +10,7 @@ namespace CreativeAI.UI
         Right,
     }
 
-    /// <summary>
-    /// 会話キャラクターの表示名・立ち位置・表情スプライトを一元管理する定義。
-    /// シナリオ側は portrait キーだけを保持し、表示上の情報はこのアセットから解決する。
-    /// </summary>
+    /// <summary>会話キャラクターの表示名・立ち位置・表情スプライトの定義。シナリオ側は portrait キーだけを持つ。</summary>
     [CreateAssetMenu(
         fileName = "DialogueCharacter",
         menuName = "CreativeAI/Conversation/Character Definition"

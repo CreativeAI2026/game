@@ -24,11 +24,16 @@ namespace CreativeAI.UI
         private bool _hasCachedBaseColor;
         private bool _layoutRefreshPending;
 
+        /// <summary>アイコンを収める枠。</summary>
         public RectTransform FitRect => _fitRect;
+
+        /// <summary>アイコン画像の RectTransform。</summary>
         public RectTransform IconRect => _image != null ? _image.rectTransform : null;
 
+        /// <summary>アイテムのアイコンを出す(null なら空にする)。</summary>
         public void SetIcon(ItemData item) => SetIcon(item != null ? item.icon : null);
 
+        /// <summary>画像を出す(null なら空にする)。</summary>
         public void SetIcon(Sprite sprite)
         {
             CacheBaseColor();
@@ -37,8 +42,10 @@ namespace CreativeAI.UI
             ApplyVisibility(sprite != null);
         }
 
+        /// <summary>空にする。</summary>
         public void Clear() => SetIcon((Sprite)null);
 
+        /// <summary>空のときの不透明度を変える。</summary>
         public void SetEmptyAlpha(float alpha)
         {
             _emptyAlpha = Mathf.Clamp01(alpha);
@@ -46,12 +53,14 @@ namespace CreativeAI.UI
             ApplyVisibility(_image.sprite != null);
         }
 
+        /// <summary>アイコンにかかっている演出を止める。</summary>
         public void KillTween()
         {
             _image.DOKill();
             _image.rectTransform.DOKill();
         }
 
+        /// <summary>演出を止め、大きさと表示を元に戻す。</summary>
         public void ResetVisual()
         {
             CacheBaseColor();
@@ -60,6 +69,7 @@ namespace CreativeAI.UI
             ApplyVisibility(_image.sprite != null);
         }
 
+        /// <summary>枠の大きさに合わせてアイコンを置き直す。枠の大きさが未確定なら次のフレームでやり直す。</summary>
         public void RefreshLayout()
         {
             CacheBaseColor();

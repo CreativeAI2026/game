@@ -11,9 +11,7 @@ using UnityEngine.Events;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// キャラクター画面(Loadout)の進行役。持ち物の一覧・絞り込みタブ・キー操作をまとめ、
-    /// 詳細欄(<see cref="LoadoutDetailView"/>)・食材/装備の枠(<see cref="LoadoutAssignment"/>)・
-    /// ドラッグ&amp;ドロップ(<see cref="LoadoutDragDrop"/>)をつなぐ。
+    /// キャラクター画面(Loadout)の進行役。一覧・タブ・キー操作をまとめ、詳細欄・枠・ドラッグ&amp;ドロップをつなぐ。
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class LoadoutPanel : MonoBehaviour
@@ -160,6 +158,7 @@ namespace CreativeAI.UI
             _detail.AddActionListener(ExecuteDetailAction);
         }
 
+        // 破棄の途中なので、子の枠はもう破棄済み(null)のことがある。
         private void UnbindUIEvents()
         {
             for (int i = 0; i < _filterTabs.Length && i < _filterActions.Count; i++)
@@ -397,7 +396,6 @@ namespace CreativeAI.UI
         private void RefreshInventory(ItemListView.ScrollRefreshMode scrollMode) =>
             _inventory.SetItems(VisibleItems(), scrollMode);
 
-        // 一覧に出すのは、選んでいるフィルタ(食材/装備)に合うアイテムだけ。
         private List<ItemStack> VisibleItems()
         {
             InventoryManager inventoryManager = ActiveInventoryManager;
@@ -462,7 +460,7 @@ namespace CreativeAI.UI
                 LoadoutDetailView.ButtonAction.RemoveEquipment
             );
 
-        // 枠を選ぶ。中身があればその詳細(外すボタン)、空なら選んでいる同じ種類のアイテムの詳細(入れるボタン)を出す。
+        // 中身があればその詳細(外す)、空なら選んでいる同じ種類のアイテムの詳細(入れる)を出す。
         private void OnAssignmentSlotClicked(
             LoadoutAssignmentSlotView slot,
             ItemCategory category,
@@ -578,7 +576,6 @@ namespace CreativeAI.UI
             _inventory.SelectItem(payload.Stack);
         }
 
-        // アイテムを選んだことにして、一覧でも選び、詳細を出す。
         private void SelectStack(ItemStack stack, LoadoutDetailView.ButtonAction action)
         {
             _selectedStack = stack;

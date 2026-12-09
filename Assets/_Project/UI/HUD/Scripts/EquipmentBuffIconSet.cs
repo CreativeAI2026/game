@@ -5,10 +5,7 @@ using UnityEngine;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// 装備によるバフ(効果)と、HUD に出すアイコンの組。
-    /// 並び順がそのまま HUD の左からの並び順になる。状態異常(デバフ)のアイコンはバフの後ろに並ぶ。
-    /// </summary>
+    /// <summary>装備のバフと HUD に出すアイコンの組。並び順が HUD の左からの並び順になる。</summary>
     [CreateAssetMenu(
         fileName = "EquipmentBuffIconSet",
         menuName = "Scriptable Objects/UI/EquipmentBuffIconSet"

@@ -4,16 +4,13 @@ using UnityEngine;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// キャラクター画面の枠へのドラッグ&amp;ドロップの見せ方。ドラッグ中は入れられる側の枠を明るくし、
-    /// 枠の上に来たら入れ替え後の様子を見せ、入れられない枠に落としたら理由を出す。
-    /// ドラッグの開始・終了と、落とした後の付け外しは画面の側が受ける。
+    /// キャラクター画面の枠へのドラッグ&amp;ドロップの見せ方。付け外しは画面の側が受ける。
     /// </summary>
     internal sealed class LoadoutDragDrop
     {
         private readonly LoadoutAssignment _slots;
         private readonly LoadoutDropErrorFeedback _errorFeedback;
 
-        /// <param name="errorFeedback">入れられない理由を出す部品(無ければ出さない)</param>
         public LoadoutDragDrop(LoadoutAssignment slots, LoadoutDropErrorFeedback errorFeedback)
         {
             _slots = slots;
@@ -30,6 +27,7 @@ namespace CreativeAI.UI
             }
         }
 
+        // 画面の破棄の途中で呼ばれるので、枠はもう破棄済み(null)のことがある。
         public void Unbind()
         {
             foreach (var slot in AllSlots())
@@ -61,7 +59,6 @@ namespace CreativeAI.UI
             _errorFeedback.Show(message, target.transform as RectTransform);
         }
 
-        // 落とす先の枠には持っているアイテムを、入れ替えになるなら元の枠には落とす先のアイテムを見せる。
         private void OnDragEntered(LoadoutAssignmentSlotView target, ItemSlotDragPayload payload)
         {
             _slots.ClearPreviews();

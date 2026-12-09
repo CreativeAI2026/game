@@ -4,6 +4,9 @@ using UnityEngine;
 
 namespace CreativeAI.UI
 {
+    /// <summary>
+    /// キャラクター画面で、入れられない枠にアイテムを落としたときの理由を枠の上に点滅させて出す。
+    /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(RectTransform), typeof(CanvasGroup))]
     public sealed class LoadoutDropErrorFeedback : MonoBehaviour
@@ -47,8 +50,10 @@ namespace CreativeAI.UI
             KillSequence();
         }
 
+        /// <summary>target の上に message を出す。</summary>
         public void Show(string message, RectTransform target)
         {
+            // 最初は非表示で Awake がまだ走っていないことがあるので、ここでも参照を取る
             ResolveReferences();
 
             KillSequence();

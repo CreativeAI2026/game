@@ -10,10 +10,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// 調合画面。素材2つをインベントリから選び、「ローディング → 結果パネル」の流れで調合する。
-    /// 完成予想・パラメータ・素材タブの表示もここで描き直す。
-    /// </summary>
+    /// <summary>調合画面。素材2つをインベントリから選び、ローディング → 結果パネルの流れで調合する。</summary>
     public sealed class CraftPanel : MonoBehaviour
     {
         public const int MaterialSlotCount = 2;
@@ -212,8 +209,6 @@ namespace CreativeAI.UI
             SelectFirstSlotIfNeeded();
         }
 
-        // --- 素材スロット ---
-
         private void SelectFirstSlotIfNeeded()
         {
             if (_selectedMaterialSlotIndex < 0)
@@ -309,7 +304,7 @@ namespace CreativeAI.UI
                 SlotKeyboardFocus.Claim(this);
         }
 
-        // 素材を外す。外し終わるアニメーションのあとで表示をそろえる
+        // 外し終わるアニメーションのあとで表示をそろえる
         private void ClearSlotAnimated(int index)
         {
             SelectSlot(index);
@@ -459,8 +454,7 @@ namespace CreativeAI.UI
             && _crafting != null
             && _crafting.CanCraft(result, _materials[0], _materials[1]);
 
-        // --- 描き直し(素材・調合中かが変わるたびにここだけを呼ぶ) ---
-
+        // 素材・調合中かが変わるたびにここだけを呼ぶ
         private void Refresh()
         {
             var result = FindAssignedResult();
@@ -530,8 +524,6 @@ namespace CreativeAI.UI
             _quickCount.text = quick.ToString(CultureInfo.InvariantCulture);
             _equipmentCount.text = equipment.ToString(CultureInfo.InvariantCulture);
         }
-
-        // --- 調合の流れ ---
 
         private void StartCraft()
         {
@@ -630,14 +622,11 @@ namespace CreativeAI.UI
                 : "—";
         }
 
-        // 閉じるボタン・結果パネルのクリックから呼ばれる。
         private void HideResult()
         {
             HideWarning();
             _result.Close();
         }
-
-        // --- キー操作 ---
 
         private void HandleKeyboard()
         {
@@ -705,8 +694,6 @@ namespace CreativeAI.UI
                     _inventory.SelectFirstVisibleSlotAndClaimFocus();
             }
         }
-
-        // --- 警告トースト ---
 
         private void ShowWarning(CraftMaterialProblem problem) =>
             _warning.Show(

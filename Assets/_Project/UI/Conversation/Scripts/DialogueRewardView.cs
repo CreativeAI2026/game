@@ -7,10 +7,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// 会話中の入手表示。アイテム画像か3D武器モデル(RenderTexture に1回だけ撮る)を出し、登場・退場の演出を行う。
-    /// 武器の撮影用リグはシーンから離れた場所に組み、片付けるときに破棄する。
-    /// </summary>
+    /// <summary>会話中の入手表示。アイテム画像か3D武器モデルを出し、登場・退場の演出を行う。</summary>
     public sealed class DialogueRewardView : MonoBehaviour
     {
         // 武器モデルだけを撮るためのレイヤー(キャラタブのプレビューと同じ)
@@ -52,7 +49,7 @@ namespace CreativeAI.UI
         private float _weaponFrameFill = 1.3f; // 投影サイズへの余白率(1.0でぴったり。小さいほど大きく写る)
 
         [SerializeField]
-        private Color _weaponBackdropColor = new(0f, 0f, 0f, 0.4f); // 武器背後の枠(a=0で既定の色)
+        private Color _weaponBackdropColor = new(0f, 0f, 0f, 0.4f); // 武器背後の枠の色
 
         private GameObject _weaponRig;
         private RenderTexture _renderTexture;

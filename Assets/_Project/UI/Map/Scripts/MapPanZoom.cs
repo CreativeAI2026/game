@@ -2,9 +2,7 @@ using UnityEngine;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// 全画面マップの拡大・縮小と移動。階の全体が表示範囲に収まる大きさを 1 として、拡大率とずれを持つ。
-    /// </summary>
+    /// <summary>全画面マップの拡大・縮小と移動。階の全体が収まる大きさを拡大率 1 とする。</summary>
     internal sealed class MapPanZoom
     {
         private readonly float _fitRatio;
@@ -16,7 +14,6 @@ namespace CreativeAI.UI
         private Vector2 _pan; // 階全体の中心から、見ている中心へのずれ(ワールドの XZ)
 
         /// <param name="fitRatio">階全体を収めるとき、表示範囲のどれだけを使うか</param>
-        /// <param name="maxZoom">拡大できる上限</param>
         public MapPanZoom(float fitRatio, float maxZoom)
         {
             _fitRatio = fitRatio;
@@ -73,7 +70,7 @@ namespace CreativeAI.UI
         public Vector2 ToViewport(Vector3 world) =>
             (new Vector2(world.x, world.z) - Center) * PixelsPerUnit;
 
-        // 見ている中心が、階の範囲から出ないようにする。全体表示のときは動かさない。
+        // 全体表示のときは動かさない
         private void ClampPan()
         {
             if (_zoom <= 1.001f)

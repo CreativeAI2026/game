@@ -8,10 +8,7 @@ using UnityEngine.UI;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// 全画面マップ(M で開く)。北を上に固定し、1つの階の全体が画面に収まるように描いて、プレイヤーの現在地とマップピンを重ねる。
-    /// 右の階ボタン(建物ごとに上の階から並ぶ)や上下キーで別の階を見られる(階を替えるたびに全体表示に戻る)。
-    /// ホイールで拡大・縮小、ドラッグで移動でき、ピンにマウスを乗せると階と距離を出す。
-    /// ダブルクリックで閉じる(M・Esc では <see cref="UIManager"/> 側が閉じる)。
+    /// 全画面マップ。北を上にして1つの階を描き、現在地とマップピンを重ねる。ホイールで拡大、ドラッグで移動する。
     /// </summary>
     public sealed class MapPanel
         : MonoBehaviour,
@@ -88,12 +85,12 @@ namespace CreativeAI.UI
         [SerializeField, Range(0f, 1f), Tooltip("階を替えた直後の、地図の不透明度")]
         private float _fadeStartAlpha = 0.15f;
 
-        private const float PinHoverRadius = 18f; // ピンの記号にマウスが近いと見なす距離(px)
+        private const float PinHoverRadius = 18f; // px
 
         private readonly MinimapLayout.Level[] _shown = new MinimapLayout.Level[1];
-        private Canvas _rootCanvas; // マウスの位置を、階ボタンの上かどうか調べるのに使う
+        private Canvas _rootCanvas;
         private MapPanZoom _view;
-        private MapFloorList _floorList; // 階ボタンが作れないときは null
+        private MapFloorList _floorList;
         private MapPinTooltip _tooltip;
         private MapPinIconPool _pins;
         private Transform _player;
@@ -101,7 +98,7 @@ namespace CreativeAI.UI
         private int _levelIndex = -1;
         private bool _opening; // 開いた直後(拡大を戻すだけでフェードしない)
         private bool _dragging;
-        private CanvasGroup _viewGroup; // 階を替えたときのフェードに使う
+        private CanvasGroup _viewGroup;
         private float _fadeTime;
 
         private void Awake()
@@ -163,7 +160,7 @@ namespace CreativeAI.UI
         {
             if (_levelIndex < 0)
                 return;
-            Fit(); // 画面の大きさが変わっても収まるよう毎回合わせる(計算だけ)
+            Fit(); // 画面の大きさが変わっても収まるよう毎回合わせる
             HandleZoomInput();
             var content = _map.RectTransform;
             content.localScale = new Vector3(_view.PixelsPerUnit, _view.PixelsPerUnit, 1f);
@@ -179,17 +176,17 @@ namespace CreativeAI.UI
 
         private int PlayerLevel => _player != null ? _layout.FindLevel(_player.position) : -1;
 
-        // 階を替えた直後は地図を薄くして、元の濃さへ戻す。止まらない時間で動かす。
+        // 階を替えた直後は地図を薄くして戻す
         private void UpdateFade()
         {
             if (_fadeTime >= _fadeSeconds)
-                return; // 戻りきっている間は何もしない
+                return;
             _fadeTime = Mathf.Min(_fadeTime + Time.unscaledDeltaTime, _fadeSeconds);
             var t = _fadeSeconds > 0f ? _fadeTime / _fadeSeconds : 1f;
             _viewGroup.alpha = Mathf.Lerp(_fadeStartAlpha, 1f, t);
         }
 
-        // 地図の上でホイールを回すと、マウスの位置を動かさないまま拡大・縮小する(階ボタンの上のホイールは階の切り替え)。
+        // 階ボタンの上のホイールは階の切り替えに使う
         private void HandleZoomInput()
         {
             var mouse = Mouse.current;
@@ -207,11 +204,10 @@ namespace CreativeAI.UI
                 EventCamera(),
                 out var local
             );
-            // 表示範囲の中心からの位置にそろえる
             _view.ZoomAt(local - _viewport.rect.center, scroll > 0f ? _zoomStep : 1f / _zoomStep);
         }
 
-        /// <summary>左ボタンのドラッグで地図を動かす(階ボタンの上から始めたものは除く)。</summary>
+        /// <summary>左ボタンのドラッグを始める(階ボタンの上から始めたものは除く)。</summary>
         public void OnBeginDrag(PointerEventData eventData) =>
             _dragging =
                 eventData.button == PointerEventData.InputButton.Left
@@ -245,7 +241,6 @@ namespace CreativeAI.UI
                 Close();
         }
 
-        // ピンの記号の近くにマウスがあれば、そのピンのある階と、現在地からの距離を出す。
         private void UpdatePinTooltip()
         {
             var mouse = Mouse.current;
@@ -300,7 +295,6 @@ namespace CreativeAI.UI
             _floorTitle.text = level.Title;
         }
 
-        /// <summary>今の階の全体が表示範囲に収まる大きさを基準に、拡大とずれを重ねて、中心と拡大率を決める。</summary>
         private void Fit() => _view.Fit(_layout.Levels[_levelIndex].Bounds, _viewport.rect.size);
 
         private void UpdatePlayer()

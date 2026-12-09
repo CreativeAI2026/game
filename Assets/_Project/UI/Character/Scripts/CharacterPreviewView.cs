@@ -61,13 +61,12 @@ namespace CreativeAI.UI
 
         private void PlayPreviewAttack()
         {
-            // Ignore clicks while selection/equipment is waiting to be synchronized.
+            // 選択・装備の反映待ちの間はクリックを無視する。
             if (_dirty || _posedModel == null)
                 return;
-            // 素手は待機するだけで、攻撃はしない。
             if (_posedModel.Weapon == null)
                 return;
-            // 弓(BowController を持つ武器)だけ、引き絞り→発射を続けて流す。
+            // 弓だけ、引き絞り→発射を続けて流す。
             var weapon = _playerWeapons.GetWeaponObject(_posedModel.Weapon);
             if (weapon != null && weapon.TryGetComponent<BowController>(out _))
                 _posedModel.PlayAttack(_bowDraw, _bowFire);
@@ -143,11 +142,11 @@ namespace CreativeAI.UI
                 _nextRefresh = Time.unscaledTime + .25f;
                 _posedModel.SynchronizeAppearance();
             }
-            // 動かすだけ。モデルは作り直さず、ModelPreview がそのまま撮る。
+            // モデルは作り直さず、ModelPreview がそのまま撮る。
             _posedModel?.Tick(Time.unscaledDeltaTime);
         }
 
-        // モデル・武器が変わったときだけ呼ぶ。コピーの用意とカメラ距離の決め直しをする。
+        // モデル・武器が変わったときだけ呼ぶ。
         private void Prepare()
         {
             _dirty = false;

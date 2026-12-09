@@ -6,7 +6,6 @@ namespace CreativeAI.UI
 {
     /// <summary>
     /// スロットの個数バッジ。2個以上重ねられる物を2個以上持っているときだけ個数を出す。
-    /// 位置と大きさは Prefab のアンカーで枠の右下寄りに合わせてある。
     /// </summary>
     public sealed class SlotCountBadgeView : MonoBehaviour
     {

@@ -44,6 +44,7 @@ namespace CreativeAI.UI
 
         private void Awake() => Clear();
 
+        /// <summary>何も表示していない状態に戻す。</summary>
         public void Clear()
         {
             KillTweens();
@@ -65,7 +66,9 @@ namespace CreativeAI.UI
                 _parameters.SetItem(null);
         }
 
-        // 個体ごとにロール値が違うので、ItemData ではなく所持品1つ分(ItemStack)を表示する。
+        /// <summary>
+        /// 所持品1つ分を表示する。個体ごとにロール値が違うので ItemStack を受け取る。
+        /// </summary>
         public void Show(ItemStack stack)
         {
             if (stack?.Data == null)

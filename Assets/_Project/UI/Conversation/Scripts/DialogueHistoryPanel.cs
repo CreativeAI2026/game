@@ -284,8 +284,6 @@ namespace CreativeAI.UI
             }
         }
 
-        // --- スクロール(最新へ送る・「最新へ」ボタン・スクロール位置の目印) ---
-
         private bool IsScrolledUp() => _scrollRect.verticalNormalizedPosition > 0.03f;
 
         private void ScrollToLatest()

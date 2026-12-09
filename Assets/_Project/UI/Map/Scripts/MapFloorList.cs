@@ -7,10 +7,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// 全画面マップの右に並べる階ボタン(建物ごとに上の階から)。選んでいる階のボタンを左へずらして三角のカーソルを添え、
-    /// ピンのある階・プレイヤーのいる階に印を出す。ボタン・上下キー・ボタンの上のホイールで階を選ばせる。
-    /// </summary>
+    /// <summary>全画面マップの右に並べる階ボタン。ボタン・上下キー・ホイールで階を選ばせる。</summary>
     internal sealed class MapFloorList
     {
         private const float HoverBrighten = 0.12f; // マウスを乗せたとき、ボタンを白へ寄せる割合
@@ -30,16 +27,15 @@ namespace CreativeAI.UI
             public float BuildingGap; // 建物が替わるところに足す、区切りの高さ(px)
         }
 
-        /// <summary>階ボタン1つぶんの部品。</summary>
         private sealed class FloorButton
         {
             public Button Button;
             public RectTransform Slot; // レイアウトグループが並べる枠。ボタンはこの中で左右に動かす
-            public int Level; // 階の番号
+            public int Level;
             public float Offset; // ボタンの今の横のずれ(px。左が負)
             public float Hover; // マウスを乗せている度合い(0〜1。なめらかに変わる)
-            public GameObject PinMark; // 「この階にピンがある」黄色い丸
-            public GameObject HereMark; // 「プレイヤーが今いる階」の矢印
+            public GameObject PinMark;
+            public GameObject HereMark;
         }
 
         private readonly List<FloorButton> _buttons = new();
@@ -52,8 +48,6 @@ namespace CreativeAI.UI
         private bool _snap; // 開いた直後は、動かさずに最終位置へ置く
 
         /// <param name="template">階ボタンの型。親が並べる枠になる</param>
-        /// <param name="isPointerOver">画面上の点が、その範囲の上にあるか</param>
-        /// <param name="select">階を選んだときに呼ぶ(階の番号)</param>
         public MapFloorList(
             MinimapLayout layout,
             Button template,
@@ -95,7 +89,7 @@ namespace CreativeAI.UI
             _cursor.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
         }
 
-        /// <summary>次の更新で、アニメーションせずに最終位置へ置く(画面を開いたとき)。</summary>
+        /// <summary>次の更新で、アニメーションせずに最終位置へ置く。</summary>
         public void SnapNextUpdate() => _snap = true;
 
         /// <summary>画面上の点が階ボタンの並びの上にあるか。</summary>
@@ -112,10 +106,7 @@ namespace CreativeAI.UI
             }
         }
 
-        /// <summary>
-        /// 選んでいる階のボタンを左へずらし、三角のカーソルをその階の高さへ動かす(どちらもなめらかに)。
-        /// マップを開いている間はゲームの時間が止まっていることがあるので、止まらない時間で動かす。
-        /// </summary>
+        /// <summary>選んでいる階のボタンを左へずらし、カーソルをその階へ動かす。ゲームの時間が止まっていても動く。</summary>
         public void Animate(int shownLevel)
         {
             if (_snap)
@@ -166,8 +157,7 @@ namespace CreativeAI.UI
             _snap = false;
         }
 
-        // 上下キー(ゲームパッドの十字・スティックも)と、階ボタンの上でのホイールで、階を1つずつ替える。
-        // 一覧は上の階が上なので、上へ動かすと一覧の前の階になる。
+        // 一覧は上の階が上なので、上へ動かすと一覧の前の階になる
         private void HandleInput(int shownLevel, float scroll)
         {
             var step = 0;
@@ -186,7 +176,7 @@ namespace CreativeAI.UI
                 _select(_buttons[next].Level);
         }
 
-        // 建物ごと(図の順)に、上の階を上に並べる。
+        // 建物ごと(図の順)に、上の階を上に並べる
         private static List<int> SortedLevels(MinimapLayout layout)
         {
             var levels = layout.Levels;
@@ -221,7 +211,7 @@ namespace CreativeAI.UI
             int index
         )
         {
-            // レイアウトグループが並べるのは枠で、ボタンは枠の中を左右に動かす(ボタン自体を動かすと並べ直しと競合する)
+            // ボタン自体を動かすとレイアウトグループの並べ直しと競合するので、枠の中で動かす
             var slotObject = new GameObject(
                 "FloorSlot",
                 typeof(RectTransform),
@@ -245,7 +235,6 @@ namespace CreativeAI.UI
                 Button = button,
                 Slot = slot,
                 Level = index,
-                // 右端に、ピンと同じ色の黄色い丸。その左に、プレイヤーと同じ色の矢印
                 PinMark = CreateIcon(
                     button.transform,
                     "PinMark",
@@ -267,13 +256,12 @@ namespace CreativeAI.UI
             };
         }
 
-        // 階の記号(3F など)を大きく、建物の名前を小さくして並べる(リッチテキスト)。
         private static string ButtonLabel(MinimapLayout.Level level) =>
             string.IsNullOrEmpty(level.Building)
                 ? $"<size=125%>{level.Label}</size>"
                 : $"<size=70%>{level.Building}</size> <size=125%>{level.Label}</size>";
 
-        // 建物が替わるところに、空きと細い線を入れる。レイアウトグループが並べるので、高さだけ持つ枠にする。
+        // レイアウトグループが並べるので、高さだけ持つ枠にする
         private void CreateBuildingDivider()
         {
             var go = new GameObject(
@@ -296,8 +284,7 @@ namespace CreativeAI.UI
             rect.sizeDelta = new Vector2(-24f, 2f); // 左右に 12px ずつ余白
         }
 
-        // 親の子に、小さな記号を置く(最初は隠す)。
-        // anchorX は基準にする端(0 = 左端、1 = 右端)、centerX はその端から記号の中心までの距離(px)。
+        // anchorX は基準にする端(0 = 左端、1 = 右端)、centerX はその端から記号の中心までの距離(px)
         private static GameObject CreateIcon(
             Transform parent,
             string name,

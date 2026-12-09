@@ -5,9 +5,7 @@ using UnityEngine;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// 「[E] 扉を開ける」のような操作プロンプト(常駐)。<see cref="InteractPromptService"/> を購読してラベルを1つだけ表示する。
-    /// UIRoot Prefab の子として同梱され、常駐は <see cref="UIManager"/> が担う。
-    /// パネル表示中と会話中は隠す(購読を切らないよう GameObject でなく CanvasGroup で。<see cref="HudIconBarView"/> と同じ)。
+    /// 「[E] 扉を開ける」のような操作プロンプト(常駐)。プレイヤーが動けない間は購読を切らないよう CanvasGroup で隠す。
     /// </summary>
     public sealed class InteractPromptView : MonoBehaviour
     {
@@ -27,7 +25,6 @@ namespace CreativeAI.UI
         {
             _current = InteractPromptService.Label;
             InteractPromptService.LabelChanged += OnLabelChanged;
-            // UI はプレイの状態より後に作られるので、ここで取れる。
             _gameMode = SessionState.Current?.GameMode;
             if (_gameMode != null)
                 _gameMode.Changed += OnModeChanged;

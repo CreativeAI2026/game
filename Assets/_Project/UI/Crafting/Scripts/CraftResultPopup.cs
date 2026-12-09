@@ -26,7 +26,6 @@ namespace CreativeAI.UI
         private Action _closedAction;
         private Sequence _sequence;
 
-        /// <param name="closeRequested">結果パネルをクリックしたときに呼ぶ処理(閉じるボタンと同じもの)</param>
         public CraftResultPopup(
             GameObject loadingRoot,
             RectTransform loadingGear,
@@ -105,7 +104,7 @@ namespace CreativeAI.UI
             SetContent(null, string.Empty, string.Empty);
         }
 
-        /// <summary>破棄のときに呼ぶ。動いているアニメーションと登録を外す。</summary>
+        /// <summary>破棄のときに呼ぶ。動いているアニメーションを止める。</summary>
         public void Dispose()
         {
             _sequence?.Kill();

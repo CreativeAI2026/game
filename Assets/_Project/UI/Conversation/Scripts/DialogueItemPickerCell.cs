@@ -7,10 +7,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// 持ち物ピッカーの1マス(と「やめる」ボタン)。マウスが乗ったことを知らせる。
-    /// EventTrigger はスクロールやドラッグまで受け取って親の ScrollRect に届かなくしてしまうため、乗ったときだけを受ける。
-    /// </summary>
+    /// <summary>持ち物ピッカーの1マス(と「やめる」ボタン)。EventTrigger だと親の ScrollRect にスクロールが届かないので、乗ったときだけ受ける。</summary>
     public sealed class DialogueItemPickerCell : MonoBehaviour, IPointerEnterHandler
     {
         private static readonly Color NormalColor = new(1f, 1f, 1f, 0.1f);

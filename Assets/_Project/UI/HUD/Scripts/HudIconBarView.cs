@@ -5,11 +5,7 @@ using UnityEngine.UI;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// 画面右上の円形ナビ(キャラ / インベ / セーブ)。HP の HUD とは別 Canvas(HP は入力を受けず頻繁に更新されるため)。
-    /// ボタンで <see cref="UIManager.Toggle"/> を呼び、<see cref="GameModeManager.Changed"/> を購読して Field=表示 / 会話・戦闘=非表示 を自分で切り替える。
-    /// 表示中はキーでも開ける(C=キャラ / I=インベ / M=全画面マップ、UI マップの Cancel で閉じる)。キー入力は PlayerInputActions のアクションで、
-    /// プレイヤーの <see cref="PlayerUIInput"/> から受け取る(プレイヤーは実行時生成なので <see cref="PlayerRegistry"/> 経由)。
-    /// 隠れるとき(戦闘・会話の開始)は開いているパネルも閉じる。
+    /// 画面右上の円形ナビ(キャラ / インベ / セーブ)。探索中だけ出し、ボタンとキーでパネルを開閉する。
     /// </summary>
     public sealed class HudIconBarView : MonoBehaviour
     {
@@ -36,7 +32,7 @@ namespace CreativeAI.UI
         private void Awake()
         {
             if (_ui == null)
-                _ui = GetComponentInParent<UIManager>(true); // 親 UIRoot Prefab の UIManager
+                _ui = GetComponentInParent<UIManager>(true);
 
             Bind(_characterButton, UIManager.UIId.Character);
             Bind(_inventoryButton, UIManager.UIId.Inventory);
@@ -45,7 +41,7 @@ namespace CreativeAI.UI
 
         private void OnEnable()
         {
-            // UI はプレイの状態より後に作られるので、ここで取れる。無ければ Field 既定で表示。
+            // 無ければ Field として表示する
             _gameMode = SessionState.Current?.GameMode;
             if (_gameMode != null)
                 _gameMode.Changed += Apply;
@@ -62,7 +58,6 @@ namespace CreativeAI.UI
             BindPlayer(null);
         }
 
-        /// <summary>キー入力の購読先を切り替える(未生成・破棄時は null)。</summary>
         private void BindPlayer(PlayerController player)
         {
             if (_uiInput != null)
@@ -116,7 +111,6 @@ namespace CreativeAI.UI
         // 追われている間も隠してセーブ等を開けなくする。SetActive だと購読を失うので CanvasGroup で隠す
         private void Apply()
         {
-            // 探索中はパネルを開いたままでも切り替えられるように出しておく(メニューは探索中にしか開かない)。
             bool show =
                 GameModeManager.Current == GameMode.Field
                 && !(SessionState.Current?.GameMode.IsPursued ?? false);

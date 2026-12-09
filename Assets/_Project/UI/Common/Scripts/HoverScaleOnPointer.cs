@@ -7,8 +7,7 @@ using UnityEngine.UI;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// ポインタを乗せると対象を拡大し、クリックすると拡大したまま固定する(同じグループで固定できるのは1つ)。
-    /// 固定中は対象を上下に揺らせる。
+    /// ポインタを乗せると拡大し、クリックで拡大したまま固定する(同じグループで1つだけ)。
     /// </summary>
     [RequireComponent(typeof(RectTransform))]
     public sealed class HoverScaleOnPointer
@@ -43,7 +42,7 @@ namespace CreativeAI.UI
         private float _bounceHeight = 8f;
 
         [SerializeField]
-        private RectTransform _targetRect; // 拡大・揺れの対象
+        private RectTransform _targetRect;
 
         private Tween _currentTween;
         private Tween _bounceTween;
@@ -51,7 +50,7 @@ namespace CreativeAI.UI
         private Vector3 _baseLocalScale = Vector3.one;
         private bool _isLocked;
 
-        // 揺れる向きを決める時の四隅。毎回作らずに使い回す
+        // 毎回作らずに使い回す
         private static readonly Vector3[] s_targetCorners = new Vector3[4];
         private static readonly Vector3[] s_maskCorners = new Vector3[4];
 

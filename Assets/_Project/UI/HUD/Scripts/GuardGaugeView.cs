@@ -5,13 +5,10 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// 剣の防御メーターの残量を、並べた Point の数で段階的に表示する。
-    /// 残量を Point の数で等分し、減るときは右の Point から消す。満タンの間は全体を隠す。
-    /// </summary>
+    /// <summary>剣の防御メーターの残量を、並べた Point の数で段階的に表示する。満タンの間は隠す。</summary>
     public sealed class GuardGaugeView : MonoBehaviour
     {
-        // 割合 × 個数 の浮動小数の誤差(0.9 × 10 = 9.0000004 など)で 1 個多く点かないようにするための許容幅
+        // 浮動小数の誤差(0.9 × 10 = 9.0000004 など)で 1 個多く点かないようにする
         private const float SegmentEpsilon = 1e-4f;
 
         [Tooltip(
@@ -32,17 +29,14 @@ namespace CreativeAI.UI
         [SerializeField]
         private Color _brokenColor = new(1f, 0.3f, 0.25f);
 
-        // プレイヤーは Prefab から実行時に生成されるので、PlayerRegistry から受け取る(未生成の間は null)
+        // 未生成の間は null
         private SwordController _sword;
 
         // 前回反映した表示。変わった時だけ Image を書き換える(-1 = まだ反映していない)
         private int _shownCount = -1;
         private bool _shownBroken;
 
-        /// <summary>
-        /// 残量の割合(0〜1)に対して点ける Point の数。切り上げなので、残りが少しでもあれば 1 個は点き、
-        /// 0 個になるのは空(防御が割れた時)だけ。
-        /// </summary>
+        /// <summary>残量の割合(0〜1)に対して点ける Point の数。切り上げなので、0 個になるのは空のときだけ。</summary>
         public static int CountLitPoints(float ratio, int pointCount)
         {
             return Mathf.CeilToInt(Mathf.Clamp01(ratio) * pointCount - SegmentEpsilon);
@@ -68,7 +62,6 @@ namespace CreativeAI.UI
             Bind(null);
         }
 
-        /// <summary>表示するプレイヤーを切り替える(未生成・破棄時は null)。</summary>
         private void Bind(PlayerController player)
         {
             // 剣は持ち替え中は非表示なので、非表示のものも含めて探す
@@ -91,7 +84,6 @@ namespace CreativeAI.UI
             ShowPoints(CountLitPoints(ratio, _points.Length), gauge.IsBroken(now));
         }
 
-        /// <summary>左から count 個の Point を点け、残りを消す。</summary>
         private void ShowPoints(int count, bool isBroken)
         {
             if (count == _shownCount && isBroken == _shownBroken)

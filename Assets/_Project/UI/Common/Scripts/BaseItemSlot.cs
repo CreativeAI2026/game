@@ -4,8 +4,7 @@ using UnityEngine;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// アイテムを1つ入れて見せるスロットの共通部分。アイコン・個数・枠・ホバーの見た目を持ち、
-    /// 入れる・空にする・選ぶの見た目をそろえる。個数や枠を持たないスロットは、その欄を空にしておく。
+    /// アイテムを1つ入れて見せるスロットの共通部分。個数や枠を持たないスロットは、その欄を空にしておく。
     /// </summary>
     public abstract class BaseItemSlot : MonoBehaviour
     {
