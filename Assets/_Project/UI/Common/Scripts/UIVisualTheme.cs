@@ -12,7 +12,7 @@ namespace CreativeAI.UI
         public static readonly Color Muted = new Color32(178, 187, 225, 255);
 
         /// <summary>強調(金色)。</summary>
-        public static readonly Color Gold = new Color32(255, 195, 70, 255);
+        public static readonly Color Gold = new Color32(0, 0, 0, 255);
 
         /// <summary>金色のボタンの上の文字。</summary>
         public static readonly Color ActionInk = new Color32(48, 34, 13, 255);
@@ -21,6 +21,9 @@ namespace CreativeAI.UI
         public static readonly Color Tab = new Color32(20, 36, 47, 255);
 
         /// <summary>選んでいるタブ。</summary>
-        public static readonly Color SelectedTab = new Color32(79, 59, 31, 230);
+        public static readonly Color SelectedTab = new Color32(255, 255, 255, 255);
+
+        /// <summary>白い文字。</summary>
+        public static readonly Color White = new Color32(255, 255, 255, 255);
     }
 }
