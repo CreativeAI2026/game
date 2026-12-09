@@ -42,6 +42,9 @@ namespace CreativeAI.UI
         [SerializeField]
         private TMP_Text _floorTitle;
 
+        [SerializeField]
+        private Button _closeButton;
+
         [SerializeField, Range(0.5f, 1f), Tooltip("階全体を収めるとき、表示範囲のどれだけを使うか")]
         private float _fitRatio = 0.94f;
 
@@ -140,6 +143,8 @@ namespace CreativeAI.UI
 
         private void OnEnable()
         {
+            if (_closeButton != null)
+                _closeButton.onClick.AddListener(Close);
             PlayerRegistry.Changed += Bind;
             Bind(PlayerRegistry.Current);
             _opening = true;
@@ -154,7 +159,15 @@ namespace CreativeAI.UI
                 ShowLevel(_layout.Levels.Count > 0 ? 0 : -1);
         }
 
-        private void OnDisable() => PlayerRegistry.Changed -= Bind;
+        private void OnDisable()
+        {
+            if (_closeButton != null)
+                _closeButton.onClick.RemoveListener(Close);
+            PlayerRegistry.Changed -= Bind;
+        }
+
+        // UIManager はパネルのオン・オフの通知を受けるので、ここで閉じてよい
+        private void Close() => gameObject.SetActive(false);
 
         private void Bind(PlayerController player) =>
             _player = player != null ? player.transform : null;
@@ -248,7 +261,7 @@ namespace CreativeAI.UI
         public void OnPointerClick(PointerEventData eventData)
         {
             if (eventData.button == PointerEventData.InputButton.Left && eventData.clickCount >= 2)
-                gameObject.SetActive(false); // UIManager はパネルのオン・オフの通知を受けるので、ここで閉じてよい
+                Close();
         }
 
         // ピンの記号の近くにマウスがあれば、そのピンのある階と、現在地からの距離を出す。

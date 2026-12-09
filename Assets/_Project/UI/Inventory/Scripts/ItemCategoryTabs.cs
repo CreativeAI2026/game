@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using CreativeAI.Gameplay;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
@@ -20,22 +19,11 @@ namespace CreativeAI.UI
             public ItemCategory category;
         }
 
-        private static int _nextSelectionGroupId;
-
         [SerializeField]
         private List<Tab> _tabs = new();
 
         [SerializeField]
-        private float _animDuration = 0.2f;
-
-        [SerializeField]
         private bool _resetToFirstTabOnEnable = true;
-
-        [SerializeField]
-        private bool _dimInactiveTabs = true;
-
-        [SerializeField]
-        private bool _allowSelectedBounce = true;
 
         private int _currentIndex = -1;
 
@@ -61,14 +49,11 @@ namespace CreativeAI.UI
 
         private void Awake()
         {
-            EnsureOwnCanvas();
-            string selectionGroup = $"item-category-tabs-{_nextSelectionGroupId++}";
             for (int i = 0; i < _tabs.Count; i++)
             {
                 var button = _tabs[i].button;
                 if (button == null)
                     continue;
-                button.SetSelectionGroup(selectionGroup);
                 int index = i;
                 button.Button.onClick.AddListener(() => Select(index));
             }
@@ -80,22 +65,6 @@ namespace CreativeAI.UI
                 ResetToFirstTab();
             else
                 ApplySelection();
-        }
-
-        /// <summary>
-        /// 選択中タブの揺れで、親のパネル全体の Canvas が毎フレーム組み直されないよう、タブ列を別の Canvas に分ける。
-        /// </summary>
-        private void EnsureOwnCanvas()
-        {
-            if (TryGetComponent(out Canvas _))
-                return;
-            var parentCanvas = GetComponentInParent<Canvas>(true);
-            if (parentCanvas == null)
-                return;
-            gameObject.AddComponent<Canvas>();
-            // 親がクリックを受けるときだけ、タブ列もクリックを受けられるようにする
-            if (parentCanvas.TryGetComponent(out GraphicRaycaster _))
-                gameObject.AddComponent<GraphicRaycaster>();
         }
 
         /// <summary>番号のタブを選ぶ。選択中のタブなら見た目を整え直すだけ。</summary>
@@ -128,16 +97,8 @@ namespace CreativeAI.UI
         private void ApplySelection()
         {
             for (int i = 0; i < _tabs.Count; i++)
-            {
                 if (_tabs[i].button != null)
-                    _tabs[i]
-                        .button.SetActive(
-                            i == _currentIndex,
-                            _animDuration,
-                            _dimInactiveTabs,
-                            _allowSelectedBounce
-                        );
-            }
+                    _tabs[i].button.SetSelected(i == _currentIndex);
         }
 
         private bool IsValidIndex(int index) => index >= 0 && index < _tabs.Count;

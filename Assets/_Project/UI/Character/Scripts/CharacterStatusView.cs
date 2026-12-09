@@ -43,33 +43,11 @@ namespace CreativeAI.UI
         [SerializeField, Min(0f)]
         private float _rowDelay = 0.04f;
 
-        [Header("テスト表示")]
-        [SerializeField, InspectorName("テスト値を使う")]
-        private bool _useTestValues;
-
-        [SerializeField, Min(0f), InspectorName("HP")]
-        private float _testCurrentHp = 80f;
-
-        [SerializeField, Min(0f), InspectorName("Max HP")]
-        private float _testMaxHp = 100f;
-
-        [SerializeField, Min(0f), InspectorName("ATK")]
-        private float _testAttack = 70f;
-
-        [SerializeField, Min(0f), InspectorName("DEF")]
-        private float _testDefense = 30f;
-
-        [SerializeField, Min(0f), InspectorName("CRTR")]
-        private float _testCriticalRate = 3f;
-
-        [SerializeField, Min(0f), InspectorName("CRTD")]
-        private float _testCriticalDamage = 150f;
-
-        private TmpTypewriterPlayer _typewriter;
+        private TextTypewriter _typewriter;
 
         private void Awake()
         {
-            _typewriter = new TmpTypewriterPlayer(this);
+            _typewriter = new TextTypewriter(this);
         }
 
         private void OnEnable()
@@ -77,26 +55,11 @@ namespace CreativeAI.UI
             // 画面はプレイヤーが出たあとに開くので、開くたびに今のプレイヤーを見る
             var player = PlayerRegistry.Current;
             _playerStatus = player != null ? player.GetComponent<PlayerStatus>() : null;
-            _typewriter ??= new TmpTypewriterPlayer(this);
-            if (!_useTestValues)
-                Subscribe();
+            _typewriter ??= new TextTypewriter(this);
+            Subscribe();
             RefreshAll(false, _animateTextOnOpen);
             if (_hpBar != null)
                 _hpBar.PlayOpenAnimation();
-        }
-
-        private void OnValidate()
-        {
-            _testMaxHp = Mathf.Max(0f, _testMaxHp);
-            _testCurrentHp = Mathf.Clamp(_testCurrentHp, 0f, _testMaxHp);
-
-            if (Application.isPlaying && isActiveAndEnabled)
-            {
-                Unsubscribe();
-                if (!_useTestValues)
-                    Subscribe();
-                RefreshAll(false, false);
-            }
         }
 
         private void OnDisable()
@@ -105,43 +68,18 @@ namespace CreativeAI.UI
             Unsubscribe();
         }
 
-        [ContextMenu("テスト値を反映してHPバーを再生")]
-        private void ReplayTestStatus()
-        {
-            _typewriter ??= new TmpTypewriterPlayer(this);
-            RefreshAll(false, _animateTextOnOpen);
-            if (_hpBar != null)
-                _hpBar.PlayOpenAnimation();
-        }
-
         private void OnHpChanged(float current, float maximum)
         {
-            if (_useTestValues)
-                return;
-
             SetHp(current, maximum, true, false);
         }
 
         private void OnStatsChanged()
         {
-            if (_useTestValues)
-                return;
-
             RefreshAll(true, false);
         }
 
         private void RefreshAll(bool animateHp, bool animateText)
         {
-            if (_useTestValues)
-            {
-                SetHp(_testCurrentHp, _testMaxHp, animateHp, animateText);
-                SetNumber(_attackValue, _testAttack, 1, animateText);
-                SetNumber(_defenseValue, _testDefense, 2, animateText);
-                SetPercent(_criticalRateValue, _testCriticalRate, 3, animateText);
-                SetPercent(_criticalDamageValue, _testCriticalDamage, 4, animateText);
-                return;
-            }
-
             if (_playerStatus == null)
                 return;
 
@@ -185,7 +123,7 @@ namespace CreativeAI.UI
 
         private void PlayText(TMP_Text text, string value, int rowIndex, bool animate)
         {
-            _typewriter ??= new TmpTypewriterPlayer(this);
+            _typewriter ??= new TextTypewriter(this);
             _typewriter.Play(
                 text,
                 value,

@@ -92,20 +92,5 @@ namespace CreativeAI.UI
                 inventory != null ? inventory.GetAllItems().Find(s => s.Data == item) : null;
             return stack?.Count ?? 1;
         }
-
-#if UNITY_EDITOR
-        private void Reset() => AutoAssignReferences();
-
-        [ContextMenu("Auto Assign References")]
-        private void AutoAssignReferences()
-        {
-            AutoAssignSlotViews();
-            if (_emptyObject == null)
-            {
-                var empty = transform.Find("VisualRoot/EmptyText");
-                _emptyObject = empty != null ? empty.gameObject : null;
-            }
-        }
-#endif
     }
 }

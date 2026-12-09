@@ -134,7 +134,7 @@ namespace CreativeAI.UI
             _useLabel.color = canUse ? UIVisualTheme.ActionInk : UIVisualTheme.Muted;
         }
 
-        // 各タブに所持数を書き、選んでいるタブの色を変える
+        // 各タブに所持数を書く
         private void RefreshCounts()
         {
             var items = _manager != null ? _manager.GetAllItems() : null;
@@ -149,17 +149,9 @@ namespace CreativeAI.UI
                     foreach (var stack in items)
                         if (stack?.Data != null && stack.Data.category == category)
                             count++;
-                bool selected = i == _tabs.CurrentIndex;
                 foreach (var label in button.GetComponentsInChildren<TMP_Text>(true))
-                {
                     if (label.name == "Count")
-                    {
                         label.SetText("{0}", count);
-                        continue;
-                    }
-                    label.color = selected ? Color.black : Color.white;
-                }
-                button.SetIconColor(selected ? UIVisualTheme.Gold : UIVisualTheme.Ink);
             }
         }
 
@@ -208,18 +200,5 @@ namespace CreativeAI.UI
                 .SetUpdate(true)
                 .SetTarget(this);
         }
-
-#if UNITY_EDITOR
-        private void Reset() => AutoAssignReferences();
-
-        [ContextMenu("Auto Assign References")]
-        private void AutoAssignReferences()
-        {
-            if (_inventory == null)
-                _inventory = GetComponentInChildren<ItemListView>(true);
-            if (_tabs == null)
-                _tabs = GetComponentInChildren<ItemCategoryTabs>(true);
-        }
-#endif
     }
 }

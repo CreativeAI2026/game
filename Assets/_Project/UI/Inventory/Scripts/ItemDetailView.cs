@@ -39,9 +39,9 @@ namespace CreativeAI.UI
         private string _displayedEmptyLabel;
         private FontStyles _defaultNameFontStyle;
         private bool _hasDefaultNameFontStyle;
-        private TmpTypewriterPlayer _typewriter;
+        private TextTypewriter _typewriter;
 
-        private TmpTypewriterPlayer Typewriter => _typewriter ??= new TmpTypewriterPlayer(this);
+        private TextTypewriter Typewriter => _typewriter ??= new TextTypewriter(this);
 
         private void Awake()
         {

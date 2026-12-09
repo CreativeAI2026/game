@@ -528,6 +528,22 @@ namespace CreativeAI.Tests.PlayMode
             AssertVisible(_character, "preview-reopened");
         }
 
+        [UnityTest]
+        public IEnumerator WeaponPreview_ShowsWeaponSelectedWhileHidden()
+        {
+            GiveAll();
+            SelectInSelector(Sword);
+            yield return PlayModeWait.Until(() => _weapon.MeshCount > 0, "剣のプレビュー");
+
+            // 武器プレビューが先に有効にならない順で開かれたときと同じ状態を作る
+            _weapon.gameObject.SetActive(false);
+            SelectInSelector(Hammer);
+            _weapon.gameObject.SetActive(true);
+            Assert.Greater(_weapon.MeshCount, 0, "隠れている間に選んだ武器も、表示したときに映す");
+            Assert.False(_weapon.transform.parent.Find("ModelUnavailable").gameObject.activeSelf);
+            yield return null;
+        }
+
         private void GiveAll()
         {
             foreach (var key in new[] { "sword", "scythe", "hammer", "bow" })

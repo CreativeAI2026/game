@@ -24,11 +24,19 @@ namespace CreativeAI.UI
         [SerializeField]
         private TMPro.TMP_Text _emptyLabel;
 
+        // モデルを囲む球に対して、どれだけ余白を取って映すか(1 で球がちょうど収まる。小さいほど大きく映る)
+        [SerializeField, Min(0.1f)]
+        private float _framePadding = 1.12f;
+
         /// <summary>プレビュー専用のレイヤー。プレビュー用カメラとライトだけがこの層を映す。</summary>
         internal const int Layer = 31;
 
         private readonly List<Mesh> _meshes = new();
         private readonly List<Renderer> _renderers = new();
+
+        // SetSources で頼まれた、映すモデルの元(複製はせず、表示するときに写し取る)
+        private readonly List<Renderer> _sources = new();
+        private Transform _sourceOrigin;
 
         // 動くモデルをそのまま撮るとき(SetLiveTarget)の対象。複製はせず、持ち主が更新するリストを参照する。
         private IReadOnlyList<Renderer> _liveRenderers;
@@ -75,7 +83,13 @@ namespace CreativeAI.UI
 
         private void Awake() => _yaw = _allowDrag ? 180f : 0f;
 
-        private void OnEnable() => EnsureResources();
+        private void OnEnable()
+        {
+            EnsureResources();
+            // 隠れている間に頼まれた分・隠したときに消した分を、表示し直す
+            if (_sourceOrigin != null)
+                BuildFromSources();
+        }
 
         private void EnsureResources()
         {
@@ -120,20 +134,32 @@ namespace CreativeAI.UI
             _camera.targetTexture = _texture;
         }
 
+        /// <summary>
+        /// 映すモデルを決める。隠れている間に呼ばれても覚えておき、表示されたときに映す。
+        /// </summary>
         public void SetSources(Transform origin, IEnumerable<Renderer> sources)
         {
-            if (!isActiveAndEnabled)
-                return;
+            _sourceOrigin = origin;
+            _sources.Clear();
+            if (origin != null && sources != null)
+                _sources.AddRange(sources);
+            if (isActiveAndEnabled)
+                BuildFromSources();
+        }
+
+        private void BuildFromSources()
+        {
             EnsureResources();
             ClearVisuals();
             ShowEmpty();
+            Transform origin = _sourceOrigin;
             if (origin == null)
                 return;
             _pivot.localRotation = Quaternion.identity;
             _content = new GameObject("Model") { layer = Layer };
             _content.transform.SetParent(_pivot, false);
             var transforms = new Dictionary<Transform, Transform> { [origin] = _content.transform };
-            foreach (var source in sources)
+            foreach (var source in _sources)
             {
                 if (
                     source == null
@@ -226,6 +252,8 @@ namespace CreativeAI.UI
         /// <param name="framing">画面に収める範囲(<paramref name="root"/> のローカル座標)。</param>
         public void SetLiveTarget(Transform root, IReadOnlyList<Renderer> renderers, Bounds framing)
         {
+            _sourceOrigin = null;
+            _sources.Clear();
             if (!isActiveAndEnabled)
                 return;
             EnsureResources();
@@ -315,7 +343,7 @@ namespace CreativeAI.UI
         {
             var rect = _image.rectTransform.rect;
             _camera.aspect = Mathf.Max(.1f, rect.width / Mathf.Max(1, rect.height));
-            _camera.orthographicSize = _radius * 1.12f / Mathf.Min(1, _camera.aspect);
+            _camera.orthographicSize = _radius * _framePadding / Mathf.Min(1, _camera.aspect);
             _camera.transform.localPosition = new Vector3(0, 0, -_radius * 3 - 1);
             _camera.farClipPlane = _radius * 6 + 2;
         }
