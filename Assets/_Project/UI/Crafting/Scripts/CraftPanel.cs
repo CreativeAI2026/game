@@ -40,10 +40,10 @@ namespace CreativeAI.UI
 
         [Header("素材タブ(食材 / 装備)")]
         [SerializeField]
-        private Button _quickButton;
+        private TabButton _quickButton;
 
         [SerializeField]
-        private Button _equipmentButton;
+        private TabButton _equipmentButton;
 
         [SerializeField]
         private TMP_Text _quickCount;
@@ -149,8 +149,10 @@ namespace CreativeAI.UI
 
             _closeButton.onClick.AddListener(HideResult);
             _craftButton.onClick.AddListener(StartCraft);
-            _quickButton.onClick.AddListener(() => SelectMaterialCategory(ItemCategory.Food));
-            _equipmentButton.onClick.AddListener(() =>
+            _quickButton.Button.onClick.AddListener(() =>
+                SelectMaterialCategory(ItemCategory.Food)
+            );
+            _equipmentButton.Button.onClick.AddListener(() =>
                 SelectMaterialCategory(ItemCategory.Equipment)
             );
             if (_craftedItemSlot.TryGetComponent(out SlotFrameView craftedFrame))
@@ -493,11 +495,12 @@ namespace CreativeAI.UI
                 _craftedItemSlot.Clear();
             _craftButton.interactable = !_isCrafting && canCraft;
             _inventory.SetInteractionEnabled(!_isCrafting);
-            _quickButton.interactable = !_isCrafting;
-            _equipmentButton.interactable = !_isCrafting;
+            _quickButton.Button.interactable = !_isCrafting;
+            _equipmentButton.Button.interactable = !_isCrafting;
 
             bool quick = _materialCategory == ItemCategory.Food;
-            SetTabColors(quick);
+            _quickButton.SetSelected(quick);
+            _equipmentButton.SetSelected(!quick);
             _quickParameters.SetActive(quick);
             _equipmentParameters.SetActive(!quick);
             ShowPrediction(result);
@@ -560,20 +563,6 @@ namespace CreativeAI.UI
                 }
             _quickCount.text = quick.ToString(CultureInfo.InvariantCulture);
             _equipmentCount.text = equipment.ToString(CultureInfo.InvariantCulture);
-        }
-
-        private void SetTabColors(bool quick)
-        {
-            _quickButton.targetGraphic.color = quick
-                ? UIVisualTheme.SelectedTab
-                : UIVisualTheme.Tab;
-            _equipmentButton.targetGraphic.color = quick
-                ? UIVisualTheme.Tab
-                : UIVisualTheme.SelectedTab;
-            foreach (var text in _quickButton.GetComponentsInChildren<TMP_Text>(true))
-                text.color = quick ? UIVisualTheme.SelectedTabInk : UIVisualTheme.Ink;
-            foreach (var text in _equipmentButton.GetComponentsInChildren<TMP_Text>(true))
-                text.color = quick ? UIVisualTheme.Ink : UIVisualTheme.SelectedTabInk;
         }
 
         // --- 調合の流れ ---

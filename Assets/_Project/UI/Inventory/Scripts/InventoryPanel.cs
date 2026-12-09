@@ -134,7 +134,7 @@ namespace CreativeAI.UI
             _useLabel.color = canUse ? UIVisualTheme.ActionInk : UIVisualTheme.Muted;
         }
 
-        // 各タブに所持数を書き、選んでいるタブの色を変える
+        // 各タブに所持数を書く
         private void RefreshCounts()
         {
             var items = _manager != null ? _manager.GetAllItems() : null;
@@ -149,17 +149,9 @@ namespace CreativeAI.UI
                     foreach (var stack in items)
                         if (stack?.Data != null && stack.Data.category == category)
                             count++;
-                bool selected = i == _tabs.CurrentIndex;
                 foreach (var label in button.GetComponentsInChildren<TMP_Text>(true))
-                {
                     if (label.name == "Count")
-                    {
                         label.SetText("{0}", count);
-                        continue;
-                    }
-                    label.color = selected ? UIVisualTheme.SelectedTabInk : Color.white;
-                }
-                button.SetIconColor(selected ? UIVisualTheme.SelectedTabInk : UIVisualTheme.Ink);
             }
         }
 

@@ -1,32 +1,46 @@
+using System;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
+    /// <summary>
+    /// 絞り込みタブのボタン1つ。選んでいる間は背景を少し明るくして下線を出し、選んでいないタブの文字を控えめにする。
+    /// </summary>
     [RequireComponent(typeof(Button))]
-    public class TabButton : MonoBehaviour
+    public sealed class TabButton : MonoBehaviour
     {
         [SerializeField]
-        private Image _icon;
+        private Image _background;
 
         [SerializeField]
-        private Image _selectedBackground;
-
-        [Header("Selection Animation")]
-        [SerializeField]
-        [Min(0f)]
-        private float _selectionShowDuration = 0.22f;
+        private RectTransform _underline;
 
         [SerializeField]
-        [Min(0f)]
-        private float _selectionHideDuration = 0.14f;
+        [Tooltip("選んでいるかで色を変える文字とアイコン")]
+        private Graphic[] _inks = Array.Empty<Graphic>();
 
-        [SerializeField]
-        [Range(0.5f, 1f)]
-        private float _selectionStartScale = 0.9f;
+        [Header("下線のアニメーション")]
+        [SerializeField, Min(0f)]
+        private float _underlineShowDuration = 0.2f;
+
+        [SerializeField, Min(0f)]
+        private float _underlineHideDuration = 0.12f;
 
         private Button _button;
+        private HoverScaleOnPointer _hoverScale;
+        private bool _hoverResolved;
+        private bool _lockHoverWhenSelected;
+        private bool? _selected;
+
+        /// <summary>選んでいるか。</summary>
+        public bool IsSelected => _selected == true;
+
+        /// <summary>押されたとき、押されたタブを知らせる。</summary>
+        public event Action<TabButton> Clicked;
+
+        /// <summary>タブのボタン。</summary>
         public Button Button
         {
             get
@@ -36,172 +50,93 @@ namespace CreativeAI.UI
                 return _button;
             }
         }
-        private HoverScaleOnPointer _hoverScale;
-        private Vector3 _selectionBackgroundScale = Vector3.one;
-        private bool _isSelected;
 
-        private static readonly Color ActiveColor = Color.black;
-        private static readonly Color InactiveColor = Color.white;
-
-        private void Awake()
-        {
-            _button = GetComponent<Button>();
-            TryGetComponent(out _hoverScale);
-            if (_selectedBackground != null)
-                _selectionBackgroundScale = _selectedBackground.rectTransform.localScale;
-            InitializeSelectionVisuals();
-        }
+        private void OnEnable() => Button.onClick.AddListener(NotifyClicked);
 
         private void OnDisable()
         {
-            if (_icon != null)
-                _icon.DOKill();
-            if (_selectedBackground != null)
-                _selectedBackground.DOKill();
-            if (_selectedBackground != null)
-                _selectedBackground.rectTransform.DOKill();
-        }
-
-        public void SetSelectionGroup(string group)
-        {
-            if (_hoverScale == null)
+            Button.onClick.RemoveListener(NotifyClicked);
+            if (_underline == null)
                 return;
-
-            _hoverScale.SetGroup(group);
+            _underline.DOKill();
+            ApplyUnderline(_selected == true);
         }
 
-        public void SetIconColor(Color color)
+        /// <summary>同じ列のタブで、選んでいるタブの揺れを分け合う組を決める。決めたタブは、選んでいる間は拡大したままにする。</summary>
+        public void SetSelectionGroup(string group, bool allowSelectedBounce)
         {
-            if (_icon == null)
+            if (!TryGetHoverScale(out var hoverScale))
                 return;
-
-            _icon.DOKill();
-            _icon.color = color;
+            _lockHoverWhenSelected = true;
+            hoverScale.SetGroup(group);
+            hoverScale.SetBounceAllowed(allowSelectedBounce);
         }
 
-        public void SetActive(
-            bool isActive,
-            float duration,
-            bool dimInactive,
-            bool allowSelectedBounce
-        )
+        /// <summary>選んでいるかを切り替える。初めての呼び出しと非表示中はアニメーションせずに切り替える。</summary>
+        public void SetSelected(bool selected)
         {
-            SetActive(
-                isActive,
-                duration,
-                dimInactive,
-                allowSelectedBounce,
-                ActiveColor,
-                InactiveColor
-            );
+            bool animate = _selected.HasValue && isActiveAndEnabled;
+            if (_selected == selected)
+                return;
+            _selected = selected;
+
+            if (_background != null)
+                _background.color = selected ? UIVisualTheme.SelectedTab : UIVisualTheme.Tab;
+            foreach (var ink in _inks)
+                if (ink != null)
+                    ink.color = selected ? UIVisualTheme.Ink : UIVisualTheme.Muted;
+            AnimateUnderline(selected, animate);
+
+            if (!_lockHoverWhenSelected || !TryGetHoverScale(out var hoverScale))
+                return;
+            if (selected)
+                hoverScale.AcquireLock();
+            else if (hoverScale.IsLocked())
+                hoverScale.ReleaseLock();
         }
 
-        public void SetActive(
-            bool isActive,
-            float duration,
-            bool dimInactive,
-            bool allowSelectedBounce,
-            Color activeColor,
-            Color inactiveColor
-        )
+        private void NotifyClicked() => Clicked?.Invoke(this);
+
+        private bool TryGetHoverScale(out HoverScaleOnPointer hoverScale)
         {
-            var targetColor = isActive || !dimInactive ? activeColor : inactiveColor;
-
-            AnimateSelectionVisuals(isActive);
-
-            if (_icon != null)
+            if (!_hoverResolved)
             {
-                _icon.DOKill();
-                if (duration <= 0f)
-                    _icon.color = targetColor;
-                else
-                    // DOTween.To だとターゲットが付かず、上の DOKill でも破棄時にも止まらない
-                    _icon.DOColor(targetColor, duration).SetEase(Ease.OutQuad);
+                TryGetComponent(out _hoverScale);
+                _hoverResolved = true;
             }
-
-            if (_hoverScale == null)
-                return;
-
-            _hoverScale.SetBounceAllowed(allowSelectedBounce);
-            if (isActive)
-                _hoverScale.AcquireLock();
-            else if (_hoverScale.IsLocked())
-                _hoverScale.ReleaseLock();
+            hoverScale = _hoverScale;
+            return hoverScale != null;
         }
 
-        private void AnimateSelectionVisuals(bool isActive)
+        private void AnimateUnderline(bool visible, bool animate)
         {
-            if (_isSelected == isActive)
+            if (_underline == null)
                 return;
-
-            _isSelected = isActive;
-            KillSelectionTweens();
-
-            if (isActive)
+            _underline.DOKill();
+            float duration = visible ? _underlineShowDuration : _underlineHideDuration;
+            if (!animate || duration <= 0f)
             {
-                ShowSelectionVisuals();
+                ApplyUnderline(visible);
                 return;
             }
-
-            HideSelectionVisuals();
-        }
-
-        private void InitializeSelectionVisuals()
-        {
-            if (_selectedBackground != null)
+            if (visible)
             {
-                _selectedBackground.rectTransform.localScale = _selectionBackgroundScale;
-                SetAlpha(_selectedBackground, 1f);
-                _selectedBackground.gameObject.SetActive(false);
-            }
-        }
-
-        private void ShowSelectionVisuals()
-        {
-            if (_selectedBackground != null)
-            {
-                _selectedBackground.gameObject.SetActive(true);
-                SetAlpha(_selectedBackground, 0f);
-                _selectedBackground.rectTransform.localScale =
-                    _selectionBackgroundScale * _selectionStartScale;
-                _selectedBackground.DOFade(1f, _selectionShowDuration).SetEase(Ease.OutQuad);
-                _selectedBackground
-                    .rectTransform.DOScale(_selectionBackgroundScale, _selectionShowDuration)
-                    .SetEase(Ease.OutBack);
-            }
-        }
-
-        private void HideSelectionVisuals()
-        {
-            if (_selectedBackground != null && _selectedBackground.gameObject.activeSelf)
-            {
-                _selectedBackground
-                    .DOFade(0f, _selectionHideDuration)
-                    .SetEase(Ease.OutQuad)
-                    .OnComplete(() =>
-                    {
-                        if (!_isSelected)
-                            _selectedBackground.gameObject.SetActive(false);
-                    });
-            }
-        }
-
-        private void KillSelectionTweens()
-        {
-            if (_selectedBackground != null)
-                _selectedBackground.DOKill();
-            if (_selectedBackground != null)
-                _selectedBackground.rectTransform.DOKill();
-        }
-
-        private static void SetAlpha(Graphic graphic, float alpha)
-        {
-            if (graphic == null)
+                ApplyUnderline(true);
+                _underline.localScale = new Vector3(0f, 1f, 1f);
+                _underline.DOScaleX(1f, duration).SetEase(Ease.InOutSine).SetUpdate(true);
                 return;
+            }
+            _underline
+                .DOScaleX(0f, duration)
+                .SetEase(Ease.InCubic)
+                .SetUpdate(true)
+                .OnComplete(() => ApplyUnderline(_selected == true));
+        }
 
-            Color color = graphic.color;
-            color.a = alpha;
-            graphic.color = color;
+        private void ApplyUnderline(bool visible)
+        {
+            _underline.localScale = visible ? Vector3.one : new Vector3(0f, 1f, 1f);
+            _underline.gameObject.SetActive(visible);
         }
     }
 }

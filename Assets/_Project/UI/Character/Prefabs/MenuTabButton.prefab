@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 3816529591341142536}
   - component: {fileID: 8057332478133761361}
   - component: {fileID: 5711550544720709037}
-  - component: {fileID: 9100000000000000001}
+  - component: {fileID: 2421867280386755070}
   m_Layer: 0
   m_Name: MenuTabButton
   m_TagString: Untagged
@@ -158,7 +158,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Mask
   m_ShowMaskGraphic: 1
---- !u!114 &9100000000000000001
+--- !u!114 &2421867280386755070
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -167,12 +167,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 4941292674159793481}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c82c0b8d9dc949e2bb0a2d4a7b26c7ad, type: 3}
+  m_Script: {fileID: 11500000, guid: 89687af0f50f34c48ad5e01b5cc9d7f5, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.MenuTabButton
-  _button: {fileID: 3816529591341142536}
-  _selectedUnderline: {fileID: 5862459160362394274}
-  _label: {fileID: 5951866625841016786}
+  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.TabButton
+  _background: {fileID: 0}
+  _underline: {fileID: 2157651179006952127}
+  _inks:
+  - {fileID: 5951866625841016786}
   _underlineShowDuration: 0.26
   _underlineHideDuration: 0.12
 --- !u!1 &5862459160362394274
@@ -233,7 +234,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.7647059, b: 0.27450982, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1

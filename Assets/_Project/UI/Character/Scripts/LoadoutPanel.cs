@@ -7,7 +7,6 @@ using CreativeAI.Gameplay;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
-using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
@@ -29,8 +28,7 @@ namespace CreativeAI.UI
         [Serializable]
         private struct FilterTab
         {
-            public Button button;
-            public TMP_Text label;
+            public TabButton button;
 
             [Tooltip("そのカテゴリの所持数")]
             public TMP_Text count;
@@ -56,19 +54,6 @@ namespace CreativeAI.UI
 
         [SerializeField]
         private LoadoutDropErrorFeedback _dropErrorFeedback;
-
-        [Header("見た目")]
-        [SerializeField]
-        private Color _tabNormalColor = new(0f, 0f, 0f, 0.39f);
-
-        [SerializeField]
-        private Color _tabSelectedColor = new(0.31f, 0.23f, 0.12f, 0.9f);
-
-        [SerializeField]
-        private Color _tabNormalTextColor = Color.white;
-
-        [SerializeField]
-        private Color _tabSelectedTextColor = new Color32(0xff, 0xc3, 0x46, 0xff);
 
         [Header("Slot Appearance")]
         [SerializeField, Min(0f)]
@@ -164,7 +149,7 @@ namespace CreativeAI.UI
                 int index = i;
                 UnityAction action = () => SelectFilter(index);
                 _filterActions.Add(action);
-                _filterTabs[i].button.onClick.AddListener(action);
+                _filterTabs[i].button.Button.onClick.AddListener(action);
             }
 
             foreach (LoadoutAssignmentSlotView slot in _slots.QuickSlots)
@@ -198,7 +183,7 @@ namespace CreativeAI.UI
                 return;
 
             for (int i = 0; i < _filterTabs.Length && i < _filterActions.Count; i++)
-                _filterTabs[i].button.onClick.RemoveListener(_filterActions[i]);
+                _filterTabs[i].button.Button.onClick.RemoveListener(_filterActions[i]);
             _filterActions.Clear();
             foreach (LoadoutAssignmentSlotView slot in _slots.QuickSlots)
             {
@@ -418,13 +403,7 @@ namespace CreativeAI.UI
         private void RefreshTabVisuals()
         {
             for (int i = 0; i < _filterTabs.Length; i++)
-            {
-                FilterTab tab = _filterTabs[i];
-                bool selected = i == (int)_filter;
-                if (tab.button.targetGraphic is Image background)
-                    background.color = selected ? _tabSelectedColor : _tabNormalColor;
-                tab.label.color = selected ? _tabSelectedTextColor : _tabNormalTextColor;
-            }
+                _filterTabs[i].button.SetSelected(i == (int)_filter);
 
             RefreshFilterCounts();
         }

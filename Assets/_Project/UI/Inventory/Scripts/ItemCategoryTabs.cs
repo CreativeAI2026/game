@@ -26,13 +26,7 @@ namespace CreativeAI.UI
         private List<Tab> _tabs = new();
 
         [SerializeField]
-        private float _animDuration = 0.2f;
-
-        [SerializeField]
         private bool _resetToFirstTabOnEnable = true;
-
-        [SerializeField]
-        private bool _dimInactiveTabs = true;
 
         [SerializeField]
         private bool _allowSelectedBounce = true;
@@ -68,7 +62,7 @@ namespace CreativeAI.UI
                 var button = _tabs[i].button;
                 if (button == null)
                     continue;
-                button.SetSelectionGroup(selectionGroup);
+                button.SetSelectionGroup(selectionGroup, _allowSelectedBounce);
                 int index = i;
                 button.Button.onClick.AddListener(() => Select(index));
             }
@@ -128,16 +122,8 @@ namespace CreativeAI.UI
         private void ApplySelection()
         {
             for (int i = 0; i < _tabs.Count; i++)
-            {
                 if (_tabs[i].button != null)
-                    _tabs[i]
-                        .button.SetActive(
-                            i == _currentIndex,
-                            _animDuration,
-                            _dimInactiveTabs,
-                            _allowSelectedBounce
-                        );
-            }
+                    _tabs[i].button.SetSelected(i == _currentIndex);
         }
 
         private bool IsValidIndex(int index) => index >= 0 && index < _tabs.Count;

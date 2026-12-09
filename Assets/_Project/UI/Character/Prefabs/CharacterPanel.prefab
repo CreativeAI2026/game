@@ -95,7 +95,7 @@ MonoBehaviour:
   m_MinWidth: -1
   m_MinHeight: -1
   m_PreferredWidth: -1
-  m_PreferredHeight: 320
+  m_PreferredHeight: 340
   m_FlexibleWidth: 0
   m_FlexibleHeight: 0
   m_LayoutPriority: 1
@@ -1001,11 +1001,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.CharacterUI.LoadoutPanelController
   _inventory: {fileID: 4152968127469423604}
   _filterTabs:
-  - button: {fileID: 6948767263072930107}
-    label: {fileID: 3025437433767130033}
+  - button: {fileID: 5953035673185245376}
     count: {fileID: 6726731468580475518}
-  - button: {fileID: 6991367488167155971}
-    label: {fileID: 2924010312931976073}
+  - button: {fileID: 6049960293769349368}
     count: {fileID: 6643528615668875846}
   _quickSlots:
   - {fileID: 1093773675875727580}
@@ -1017,10 +1015,6 @@ MonoBehaviour:
   - {fileID: 3892596078491719238}
   _detail: {fileID: 5387716404266010611}
   _dropErrorFeedback: {fileID: 5132641864548945710}
-  _tabNormalColor: {r: 0.078431375, g: 0.14117648, b: 0.18431373, a: 1}
-  _tabSelectedColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
-  _tabNormalTextColor: {r: 0.85882354, g: 0.88235295, b: 0.95686275, a: 1}
-  _tabSelectedTextColor: {r: 0.078431375, g: 0.14117648, b: 0.18431373, a: 1}
   _slotAppearDuration: 0.2
   _slotAppearStagger: 0.05
 --- !u!1 &1571887798786952206
@@ -2989,13 +2983,13 @@ MonoBehaviour:
   _criticalDamageValue: {fileID: 2235505451771327340}
   _weaponPreview: {fileID: 0}
   _weapons:
-  - _button: {fileID: 767782589624988855}
+  - _button: {fileID: 8491570800343098779}
     _data: {fileID: 11400000, guid: b063e40c551c45769a17ae2d3eb58263, type: 2}
-  - _button: {fileID: 5042405073408228449}
+  - _button: {fileID: 4216935124803775821}
     _data: {fileID: 11400000, guid: e6b75b93f6094e578d5ffe2322f3c360, type: 2}
-  - _button: {fileID: 8362430571088447078}
+  - _button: {fileID: 824997495775696714}
     _data: {fileID: 11400000, guid: 34829291ee714d0bad50fe2680dde16f, type: 2}
-  - _button: {fileID: 8718998107027979568}
+  - _button: {fileID: 468288602869115932}
     _data: {fileID: 11400000, guid: 556ca783faa8ad84bbb25da497a86dce, type: 2}
   _animateText: 1
   _textStartDelay: 0.05
@@ -4311,7 +4305,7 @@ MonoBehaviour:
   _rotationSpeed: 20
   _allowDrag: 0
   _emptyLabel: {fileID: 6330466207813447734}
-  _framePadding: 0.85
+  _framePadding: 0.8
 --- !u!1 &6506479674263138915
 GameObject:
   m_ObjectHideFlags: 0
@@ -5675,9 +5669,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.MenuTabPanelGroup
   _tabs:
-  - _button: {fileID: 1553323740188623550}
+  - _button: {fileID: 5357877327496334145}
     _panel: {fileID: 2464238722410190237}
-  - _button: {fileID: 6233151337241588571}
+  - _button: {fileID: 672470799854025380}
     _panel: {fileID: 1363163074293180127}
   _initialIndex: 0
   _resetOnEnable: 1
@@ -5716,7 +5710,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 95}
+  m_AnchoredPosition: {x: 0, y: 45}
   m_SizeDelta: {x: 0, y: -190}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3409499212706395365
@@ -5769,7 +5763,7 @@ MonoBehaviour:
   _rotationSpeed: 0
   _allowDrag: 1
   _emptyLabel: {fileID: 0}
-  _framePadding: 0.9
+  _framePadding: 1.05
 --- !u!1 &8563583176995283971
 GameObject:
   m_ObjectHideFlags: 0
@@ -6529,17 +6523,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4d97006a2e4a09d46930a9f1bc8f57f8, type: 3}
---- !u!114 &8718998107027979568 stripped
+--- !u!114 &468288602869115932 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 9100000000000000002, guid: 4d97006a2e4a09d46930a9f1bc8f57f8, type: 3}
+  m_CorrespondingSourceObject: {fileID: 87285129279050030, guid: 4d97006a2e4a09d46930a9f1bc8f57f8, type: 3}
   m_PrefabInstance: {fileID: 525139243303615794}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c82c0b8d9dc949e2bb0a2d4a7b26c7ad, type: 3}
+  m_Script: {fileID: 11500000, guid: 89687af0f50f34c48ad5e01b5cc9d7f5, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.MenuTabButton
+  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.TabButton
 --- !u!224 &9017732899050863452 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 8821644672414582382, guid: 4d97006a2e4a09d46930a9f1bc8f57f8, type: 3}
@@ -6670,22 +6664,22 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4d97006a2e4a09d46930a9f1bc8f57f8, type: 3}
---- !u!224 &8081749740958187530 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 8821644672414582382, guid: 4d97006a2e4a09d46930a9f1bc8f57f8, type: 3}
-  m_PrefabInstance: {fileID: 739966399712462436}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &8362430571088447078 stripped
+--- !u!114 &824997495775696714 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 9100000000000000002, guid: 4d97006a2e4a09d46930a9f1bc8f57f8, type: 3}
+  m_CorrespondingSourceObject: {fileID: 87285129279050030, guid: 4d97006a2e4a09d46930a9f1bc8f57f8, type: 3}
   m_PrefabInstance: {fileID: 739966399712462436}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c82c0b8d9dc949e2bb0a2d4a7b26c7ad, type: 3}
+  m_Script: {fileID: 11500000, guid: 89687af0f50f34c48ad5e01b5cc9d7f5, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.MenuTabButton
+  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.TabButton
+--- !u!224 &8081749740958187530 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 8821644672414582382, guid: 4d97006a2e4a09d46930a9f1bc8f57f8, type: 3}
+  m_PrefabInstance: {fileID: 739966399712462436}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &909169257304811993
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7030,7 +7024,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6576095947511014215, guid: a41537cd63956844d9edfe4d8ca51068, type: 3}
       propertyPath: m_Pivot.x
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6576095947511014215, guid: a41537cd63956844d9edfe4d8ca51068, type: 3}
       propertyPath: m_Pivot.y
@@ -7038,7 +7032,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6576095947511014215, guid: a41537cd63956844d9edfe4d8ca51068, type: 3}
       propertyPath: m_AnchorMax.x
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6576095947511014215, guid: a41537cd63956844d9edfe4d8ca51068, type: 3}
       propertyPath: m_AnchorMax.y
@@ -7046,7 +7040,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6576095947511014215, guid: a41537cd63956844d9edfe4d8ca51068, type: 3}
       propertyPath: m_AnchorMin.x
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6576095947511014215, guid: a41537cd63956844d9edfe4d8ca51068, type: 3}
       propertyPath: m_AnchorMin.y
@@ -7054,11 +7048,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6576095947511014215, guid: a41537cd63956844d9edfe4d8ca51068, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 90
+      value: 80
       objectReference: {fileID: 0}
     - target: {fileID: 6576095947511014215, guid: a41537cd63956844d9edfe4d8ca51068, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 90
+      value: 80
       objectReference: {fileID: 0}
     - target: {fileID: 6576095947511014215, guid: a41537cd63956844d9edfe4d8ca51068, type: 3}
       propertyPath: m_LocalPosition.x
@@ -7090,7 +7084,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6576095947511014215, guid: a41537cd63956844d9edfe4d8ca51068, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 20
+      value: -24
       objectReference: {fileID: 0}
     - target: {fileID: 6576095947511014215, guid: a41537cd63956844d9edfe4d8ca51068, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -8483,22 +8477,22 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: df099752da0970343903fc56e35486da, type: 3}
---- !u!224 &4168310740238387582 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 1230040546053847588, guid: df099752da0970343903fc56e35486da, type: 3}
-  m_PrefabInstance: {fileID: 2938928423911240538}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &6233151337241588571 stripped
+--- !u!114 &672470799854025380 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 9100000000000000001, guid: df099752da0970343903fc56e35486da, type: 3}
+  m_CorrespondingSourceObject: {fileID: 2421867280386755070, guid: df099752da0970343903fc56e35486da, type: 3}
   m_PrefabInstance: {fileID: 2938928423911240538}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c82c0b8d9dc949e2bb0a2d4a7b26c7ad, type: 3}
+  m_Script: {fileID: 11500000, guid: 89687af0f50f34c48ad5e01b5cc9d7f5, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.MenuTabButton
+  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.TabButton
+--- !u!224 &4168310740238387582 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 1230040546053847588, guid: df099752da0970343903fc56e35486da, type: 3}
+  m_PrefabInstance: {fileID: 2938928423911240538}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &3279460034055853823
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9174,22 +9168,22 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4d97006a2e4a09d46930a9f1bc8f57f8, type: 3}
---- !u!224 &4746598760852552205 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 8821644672414582382, guid: 4d97006a2e4a09d46930a9f1bc8f57f8, type: 3}
-  m_PrefabInstance: {fileID: 4301933232826481763}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &5042405073408228449 stripped
+--- !u!114 &4216935124803775821 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 9100000000000000002, guid: 4d97006a2e4a09d46930a9f1bc8f57f8, type: 3}
+  m_CorrespondingSourceObject: {fileID: 87285129279050030, guid: 4d97006a2e4a09d46930a9f1bc8f57f8, type: 3}
   m_PrefabInstance: {fileID: 4301933232826481763}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c82c0b8d9dc949e2bb0a2d4a7b26c7ad, type: 3}
+  m_Script: {fileID: 11500000, guid: 89687af0f50f34c48ad5e01b5cc9d7f5, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.MenuTabButton
+  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.TabButton
+--- !u!224 &4746598760852552205 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 8821644672414582382, guid: 4d97006a2e4a09d46930a9f1bc8f57f8, type: 3}
+  m_PrefabInstance: {fileID: 4301933232826481763}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &4447562017163584871
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -11026,17 +11020,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: df099752da0970343903fc56e35486da, type: 3}
---- !u!114 &1553323740188623550 stripped
+--- !u!114 &5357877327496334145 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 9100000000000000001, guid: df099752da0970343903fc56e35486da, type: 3}
+  m_CorrespondingSourceObject: {fileID: 2421867280386755070, guid: df099752da0970343903fc56e35486da, type: 3}
   m_PrefabInstance: {fileID: 7766231605530706623}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c82c0b8d9dc949e2bb0a2d4a7b26c7ad, type: 3}
+  m_Script: {fileID: 11500000, guid: 89687af0f50f34c48ad5e01b5cc9d7f5, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.MenuTabButton
+  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.TabButton
 --- !u!224 &8851483271780645019 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 1230040546053847588, guid: df099752da0970343903fc56e35486da, type: 3}
@@ -11571,17 +11565,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 8480581563478054955, guid: 0962a7f19b324a94484ac32158ca3893, type: 3}
   m_PrefabInstance: {fileID: 8127677132271507435}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &2924010312931976073 stripped
+--- !u!114 &6049960293769349368 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6367919075875124322, guid: 0962a7f19b324a94484ac32158ca3893, type: 3}
+  m_CorrespondingSourceObject: {fileID: 2539618557374553875, guid: 0962a7f19b324a94484ac32158ca3893, type: 3}
   m_PrefabInstance: {fileID: 8127677132271507435}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Script: {fileID: 11500000, guid: 89687af0f50f34c48ad5e01b5cc9d7f5, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.TabButton
 --- !u!114 &6643528615668875846 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3240833997651957165, guid: 0962a7f19b324a94484ac32158ca3893, type: 3}
@@ -11593,17 +11587,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
---- !u!114 &6991367488167155971 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1282713330354540264, guid: 0962a7f19b324a94484ac32158ca3893, type: 3}
-  m_PrefabInstance: {fileID: 8127677132271507435}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1001 &8188643600400353235
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -11714,17 +11697,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 8480581563478054955, guid: 0962a7f19b324a94484ac32158ca3893, type: 3}
   m_PrefabInstance: {fileID: 8188643600400353235}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &3025437433767130033 stripped
+--- !u!114 &5953035673185245376 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6367919075875124322, guid: 0962a7f19b324a94484ac32158ca3893, type: 3}
+  m_CorrespondingSourceObject: {fileID: 2539618557374553875, guid: 0962a7f19b324a94484ac32158ca3893, type: 3}
   m_PrefabInstance: {fileID: 8188643600400353235}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Script: {fileID: 11500000, guid: 89687af0f50f34c48ad5e01b5cc9d7f5, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.TabButton
 --- !u!114 &6726731468580475518 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3240833997651957165, guid: 0962a7f19b324a94484ac32158ca3893, type: 3}
@@ -11736,17 +11719,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
---- !u!114 &6948767263072930107 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1282713330354540264, guid: 0962a7f19b324a94484ac32158ca3893, type: 3}
-  m_PrefabInstance: {fileID: 8188643600400353235}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1001 &8425680730819769525
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -11876,19 +11848,19 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4d97006a2e4a09d46930a9f1bc8f57f8, type: 3}
---- !u!114 &767782589624988855 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 9100000000000000002, guid: 4d97006a2e4a09d46930a9f1bc8f57f8, type: 3}
-  m_PrefabInstance: {fileID: 8425680730819769525}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c82c0b8d9dc949e2bb0a2d4a7b26c7ad, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.MenuTabButton
 --- !u!224 &1045610187351700187 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 8821644672414582382, guid: 4d97006a2e4a09d46930a9f1bc8f57f8, type: 3}
   m_PrefabInstance: {fileID: 8425680730819769525}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8491570800343098779 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 87285129279050030, guid: 4d97006a2e4a09d46930a9f1bc8f57f8, type: 3}
+  m_PrefabInstance: {fileID: 8425680730819769525}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89687af0f50f34c48ad5e01b5cc9d7f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.TabButton

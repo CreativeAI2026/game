@@ -17,10 +17,7 @@ namespace CreativeAI.UI
         /// <summary>選んでいないタブ。</summary>
         public static readonly Color Tab = new Color32(20, 36, 47, 255);
 
-        /// <summary>選んでいるタブ。</summary>
-        public static readonly Color SelectedTab = new Color32(255, 255, 255, 255);
-
-        /// <summary>選んでいるタブの上の文字とアイコン。</summary>
-        public static readonly Color SelectedTabInk = new Color32(0, 0, 0, 255);
+        /// <summary>選んでいるタブ(選んでいないタブより少し明るい)。</summary>
+        public static readonly Color SelectedTab = new Color32(42, 64, 82, 255);
     }
 }

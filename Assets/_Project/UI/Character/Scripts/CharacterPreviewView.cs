@@ -113,7 +113,8 @@ namespace CreativeAI.UI
         private void SelectionChanged(WeaponData data)
         {
             _dirty = true;
-            if (_weaponPreview == null || !_weaponPreview.isActiveAndEnabled)
+            // 隠れていても渡す(プレビュー側が覚えておき、表示されたときに映す)
+            if (_weaponPreview == null)
                 return;
             GameObject source = null;
             if (_playerWeapons != null && data != null)

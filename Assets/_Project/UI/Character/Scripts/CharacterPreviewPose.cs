@@ -168,7 +168,7 @@ namespace CreativeAI.UI
         public WeaponData Weapon { get; private set; }
 
         /// <summary>
-        /// 画面に収める範囲(<see cref="Root"/> のローカル座標)。素手の立ち姿の体だけから1回決める。
+        /// 画面に収める範囲(<see cref="Root"/> のローカル座標)。素手の待機の最初の姿勢の体だけから1回決める。
         /// 武器や動きを含めないので、持ち替えてもキャラクターの大きさと位置は変わらない。
         /// </summary>
         public Bounds Framing { get; }
@@ -244,54 +244,62 @@ namespace CreativeAI.UI
                 _standing[copy] = (copy.localPosition, copy.localRotation, copy.localScale);
             SetLayer(_root.transform, ModelPreview.Layer);
             SynchronizeAppearance();
-            Framing = BodyBounds();
-            // 範囲は立ち姿で決めてから、素手の待機を始める(武器を持たせるまでは SetWeapon が呼ばれない)。
+            // 素手の待機を始め(武器を持たせるまでは SetWeapon が呼ばれない)、その最初の姿勢で範囲を1回決める。
+            // 立ち姿で測ると、待機の姿勢とは腰の高さが違い、頭が範囲からはみ出す。
             StartIdle(_unarmedIdle);
+            Framing = BodyBounds();
         }
 
-        // 作成直後(Root が単位回転・単位スケール)にだけ呼ぶ。
+        // 作成直後(Root が単位回転・単位スケール)にだけ呼ぶ。見えている体だけで決める。
         private Bounds BodyBounds()
         {
             Bounds bounds = default;
             bool first = true;
-            foreach (var (_, copy) in _body)
+            var baked = new Mesh();
+            try
             {
-                var box = WorldBounds(copy);
-                if (first)
-                    bounds = box;
-                else
-                    bounds.Encapsulate(box);
-                first = false;
+                foreach (var (source, copy) in _body)
+                {
+                    if (!source.enabled || !source.gameObject.activeInHierarchy)
+                        continue;
+                    if (!TryMeasure(copy, baked, out var box))
+                        continue;
+                    if (first)
+                        bounds = box;
+                    else
+                        bounds.Encapsulate(box);
+                    first = false;
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.Destroy(baked);
             }
             bounds.center -= Root.position;
             return bounds;
         }
 
-        // SkinnedMeshRenderer.bounds は描画を切っている間は更新されないので、localBounds とルートボーンから求める。
-        private static Bounds WorldBounds(Renderer renderer)
+        // スキンメッシュは今の姿勢で頂点を焼いて測る(localBounds は実際の体より大きく取られていることがあるため)。
+        private static bool TryMeasure(Renderer renderer, Mesh baked, out Bounds box)
         {
+            box = default;
             if (renderer is not SkinnedMeshRenderer skin)
-                return renderer.bounds;
-            var matrix = (
-                skin.rootBone != null ? skin.rootBone : skin.transform
-            ).localToWorldMatrix;
-            var local = skin.localBounds;
-            var box = new Bounds(matrix.MultiplyPoint3x4(local.center), Vector3.zero);
-            for (int i = 0; i < 8; i++)
             {
-                var corner =
-                    local.center
-                    + Vector3.Scale(
-                        local.extents,
-                        new Vector3(
-                            (i & 1) == 0 ? -1 : 1,
-                            (i & 2) == 0 ? -1 : 1,
-                            (i & 4) == 0 ? -1 : 1
-                        )
-                    );
-                box.Encapsulate(matrix.MultiplyPoint3x4(corner));
+                box = renderer.bounds;
+                return true;
             }
-            return box;
+            if (skin.sharedMesh == null)
+                return false;
+            skin.BakeMesh(baked, true);
+            var vertices = baked.vertices;
+            if (vertices.Length == 0)
+                return false;
+            var t = skin.transform;
+            var matrix = Matrix4x4.TRS(t.position, t.rotation, Vector3.one);
+            box = new Bounds(matrix.MultiplyPoint3x4(vertices[0]), Vector3.zero);
+            foreach (var vertex in vertices)
+                box.Encapsulate(matrix.MultiplyPoint3x4(vertex));
+            return true;
         }
 
         private static void SetLayer(Transform node, int layer)

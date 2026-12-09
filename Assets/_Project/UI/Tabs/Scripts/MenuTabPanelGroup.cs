@@ -8,15 +8,15 @@ namespace CreativeAI.UI
     public sealed class MenuTabPanelBinding
     {
         [SerializeField]
-        private MenuTabButton _button;
+        private TabButton _button;
 
         [SerializeField]
         private GameObject _panel;
 
-        public MenuTabButton Button => _button;
+        public TabButton Button => _button;
         public GameObject Panel => _panel;
 
-        public MenuTabPanelBinding(MenuTabButton button, GameObject panel)
+        public MenuTabPanelBinding(TabButton button, GameObject panel)
         {
             _button = button;
             _panel = panel;
@@ -102,7 +102,7 @@ namespace CreativeAI.UI
             _initialized = true;
         }
 
-        private void OnButtonClicked(MenuTabButton button)
+        private void OnButtonClicked(TabButton button)
         {
             int index = _tabs.FindIndex(tab => tab?.Button == button);
             Select(index);

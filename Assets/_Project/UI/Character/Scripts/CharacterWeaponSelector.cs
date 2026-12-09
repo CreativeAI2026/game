@@ -11,15 +11,15 @@ namespace CreativeAI.UI
     public sealed class CharacterWeaponSelection
     {
         [SerializeField]
-        private MenuTabButton _button;
+        private TabButton _button;
 
         [SerializeField]
         private WeaponData _data;
 
-        public MenuTabButton Button => _button;
+        public TabButton Button => _button;
         public WeaponData Data => _data;
 
-        public CharacterWeaponSelection(MenuTabButton button, WeaponData data)
+        public CharacterWeaponSelection(TabButton button, WeaponData data)
         {
             _button = button;
             _data = data;
@@ -67,10 +67,8 @@ namespace CreativeAI.UI
         [SerializeField, Min(0f)]
         private float _sectionDelay = 0.06f;
 
-        // 選んでいない武器のアイコンと名前の色(選んでいる武器は白)。
+        // 選んでいない武器のアイコンの色(選んでいる武器は白)。名前の色は TabButton が変える。
         private static readonly Color DimmedIcon = new(.62f, .65f, .7f, 1);
-        private static readonly Color DimmedLabel =
-            UIVisualTheme.Muted * new Color(.7f, .7f, .7f, 1);
 
         public event Action<WeaponData> SelectionChanged;
 
@@ -177,7 +175,7 @@ namespace CreativeAI.UI
             _initialized = true;
         }
 
-        private void OnButtonClicked(MenuTabButton button) =>
+        private void OnButtonClicked(TabButton button) =>
             Select(_weapons.Find(weapon => weapon?.Button == button)?.Data);
 
         private void ApplySelection()
@@ -191,8 +189,6 @@ namespace CreativeAI.UI
                 var icon = weapon.Button.transform.Find("WeaponIcon");
                 if (icon != null && icon.TryGetComponent<Image>(out var image))
                     image.color = selected ? Color.white : DimmedIcon;
-                if (weapon.Button.Label != null)
-                    weapon.Button.Label.color = selected ? Color.white : DimmedLabel;
             }
 
             WeaponData data = SelectedWeapon;
