@@ -66,7 +66,7 @@ namespace CreativeAI.Tests.EditMode
 
         [TestCase("Inventory/Prefabs/ItemSlot.prefab")]
         [TestCase("Crafting/Prefabs/CraftListItemSlot.prefab")]
-        [TestCase("Slots/Prefabs/ItemLikeSlotBase.prefab")]
+        [TestCase("Common/Prefabs/ItemLikeSlotBase.prefab")]
         public void ScreenSlot_PreservesEveryNormalizedItemCanvas(string prefabPath)
         {
             var parent = new GameObject("TestRoot", typeof(RectTransform));

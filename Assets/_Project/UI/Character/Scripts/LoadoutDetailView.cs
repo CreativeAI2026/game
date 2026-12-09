@@ -94,7 +94,7 @@ namespace CreativeAI.UI
         [SerializeField, Min(0f)]
         private float _sectionDelay = 0.06f; // 名前の次に説明を出すまでの遅れ
 
-        private TmpTypewriterPlayer _typewriter;
+        private TextTypewriter _typewriter;
         private bool _heightsMeasured;
         private float _expandedHeight;
         private float _parameterHeight;
@@ -102,7 +102,7 @@ namespace CreativeAI.UI
         /// <summary>今ボタンで行うこと。</summary>
         public ButtonAction CurrentAction { get; private set; }
 
-        private TmpTypewriterPlayer Typewriter => _typewriter ??= new TmpTypewriterPlayer(this);
+        private TextTypewriter Typewriter => _typewriter ??= new TextTypewriter(this);
 
         /// <summary>詳細欄のボタンが押されたときの処理を足す。</summary>
         public void AddActionListener(UnityAction action) =>

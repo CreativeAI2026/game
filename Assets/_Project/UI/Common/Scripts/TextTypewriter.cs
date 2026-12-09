@@ -8,12 +8,12 @@ namespace CreativeAI.UI
     /// <summary>
     /// TMPのレイアウトを確定したまま、表示文字数だけを増やすタイプライター演出。
     /// </summary>
-    public sealed class TmpTypewriterPlayer
+    public sealed class TextTypewriter
     {
         private readonly MonoBehaviour _owner;
         private readonly Dictionary<TMP_Text, Coroutine> _animations = new();
 
-        public TmpTypewriterPlayer(MonoBehaviour owner)
+        public TextTypewriter(MonoBehaviour owner)
         {
             _owner = owner;
         }

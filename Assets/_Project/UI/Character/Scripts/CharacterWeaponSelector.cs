@@ -77,7 +77,7 @@ namespace CreativeAI.UI
 
         private WeaponManager _ownership;
         private bool _initialized;
-        private TmpTypewriterPlayer _typewriter;
+        private TextTypewriter _typewriter;
 
         /// <summary>所持を反映する。未所持の武器のボタンは隠し、選んでいる武器が未所持なら選び直す。</summary>
         public void SetOwnedWeapons(WeaponManager manager)
@@ -105,13 +105,13 @@ namespace CreativeAI.UI
 
         private void Awake()
         {
-            _typewriter = new TmpTypewriterPlayer(this);
+            _typewriter = new TextTypewriter(this);
             Initialize();
         }
 
         private void OnEnable()
         {
-            _typewriter ??= new TmpTypewriterPlayer(this);
+            _typewriter ??= new TextTypewriter(this);
             Initialize();
             Select(DefaultWeapon());
         }
@@ -218,7 +218,7 @@ namespace CreativeAI.UI
 
         private void PlayText(TMP_Text text, string value, int sectionIndex)
         {
-            _typewriter ??= new TmpTypewriterPlayer(this);
+            _typewriter ??= new TextTypewriter(this);
             _typewriter.Play(
                 text,
                 value,
