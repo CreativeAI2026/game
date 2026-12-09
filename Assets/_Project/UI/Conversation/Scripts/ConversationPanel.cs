@@ -176,7 +176,9 @@ namespace CreativeAI.UI
             bool choices = State == ConversationState.ShowingChoices;
 
             _autoControl.SetAvailable(!historyOpen && !hidden);
-            UpdateSkipControl(UIInputActionMap.WasPressedThisFrame(UIInputActionMap.DialogueSkip));
+            _skipControl.SetAvailable(CanRequestLineSkip);
+            if (UIInputActionMap.WasPressedThisFrame(UIInputActionMap.DialogueSkip))
+                RequestLineSkip();
 
             if (UIInputActionMap.WasPressedThisFrame(UIInputActionMap.DialogueAuto))
                 _autoControl.PressByShortcut();
@@ -227,6 +229,7 @@ namespace CreativeAI.UI
         {
             CancelRewardPresentation();
             State = ConversationState.ShowingChoices;
+            SetSkipMode(false);
             SetWindowHidden(false);
             _chrome.StopBounce();
             yield return ShowAnimated();
@@ -263,6 +266,7 @@ namespace CreativeAI.UI
         {
             CancelRewardPresentation();
             State = ConversationState.ShowingChoices; // 送り入力を止め、キー入力をピッカーへ回す
+            SetSkipMode(false);
             SetWindowHidden(false);
             _chrome.StopBounce();
             yield return ShowAnimated();
@@ -548,20 +552,23 @@ namespace CreativeAI.UI
                 && PointerHits[0].gameObject.GetComponentInParent<Selectable>() != null;
         }
 
-        private void UpdateSkipControl(bool pressed)
-        {
-            bool canSkip =
-                !IsHistoryOpen
-                && !_windowHidden
-                && State
-                    is ConversationState.Entering
-                        or ConversationState.Typing
-                        or ConversationState.WaitingForAdvance;
-            _skipControl.SetAvailable(canSkip);
-            if (!canSkip || !pressed)
-                return;
+        // SKIP を受け付けるのは、行の登場・文字送り・送り待ちの間だけ
+        private bool CanRequestLineSkip =>
+            !IsHistoryOpen
+            && !_windowHidden
+            && State
+                is ConversationState.Entering
+                    or ConversationState.Typing
+                    or ConversationState.WaitingForAdvance;
 
-            // 登場演出中や送り待ちの直前に押した S も、次の送りまで保持する。
+        /// <summary>
+        /// SKIP キー1回分の要求。今の行の文字送りと送り待ちを飛ばす。
+        /// 登場演出中や送り待ちの直前に押した分も、次の送りまで保持する。
+        /// </summary>
+        internal void RequestLineSkip()
+        {
+            if (!CanRequestLineSkip)
+                return;
             _skipLineRequested = true;
             _skipControl.PlayShortcutFeedback();
         }
@@ -585,11 +592,14 @@ namespace CreativeAI.UI
         private void BindControlButtons()
         {
             _autoControl.OnClick.AddListener(() => SetAutoMode(!IsAutoMode));
-            _skipControl.OnClick.AddListener(() =>
-            {
-                _skipMode = !_skipMode;
-                _skipControl.SetActiveState(_skipMode);
-            });
+            _skipControl.OnClick.AddListener(() => SetSkipMode(!_skipMode));
+        }
+
+        // SKIP ボタンのオン・オフ。選択肢を出すときにも切る(選択肢の間はボタンを押せないため)
+        private void SetSkipMode(bool enabled)
+        {
+            _skipMode = enabled;
+            _skipControl.SetActiveState(enabled);
         }
 
         public void SetWindowHidden(bool hidden)
@@ -712,10 +722,9 @@ namespace CreativeAI.UI
             _backdrop?.Reset();
             _endingCaption?.Reset();
             _skipLineRequested = false;
-            _skipMode = false;
+            SetSkipMode(false);
             _windowHidden = false;
             _advanceBlockedUntil = 0f;
-            _skipControl.SetActiveState(false);
             if (_historyPanel != null && _historyPanel.IsOpen)
                 _historyPanel.SetOpen(false);
         }

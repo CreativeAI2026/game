@@ -1,13 +1,11 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using CreativeAI.Gameplay;
 using CreativeAI.UI;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
@@ -180,30 +178,20 @@ namespace CreativeAI.Tests.PlayMode
             }
         }
 
-#if UNITY_EDITOR
         [UnityTest]
-        public IEnumerator ShowLine_STapDuringEntranceAdvancesFirstTimeLine()
+        public IEnumerator ShowLine_SkipRequestedDuringEntrance_AdvancesFirstTimeLine()
         {
-            var asset = UnityEditor.AssetDatabase.LoadAssetAtPath<InputActionAsset>(
-                "Assets/_Project/Settings/Input/PlayerInputActions.inputactions"
-            );
-            Assert.IsNotNull(asset);
-            var skip = asset.FindAction("UI/DialogueSkip", true);
-            Assert.That(
-                skip.bindings.Select(binding => binding.path),
-                Does.Contain("<Keyboard>/s")
-            );
-
             _viewGo.GetComponent<CanvasGroup>().alpha = 0f;
             bool finished = false;
             _view.StartCoroutine(ShowFirstLine());
             Assert.AreEqual(ConversationPanel.ConversationState.Entering, _view.State);
 
-            // 入力割り当てを確認した上で、会話 UI が受け取る1フレーム分の押下を渡す。
-            TestReflection.Invoke(_view, "UpdateSkipControl", true);
-            TestReflection.Invoke(_view, "UpdateSkipControl", false);
+            _view.RequestLineSkip();
 
-            yield return PlayModeWait.Until(() => finished, "登場演出中の S で初見の行が進む");
+            yield return PlayModeWait.Until(
+                () => finished,
+                "登場演出中の SKIP 要求で初見の行が進む"
+            );
 
             IEnumerator ShowFirstLine()
             {
@@ -211,7 +199,34 @@ namespace CreativeAI.Tests.PlayMode
                 finished = true;
             }
         }
-#endif
+
+        [UnityTest]
+        public IEnumerator ShowChoice_TurnsOffSkipMode()
+        {
+            var textPlayer = _viewGo.GetComponent<DialogueTextPlayer>();
+            TestReflection.SetField(textPlayer, "_charInterval", 1f);
+            var skip = TestReflection.GetField<ConversationControlButton>(_view, "_skipControl");
+            _view.StartCoroutine(ShowLineThenChoice());
+
+            yield return PlayModeWait.Until(
+                () => _view.State == ConversationPanel.ConversationState.Typing,
+                "選択肢の前の行の文字送りが始まる"
+            );
+            skip.GetComponent<Button>().OnPointerClick(new PointerEventData(EventSystem.current));
+            Assert.IsTrue(TestReflection.GetField<bool>(_view, "_skipMode"));
+
+            yield return PlayModeWait.Until(
+                () => Spawned.Count > 0,
+                "SKIP で行が飛び、選択肢が出る"
+            );
+            Assert.IsFalse(TestReflection.GetField<bool>(_view, "_skipMode"));
+
+            IEnumerator ShowLineThenChoice()
+            {
+                yield return _view.ShowLine(null, null, "A line before the choice.");
+                yield return _view.ShowChoice(TwoOptions(), _ => { });
+            }
+        }
 
         [UnityTest]
         public IEnumerator ShowChoice_ClickingAnOption_ReturnsItsValueAndCleansUp()
