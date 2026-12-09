@@ -405,7 +405,7 @@ namespace CreativeAI.EditorTools
                     && importer.spriteImportMode == SpriteImportMode.Single
                     && importer.maxTextureSize == IconMaxSize
                     && importer.textureCompression == TextureImporterCompression.Compressed
-                    && importer.mipmapEnabled
+                    && !importer.mipmapEnabled
                 )
             )
                 return;
@@ -414,7 +414,7 @@ namespace CreativeAI.EditorTools
             importer.spriteImportMode = SpriteImportMode.Single;
             importer.maxTextureSize = IconMaxSize;
             importer.textureCompression = TextureImporterCompression.Compressed;
-            importer.mipmapEnabled = true;
+            importer.mipmapEnabled = false;
             importer.SaveAndReimport();
         }
 
