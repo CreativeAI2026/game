@@ -22,6 +22,12 @@ namespace CreativeAI.Gameplay
         public event Action<float, float> HpChanged;
         public float MaxHp => _enemyData.baseMaxLife;
 
+        /// <summary>現在の HP。</summary>
+        public float CurrentHp => _currentHp;
+
+        /// <summary>UI に出す名前(EnemyParameterData の characterName)。</summary>
+        public string DisplayName => _enemyData.characterName;
+
         /// <summary>デバッグ用。true の間は、どの敵も一撃で倒れる。切り替えは DevTools の OneHitKillDebugToggle が行う。</summary>
         public static bool OneHitKill { get; set; }
 
@@ -46,9 +52,24 @@ namespace CreativeAI.Gameplay
             }
         }
 
-        void Start()
+        // BattleEncounter は敵を SetActive(true) した直後に戦闘開始を通知する。その時点で Start はまだ走らないため、
+        // 通知を受けた HP バーが正しい値を読めるよう Awake で満タンにする。
+        void Awake()
         {
             _currentHp = MaxHp;
+        }
+
+        /// <summary>HP を回復する(最大HPを超えない)。死亡後は何もしない。</summary>
+        public void Heal(float amount)
+        {
+            if (IsDead || amount <= 0f)
+                return;
+
+            _currentHp = Mathf.Min(_currentHp + amount, MaxHp);
+            HpChanged?.Invoke(_currentHp, MaxHp);
+            DevLog.Log(
+                $"{_enemyData.characterName}は {amount} 回復した！ 残りHP: {_currentHp}/{MaxHp}"
+            );
         }
 
         public void TakeDamage(float damage, bool isCritical, bool suppressFlinch = false)
@@ -62,7 +83,7 @@ namespace CreativeAI.Gameplay
 
             _currentHp -= finalDamage;
 
-            //HPが変化するのは攻撃を受けた時のみ（回復はしない）なので、攻撃を受けた直後に現在のHPと最大HPとを一緒にHPの値が変わったことを知らせる。ここでは段階を変えることはしない。
+            // 攻撃を受けた直後に現在のHPと最大HPとを一緒にHPの値が変わったことを知らせる(回復時は Heal が知らせる)。ここでは段階を変えることはしない。
             HpChanged?.Invoke(_currentHp, MaxHp);
 
             // StatusクラスがAIの現在の状態（未発見等）に依存するのを防ぎ、状態管理の責務をコントローラ側に集約するため、イベントは無条件で発火させる

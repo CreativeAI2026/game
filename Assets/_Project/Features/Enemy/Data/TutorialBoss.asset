@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f68f2a1b1f9bb4a40b6e8d704cc39f8c, type: 3}
   m_Name: TutorialBoss
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EnemyParameterData
-  characterName: TutorialBoss
+  characterName: "\u3055\u307E\u3088\u3046\u8B66\u5099\u54E1"
   baseMaxLife: 60000
   baseAttackPower: 400
   baseDefense: 250
