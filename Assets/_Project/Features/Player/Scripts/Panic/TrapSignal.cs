@@ -28,7 +28,8 @@ namespace CreativeAI.Gameplay
         // 入力方向と敵方向がこの内積以上なら「敵へ向かって押している」とみなす（約60度以内）
         private const float TowardEnemyDot = 0.5f;
 
-        // 交戦中に壁や小物へぶつかり続けながら動く理由は焦り以外に少ないため、逃避と同じ高めの信頼度にする
+        // 裏付けの確信度は上の段（不安で衝突が増え、反対の結果が見つかっていない：Gotardi et al., 2019）。
+        // 逃避と同じく、この指標1つで「焦り」に届く高さにする
         private const float DefaultWeight = 0.7f;
 
         [Tooltip("この秒数以上、動けない状態が続いたら満点")]

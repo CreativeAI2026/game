@@ -47,6 +47,23 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private SoundCue _ringBreakSound;
 
+        [Header("的当て")]
+        [Tooltip("的が現れ始めた音。攻撃の予兆を兼ねる")]
+        [SerializeField]
+        private SoundCue _targetAppearSound;
+
+        [Tooltip("矢で的を1つ壊した音")]
+        [SerializeField]
+        private SoundCue _targetBreakSound;
+
+        [Tooltip("時間内に的を全部壊した音")]
+        [SerializeField]
+        private SoundCue _targetsClearedSound;
+
+        [Tooltip("的を壊し切れずに時間が切れた音")]
+        [SerializeField]
+        private SoundCue _targetsFailedSound;
+
         public void PlayStab() => PlayAt(_stabSound, transform.position);
 
         public void PlayPortalOpen(Vector3 position) => PlayAt(_portalOpenSound, position);
@@ -64,6 +81,14 @@ namespace CreativeAI.Gameplay
         public void PlayRingSqueeze(Vector3 position) => PlayAt(_ringSqueezeSound, position);
 
         public void PlayRingBreak(Vector3 position) => PlayAt(_ringBreakSound, position);
+
+        public void PlayTargetAppear(Vector3 position) => PlayAt(_targetAppearSound, position);
+
+        public void PlayTargetBreak(Vector3 position) => PlayAt(_targetBreakSound, position);
+
+        public void PlayTargetsCleared(Vector3 position) => PlayAt(_targetsClearedSound, position);
+
+        public void PlayTargetsFailed(Vector3 position) => PlayAt(_targetsFailedSound, position);
 
         private void PlayAt(SoundCue cue, Vector3 position) =>
             GameAudio.PlaySe(cue, position, this);

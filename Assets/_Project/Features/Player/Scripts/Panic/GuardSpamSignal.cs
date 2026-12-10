@@ -24,8 +24,9 @@ namespace CreativeAI.Gameplay
         // 押し直しの間隔がこれより長い時は、焦った押し直しではなく別々の防御とみなして数えない
         private const float MaxRepressInterval = 1.5f;
 
-        // 狙いに合う研究はあるが結果が割れているため、中程度の信頼度にする
-        private const float DefaultWeight = 0.5f;
+        // 裏付けの確信度は下の段（狙いに合う研究はあるが、同じ型の課題で逆の結果もあり割れている）。
+        // 他の指標と重なった時に効く低い信頼度にする
+        private const float DefaultWeight = 0.3f;
 
         [Tooltip("直近の時間幅で、何も防がなかった押下がこの回数以上なら満点")]
         [SerializeField]

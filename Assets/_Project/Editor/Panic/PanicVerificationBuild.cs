@@ -23,6 +23,7 @@ namespace CreativeAI.EditorTools
         };
 
         private const string DefaultOutputFolder = "Build_Windows/PanicVerification";
+
         // 遊ぶ人が目にする名前なので、何を測っているかが分かる言葉（焦り度など）を使わない
         private const string ExecutableName = "PlayTest.exe";
 

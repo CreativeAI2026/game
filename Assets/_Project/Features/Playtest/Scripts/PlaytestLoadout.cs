@@ -95,7 +95,10 @@ namespace CreativeAI.Playtest
         private void GiveAllWeapons()
         {
             var weapons = SessionState.Current?.Weapons;
-            Assert.IsNotNull(weapons, $"{name}: 武器の持ち物（SessionState.Current.Weapons）がありません");
+            Assert.IsNotNull(
+                weapons,
+                $"{name}: 武器の持ち物（SessionState.Current.Weapons）がありません"
+            );
             var catalog = WeaponCatalog.Instance;
             Assert.IsNotNull(catalog, $"{name}: WeaponCatalog が見つかりません");
             foreach (WeaponData weapon in catalog.Weapons)

@@ -232,6 +232,68 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void ジッター_素早く向けて止める操作は揺れにならない()
+        {
+            var jitter = new AimJitterSignal();
+
+            // 構えてすぐ30度向け、そのまま狙いを保つ
+            FeedAim(
+                jitter,
+                CombatContext(),
+                new[] { 0f, 0f, 0f, 0f, 15f, 30f, 30f, 30f, 30f, 30f, 30f, 30f, 30f }
+            );
+
+            Assert.That(jitter.WobbleDegrees, Is.LessThan(0.01f));
+            Assert.That(jitter.Score, Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void ジッター_行き過ぎを2回まで直すのは揺れにならない()
+        {
+            var jitter = new AimJitterSignal();
+
+            // 30度向けて3度行き過ぎ、戻しすぎてもう一度直して止める
+            FeedAim(
+                jitter,
+                CombatContext(),
+                new[] { 0f, 0f, 0f, 0f, 16f, 33f, 28f, 30f, 30f, 30f, 30f, 30f }
+            );
+
+            Assert.That(jitter.WobbleDegrees, Is.EqualTo(0f));
+            Assert.That(jitter.Score, Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void ジッター_許した回数を超えた切り返しの角度だけを数える()
+        {
+            var jitter = new AimJitterSignal();
+
+            // 30度向けた後、3度・2度・2度・3度と切り返す（3回目以降の2度と3度だけを数える）
+            FeedAim(
+                jitter,
+                CombatContext(),
+                new[] { 0f, 0f, 0f, 0f, 30f, 27f, 29f, 27f, 30f, 30f, 30f }
+            );
+
+            Assert.That(jitter.WobbleDegrees, Is.EqualTo(5f).Within(0.01f));
+        }
+
+        [Test]
+        public void ジッター_細かな震えは切り返しと数えない()
+        {
+            var jitter = new AimJitterSignal();
+
+            // 狙いを保ったまま0.2度の震えが続く
+            FeedAim(
+                jitter,
+                CombatContext(),
+                new[] { 30f, 30f, 30f, 30.2f, 30f, 30.2f, 30f, 30.2f, 30f, 30.2f, 30f, 30.2f }
+            );
+
+            Assert.That(jitter.WobbleDegrees, Is.EqualTo(0f));
+        }
+
+        [Test]
         public void ジッター_0度と360度をまたいでも揺れにならない()
         {
             var jitter = new AimJitterSignal();

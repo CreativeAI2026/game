@@ -22,6 +22,7 @@ GameObject:
   - component: {fileID: 3487277980888971487}
   - component: {fileID: 8414664108098955601}
   - component: {fileID: 5876773975100021574}
+  - component: {fileID: 3217153392236925589}
   m_Layer: 9
   m_Name: KurageBoss
   m_TagString: Enemy
@@ -159,6 +160,10 @@ MonoBehaviour:
   _ringLandSound: {fileID: 11400000, guid: 2b5a5057518c87c43aa4f476eb4af6eb, type: 2}
   _ringSqueezeSound: {fileID: 11400000, guid: 5af8bde0a88b9014b81b7bba48ce371f, type: 2}
   _ringBreakSound: {fileID: 11400000, guid: 17186777262bcab40a605464ff0275c1, type: 2}
+  _targetAppearSound: {fileID: 0}
+  _targetBreakSound: {fileID: 0}
+  _targetsClearedSound: {fileID: 0}
+  _targetsFailedSound: {fileID: 0}
 --- !u!114 &1627639548763541260
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -238,6 +243,7 @@ MonoBehaviour:
   _stabWeight: 3
   _tentacleWeight: 2
   _ringWeight: 2
+  _targetWeight: 1.5
   _repeatWeightScale: 0.4
   _stab:
     _chaseDuration: 2.5
@@ -254,6 +260,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e638c914d8b508945bfdc2ff2cf2f70e, type: 2}
   _tentacleCooldown: 8
   _ringCooldown: 15
+  _targetCooldown: 20
+  _targetFirstPhaseIndex: 1
 --- !u!114 &249553817374106429
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -325,6 +333,26 @@ MonoBehaviour:
   _halo: {fileID: 6704097575574395445}
   _restraintAuraPrefab: {fileID: 5495383204309770231, guid: 066f7eca64dc2a04eac55f6993a83113, type: 3}
   _auraCleanupDelay: 2.5
+--- !u!114 &3217153392236925589
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1254817577893401342}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56f9b9f3c396860478c38b832d54f3e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.KurageBossTargetAttack
+  _targetPrefab: {fileID: 5374190512054017736, guid: 0da5edb96b4d09345bd7954e2b59c17c, type: 3}
+  _patterns:
+  - {fileID: 11400000, guid: 24273e0cd5bf3df4daebc6b91bc9431e, type: 2}
+  - {fileID: 11400000, guid: 89b9ed7aca99096418e6f92c2ee0f12f, type: 2}
+  _centerHeight: 3
+  _telegraphDuration: 1.5
+  _timeLimit: 10
+  _failDamageMultiplier: 4
 --- !u!1 &3134970511177144099
 GameObject:
   m_ObjectHideFlags: 0

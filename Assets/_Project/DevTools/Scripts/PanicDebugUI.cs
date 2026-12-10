@@ -11,7 +11,7 @@ namespace CreativeAI.DevTools
     /// PanicDetector の焦り度スコアと各指標をリアルタイムでデバッグ表示するUIコンポーネント。
     /// 専用の独立キャンバスにアタッチして使用する。
     /// このUIは敵の挙動制御には一切関わらない純粋なデバッグ用途。
-    /// エディター・ビルドの両方で動作し、切替キー（既定: F2）で表示/非表示を切り替える。
+    /// エディター・ビルドの両方で動作し、切替キー（既定: F3。F1・F2 はステージ切り替えで使用）で表示/非表示を切り替える。
     /// </summary>
     [RequireComponent(typeof(Canvas))]
     public class PanicDebugUI : MonoBehaviour
@@ -77,7 +77,7 @@ namespace CreativeAI.DevTools
         [Header("表示切替")]
         [Tooltip("表示/非表示を切り替えるキー。エディター・ビルドの両方で有効")]
         [SerializeField]
-        private Key _toggleKey = Key.F2;
+        private Key _toggleKey = Key.F3;
 
         [Tooltip("再生開始時に表示しておくか")]
         [SerializeField]
@@ -167,9 +167,10 @@ namespace CreativeAI.DevTools
                     _signalLabels[i].text = signal.DisplayName;
                 }
 
-                // 回避失敗以外は交戦中しか計測しないので、交戦外は値ではなく理由を出す
+                // 回避失敗以外は交戦中しか計測しないので、交戦外は値ではなく理由を出す。
+                // 重みを調整する時に、各指標が合計へどれだけ効いているかを見られるよう、重み込みの値（0〜100）も出す
                 string status = isInCombat
-                    ? $"{signal.RawValueUnit}: {signal.RawValue:0.#}"
+                    ? $"{signal.RawValueUnit}: {signal.RawValue:0.#}  重み{signal.Weight:0.##}→{signal.Weight * signal.Score * 100f:0}"
                     : "(非交戦)";
                 UpdateRow(i, signal.Score, status);
             }

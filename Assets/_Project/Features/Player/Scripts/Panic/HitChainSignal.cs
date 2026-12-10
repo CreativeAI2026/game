@@ -18,7 +18,8 @@ namespace CreativeAI.Gameplay
     [Serializable]
     public class HitChainSignal : PanicSignal
     {
-        // ボスの攻撃の「結果」なので、高くすると「当たる→焦り度が上がる→さらに攻める」のハメになる。低く抑える
+        // 裏付けの確信度は下の段（不安と成績の関係は弱く、測ったのはよける動作ではなく成績全体）。
+        // ボスの攻撃の「結果」でもあり、高くすると「当たる→焦り度が上がる→さらに攻める」のハメになるので低く抑える
         private const float DefaultWeight = 0.3f;
 
         [Tooltip("失った HP を合計する直近の時間幅（秒）")]

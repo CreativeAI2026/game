@@ -23,7 +23,8 @@ namespace CreativeAI.Gameplay
         // 逃避がこの秒数続いたら兆候として通知する（満点とは別の境目）
         private const float SignalSeconds = 1f;
 
-        // 交戦中に背を向けて離れ続ける理由は焦り以外に少ないため、信頼度を高めにする
+        // 裏付けの確信度は上の段（狙いと同じ失敗が不安で増え、反対の結果が見つかっていない：Fung et al., 2019）。
+        // 焦り方が逃げるだけの人もいるので、この指標1つで「焦り」に届く高さにする
         private const float DefaultWeight = 0.7f;
 
         [Tooltip(

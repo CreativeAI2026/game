@@ -24145,23 +24145,24 @@ MonoBehaviour:
     _backpedalFactor: 0.5
     _afterAttackGraceSeconds: 1.5
   _guardSpam:
-    _weight: 0.5
+    _weight: 0.3
     _maxWastedCount: 3
     _windowDuration: 1.5
   _aimJitter:
-    _weight: 0.3
+    _weight: 0.45
     _window: 1
     _aimStartGrace: 0.3
-    _minSpan: 0.5
-    _calmWobbleDegrees: 0.3
-    _maxWobbleDegrees: 2
+    _allowedReversals: 2
+    _minReversalDegrees: 0.5
+    _calmWobbleDegrees: 1
+    _maxWobbleDegrees: 8
   _trap:
     _weight: 0.7
     _maxDuration: 3
     _stuckProgressRatio: 0.4
     _threatDistance: 15
   _aimCancel:
-    _weight: 0.5
+    _weight: 0.3
     _maxCount: 3
     _window: 10
   _hitChain:
@@ -24170,12 +24171,12 @@ MonoBehaviour:
     _ignoredLostRatio: 0.2
     _fullLostRatio: 0.45
   _weaponThrash:
-    _weight: 0.4
+    _weight: 0.45
     _settleSeconds: 2
     _window: 10
     _maxExtraSwitches: 3
   _healMash:
-    _weight: 0.3
+    _weight: 0.45
     _window: 3
     _maxExcessCount: 3
   _scoreCalculator:

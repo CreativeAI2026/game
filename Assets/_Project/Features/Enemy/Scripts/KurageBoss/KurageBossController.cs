@@ -7,7 +7,7 @@ namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// クラゲボスの行動の司令塔。ステージの周りを浮いて左右に回り(<see cref="KurageBossOrbitMover"/>)、
-    /// 触手の突き・地面からの触手・わっか投げを使い分ける。
+    /// 触手の突き・地面からの触手・わっか投げ・的当てを使い分ける。
     ///
     /// 各攻撃の中身はステート(States/)と、攻撃ごとの部品(地面の触手・わっか・拘束)が持つ。
     /// ここは攻撃の選択と、部品どうしのつなぎ(わっかが捕まえたら拘束し、ボスは待機する等)だけを行う。
@@ -20,6 +20,7 @@ namespace CreativeAI.Gameplay
     [RequireComponent(typeof(KurageBossRingRestraint))]
     [RequireComponent(typeof(KurageBossStabReach))]
     [RequireComponent(typeof(KurageBossStabEffects))]
+    [RequireComponent(typeof(KurageBossTargetAttack))]
     public sealed class KurageBossController : EnemyBaseController
     {
         [Header("周回")]
@@ -68,6 +69,9 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private float _ringWeight = 1.5f;
 
+        [SerializeField]
+        private float _targetWeight = 1.5f;
+
         [Tooltip(
             "直前と同じ攻撃の重みに掛ける倍率（0〜1）。同じ攻撃が続いて行動が読まれないようにする。2回続いた攻撃は3回目には選ばない"
         )]
@@ -100,6 +104,15 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private float _ringCooldown = 15f;
 
+        [Header("的当て")]
+        [Tooltip("一度使ってから次に使えるまで（秒）")]
+        [SerializeField]
+        private float _targetCooldown = 20f;
+
+        [Tooltip("この段階（0 が最初の段階）から使う。HPの段階は EnemyHpPhaseTracker が決める")]
+        [SerializeField, Min(0)]
+        private int _targetFirstPhaseIndex = 1;
+
         // 1回の攻撃で同時に出る触手の数の目安。これを超えて戻ってきた分は破棄する
         private const int TentaclePoolCapacity = 12;
         private const int TentaclePoolMaxSize = 16;
@@ -110,6 +123,7 @@ namespace CreativeAI.Gameplay
 
         private float _nextTentacleTime;
         private float _nextRingTime;
+        private float _nextTargetTime;
 
         // 直前の攻撃と、それが何回続いたか。同じ攻撃の偏りを防ぐのに使う
         private readonly AttackRepeatHistory<KurageBossAttackKind> _attackHistory = new();
@@ -125,6 +139,10 @@ namespace CreativeAI.Gameplay
         public KurageBossSounds Sounds { get; private set; }
         public KurageBossHaloRing Halo { get; private set; }
         public KurageBossRingRestraint Restraint { get; private set; }
+        public KurageBossTargetAttack TargetAttack { get; private set; }
+
+        /// <summary>プレイヤーの体力。的当ての時間切れのダメージを与える相手。</summary>
+        public PlayerStatus PlayerStatus { get; private set; }
 
         /// <summary>周回の速さと向きの設定。</summary>
         public KurageBossOrbitSettings Orbit => _orbit;
@@ -145,7 +163,8 @@ namespace CreativeAI.Gameplay
             currentState
                 is KurageBossStabState
                     or KurageBossTentacleSummonState
-                    or KurageBossRingThrowState;
+                    or KurageBossRingThrowState
+                    or KurageBossTargetVolleyState;
 
         protected override void Awake()
         {
@@ -167,6 +186,9 @@ namespace CreativeAI.Gameplay
             Restraint = GetComponent<KurageBossRingRestraint>();
             StabReach = GetComponent<KurageBossStabReach>();
             StabEffects = GetComponent<KurageBossStabEffects>();
+            TargetAttack = GetComponent<KurageBossTargetAttack>();
+            PlayerStatus = Player.GetComponent<PlayerStatus>();
+            Assert.IsNotNull(PlayerStatus, $"{Player.name}: PlayerStatus がありません");
             _phase = GetComponent<EnemyHpPhaseTracker>();
             Assert.AreEqual(
                 _phase.PhaseCount,
@@ -245,9 +267,11 @@ namespace CreativeAI.Gameplay
         {
             bool canTentacle = Time.time >= _nextTentacleTime;
             bool canRing = Time.time >= _nextRingTime && Halo.IsOnHead;
+            bool canTargets =
+                Time.time >= _nextTargetTime && _phase.CurrentPhaseIndex >= _targetFirstPhaseIndex;
 
             _followUpPending = Random.value < DoubleAttackProbability;
-            StartWeightedAttack(canTentacle, canRing);
+            StartWeightedAttack(canTentacle, canRing, canTargets);
         }
 
         /// <summary>
@@ -264,15 +288,17 @@ namespace CreativeAI.Gameplay
 
             _followUpPending = false;
             // 2回目はクールダウンを無視する。ただし、わっかは1つしかないので頭上にある時だけ投げられる。
-            // 触手を2回続けると地面が触手で埋まって避け場所が無くなるため、触手の後に触手は出さない
+            // 触手を2回続けると地面が触手で埋まって避け場所が無くなるため、触手の後に触手は出さない。
+            // 的当ては2回目にしない（長い攻撃なので、続けると周回の間が無くなる）
             StartWeightedAttack(
                 canTentacle: _attackHistory.Last != KurageBossAttackKind.Tentacles,
-                canRing: Halo.IsOnHead
+                canRing: Halo.IsOnHead,
+                canTargets: false
             );
         }
 
         /// <summary>使える攻撃の中から重みで1つ選び、クールダウンを入れて始める。直前と同じ攻撃は選ばれにくくする。</summary>
-        private void StartWeightedAttack(bool canTentacle, bool canRing)
+        private void StartWeightedAttack(bool canTentacle, bool canRing, bool canTargets)
         {
             float stab = RepeatAdjustedWeight(KurageBossAttackKind.Stab, _stabWeight);
             float tentacle = canTentacle
@@ -281,11 +307,14 @@ namespace CreativeAI.Gameplay
             float ring = canRing
                 ? RepeatAdjustedWeight(KurageBossAttackKind.Ring, _ringWeight)
                 : 0f;
+            float targets = canTargets
+                ? RepeatAdjustedWeight(KurageBossAttackKind.Targets, _targetWeight)
+                : 0f;
             // 使える攻撃が続けて出した突きしか無い時は、偏りを防ぐより攻撃が止まらないことを優先する
-            if (stab + tentacle + ring <= 0f)
+            if (stab + tentacle + ring + targets <= 0f)
                 stab = _stabWeight;
             int picked = WeightedChoice.Pick(
-                stackalloc float[] { tentacle, ring, stab },
+                stackalloc float[] { tentacle, ring, stab, targets },
                 Random.value
             );
 
@@ -304,6 +333,15 @@ namespace CreativeAI.Gameplay
                 _followUpPending = false;
                 _attackHistory.Record(KurageBossAttackKind.Ring);
                 ChangeState(new KurageBossRingThrowState(this));
+                return;
+            }
+            if (picked == 3)
+            {
+                _nextTargetTime = Time.time + _targetCooldown;
+                // 的当ての後は続けない（長い攻撃なので、続けると周回の間が無くなる）
+                _followUpPending = false;
+                _attackHistory.Record(KurageBossAttackKind.Targets);
+                ChangeState(new KurageBossTargetVolleyState(this));
                 return;
             }
             _attackHistory.Record(KurageBossAttackKind.Stab);
@@ -333,10 +371,12 @@ namespace CreativeAI.Gameplay
         /// わっか投げは、わっかが頭上に戻っていなければ始めない。
         /// </summary>
         /// <param name="tentaclePattern">地面の触手を出す時の出し方。null なら並べた中から選ぶ</param>
+        /// <param name="targetPattern">的当ての的の出し方。null なら並べた中から選ぶ</param>
         /// <returns>始められたか</returns>
         public bool TryStartAttack(
             KurageBossAttackKind attack,
-            KurageBossTentaclePattern tentaclePattern = null
+            KurageBossTentaclePattern tentaclePattern = null,
+            KurageBossTargetPattern targetPattern = null
         )
         {
             if (currentState is KurageBossDeathState or KurageBossIdleState)
@@ -358,6 +398,12 @@ namespace CreativeAI.Gameplay
                         return false;
                     ChangeState(new KurageBossRingThrowState(this));
                     return true;
+                case KurageBossAttackKind.Targets:
+                    // 的が残っている間に始め直すと、前の的が片付く前に次の的が出るため待つ
+                    if (TargetAttack.IsActive)
+                        return false;
+                    ChangeState(new KurageBossTargetVolleyState(this, targetPattern));
+                    return true;
             }
             return false;
         }
@@ -375,8 +421,14 @@ namespace CreativeAI.Gameplay
         public override void ForceFlinch()
         {
             base.ForceFlinch();
-            // 拘束中は攻撃を受けないはずだが、念のため待機を崩さない
-            if (currentState is KurageBossDeathState or KurageBossIdleState)
+            // 拘束中は攻撃を受けないはずだが、念のため待機を崩さない。
+            // 的当ての間は怯まない（ボスを殴って怯ませれば的当てを打ち切れる、という抜け道を作らないため）
+            if (
+                currentState
+                is KurageBossDeathState
+                    or KurageBossIdleState
+                    or KurageBossTargetVolleyState
+            )
                 return;
             ChangeState(new KurageBossFlinchState(this));
         }

@@ -17,7 +17,7 @@ namespace CreativeAI.Gameplay
         private const float ReferenceHeight = 720f;
 
         // 高さ ReferenceHeight の画面での表示位置。左上のHPバーとその下のバフアイコン(下端がおよそ y=110)より下に置く
-        private static readonly Rect PanelRect = new Rect(10f, 118f, 640f, 150f);
+        private static readonly Rect PanelRect = new Rect(10f, 118f, 640f, 172f);
         private static readonly Color PanelBackground = new Color(0f, 0f, 0f, 0.7f);
 
         [Tooltip("操作するクラゲボス。未設定ならシーンから探す")]
@@ -107,6 +107,8 @@ namespace CreativeAI.Gameplay
                 StartTentacles<KurageBossTentacleRandomPattern>("地面の触手(ランダム)");
             if (keyboard.digit8Key.wasPressedThisFrame)
                 StartAttack(KurageBossAttackKind.Ring, null, "わっか");
+            if (keyboard.f8Key.wasPressedThisFrame)
+                StartAttack(KurageBossAttackKind.Targets, null, "的当て");
             if (keyboard.digit9Key.wasPressedThisFrame)
             {
                 _boss.AutoAttacks = !_boss.AutoAttacks;
@@ -175,7 +177,7 @@ namespace CreativeAI.Gameplay
             bool started = _boss.TryStartAttack(attack, pattern);
             _lastAction = started
                 ? $"{label} を出した"
-                : $"{label}: 今は出せません(倒れている・締めている・わっかが頭上に無い)";
+                : $"{label}: 今は出せません(倒れている・締めている・わっかが頭上に無い・的が残っている)";
         }
 
         /// <summary>
@@ -206,13 +208,19 @@ namespace CreativeAI.Gameplay
                 _boss.Restraint.IsRestraining ? "締めている"
                 : _boss.Halo.IsOnHead ? "頭上"
                 : "投げている";
+            KurageBossTargetAttack targets = _boss.TargetAttack;
+            string targetState =
+                !targets.IsActive ? "なし"
+                : targets.IsTelegraphing ? "予兆"
+                : $"残り{targets.RemainingTargets}個 {targets.RemainingSeconds:0.0}秒";
             string text =
                 $"<b>クラゲボス デバッグ</b>  ({_toggleKey} で表示切替)\n"
-                + $"状態: {_boss.CurrentStateName}   わっか: {halo}\n"
+                + $"状態: {_boss.CurrentStateName}   わっか: {halo}   的: {targetState}\n"
                 + $"自動の攻撃: {(_boss.AutoAttacks ? "ON" : "OFF")}   速さ: x{Time.timeScale}   "
                 + $"HPを減らさない: {(_keepPlayerHpFull ? "ON" : "OFF")}{(_playerStatus != null && _playerStatus.IsDead ? " (倒れている)" : "")}\n"
                 + "4: 突き   5: 触手(追いかける)   6: 触手(囲む)   7: 触手(ランダム)\n"
-                + "8: わっか   9: 自動の攻撃 ON/OFF   0: 速さ切替   -: HPを減らさない ON/OFF\n"
+                + "8: わっか   F8: 的当て\n"
+                + "9: 自動の攻撃 ON/OFF   0: 速さ切替   -: HPを減らさない ON/OFF\n"
                 + _lastAction;
             // 背景の赤い画面でも読めるよう、暗い下地を敷いて白い文字で書く
             Color previousColor = GUI.color;

@@ -6,11 +6,13 @@ namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// 指標3: ジッター（照準の不安定さ）
-    /// 交戦中に弓を構えている間、照準がどれだけ定まらずに揺れているかを測る。
+    /// 交戦中に弓を構えている間、照準がどれだけ定まらずに行ったり来たりしているかを測る。
     ///
-    /// 直近の一定時間の照準の向き（左右と上下）を、時間に対する直線で近似し、直線からのずれの大きさ（度）を揺れとする。
-    /// 動き回るボスを一定の速さで滑らかに追う操作は直線に乗るので揺れにならず、狙いが定まらずにふらつく動きだけが残る。
-    /// 以前は「行き過ぎては戻す」切り返しの回数で数えていたが、測りたいのは回数ではなく照準の不安定さそのものなので、揺れの大きさで測る。
+    /// 直近の一定時間の照準の動きを、左右と上下それぞれで、向きが切り返すところで区切る（小さな切り返しは除く）。
+    /// 最初の動きと、その後の決まった回数までの切り返しは「狙いへ向けて行き過ぎを直す」普通の動きとして数えず、
+    /// それを超えて切り返した動きの角度の合計を揺れとする。何度も行ったり来たりした時だけ上がり、大きく振れるほど早く満点になる。
+    /// 以前は照準の向きを直線で近似したずれ、次に戻した角度の合計で測っていたが、
+    /// どちらも向けて止める・1〜2回直すといった普通の合わせ方まで揺れになったため改めた。
     /// </summary>
     [Serializable]
     public class AimJitterSignal : PanicSignal
@@ -18,8 +20,9 @@ namespace CreativeAI.Gameplay
         // スコアがこの値に達したら兆候として通知する
         private const float SignalScore = 0.5f;
 
-        // 照準の揺れは腕前や入力機器でも変わり、焦りで揺れるという研究の裏付けも弱いため、低い信頼度にする
-        private const float DefaultWeight = 0.3f;
+        // 裏付けの確信度は中の段（不安で狙いのばらつきが増え、別の研究でも同じ向き：Causer et al., 2011、
+        // ただし測ったのは試行ごとのばらつきで、マウスの研究では差が出なかった）。1つでは「焦り」に届かない高さにする
+        private const float DefaultWeight = 0.45f;
 
         [Tooltip("揺れを測る直近の時間幅（秒）")]
         [SerializeField]
@@ -34,31 +37,38 @@ namespace CreativeAI.Gameplay
         private float _aimStartGrace = 0.3f;
 
         [Tooltip(
-            "照準の記録がこの秒数分たまるまでは揺れを0とする。短すぎる記録では直線の近似が当てにならないため"
+            "直近の時間幅で、この回数までの切り返しは普通の狙いの直しとして数えない（左右・上下それぞれ）"
         )]
         [SerializeField]
-        [Min(0.05f)]
-        private float _minSpan = 0.5f;
+        [Min(0)]
+        private int _allowedReversals = 2;
 
-        [Tooltip("揺れ（度）がこの値以下なら0点。落ち着いて狙っていても出る細かな揺れを除くため")]
-        [SerializeField]
-        [Min(0f)]
-        private float _calmWobbleDegrees = 0.3f;
-
-        [Tooltip("揺れ（度）がこの値以上なら満点")]
+        [Tooltip(
+            "この角度（度）以上戻した時だけ切り返しとする。手の細かな震えや入力の刻みを切り返しと数えないため"
+        )]
         [SerializeField]
         [Min(0.01f)]
-        private float _maxWobbleDegrees = 2f;
+        private float _minReversalDegrees = 0.5f;
 
-        private struct AimSample
+        [Tooltip("数えた揺れ（度）がこの値以下なら0点")]
+        [SerializeField]
+        [Min(0f)]
+        private float _calmWobbleDegrees = 1f;
+
+        [Tooltip("数えた揺れ（度）がこの値以上なら満点")]
+        [SerializeField]
+        [Min(0.01f)]
+        private float _maxWobbleDegrees = 8f;
+
+        private struct AimDelta
         {
             public float Time;
             public float Yaw;
             public float Pitch;
         }
 
-        // 判定の時間幅内の照準の記録（古い順）。角度は 0/360 度をまたいでも連続するよう積み上げた値
-        private readonly Queue<AimSample> _samples = new Queue<AimSample>();
+        // 判定の時間幅内の、1コマごとの照準の回転（古い順）
+        private readonly Queue<AimDelta> _deltas = new Queue<AimDelta>();
 
         // Time.time は EditMode で進まないため、経過時間は Tick の deltaTime で数える
         private float _clock;
@@ -66,8 +76,6 @@ namespace CreativeAI.Gameplay
         private bool _hasPrevAngles;
         private float _prevYaw;
         private float _prevPitch;
-        private float _unwrappedYaw;
-        private float _unwrappedPitch;
         private float _wobbleDegrees;
         private bool _isSignalActive;
 
@@ -85,9 +93,9 @@ namespace CreativeAI.Gameplay
 
         public override float RawValue => _wobbleDegrees;
 
-        public override string RawValueUnit => "照準の揺れ度";
+        public override string RawValueUnit => "余分な往復の度";
 
-        /// <summary>直近の時間幅での照準の揺れ（直線からのずれの大きさ、度）</summary>
+        /// <summary>直近の時間幅で、許した回数を超えて切り返した動きの角度（左右と上下の合計、度）</summary>
         public float WobbleDegrees => _wobbleDegrees;
 
         public override void Tick(PanicContext context, float deltaTime)
@@ -102,94 +110,95 @@ namespace CreativeAI.Gameplay
                 return;
             }
 
-            AccumulateAngles(context.CameraYaw, context.CameraPitch);
+            float yawDelta = 0f;
+            float pitchDelta = 0f;
+            if (_hasPrevAngles)
+            {
+                yawDelta = Mathf.DeltaAngle(_prevYaw, context.CameraYaw);
+                pitchDelta = Mathf.DeltaAngle(_prevPitch, context.CameraPitch);
+            }
+            _hasPrevAngles = true;
+            _prevYaw = context.CameraYaw;
+            _prevPitch = context.CameraPitch;
+
             _aimingSeconds += deltaTime;
             if (_aimingSeconds < _aimStartGrace)
                 return;
 
-            _samples.Enqueue(
-                new AimSample
+            _deltas.Enqueue(
+                new AimDelta
                 {
                     Time = _clock,
-                    Yaw = _unwrappedYaw,
-                    Pitch = _unwrappedPitch,
+                    Yaw = yawDelta,
+                    Pitch = pitchDelta,
                 }
             );
-            while (_samples.Count > 0 && _clock - _samples.Peek().Time > _window)
+            while (_deltas.Count > 0 && _clock - _deltas.Peek().Time > _window)
             {
-                _samples.Dequeue();
+                _deltas.Dequeue();
             }
 
             _wobbleDegrees = MeasureWobble();
             UpdateActiveState(ref _isSignalActive, Score >= SignalScore);
         }
 
-        /// <summary>前フレームからの回転を足し、0/360 度をまたいでも連続する角度にする。</summary>
-        private void AccumulateAngles(float yaw, float pitch)
-        {
-            if (!_hasPrevAngles)
-            {
-                _hasPrevAngles = true;
-                _unwrappedYaw = yaw;
-                _unwrappedPitch = pitch;
-            }
-            else
-            {
-                _unwrappedYaw += Mathf.DeltaAngle(_prevYaw, yaw);
-                _unwrappedPitch += Mathf.DeltaAngle(_prevPitch, pitch);
-            }
-            _prevYaw = yaw;
-            _prevPitch = pitch;
-        }
-
-        /// <summary>左右・上下それぞれの直線からのずれ（二乗平均の平方根）を合わせた揺れ（度）。</summary>
+        /// <summary>左右・上下それぞれの、許した回数を超えて切り返した動きの角度の合計（度）。</summary>
         private float MeasureWobble()
         {
-            if (_samples.Count < 3 || _clock - _samples.Peek().Time < _minSpan)
-                return 0f;
-
-            float yawResidual = LinearFitResidual(sample => sample.Yaw);
-            float pitchResidual = LinearFitResidual(sample => sample.Pitch);
-            return Mathf.Sqrt(yawResidual * yawResidual + pitchResidual * pitchResidual);
+            return ExcessReversalDegrees(delta => delta.Yaw)
+                + ExcessReversalDegrees(delta => delta.Pitch);
         }
 
-        /// <summary>角度を時間の直線（最小二乗）で近似した時の、ずれの二乗平均の平方根（度）。</summary>
-        private float LinearFitResidual(Func<AimSample, float> angleOf)
+        /// <summary>
+        /// 1つの軸の動きを切り返しで区切り、最初の動きと許した回数までの切り返しを除いた残りの動きの角度の合計（度）。
+        /// 切り返しは、それまでの端から <see cref="_minReversalDegrees"/> 以上戻った時に決まる。
+        /// </summary>
+        private float ExcessReversalDegrees(Func<AimDelta, float> deltaOf)
         {
-            int count = _samples.Count;
-            float meanTime = 0f;
-            float meanAngle = 0f;
-            foreach (AimSample sample in _samples)
-            {
-                meanTime += sample.Time;
-                meanAngle += angleOf(sample);
-            }
-            meanTime /= count;
-            meanAngle /= count;
+            float position = 0f;
+            float legStart = 0f;
+            float extreme = 0f;
+            int direction = 0;
+            int legIndex = 0;
+            float excess = 0f;
 
-            float covariance = 0f;
-            float timeVariance = 0f;
-            foreach (AimSample sample in _samples)
+            foreach (AimDelta delta in _deltas)
             {
-                float dt = sample.Time - meanTime;
-                covariance += dt * (angleOf(sample) - meanAngle);
-                timeVariance += dt * dt;
+                position += deltaOf(delta);
+                if (direction == 0)
+                {
+                    if (Mathf.Abs(position - legStart) >= _minReversalDegrees)
+                    {
+                        direction = position > legStart ? 1 : -1;
+                        extreme = position;
+                    }
+                }
+                else if ((position - extreme) * direction > 0f)
+                {
+                    extreme = position;
+                }
+                else if ((extreme - position) * direction >= _minReversalDegrees)
+                {
+                    excess += LegExcess(legIndex, extreme - legStart);
+                    legIndex++;
+                    legStart = extreme;
+                    extreme = position;
+                    direction = -direction;
+                }
             }
-            float slope = timeVariance > 0f ? covariance / timeVariance : 0f;
 
-            float squaredError = 0f;
-            foreach (AimSample sample in _samples)
-            {
-                float predicted = meanAngle + slope * (sample.Time - meanTime);
-                float error = angleOf(sample) - predicted;
-                squaredError += error * error;
-            }
-            return Mathf.Sqrt(squaredError / count);
+            if (direction != 0)
+                excess += LegExcess(legIndex, extreme - legStart);
+            return excess;
         }
+
+        // 0番目は狙いへ向ける最初の動き、1〜許した回数番目は普通の直しなので数えない
+        private float LegExcess(int legIndex, float legLength) =>
+            legIndex > _allowedReversals ? Mathf.Abs(legLength) : 0f;
 
         private void ClearAim()
         {
-            _samples.Clear();
+            _deltas.Clear();
             _aimingSeconds = 0f;
             _hasPrevAngles = false;
             _wobbleDegrees = 0f;

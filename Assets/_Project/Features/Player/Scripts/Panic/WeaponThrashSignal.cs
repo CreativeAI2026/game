@@ -16,8 +16,9 @@ namespace CreativeAI.Gameplay
     [Serializable]
     public class WeaponThrashSignal : PanicSignal
     {
-        // 決めきれない迷いを測る指標で、研究の裏付けが間接的なため低めの信頼度にする
-        private const float DefaultWeight = 0.4f;
+        // 裏付けの確信度は中の段（脅威で選択肢を行き来しやすくなるが、1研究で一部だけ合う：Laycock et al., 2024）。
+        // 1つでは「焦り」に届かない高さにする
+        private const float DefaultWeight = 0.45f;
 
         [Tooltip("最後の切替からこの秒数変えなかったら、その武器を選び終えたとみなす")]
         [SerializeField]

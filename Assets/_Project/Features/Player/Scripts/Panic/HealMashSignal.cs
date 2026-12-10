@@ -17,8 +17,9 @@ namespace CreativeAI.Gameplay
     [Serializable]
     public class HealMashSignal : PanicSignal
     {
-        // 狙いに近い研究はあるが再現がなく、差が出なかった研究もあるため、低めの信頼度にする
-        private const float DefaultWeight = 0.3f;
+        // 裏付けの確信度は中の段（狙いと同じ種類の失敗が増える研究はあるが：Pavlíčková et al., 2024、
+        // ボタンで防ぐ課題では差が出なかった：Lemmens et al., 2021）。1つでは「焦り」に届かない高さにする
+        private const float DefaultWeight = 0.45f;
 
         [Tooltip("押下を数える直近の時間幅（秒）")]
         [SerializeField]

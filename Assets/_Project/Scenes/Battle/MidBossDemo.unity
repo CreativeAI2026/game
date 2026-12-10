@@ -5543,7 +5543,7 @@ MonoBehaviour:
   _calmColor: {r: 0.2, g: 0.8, b: 0.4, a: 1}
   _panicColor: {r: 0.95, g: 0.2, b: 0.2, a: 1}
   _flashDuration: 0.8
-  _toggleKey: 95
+  _toggleKey: 96
   _visibleOnStart: 0
 --- !u!114 &1405349294
 MonoBehaviour:
