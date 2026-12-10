@@ -36,7 +36,7 @@ MonoBehaviour:
     _maxCount: 4
   _lowFurniture:
     _candidates:
-    - _model: {fileID: 8771091787928289351, guid: f597ae4a50d082a409584564e834efa4, type: 3}
+    - _model: {fileID: -218384324839387234, guid: 9cee4a74a0294de3a175358fb06a61f1, type: 3}
       _scale: 3
     - _model: {fileID: 8771091787928289351, guid: 06ff3cabe797d6a458c36619e506dd38, type: 3}
       _scale: 3
@@ -48,7 +48,7 @@ MonoBehaviour:
       _scale: 3
     - _model: {fileID: 4415987352065968776, guid: 26db124ba5d2f494faa91ee2fabc9a1f, type: 3}
       _scale: 3
-    - _model: {fileID: 8771091787928289351, guid: 2e52f8441e92e2445b247e5cf53c6cb2, type: 3}
+    - _model: {fileID: 3903590159252645942, guid: 0195c8dc4b1443ca999af1c88f60c847, type: 3}
       _scale: 3
     - _model: {fileID: 6878645866508033392, guid: 1db9f9374462cda41868af5e346f0220, type: 3}
       _scale: 3
