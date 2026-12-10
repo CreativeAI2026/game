@@ -8,12 +8,9 @@ using UnityEngine.UI;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// どの画面のボタンでも、選択音と決定音を鳴らす常駐の見張り役。ボタンごとに部品を付けさせないため、
-    /// EventSystem の選択と入力を見て鳴らす。音そのものは <see cref="SoundSet"/> の Select / Decide。
-    /// ・選択音: キー・パッドの移動で選択が別の物へ移ったときと、マウスを動かして押せる物の上に乗ったときに鳴らす
-    ///   （画面を開いたときにプログラムが最初の物を選ぶ場合まで鳴らすと、開くたびに鳴ってうるさいため）。
-    /// ・決定音: 押せるボタン・トグルを、決定キーで押したか、クリックして同じ物の上で離したとき（ボタンが反応する瞬間）に鳴らす。
-    ///   同じフレームにその場面の音（メニューを閉じる・セーブなど）が鳴っていれば、そちらを優先して鳴らさない。
+    /// どの画面のボタンでも、EventSystem の選択と入力を見て選択音・決定音を鳴らす常駐の見張り役。
+    /// 選択音はキー・パッドの移動時だけ（開いた直後の自動選択で鳴らさないため）。
+    /// 決定音は同じフレームに場面の音が鳴っていれば鳴らさない。
     /// </summary>
     public sealed class UISoundWatcher : MonoBehaviour
     {
@@ -30,10 +27,8 @@ namespace CreativeAI.UI
         private bool _hasLastPointer;
         private Vector2 _lastPointer;
 
-        // 前のフレームの終わりに、マウスの下にあった Selectable
         private Selectable _hovered;
 
-        // クリックを押したときにマウスの下にあった Selectable
         private Selectable _pressed;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -79,9 +74,6 @@ namespace CreativeAI.UI
                 GameSounds.Play(s => s.Decide, this);
             _hovered = hover;
 
-            if (pointerMoved && hover != previousHover && IsHoverable(hover))
-                GameSounds.Play(s => s.Select, this);
-
             var selected = eventSystem.currentSelectedGameObject;
             if (selected != _lastSelected)
             {
@@ -110,8 +102,7 @@ namespace CreativeAI.UI
                 _pressed = hover;
             else if (_pressed != null && !held)
             {
-                // ボタンは押した物の上で離したときだけ反応する。離したときには押されたボタンが
-                // 自分の画面を閉じて消えていることがあるので、前のフレームにまだ上にいたかで決める
+                // 離したときにはボタンが画面ごと消えていることがあるので、前のフレームの位置で決める
                 pressed |= _pressed == previousHover && IsPressable(_pressed);
                 _pressed = null;
             }
@@ -119,7 +110,6 @@ namespace CreativeAI.UI
             return pressed && GameSounds.LastPlayedFrame != Time.frameCount;
         }
 
-        // 一番手前に当たった UI から、Selectable を探す
         private Selectable SelectableUnderPointer(EventSystem eventSystem, Vector2 pointer)
         {
             var pointerData = new PointerEventData(eventSystem) { position = pointer };
@@ -128,7 +118,7 @@ namespace CreativeAI.UI
             return _hits.Count > 0 ? Lookup(_hits[0].gameObject) : null;
         }
 
-        // 自分か親の Selectable（ボタンの中の文字や画像に当たったときは、そのボタン）
+        // ボタンの中の文字や画像に当たったときは、そのボタンを返す
         private Selectable Lookup(GameObject go)
         {
             if (!_selectables.TryGetValue(go, out var selectable))
@@ -139,10 +129,10 @@ namespace CreativeAI.UI
             return selectable;
         }
 
-        private static bool IsHoverable(Selectable selectable) =>
-            selectable != null && selectable.isActiveAndEnabled && selectable.IsInteractable();
-
         private static bool IsPressable(Selectable selectable) =>
-            IsHoverable(selectable) && (selectable is Button || selectable is Toggle);
+            selectable != null
+            && selectable.isActiveAndEnabled
+            && selectable.IsInteractable()
+            && (selectable is Button || selectable is Toggle);
     }
 }

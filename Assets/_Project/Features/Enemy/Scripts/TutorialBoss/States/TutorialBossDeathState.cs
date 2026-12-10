@@ -34,6 +34,8 @@ namespace CreativeAI.Gameplay
             {
                 boss.Animator.SetTrigger(TutorialBossAnimatorParams.Die);
             }
+
+            boss.Sounds.PlayFallDownSound();
         }
 
         public override void Update() { }

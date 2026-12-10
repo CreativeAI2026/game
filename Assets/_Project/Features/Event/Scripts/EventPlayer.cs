@@ -155,7 +155,6 @@ namespace CreativeAI.Gameplay
             // ここで会話になっている(操作不能)。途中で打ち切っても finally で必ず会話を終える。
             Playing = this;
             _playingId = ev.Id;
-            View?.BeginEvent(ev.Id);
             try
             {
                 for (int stepIndex = 0; stepIndex < ev.Steps.Count; stepIndex++)

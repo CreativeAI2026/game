@@ -4,9 +4,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// 全画面マップで、ピンにマウスを乗せたときにマウスの右下へ出す説明(階と現在地からの距離)。
-    /// </summary>
+    /// <summary>全画面マップで、ピンにマウスを乗せたときに出す説明(階と現在地からの距離)。</summary>
     internal sealed class MapPinTooltip
     {
         private const float FontSize = 22f;
@@ -16,7 +14,7 @@ namespace CreativeAI.UI
         private readonly TMP_Text _text;
         private long _key = -1; // 説明の文字を作り直すかの判定(階と距離)
 
-        /// <summary>説明の枠を area の直下に作る(最初は隠す)。地図の表示範囲で切り抜かれないよう、画面の直下に置く。</summary>
+        // 地図の表示範囲で切り抜かれないよう、画面の直下(area)に作る
         public MapPinTooltip(RectTransform area, TMP_FontAsset font)
         {
             _area = area;
@@ -45,11 +43,9 @@ namespace CreativeAI.UI
             go.SetActive(false);
         }
 
-        /// <param name="title">ピンのある階の名前</param>
         /// <param name="meters">現在地からの距離。負なら距離を出さない</param>
         public void Show(Vector2 pointer, Camera eventCamera, string title, int meters, int level)
         {
-            // 階か距離が替わったときだけ、文字を作り直す
             var key = level * 100000L + meters;
             if (key != _key || !_tooltip.gameObject.activeSelf)
             {
@@ -67,7 +63,7 @@ namespace CreativeAI.UI
                 eventCamera,
                 out var local
             );
-            // マウスの右下に出し、画面の端からはみ出すなら内側へ寄せる
+            // 画面の端からはみ出すなら内側へ寄せる
             var rect = _area.rect;
             var position = local + new Vector2(16f, -16f);
             position.x = Mathf.Min(position.x, rect.xMax - _tooltip.sizeDelta.x);

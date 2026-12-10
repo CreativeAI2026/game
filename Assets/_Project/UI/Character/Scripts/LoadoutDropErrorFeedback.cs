@@ -4,6 +4,9 @@ using UnityEngine;
 
 namespace CreativeAI.UI
 {
+    /// <summary>
+    /// キャラクター画面で、入れられない枠にアイテムを落としたときの理由を枠の上に点滅させて出す。
+    /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(RectTransform), typeof(CanvasGroup))]
     public sealed class LoadoutDropErrorFeedback : MonoBehaviour
@@ -39,8 +42,7 @@ namespace CreativeAI.UI
         private void Awake()
         {
             ResolveReferences();
-            if (_canvasGroup != null)
-                _canvasGroup.alpha = 0f;
+            _canvasGroup.alpha = 0f;
         }
 
         private void OnDisable()
@@ -48,11 +50,11 @@ namespace CreativeAI.UI
             KillSequence();
         }
 
+        /// <summary>target の上に message を出す。</summary>
         public void Show(string message, RectTransform target)
         {
+            // 最初は非表示で Awake がまだ走っていないことがあるので、ここでも参照を取る
             ResolveReferences();
-            if (_label == null || _canvasGroup == null)
-                return;
 
             KillSequence();
             PositionAbove(target);
@@ -82,11 +84,7 @@ namespace CreativeAI.UI
 
         private void PositionAbove(RectTransform target)
         {
-            if (
-                target == null
-                || _rectTransform == null
-                || _rectTransform.parent is not RectTransform parent
-            )
+            if (target == null || _rectTransform.parent is not RectTransform parent)
                 return;
 
             var corners = new Vector3[4];
@@ -113,11 +111,8 @@ namespace CreativeAI.UI
             if (_label == null)
                 TryGetComponent(out _label);
 
-            if (_canvasGroup != null)
-            {
-                _canvasGroup.interactable = false;
-                _canvasGroup.blocksRaycasts = false;
-            }
+            _canvasGroup.interactable = false;
+            _canvasGroup.blocksRaycasts = false;
         }
 
         private void KillSequence()

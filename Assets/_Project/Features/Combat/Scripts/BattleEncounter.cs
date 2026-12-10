@@ -44,6 +44,7 @@ namespace CreativeAI.Gameplay
         private float _entryDepth = 2f;
 
         private readonly List<EnemyStatus> _aliveEnemies = new();
+        private EnemyStatus _boss;
         private BoxCollider _box;
         private Transform _playerInside;
         private bool _inBattle;
@@ -172,9 +173,12 @@ namespace CreativeAI.Gameplay
             }
             _aliveEnemies.Clear();
 
-            // 戦闘中にシーンを切り替えたときに、次のシーンへ戦闘モードを持ち越さない。
+            // 戦闘中にシーンを切り替えたときに、次のシーンへ戦闘モードやボスHPバーを持ち越さない。
             if (_inBattle)
+            {
                 SessionState.Current?.GameMode.EndBattle();
+                BossBattleRegistry.Unregister(_boss);
+            }
         }
 
         // 戦闘を始める。もう戦闘中なら始めず false。
@@ -198,7 +202,10 @@ namespace CreativeAI.Gameplay
                 _aliveEnemies.Add(status);
             }
 
+            // ストーリー上1戦闘に敵は1体なので、先頭の敵をボスとして HP バーに出す。
+            _boss = _aliveEnemies[0];
             _inBattle = true;
+            BossBattleRegistry.Register(_boss);
             BattleStarted?.Invoke();
             return true;
         }
@@ -221,6 +228,7 @@ namespace CreativeAI.Gameplay
             // 戻り先(フィールドか会話)は GameModeManager が覚えている。
             _inBattle = false;
             SessionState.Current?.GameMode.EndBattle();
+            BossBattleRegistry.Unregister(_boss);
             BattleEnded?.Invoke();
         }
 

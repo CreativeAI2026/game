@@ -33,8 +33,8 @@ namespace CreativeAI.Tests.EditMode
             _go = new GameObject("Enemy");
             _status = _go.AddComponent<EnemyStatus>();
             TestReflection.SetField(_status, "_enemyData", _data);
-            // EditMode では Start が走らないので、開始時のHP初期化を手動で行う。
-            TestReflection.Invoke(_status, "Start");
+            // EditMode では Awake が走らないので、開始時のHP初期化を手動で行う。
+            TestReflection.Invoke(_status, "Awake");
 
             _flinches = _alerts = _deaths = 0;
             _status.OnFlinchTriggered += () => _flinches++;
@@ -53,12 +53,14 @@ namespace CreativeAI.Tests.EditMode
         private float CurrentHp => TestReflection.GetField<float>(_status, "_currentHp");
 
         [Test]
-        public void Start_FillsHpToMax_AndExposesBaseParameters()
+        public void Awake_FillsHpToMax_AndExposesBaseParameters()
         {
             _data.baseAttackPower = 123f;
             _data.baseDefense = 45f;
 
             Assert.AreEqual(1000f, CurrentHp, 1e-4f);
+            Assert.AreEqual(1000f, _status.CurrentHp, 1e-4f);
+            Assert.AreEqual("テスト敵", _status.DisplayName);
             Assert.AreEqual(1000f, _status.MaxHp, 1e-4f);
             Assert.AreEqual(123f, _status.CurrentAttackPower, 1e-4f);
             Assert.AreEqual(45f, _status.CurrentDefense, 1e-4f);
@@ -183,6 +185,44 @@ namespace CreativeAI.Tests.EditMode
 
             Assert.IsFalse(_status.IsDead);
             Assert.AreEqual(0, _deaths);
+        }
+
+        [Test]
+        public void Heal_RestoresHp_AndNotifiesHpChanged()
+        {
+            _status.TakeDamage(300f, false);
+            float notifiedHp = -1f;
+            _status.HpChanged += (current, max) => notifiedHp = current;
+
+            _status.Heal(100f);
+
+            Assert.AreEqual(800f, CurrentHp, 1e-3f);
+            Assert.AreEqual(800f, notifiedHp, 1e-3f);
+        }
+
+        [Test]
+        public void Heal_DoesNotExceedMaxHp()
+        {
+            _status.TakeDamage(100f, false);
+
+            _status.Heal(500f);
+
+            Assert.AreEqual(1000f, CurrentHp, 1e-4f);
+        }
+
+        [Test]
+        public void Heal_AfterDeath_DoesNothing()
+        {
+            LogAssert.Expect(LogType.Error, new Regex("Destroy may not be called from edit mode"));
+            _status.TakeDamage(1000f, false);
+            float hpAfterDeath = CurrentHp;
+            int notified = 0;
+            _status.HpChanged += (current, max) => notified++;
+
+            _status.Heal(500f);
+
+            Assert.AreEqual(hpAfterDeath, CurrentHp, 1e-4f);
+            Assert.AreEqual(0, notified);
         }
     }
 }

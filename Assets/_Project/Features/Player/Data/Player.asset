@@ -12,11 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b1cf8fd3c97e1554d8bc95a5c2b7729d, type: 3}
   m_Name: Player
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.PlayerParameterData
-  characterName: TestPlayer
   baseMaxLife: 1000
   baseAttackPower: 2000
   baseDefense: 500
   baseCriticalChance: 0
   baseCriticalDamageRatio: 0
-  baseMoveSpeed: 5
-  baseAttackSpeed: 1

@@ -9,8 +9,8 @@ namespace CreativeAI.Gameplay
     /// ステージの縁で位置を内側へ寄せた結果、他の触手と重なる位置になったものは出さない。
     /// </summary>
     [CreateAssetMenu(
-        fileName = "KurageTentacleCirclePlayerPattern",
-        menuName = "creativeAI/Kurage/Tentacle Pattern (Circle Player)"
+        fileName = "KurageBossTentacleCirclePlayerPattern",
+        menuName = "CreativeAI/KurageBoss/Tentacle Pattern (Circle Player)"
     )]
     public sealed class KurageBossTentacleCirclePlayerPattern : KurageBossTentaclePattern
     {

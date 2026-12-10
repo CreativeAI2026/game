@@ -1,4 +1,3 @@
-using System.Globalization;
 using CreativeAI.Gameplay;
 using TMPro;
 using UnityEngine;
@@ -8,9 +7,7 @@ using UnityEngine.UI;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// キャラクター画面の右の詳細欄。選んだアイテムのアイコン・名前・説明・所持数・パラメータと、
-    /// 「登録 / 装備 / 解除」のボタンを出す。名前と説明は1文字ずつ出す。
-    /// パラメータが無いアイテムのときは、パラメータ行の分だけ欄を縮める。
+    /// キャラクター画面の右の詳細欄。選んだアイテムの詳細と「登録 / 装備 / 解除」のボタンを出す。
     /// </summary>
     public sealed class LoadoutDetailView : MonoBehaviour
     {
@@ -50,7 +47,7 @@ namespace CreativeAI.UI
 
         [Header("パラメータ")]
         [SerializeField]
-        private LayoutElement _areaLayout; // この欄の高さ
+        private LayoutElement _areaLayout;
 
         [SerializeField]
         private LayoutElement _parameterRow;
@@ -95,7 +92,7 @@ namespace CreativeAI.UI
         [SerializeField, Min(0f)]
         private float _sectionDelay = 0.06f; // 名前の次に説明を出すまでの遅れ
 
-        private TmpTypewriterPlayer _typewriter;
+        private TextTypewriter _typewriter;
         private bool _heightsMeasured;
         private float _expandedHeight;
         private float _parameterHeight;
@@ -103,7 +100,7 @@ namespace CreativeAI.UI
         /// <summary>今ボタンで行うこと。</summary>
         public ButtonAction CurrentAction { get; private set; }
 
-        private TmpTypewriterPlayer Typewriter => _typewriter ??= new TmpTypewriterPlayer(this);
+        private TextTypewriter Typewriter => _typewriter ??= new TextTypewriter(this);
 
         /// <summary>詳細欄のボタンが押されたときの処理を足す。</summary>
         public void AddActionListener(UnityAction action) =>
@@ -176,18 +173,32 @@ namespace CreativeAI.UI
                 if (stack.IsInstance)
                     bonus.Add(stack.RolledStats);
 
-                SetParameterValue(_attackValue, bonus.attackPct);
-                SetParameterValue(_defenseValue, bonus.defensePct);
-                SetParameterValue(_maxHpValue, bonus.maxHpPct);
-                SetParameterValue(_criticalRateValue, bonus.criticalChance);
-                SetParameterValue(_criticalDamageValue, bonus.criticalDamage);
+                SetEquipmentValue(_attackValue, bonus.attackPct);
+                SetEquipmentValue(_defenseValue, bonus.defensePct);
+                SetEquipmentValue(_maxHpValue, bonus.maxHpPct);
+                SetEquipmentValue(_criticalRateValue, bonus.criticalChance);
+                SetEquipmentValue(_criticalDamageValue, bonus.criticalDamage);
+                // 上がらない(0%)能力は出さず、中身が空になった行も畳む
+                foreach (Transform row in _equipmentParameterPattern.transform)
+                {
+                    bool any = false;
+                    foreach (Transform parameter in row)
+                        any |= parameter.gameObject.activeSelf;
+                    row.gameObject.SetActive(any);
+                }
             }
         }
 
         private static void SetParameterValue(TMP_Text text, float value)
         {
-            string sign = value > 0f ? "+" : string.Empty;
-            text.text = $"{sign}{value.ToString("0.##", CultureInfo.InvariantCulture)}%";
+            text.text = ItemStatTextFormatter.SignedPercent(value);
+        }
+
+        // 装備の能力1つ分。値の文字の親が、その能力の枠。上がらない(0%)能力は枠ごと隠す。
+        private static void SetEquipmentValue(TMP_Text text, float value)
+        {
+            SetParameterValue(text, value);
+            text.transform.parent.gameObject.SetActive(value != 0f);
         }
 
         private void PlayText(TMP_Text text, string value, int sectionIndex, bool replay = false)

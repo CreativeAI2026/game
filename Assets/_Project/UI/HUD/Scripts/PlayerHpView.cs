@@ -1,25 +1,15 @@
 using CreativeAI.Gameplay;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// PlayerStatusのHP変動イベントを購読し、UIスライダーとテキストに反映する。
-    /// スライダーには装備のバフで増えた分を除いた HP を出す(増えた分は MaxHpBonusGaugeView が出す)。
+    /// HP を HP バーと心電図(EKG)に出す。バフで増えた分は除く(<see cref="MaxHpBonusGaugeView"/> が出す)。
     /// </summary>
-    public class PlayerHpView : MonoBehaviour
+    public sealed class PlayerHpView : MonoBehaviour
     {
         [Header("HPバー")]
-        [Tooltip("最大HPを表示するテキスト")]
-        [SerializeField]
-        private TextMeshProUGUI _maxHpText;
-
-        [Tooltip("現在のHPを表示するテキスト")]
-        [SerializeField]
-        private TextMeshProUGUI _currentHpText;
-
         [Tooltip("HPバー")]
         [SerializeField]
         private Slider _hpSlider;
@@ -38,7 +28,6 @@ namespace CreativeAI.UI
         [SerializeField]
         private Material _ekgMaterial;
 
-        // ランタイム用のマテリアルインスタンス（アセット本体を汚染しないため）
         private Material _ekgMaterialInstance;
 
         [System.Serializable]
@@ -67,7 +56,6 @@ namespace CreativeAI.UI
         [SerializeField]
         private EkgPhase[] _ekgPhases;
 
-        /// <summary>心電図(EKG)を描く範囲。</summary>
         private enum EkgDisplayArea
         {
             [InspectorName("バー全体(背景の上)")]
@@ -88,10 +76,10 @@ namespace CreativeAI.UI
         [SerializeField]
         private bool _reverseHpBarGradient;
 
-        // プレイヤーは Prefab から実行時に生成されるので、PlayerRegistry から受け取る(未生成の間は null)
+        // 未生成の間は null
         private PlayerStatus _playerStatus;
 
-        // 実際の HP(プレビュー解除時・設定変更時に描き直すため保持する)
+        // プレビュー解除時・設定変更時に描き直すため保持する
         private float _actualHp;
         private float _actualMaxHp;
         private bool _hasActualHp;
@@ -105,10 +93,7 @@ namespace CreativeAI.UI
         /// <summary>確認用に HP 割合を差し替えて表示中か。</summary>
         public bool IsPreviewing => _previewHpRatio.HasValue;
 
-        /// <summary>
-        /// 確認用: 実際の HP を変えずに、表示だけ指定の HP 割合(0〜1)にする。null で実際の HP の表示に戻す。
-        /// ダメージを受けなくても、HP 帯ごとの色・心電図を確かめられるようにするためのもの。
-        /// </summary>
+        /// <summary>確認用に、表示だけ指定の HP 割合(0〜1)にする。null で実際の HP の表示に戻す。</summary>
         public void SetPreviewHpRatio(float? ratio)
         {
             _previewHpRatio = ratio.HasValue ? Mathf.Clamp01(ratio.Value) : null;
@@ -126,29 +111,16 @@ namespace CreativeAI.UI
 
         private void Awake()
         {
-            if (_ekgImage != null)
-                _ekgOriginalImageType = _ekgImage.type;
+            _ekgOriginalImageType = _ekgImage.type;
 
-            // マテリアルをインスタンス化してImageに割り当てる。
-            // SharedマテリアルをそのままSetTexture/SetFloatするとアセットが汚染され
-            // Playモード開始時にテクスチャが黒くなる問題を防ぐ。
-            if (_ekgImage != null && _ekgMaterial != null)
-            {
-                _ekgMaterialInstance = new Material(_ekgMaterial);
-                _ekgImage.material = _ekgMaterialInstance;
-            }
+            // 共有マテリアルを直接書き換えるとアセットが汚れ、Play 開始時にテクスチャが黒くなる
+            _ekgMaterialInstance = new Material(_ekgMaterial);
+            _ekgImage.material = _ekgMaterialInstance;
         }
 
-        private void OnDestroy()
-        {
-            // 動的生成したインスタンスはDestroy時に明示的に破棄する
-            if (_ekgMaterialInstance != null)
-            {
-                Destroy(_ekgMaterialInstance);
-            }
-        }
+        private void OnDestroy() => Destroy(_ekgMaterialInstance);
 
-        void OnEnable()
+        private void OnEnable()
         {
             PlayerRegistry.Changed += Bind;
             Bind(PlayerRegistry.Current);
@@ -160,17 +132,6 @@ namespace CreativeAI.UI
             Bind(null);
         }
 
-        private void Start()
-        {
-            // PlayerStatus.Start()がPlayerHpView.OnEnable()より先に実行された場合、
-            // HpChanged の発火を受け取れないため、Start()で明示的に初期UIを更新する。
-            if (_playerStatus != null)
-            {
-                UpdateUI(_playerStatus.CurrentHp, _playerStatus.CurrentMaxHp);
-            }
-        }
-
-        /// <summary>購読先のプレイヤーを切り替える(未生成・破棄時は null)。</summary>
         private void Bind(PlayerController player)
         {
             if (_playerStatus != null)
@@ -181,7 +142,7 @@ namespace CreativeAI.UI
             if (_playerStatus != null)
             {
                 _playerStatus.HpChanged += UpdateUI;
-                // 後から生成されたプレイヤーでも、購読した時点の値で表示を合わせる
+                // 購読した時点の値で表示を合わせる
                 UpdateUI(_playerStatus.CurrentHp, _playerStatus.CurrentMaxHp);
             }
         }
@@ -201,13 +162,11 @@ namespace CreativeAI.UI
             Redraw();
         }
 
-        /// <summary>実際の HP(プレビュー中はプレビューの割合)で表示を作り直す。</summary>
         private void Redraw()
         {
             if (!_previewHpRatio.HasValue && !_hasActualHp)
                 return;
 
-            // バフで増えた分は MaxHpBonusGaugeView が HP バーの上に出すので、このバーはそれを除いた分を出す。
             // プレイヤー未生成でもプレビューできるよう、その間はスライダーの値で代用する
             HpGaugeSplit split = _hasActualHp
                 ? HpGaugeSplit.Calculate(_actualHp, _actualMaxHp, BonusMaxHp())
@@ -227,19 +186,6 @@ namespace CreativeAI.UI
             _hpSlider.maxValue = barMaxHp;
             _hpSlider.value = barHp;
 
-            // 数値はバフ分も含めた HP を出す(プレビュー中はバーの値)
-            if (_currentHpText != null)
-            {
-                float shownHp = _previewHpRatio.HasValue ? barHp : _actualHp;
-                _currentHpText.text = shownHp.ToString("0");
-            }
-
-            if (_maxHpText != null)
-            {
-                float shownMaxHp = _hasActualHp ? _actualMaxHp : barMaxHp;
-                _maxHpText.text = shownMaxHp.ToString("0");
-            }
-
             // 色・心電図はバーの見た目と揃える(バフ分が残っている間はバーが満タンなので満タンの帯)
             float ratio = barMaxHp > 0f ? barHp / barMaxHp : 0f;
             EkgPhase phase = SelectPhase(ratio);
@@ -248,15 +194,9 @@ namespace CreativeAI.UI
             ApplyEkgArea();
         }
 
-        /// <summary>
-        /// 心電図を描く範囲を反映する。EKG のシェーダーは UI 用ではなく RectMask2D / Mask で切り抜けないため、
-        /// Image を Filled(横・左から)にして、Fill の右端までだけ描く。
-        /// </summary>
+        // EKG のシェーダーは RectMask2D / Mask で切り抜けないので、Filled にして Fill の右端までだけ描く
         private void ApplyEkgArea()
         {
-            if (_ekgImage == null)
-                return;
-
             if (_ekgArea == EkgDisplayArea.WholeBar)
             {
                 _ekgImage.type = _ekgOriginalImageType;
@@ -269,7 +209,7 @@ namespace CreativeAI.UI
             _ekgImage.fillAmount = FillRightEdgeOnEkg();
         }
 
-        /// <summary>Fill の右端が、EKG の横幅のどこ(0=左端〜1=右端)にあるか。</summary>
+        // Fill の右端が EKG の横幅のどこ(0〜1)にあるか
         private float FillRightEdgeOnEkg()
         {
             RectTransform ekgRect = _ekgImage.rectTransform;
@@ -279,10 +219,7 @@ namespace CreativeAI.UI
             return Mathf.Clamp01((fillRight - rect.xMin) / rect.width);
         }
 
-        /// <summary>
-        /// HP割合に対応するフェーズを選ぶ。リストは hpRatioThreshold の降順が前提で、
-        /// 「threshold >= hpRatio を満たす最後の要素」を選ぶ(例: [1.0, 0.5, 0.2] で ratio=0.4 → Element 1)。
-        /// </summary>
+        // 降順の前提で、threshold >= hpRatio を満たす最後の要素を選ぶ
         private EkgPhase SelectPhase(float hpRatio)
         {
             EkgPhase selected = _ekgPhases[0];
@@ -296,44 +233,19 @@ namespace CreativeAI.UI
             return selected;
         }
 
-        /// <summary>
-        /// UI_HpEkg マテリアルのテクスチャとスクロール速度を適用する。
-        /// </summary>
         private void ApplyEkgPhase(EkgPhase phase)
         {
-            // Awake実行時にフィールドが未設定だった場合の遅延初期化
-            if (_ekgMaterialInstance == null && _ekgImage != null && _ekgMaterial != null)
-            {
-                _ekgMaterialInstance = new Material(_ekgMaterial);
-                _ekgImage.material = _ekgMaterialInstance;
-            }
-
-            if (_ekgMaterialInstance == null)
-                return;
-
             if (phase.texture != null)
             {
                 _ekgMaterialInstance.SetTexture("_MainTexture", phase.texture);
             }
             _ekgMaterialInstance.SetFloat("_ScrollSpeed", phase.scrollSpeed);
 
-            // UI (Canvas) 側にマテリアルの変更を通知して再描画させる
-            if (_ekgImage != null)
-            {
-                _ekgImage.SetMaterialDirty();
-                // 念のため再代入でも更新をトリガーする
-                _ekgImage.material = _ekgMaterialInstance;
-            }
+            _ekgImage.SetMaterialDirty();
         }
 
-        /// <summary>
-        /// UIGradientのleftColor・rightColorを適用する(_reverseHpBarGradient なら左右を入れ替える)。
-        /// </summary>
         private void ApplyHpBarColor(EkgPhase phase)
         {
-            if (_hpBarGradient == null)
-                return;
-
             _hpBarGradient.leftColor = _reverseHpBarGradient
                 ? phase.hpBarRightColor
                 : phase.hpBarLeftColor;

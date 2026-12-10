@@ -8,8 +8,8 @@ namespace CreativeAI.Gameplay
     /// 正式な3パターンが決まったら、同じように <see cref="KurageBossTentaclePattern"/> を継承して作る。
     /// </summary>
     [CreateAssetMenu(
-        fileName = "KurageTentacleAroundPlayerPattern",
-        menuName = "creativeAI/Kurage/Tentacle Pattern (Around Player)"
+        fileName = "KurageBossTentacleAroundPlayerPattern",
+        menuName = "CreativeAI/KurageBoss/Tentacle Pattern (Around Player)"
     )]
     public sealed class KurageBossTentacleAroundPlayerPattern : KurageBossTentaclePattern
     {

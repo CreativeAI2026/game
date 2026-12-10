@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Text;
 using CreativeAI.Gameplay;
-using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -53,17 +52,14 @@ namespace CreativeAI.UI
         private bool _isOpen;
 
         [SerializeField]
-        private TMP_InputField _searchField;
-
-        [SerializeField]
         private Image _scrollIndicator;
 
-        private readonly List<DialogueHistoryEntry> _entries = new();
-        private readonly List<DialogueHistoryRow> _rows = new(); // _entries と同じ並び
+        private readonly List<DialogueHistoryRow> _rows = new();
+        private int _recordedCount; // これまでに記録した行の数。古い行を捨てても減らさず、行の通し番号に使う
         private Coroutine _fade;
 
         public bool IsOpen => _isOpen;
-        public int EntryCount => _entries.Count;
+        public int EntryCount => _rows.Count;
         public event Action Closed;
 
         /// <summary>ボタンやスクロールの通知をつなぐ。会話UIの起動時に1回呼ぶ。</summary>
@@ -120,31 +116,22 @@ namespace CreativeAI.UI
                     portrait,
                     side,
                     portraitObscured,
-                    _entries.Count + 1
+                    ++_recordedCount
                 )
             );
-        }
-
-        public void AddChoiceEntry(string choiceText)
-        {
-            if (string.IsNullOrWhiteSpace(choiceText))
-                return;
-
-            AppendEntry(new DialogueHistoryEntry(choiceText, _entries.Count + 1));
         }
 
         public void AddRewardEntry(string rewardText, bool weapon)
         {
             if (string.IsNullOrWhiteSpace(rewardText))
                 return;
-            AppendEntry(new DialogueHistoryEntry(rewardText, weapon, _entries.Count + 1));
+            AppendEntry(new DialogueHistoryEntry(rewardText, weapon, ++_recordedCount));
         }
 
         private void AppendEntry(DialogueHistoryEntry entry)
         {
             // 最新の行を見ている(か閉じている)なら、足した行へ送る
             bool followLatest = !_isOpen || _scrollRect == null || !IsScrolledUp();
-            _entries.Add(entry);
             var row = Instantiate(RowTemplate(entry.Kind), _content);
             row.Set(entry);
             _rows.Add(row);
@@ -161,22 +148,26 @@ namespace CreativeAI.UI
 
         public void AddChoiceEntry(IReadOnlyList<ChoiceOption> options, string selectedText)
         {
-            if (options == null || options.Count == 0)
-            {
-                AddChoiceEntry(selectedText);
+            if (string.IsNullOrWhiteSpace(selectedText))
                 return;
-            }
 
-            var summary = new StringBuilder();
-            foreach (var option in options)
+            var list = new StringBuilder();
+            foreach (var option in options ?? Array.Empty<ChoiceOption>())
             {
                 if (option == null)
                     continue;
-                if (summary.Length > 0)
-                    summary.AppendLine();
-                summary.Append(option.Text == selectedText ? "✓ " : "・ ").Append(option.Text);
+                if (list.Length > 0)
+                    list.AppendLine();
+                list.Append(option.Text == selectedText ? "✓ " : "・ ").Append(option.Text);
             }
-            AddChoiceEntry(summary.ToString());
+            string selected = "✓ " + selectedText;
+            AppendEntry(
+                new DialogueHistoryEntry(
+                    selected,
+                    list.Length > 0 ? list.ToString() : selected,
+                    ++_recordedCount
+                )
+            );
         }
 
         public void SetOpen(bool open)
@@ -272,24 +263,6 @@ namespace CreativeAI.UI
                 _scrollRect.onValueChanged.RemoveAllListeners();
                 _scrollRect.onValueChanged.AddListener(_ => RefreshScrollMarkers());
             }
-            if (_searchField != null)
-            {
-                _searchField.onValueChanged.RemoveAllListeners();
-                _searchField.onValueChanged.AddListener(ApplyFilter);
-            }
-        }
-
-        public void ApplyFilter(string query)
-        {
-            query = query?.Trim() ?? string.Empty;
-            for (int i = 0; i < _entries.Count; i++)
-            {
-                var entry = _entries[i];
-                _rows[i].gameObject.SetActive(DialogueHistorySearch.Matches(entry, query));
-                _rows[i].ApplySearch(entry, query);
-            }
-            LayoutRebuilder.ForceRebuildLayoutImmediate(_content);
-            RefreshScrollMarkers();
         }
 
         private void RefreshCurrentMarker()
@@ -300,9 +273,8 @@ namespace CreativeAI.UI
 
         private void TrimOldEntries()
         {
-            while (_entries.Count > Mathf.Max(1, _maxEntries))
+            while (_rows.Count > Mathf.Max(1, _maxEntries))
             {
-                _entries.RemoveAt(0);
                 var oldest = _rows[0].gameObject;
                 _rows.RemoveAt(0);
                 if (Application.isPlaying)
@@ -311,8 +283,6 @@ namespace CreativeAI.UI
                     DestroyImmediate(oldest);
             }
         }
-
-        // --- スクロール(最新へ送る・「最新へ」ボタン・スクロール位置の目印) ---
 
         private bool IsScrolledUp() => _scrollRect.verticalNormalizedPosition > 0.03f;
 
@@ -355,37 +325,5 @@ namespace CreativeAI.UI
             rect.offsetMin = rect.offsetMax = Vector2.zero;
             _scrollIndicator.gameObject.SetActive(size < 0.995f);
         }
-    }
-
-    /// <summary>履歴検索の一致判定と表示用ハイライトを担当する。</summary>
-    internal static class DialogueHistorySearch
-    {
-        private const string MarkupPrefix = "<mark=#3A84A880>";
-        private const string MarkupSuffix = "</mark>";
-
-        public static bool Matches(DialogueHistoryEntry entry, string query) =>
-            string.IsNullOrEmpty(query)
-            || Contains(entry.Speaker, query)
-            || Contains(entry.Body, query);
-
-        public static string Highlight(string source, string query)
-        {
-            source ??= string.Empty;
-            if (string.IsNullOrEmpty(query))
-                return source;
-
-            int index = source.IndexOf(query, StringComparison.OrdinalIgnoreCase);
-            if (index < 0)
-                return source;
-
-            return source.Substring(0, index)
-                + MarkupPrefix
-                + source.Substring(index, query.Length)
-                + MarkupSuffix
-                + source.Substring(index + query.Length);
-        }
-
-        private static bool Contains(string source, string query) =>
-            source?.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
     }
 }

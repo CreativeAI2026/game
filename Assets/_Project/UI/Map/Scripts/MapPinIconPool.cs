@@ -4,10 +4,7 @@ using UnityEngine;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// マップに出すピンの記号を、ピンの数だけ型から複製して使い回す。ミニマップと全画面マップで共用する。
-    /// 位置の決め方と「いま見ている階か」はマップ側(<see cref="IPlacement"/>)が決め、別の階のピンは薄く出す。
-    /// </summary>
+    /// <summary>マップに出すピンの記号を型から複製して使い回す。ミニマップと全画面マップで共用する。</summary>
     public sealed class MapPinIconPool
     {
         /// <summary>ピンの記号の置き方。マップごとに実装する。</summary>
@@ -20,7 +17,7 @@ namespace CreativeAI.UI
             bool IsShownLevel(int levelIndex);
         }
 
-        // 記号1つ分。ピンは置いた後に動かないので、どの階にあるかは担当のピンが替わったときだけ調べ直す
+        // ピンは置いた後に動かないので、階は担当のピンが替わったときだけ調べ直す
         private struct Slot
         {
             public MinimapIconGraphic Icon;
@@ -33,10 +30,10 @@ namespace CreativeAI.UI
 
         private readonly MinimapIconGraphic _template;
         private readonly List<Slot> _slots = new();
-        private readonly List<MinimapIconGraphic> _enemyIcons = new(); // 敵の印(赤い丸)
+        private readonly List<MinimapIconGraphic> _enemyIcons = new();
         private int _shownCount; // 直近の Refresh で出した記号の数
 
-        /// <summary>型を受け取り、型そのものは隠しておく。型が無ければ何も出さない。</summary>
+        /// <summary>型が無ければ何も出さない。</summary>
         public MapPinIconPool(MinimapIconGraphic template)
         {
             _template = template;
@@ -88,7 +85,7 @@ namespace CreativeAI.UI
             RefreshEnemyMarkers(layout, placement, otherLevelAlpha);
         }
 
-        // 追ってくる敵の印。動くので毎回位置と階を調べ直す。ピンとは別の枠で持ち、ピンの探索・階の印には混ぜない。
+        // 敵は動くので毎回位置と階を調べ直す。ピンの探索・階の印には混ぜない
         private void RefreshEnemyMarkers(
             MinimapLayout layout,
             IPlacement placement,
@@ -127,10 +124,7 @@ namespace CreativeAI.UI
             return found;
         }
 
-        /// <summary>
-        /// 画面上の点 <paramref name="screenPoint"/> から <paramref name="radius"/>(px)以内にある、一番近い記号のピンを探す。
-        /// 見つかれば、ピンの先端の位置と、そのピンのある階の番号も返す。
-        /// </summary>
+        /// <summary>画面上の点から <paramref name="radius"/>(px)以内にある、一番近いピンを探す。</summary>
         public bool TryFindPinAt(
             Vector2 screenPoint,
             Camera eventCamera,
@@ -161,10 +155,7 @@ namespace CreativeAI.UI
             return found;
         }
 
-        /// <summary>
-        /// 直近の <see cref="Refresh"/> で出したピンのある階を <paramref name="hasPin"/>(階の番号で引く)に記録する。
-        /// 階の一覧のボタンの印に使う。階は記号が覚えているので、毎フレーム探し直さない。
-        /// </summary>
+        /// <summary>直近の <see cref="Refresh"/> で出したピンのある階を、階の番号で引く <paramref name="hasPin"/> に記録する。</summary>
         public void MarkLevelsWithPins(bool[] hasPin)
         {
             System.Array.Clear(hasPin, 0, hasPin.Length);

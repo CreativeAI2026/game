@@ -3,10 +3,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// ミニマップの記号(プレイヤーの矢印・ピン・丸)を、テクスチャを使わず三角形で描く。
-    /// RectTransform の大きさいっぱいに描き、上(+Y)が前。縁取り付き。
-    /// </summary>
+    /// <summary>ミニマップの記号(矢印・ピン・丸)をテクスチャを使わず縁取り付きで描く。上(+Y)が前。</summary>
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class MinimapIconGraphic : MaskableGraphic
     {
@@ -54,7 +51,6 @@ namespace CreativeAI.UI
                 AddPinHole(vh, inner);
         }
 
-        // ピンの頭の中心に、縁取りと同じ色の穴を描く。
         private void AddPinHole(VertexHelper vh, Rect r)
         {
             var radius = Mathf.Min(r.width * 0.5f, r.height * 0.5f);
@@ -104,11 +100,11 @@ namespace CreativeAI.UI
                 return;
             }
 
-            // 丸い頭と下向きの先端のしずく形(フィールドのピンと同じ形)。頭の中心から扇状に塗る。
+            // しずく形(フィールドのピンと同じ形)。頭の中心から扇状に塗る
             var radius = Mathf.Min(r.width * 0.5f, r.height * 0.5f);
             var head = new Vector2(r.center.x, r.yMax - radius);
             var reach = Mathf.Max(head.y - r.yMin, radius * 1.01f);
-            // 先端から頭の円へ引いた接線の接点。ここから円の上側を回って反対の接点までを描く。
+            // 先端から頭の円へ引いた接線の接点から、円の上側を回って反対の接点までを描く
             var tangent = Mathf.Acos(radius / reach);
             vh.AddVert(head, c, Vector4.zero);
             for (var i = 0; i <= PinArcSteps; i++)

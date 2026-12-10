@@ -41,12 +41,6 @@ namespace CreativeAI.Gameplay
         /// フィールドで拾い済みのアイテムの識別子(<see cref="FieldItemPickup.PickupId"/>)。
         /// </summary>
         public List<string> pickedItemIds = new();
-
-        /// <summary>
-        /// 既読の会話行の ID(イベント・話者・本文のハッシュ)。SKIP が既読の行だけ飛ばせるように、
-        /// 起動し直しても残す。
-        /// </summary>
-        public List<string> readLineIds = new();
     }
 
     [System.Serializable]

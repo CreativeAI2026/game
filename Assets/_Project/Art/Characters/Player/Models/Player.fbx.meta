@@ -3,7 +3,117 @@ guid: 56abcc5f6d9001f4e86a0363ac8c68ea
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: asi
+    second: {fileID: 2100000, guid: 018e79d9cda09ab41b16010f4a29847b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: bansoukou1
+    second: {fileID: 2100000, guid: 8de483c161c186b4baf801660ab8c17b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: bansoukou2
+    second: {fileID: 2100000, guid: 98f5c736ea9fb3646b67d1017e239d6e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: huku
+    second: {fileID: 2100000, guid: 3ca037741d603214ab0543354c51724c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: huku_line
+    second: {fileID: 2100000, guid: 84c3a0b68a9210e44afac324189df3de, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: kami
+    second: {fileID: 2100000, guid: b0c5c1ae219136c468653820d38d13ba, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: kao
+    second: {fileID: 2100000, guid: f2af13b6843db8946a26b8d6434662b1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: kao2
+    second: {fileID: 2100000, guid: f48c49adfd662524fb6c121273ccb5f2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: kutu1
+    second: {fileID: 2100000, guid: 66df8cad4b10f0549b499ac06614d9a4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: kutu2
+    second: {fileID: 2100000, guid: dcb4f0f4a17aef84393522553d611ad1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: kutu3
+    second: {fileID: 2100000, guid: 440345b4bf0d5b04ca18a87f545dc731, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: mayuge_matuge
+    second: {fileID: 2100000, guid: 4111d55dc4466b0469254ba81e6d7738, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: me
+    second: {fileID: 2100000, guid: 4d4c6bd236ece3e42bc3cc9c43d497a9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: me2
+    second: {fileID: 2100000, guid: 6de5cb19175585043a6773be58234c8b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: me3
+    second: {fileID: 2100000, guid: 83513ba95155820459ab1a666880b377, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: me4
+    second: {fileID: 2100000, guid: 015e189800ac68641a791802ac2c8c90, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: me5
+    second: {fileID: 2100000, guid: e50905eb57664464b940007271096d25, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: shisyuu
+    second: {fileID: 2100000, guid: 8745f9489194bff4090f6f212af48670, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: shisyuu.001
+    second: {fileID: 2100000, guid: d8174646759dd26499ec9323d6572cf6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: te
+    second: {fileID: 2100000, guid: 745ea79e2ce90e245845c6b86aa57ecd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: waisyatsu
+    second: {fileID: 2100000, guid: 0106de19822a0a04f9ff566bb5fc0c8f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: zubon
+    second: {fileID: 2100000, guid: 8a4e126e7ad3201478cecce7cea99a50, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -17,21 +127,7 @@ ModelImporter:
     removeConstantScaleCurves: 0
     motionNodeName: 
     animationImportErrors: 
-    animationImportWarnings: "\nClip 'Armature|die_katana' has import animation warnings
-      that might lower retargeting quality:\nNote: Activate translation DOF on avatar
-      to improve retargeting quality.\n\t'mixamorig:LeftUpLeg' has translation animation
-      that will be discarded.\n\t'mixamorig:RightUpLeg' has translation animation
-      that will be discarded.\n\nClip 'Armature|Idle_katana' has import animation
-      warnings that might lower retargeting quality:\nNote: Activate translation
-      DOF on avatar to improve retargeting quality.\n\t'mixamorig:RightShoulder'
-      has translation animation that will be discarded.\n\nClip 'Armature|Slash_03_katana'
-      has import animation warnings that might lower retargeting quality:\nNote:
-      Activate translation DOF on avatar to improve retargeting quality.\n\t'mixamorig:LeftHandThumb1'
-      has translation animation that will be discarded.\n\nClip 'Armature|Walk_katana'
-      has import animation warnings that might lower retargeting quality:\nNote:
-      Activate translation DOF on avatar to improve retargeting quality.\n\t'mixamorig:LeftHandIndex1'
-      has translation animation that will be discarded.\n\t'mixamorig:LeftHandRing1'
-      has translation animation that will be discarded.\n"
+    animationImportWarnings: 
     animationRetargetingWarnings: 
     animationDoRetargetingWarnings: 0
     importAnimatedCustomProperties: 0

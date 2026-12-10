@@ -6,19 +6,30 @@ using UnityEngine;
 namespace CreativeAI.UI
 {
     /// <summary>本文のタイプライター表示、文字ウェイト、早送りとタイプ音を担当する。</summary>
-    internal sealed class DialogueTextPlayer
+    public sealed class DialogueTextPlayer : MonoBehaviour
     {
-        public IEnumerator Play(
+        [SerializeField]
+        private float _charInterval = 0.03f; // タイプライターの1文字あたり待ち時間(秒)
+
+        [SerializeField]
+        private float _punctuationDelay = 0.12f;
+
+        [SerializeField]
+        [Range(0.05f, 1f)]
+        private float _fastForwardMultiplier = 0.2f;
+
+        [SerializeField]
+        private AudioSource _audioSource;
+
+        /// <summary>文字送りの速さの倍率。1 文字ごとの待ちと句読点の待ちを、この値で割る。</summary>
+        internal float SpeedMultiplier { get; set; } = 1f;
+
+        /// <summary>本文を1文字ずつ出す。送り入力・SKIP で残りを一気に出す。</summary>
+        internal IEnumerator Play(
             TMP_Text body,
             string source,
-            ConversationPanel.TextSpeed speed,
-            float characterInterval,
-            float punctuationDelay,
-            float fastForwardMultiplier,
-            bool wasRead,
-            AudioSource audioSource,
             AudioClip typingSound,
-            Func<bool> skipMode,
+            Func<bool> skipRequested,
             Func<bool> paused,
             Func<bool> inputBlocked
         )
@@ -36,7 +47,10 @@ namespace CreativeAI.UI
             bool skipped = false;
 
             // 隠している間・ログを開いている間・入力ブロック中は、送り入力で全文表示にしない
-            bool CanSkip() => !paused() && !inputBlocked() && SkipRequested(wasRead, skipMode);
+            bool CanSkip() =>
+                !paused()
+                && !inputBlocked()
+                && (ConversationPanel.AdvancePressed() || skipRequested());
 
             // 本文の先頭に置いた <wait> は、最初の文字を出す前に待つ
             float leadingWait = parsed.GetWaitAfter(-1);
@@ -47,7 +61,7 @@ namespace CreativeAI.UI
             {
                 while (paused())
                     yield return null;
-                if (CanSkip() || speed == ConversationPanel.TextSpeed.Instant)
+                if (CanSkip())
                 {
                     skipped = true;
                     break;
@@ -56,19 +70,19 @@ namespace CreativeAI.UI
                 if (parsed.TryGetSpeedChange(shown - 1, out float changedScale))
                     speedScale = changedScale;
                 body.maxVisibleCharacters = shown;
-                if (audioSource != null && typingSound != null && shown % 2 == 0)
-                    audioSource.PlayOneShot(typingSound);
+                if (_audioSource != null && typingSound != null && shown % 2 == 0)
+                    _audioSource.PlayOneShot(typingSound);
                 body.rectTransform.anchoredPosition = parsed.IsShaking(shown - 1)
                     ? basePosition + UnityEngine.Random.insideUnitCircle * 2.5f
                     : basePosition;
 
-                float delay =
-                    Mathf.Max(0f, characterInterval) * SpeedMultiplier(speed) / speedScale;
+                float delay = Mathf.Max(0f, _charInterval) / speedScale;
                 if (IsPunctuation(body.textInfo.characterInfo[shown - 1].character))
-                    delay += Mathf.Max(0f, punctuationDelay);
+                    delay += Mathf.Max(0f, _punctuationDelay);
+                delay /= SpeedMultiplier;
                 delay += parsed.GetWaitAfter(shown - 1);
                 if (FastForwardHeld())
-                    delay *= Mathf.Clamp(fastForwardMultiplier, 0.05f, 1f);
+                    delay *= Mathf.Clamp(_fastForwardMultiplier, 0.05f, 1f);
                 yield return WaitUnlessSkipped(delay, CanSkip, () => skipped = true);
             }
 
@@ -76,8 +90,7 @@ namespace CreativeAI.UI
             body.maxVisibleCharacters = total;
         }
 
-        // 待ち中も毎フレーム送り入力を見る(押したフレームしか true にならないので、待ち中に見逃さない)。
-        // 少なくとも 1 フレームは待つ。
+        // 押したフレームしか true にならないので、待ち中も毎フレーム送り入力を見る。最低 1 フレームは待つ
         private static IEnumerator WaitUnlessSkipped(
             float seconds,
             Func<bool> canSkip,
@@ -95,21 +108,6 @@ namespace CreativeAI.UI
                 }
             } while (Time.unscaledTime < waitUntil);
         }
-
-        // 送り入力・既読 SKIP のどれかで、残りを一気に出す合図が来ているか
-        private static bool SkipRequested(bool wasRead, Func<bool> skipMode) =>
-            ConversationPanel.AdvancePressed()
-            || ConversationPanel.SkipReadHeld(wasRead)
-            || (wasRead && skipMode());
-
-        private static float SpeedMultiplier(ConversationPanel.TextSpeed speed) =>
-            speed switch
-            {
-                ConversationPanel.TextSpeed.Slow => 1.6f,
-                ConversationPanel.TextSpeed.Fast => 0.45f,
-                ConversationPanel.TextSpeed.Instant => 0f,
-                _ => 1f,
-            };
 
         private static bool IsPunctuation(char character) =>
             character is '。' or '、' or '！' or '？' or '!' or '?' or '…' or '・' or ',';

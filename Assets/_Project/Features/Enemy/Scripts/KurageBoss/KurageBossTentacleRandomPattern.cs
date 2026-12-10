@@ -8,8 +8,8 @@ namespace CreativeAI.Gameplay
     /// 1本ごとに、決まった確率で突き出した後に薙ぎ払う。
     /// </summary>
     [CreateAssetMenu(
-        fileName = "KurageTentacleRandomPattern",
-        menuName = "creativeAI/Kurage/Tentacle Pattern (Random)"
+        fileName = "KurageBossTentacleRandomPattern",
+        menuName = "CreativeAI/KurageBoss/Tentacle Pattern (Random)"
     )]
     public sealed class KurageBossTentacleRandomPattern : KurageBossTentaclePattern
     {

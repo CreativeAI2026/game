@@ -6,7 +6,7 @@ using UnityEngine;
 namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
-    /// 会話履歴パネルの追加・上限を超えた分のトリム・絞り込みの検証。
+    /// 会話履歴パネルの追加と、上限を超えた分のトリムの検証。
     /// </summary>
     public class DialogueHistoryPanelTests
     {
@@ -34,7 +34,7 @@ namespace CreativeAI.Tests.EditMode
         {
             _panel.AddEntry("主人公", "最初の発言", null, DialoguePortraitSide.Left);
             _panel.AddEntry("相手", "次の発言", null, DialoguePortraitSide.Right);
-            _panel.AddChoiceEntry("一緒に行く");
+            _panel.AddChoiceEntry(null, "一緒に行く");
             _panel.AddRewardEntry("鍵を手に入れた。", false);
 
             Assert.AreEqual(4, _panel.EntryCount);
@@ -58,15 +58,18 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
-        public void ApplyFilter_MatchesSpeakerOrBody()
+        public void AddEntry_OverMaximum_KeepsCountingRecordNumbers()
         {
-            _panel.AddEntry("主人公", "森へ行く", null, DialoguePortraitSide.Left);
-            _panel.AddEntry("ロボ", "待機します", null, DialoguePortraitSide.Right);
+            TestReflection.SetField(_panel, "_maxEntries", 2);
+            for (int i = 0; i < 4; i++)
+                _panel.AddEntry("A", $"line {i}", null, DialoguePortraitSide.Left);
 
-            _panel.ApplyFilter("森");
-
-            Assert.IsTrue(_content.GetChild(0).gameObject.activeSelf);
-            Assert.IsFalse(_content.GetChild(1).gameObject.activeSelf);
+            var last = _content.GetChild(_content.childCount - 1);
+            var recordNumber = TestReflection.GetField<TMPro.TMP_Text>(
+                last.GetComponent<DialogueHistoryRow>(),
+                "_recordNumber"
+            );
+            Assert.AreEqual("004", recordNumber.text);
         }
     }
 }

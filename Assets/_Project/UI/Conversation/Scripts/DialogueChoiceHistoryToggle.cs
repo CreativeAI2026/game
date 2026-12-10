@@ -19,36 +19,20 @@ namespace CreativeAI.UI
         private string _fullText;
         private string _selectedText;
         private bool _expanded;
-        private bool _searching;
 
         private void Awake() => _button.onClick.AddListener(Toggle);
 
-        /// <summary>候補をすべて並べた文を設定し、選んだものだけの表示にする。</summary>
-        public void SetText(string fullText)
+        /// <summary>選んだ候補と全候補の文を設定し、選んだものだけの表示にする。</summary>
+        public void SetText(string selectedText, string fullText)
         {
-            _fullText = fullText ?? string.Empty;
-            _selectedText = ExtractSelected(_fullText);
+            _selectedText = selectedText;
+            _fullText = fullText;
             _expanded = false;
             Refresh();
         }
 
-        /// <summary>検索中は目立たせた全文を出す。null なら検索前の表示に戻す。</summary>
-        public void SetSearchText(string highlightedText)
-        {
-            _searching = highlightedText != null;
-            if (_searching)
-            {
-                _body.text = highlightedText;
-                _badge.text = "CHOICE";
-            }
-            else
-                Refresh();
-        }
-
         private void Toggle()
         {
-            if (_searching)
-                return;
             _expanded = !_expanded;
             Refresh();
         }
@@ -59,18 +43,6 @@ namespace CreativeAI.UI
                 return;
             _body.text = _expanded ? _fullText : _selectedText;
             _badge.text = _expanded ? "CHOICE  -" : "CHOICE  +";
-        }
-
-        private static string ExtractSelected(string source)
-        {
-            foreach (string line in source.Split('\n'))
-            {
-                string trimmed = line.TrimEnd('\r');
-                if (trimmed.StartsWith("✓ "))
-                    return trimmed;
-            }
-            int newline = source.IndexOf('\n');
-            return newline >= 0 ? source.Substring(0, newline) : source;
         }
     }
 }

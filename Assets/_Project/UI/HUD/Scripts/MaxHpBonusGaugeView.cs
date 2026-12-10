@@ -6,8 +6,7 @@ using UnityEngine.UI;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// 装備のバフで最大HPが増えている間、増えた分の HP を HP バーの上のゲージに出す。
-    /// 残量が 0 になってもバフが付いている間は枠ごと出したままにし、装備を変えてバフが外れたら隠す。
+    /// 装備のバフで増えた最大HP分を HP バーの上のゲージに出す。残量 0 でもバフが付いている間は出したままにする。
     /// </summary>
     public sealed class MaxHpBonusGaugeView : MonoBehaviour
     {
@@ -19,7 +18,7 @@ namespace CreativeAI.UI
         [SerializeField]
         private Image _fillImage;
 
-        // プレイヤーは Prefab から実行時に生成されるので、PlayerRegistry から受け取る(未生成の間は null)
+        // 未生成の間は null
         private PlayerStatus _playerStatus;
 
         private void Awake()
@@ -51,7 +50,6 @@ namespace CreativeAI.UI
             Bind(null);
         }
 
-        /// <summary>購読先のプレイヤーを切り替える(未生成・破棄時は null)。</summary>
         private void Bind(PlayerController player)
         {
             if (_playerStatus != null)
@@ -62,7 +60,7 @@ namespace CreativeAI.UI
             if (_playerStatus != null)
             {
                 _playerStatus.HpChanged += OnHpChanged;
-                // 後から生成されたプレイヤーでも、購読した時点の値で表示を合わせる
+                // 購読した時点の値で表示を合わせる
                 OnHpChanged(_playerStatus.CurrentHp, _playerStatus.CurrentMaxHp);
             }
             else

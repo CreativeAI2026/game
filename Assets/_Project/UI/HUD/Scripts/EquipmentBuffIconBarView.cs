@@ -8,10 +8,7 @@ using UnityEngine.UI;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// 装備によるバフのアイコンを、HP バーの左端を始点に右へ並べる。幅に収まらない分は次の段へ折り返す。
-    /// HP バーの上に並べるか下に並べるかを Inspector で切り替えられる(段は HP バーから離れる向きに増える)。
-    /// 装備中は永続なので、PlayerStatus の StatsChanged(装備変更)でだけ並べ直す。
-    /// 毒(デバフ)にかかっている間は、バフの後ろに毒のアイコンも並べる(PlayerStatusEffectHandler の PoisonChanged で並べ直す)。
+    /// 装備のバフと毒のアイコンを、HP バーの左端から右へ並べる。幅に収まらない分は HP バーから離れる向きへ折り返す。
     /// </summary>
     [RequireComponent(typeof(RectTransform))]
     public sealed class EquipmentBuffIconBarView : MonoBehaviour
@@ -88,17 +85,13 @@ namespace CreativeAI.UI
             Bind(null);
         }
 
-        /// <summary>
-        /// 確認用: 付いているかに関係なく、組に登録した全アイコンを並べる。false で実際のバフ表示に戻す。
-        /// 編集中(プレイしていない時)でも使え、そのとき作るアイコンはシーン・プレハブに保存されない。
-        /// </summary>
+        /// <summary>確認用に全アイコンを並べる。編集中に作ったアイコンはシーン・プレハブに保存されない。</summary>
         public void SetPreview(bool preview)
         {
             IsPreviewing = preview;
             Refresh();
         }
 
-        /// <summary>購読先のプレイヤーを切り替える(未生成・破棄時は null)。</summary>
         private void Bind(PlayerController player)
         {
             if (_playerStatus != null)
@@ -155,7 +148,6 @@ namespace CreativeAI.UI
                 _visibleIcons.Add(_iconSet.PoisonIcon);
         }
 
-        /// <summary>自分の矩形を HP バーの上(下)に合わせ、見えるアイコンを左から並べる。</summary>
         private void Layout()
         {
             if (_hpBarRect == null)
@@ -167,7 +159,7 @@ namespace CreativeAI.UI
             float width = RectTransform.rect.width;
             int perRow = Mathf.Max(1, Mathf.FloorToInt((width + _iconSpacing) / pitch));
             bool above = _placement == Placement.AboveHpBar;
-            // 上に並べるときは下端、下に並べるときは上端を HP バー側の基準にする
+            // HP バー側の端を基準にする
             var corner = new Vector2(0f, above ? 0f : 1f);
 
             // 編集中の確認で作ったものがプレイ開始等で消えている場合に備え、壊れた参照は捨てる
@@ -190,7 +182,6 @@ namespace CreativeAI.UI
 
                 int column = i % perRow;
                 int row = i / perRow;
-                // 段は HP バーから離れる向きへ増やす
                 var slotCenter = new Vector2(
                     column * pitch + _iconSize * 0.5f,
                     (row * pitch + _iconSize * 0.5f) * (above ? 1f : -1f)
@@ -199,7 +190,7 @@ namespace CreativeAI.UI
                 var rt = icon.rectTransform;
                 rt.anchorMin = corner;
                 rt.anchorMax = corner;
-                // スプライトの Pivot をマスの中心に合わせる(絵が画像の中央に無い画像は、Pivot を絵の中心にすればそろう)
+                // 絵が画像の中央に無いものも、スプライトの Pivot を絵の中心にすればそろう
                 rt.pivot =
                     icon.sprite != null
                         ? icon.sprite.pivot / icon.sprite.rect.size
@@ -213,7 +204,7 @@ namespace CreativeAI.UI
                 _iconPool[i].gameObject.SetActive(false);
         }
 
-        /// <summary>横幅を HP バーと揃え、縦は HP バーの上端(下端)から間隔を空けた1段分にする。</summary>
+        // 横幅を HP バーと揃え、縦は HP バーから間隔を空けた1段分にする
         private void FitToHpBar()
         {
             Assert.AreEqual(
@@ -256,10 +247,10 @@ namespace CreativeAI.UI
 #if UNITY_EDITOR
         private void OnValidate()
         {
-            // 編集中・プレイ中とも、並べ方を変えたらその場で並べ直す(OnValidate 中は RectTransform を触れないため1拍遅らせる)
+            // OnValidate 中は RectTransform を触れないので1拍遅らせる
             UnityEditor.EditorApplication.delayCall += () =>
             {
-                // プレハブアセット本体(シーンに無いもの)は並べ直さない
+                // プレハブアセット本体は並べ直さない
                 if (this != null && gameObject.scene.IsValid())
                     Layout();
             };

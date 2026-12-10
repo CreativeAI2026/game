@@ -195,5 +195,46 @@ namespace CreativeAI.Tests.EditMode
 
             Assert.IsFalse(BattleEncounter.FightFromEvent("no_such_encounter").MoveNext());
         }
+
+        [Test]
+        public void StartFromEvent_RegistersTheEnemyAsBoss()
+        {
+            EnemyStatus notified = null;
+            void OnChanged(EnemyStatus boss) => notified = boss;
+            BossBattleRegistry.Changed += OnChanged;
+            try
+            {
+                _encounter.StartFromEvent();
+
+                var status = _enemy.GetComponent<EnemyStatus>();
+                Assert.AreSame(status, BossBattleRegistry.Current);
+                Assert.AreSame(status, notified);
+            }
+            finally
+            {
+                BossBattleRegistry.Changed -= OnChanged;
+            }
+        }
+
+        [Test]
+        public void Defeated_UnregistersTheBoss()
+        {
+            _encounter.StartFromEvent();
+
+            DefeatEnemy();
+
+            Assert.IsNull(BossBattleRegistry.Current);
+        }
+
+        [Test]
+        public void DestroyedDuringBattle_UnregistersTheBoss()
+        {
+            // 戦闘中にシーンを切り替えても、常駐のHPバーが前のボスを持ち越さない。
+            _encounter.StartFromEvent();
+
+            TestReflection.Invoke(_encounter, "OnDestroy");
+
+            Assert.IsNull(BossBattleRegistry.Current);
+        }
     }
 }

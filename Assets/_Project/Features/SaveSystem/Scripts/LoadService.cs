@@ -5,7 +5,7 @@ namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// ロード。<see cref="SaveService"/> が書いた <see cref="SaveData"/> を読み、進行度・フラグ・所持品・装備と食材の枠・
-    /// 拾い済みのフィールドアイテム・既読の会話行を戻す(<see cref="Load"/>)。プレイヤー状態は対象シーンを読み込んでから戻す(<see cref="RestorePlayerState"/>)。
+    /// 拾い済みのフィールドアイテムを戻す(<see cref="Load"/>)。プレイヤー状態は対象シーンを読み込んでから戻す(<see cref="RestorePlayerState"/>)。
     /// </summary>
     public static class LoadService
     {
@@ -46,8 +46,6 @@ namespace CreativeAI.Gameplay
             // セーブ後に拾ったアイテムは所持品から消えるので、拾った記録もセーブ時点に戻して
             // フィールドにまた置かれるようにする。
             session.PickedItems.Restore(data.pickedItemIds);
-
-            session.ReadLines.Restore(data.readLineIds);
 
             session.Weapons.RestoreWeapons(data.ownedWeaponKeys, data.selectedWeaponKey);
 

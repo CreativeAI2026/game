@@ -1,4 +1,3 @@
-using System.Collections;
 using CreativeAI.Gameplay;
 using DG.Tweening;
 using TMPro;
@@ -18,7 +17,7 @@ namespace CreativeAI.UI
         private ItemListView _inventory;
 
         [SerializeField]
-        private TabGroup _tabs;
+        private ItemCategoryTabs _tabs;
 
         [SerializeField]
         private GridLayoutGroup _grid;
@@ -44,32 +43,24 @@ namespace CreativeAI.UI
             _inventory.OnSlotDoubleClicked += OnSlotDoubleClicked;
             _inventory.OnSlotSubmitted += OnSlotSubmitted;
             _inventory.SelectionChanged += OnSelectionChanged;
-            _tabs.OnTabDefinitionSelected += OnTabSelected;
+            _tabs.Selected += OnTabSelected;
             _useButton.onClick.AddListener(UseSelected);
 
             // プレイの状態(所持品)は UI より先に作られる
             _manager = SessionState.Current?.Inventory;
             if (_manager != null)
                 _manager.Changed += OnInventoryChanged;
-            StartCoroutine(RefreshCountsNextFrame());
-            RefreshSelectionInfo();
-        }
-
-        // タブのボタンがそろうのを1フレーム待ってから所持数を書く
-        private IEnumerator RefreshCountsNextFrame()
-        {
-            yield return null;
             RefreshCounts();
+            RefreshSelectionInfo();
         }
 
         private void OnDisable()
         {
-            StopAllCoroutines();
             _cursorTween?.Kill();
             _inventory.OnSlotDoubleClicked -= OnSlotDoubleClicked;
             _inventory.OnSlotSubmitted -= OnSlotSubmitted;
             _inventory.SelectionChanged -= OnSelectionChanged;
-            _tabs.OnTabDefinitionSelected -= OnTabSelected;
+            _tabs.Selected -= OnTabSelected;
             _useButton.onClick.RemoveListener(UseSelected);
             if (_manager != null)
                 _manager.Changed -= OnInventoryChanged;
@@ -78,14 +69,12 @@ namespace CreativeAI.UI
 
         private void LateUpdate()
         {
-            if (_tabs.ButtonCount > 1)
+            if (_tabs.Count > 1)
             {
                 if (UIInputActionMap.WasPressedThisFrame(UIInputActionMap.TabPrev))
-                    _tabs.SelectTab(
-                        (_tabs.CurrentIndex - 1 + _tabs.ButtonCount) % _tabs.ButtonCount
-                    );
+                    _tabs.Select((_tabs.CurrentIndex - 1 + _tabs.Count) % _tabs.Count);
                 else if (UIInputActionMap.WasPressedThisFrame(UIInputActionMap.TabNext))
-                    _tabs.SelectTab((_tabs.CurrentIndex + 1) % _tabs.ButtonCount);
+                    _tabs.Select((_tabs.CurrentIndex + 1) % _tabs.Count);
             }
 
             FitGridCellsToWidth();
@@ -100,7 +89,7 @@ namespace CreativeAI.UI
 
         private void OnSelectionChanged(ItemStack stack) => RefreshSelectionInfo();
 
-        private void OnTabSelected(int index, TabDefinition definition)
+        private void OnTabSelected(ItemCategory category)
         {
             _cursorTween?.Kill();
             RefreshCounts();
@@ -110,7 +99,7 @@ namespace CreativeAI.UI
 
         private void OnSlotDoubleClicked(ItemStack stack) => FocusUseButton(stack);
 
-        // 一覧の幅に合わせて、列数を保ったまま正方形のマスの大きさを決め直す
+        // 列数を保ったまま正方形のマスにする
         private void FitGridCellsToWidth()
         {
             float width = ((RectTransform)_grid.transform).rect.width;
@@ -125,7 +114,6 @@ namespace CreativeAI.UI
             _grid.cellSize = Vector2.one * cellWidth;
         }
 
-        // 選んでいるアイテムの個数・種類と、「使う」ボタンを出すかを更新する
         private void RefreshSelectionInfo()
         {
             var selected = _inventory.SelectedStack;
@@ -145,43 +133,23 @@ namespace CreativeAI.UI
             _useLabel.color = canUse ? UIVisualTheme.ActionInk : UIVisualTheme.Muted;
         }
 
-        // 各タブに所持数とラベルを書き、選んでいるタブの色を変える
         private void RefreshCounts()
         {
             var items = _manager != null ? _manager.GetAllItems() : null;
-            for (int i = 0; i < _tabs.ButtonCount; i++)
+            for (int i = 0; i < _tabs.Count; i++)
             {
                 var button = _tabs.GetButton(i);
                 if (button == null)
                     continue;
-                var definition = _tabs.GetDefinitionForButtonIndex(i);
-                if (button.Icon != null)
-                    button.Icon.gameObject.SetActive(false);
+                var category = _tabs.GetCategory(i);
                 int count = 0;
                 if (items != null)
                     foreach (var stack in items)
-                        if (
-                            stack?.Data != null
-                            && (
-                                definition is AllItemsTabDefinition
-                                || definition is InventoryTabDefinition category
-                                    && stack.Data.category == category.Category
-                            )
-                        )
+                        if (stack?.Data != null && stack.Data.category == category)
                             count++;
-                bool selected = i == _tabs.CurrentIndex;
                 foreach (var label in button.GetComponentsInChildren<TMP_Text>(true))
-                {
                     if (label.name == "Count")
-                    {
                         label.SetText("{0}", count);
-                        continue;
-                    }
-                    label.text =
-                        definition != null ? definition.Label ?? string.Empty : string.Empty;
-                    label.color = selected ? Color.black : Color.white;
-                }
-                button.SetIconColor(selected ? UIVisualTheme.Gold : UIVisualTheme.Ink);
             }
         }
 
@@ -193,7 +161,7 @@ namespace CreativeAI.UI
                 FoodUse.TryEat(status, _inventory.SelectedStack);
         }
 
-        // 食材をダブルクリックしたら、「使う」ボタンを選んでマウスカーソルもそこへ動かす
+        // マウスカーソルも「使う」ボタンへ動かす
         private void FocusUseButton(ItemStack stack)
         {
             if (stack?.Data is not FoodData || stack.Count <= 0)
@@ -230,18 +198,5 @@ namespace CreativeAI.UI
                 .SetUpdate(true)
                 .SetTarget(this);
         }
-
-#if UNITY_EDITOR
-        private void Reset() => AutoAssignReferences();
-
-        [ContextMenu("Auto Assign References")]
-        private void AutoAssignReferences()
-        {
-            if (_inventory == null)
-                _inventory = GetComponentInChildren<ItemListView>(true);
-            if (_tabs == null)
-                _tabs = GetComponentInChildren<TabGroup>(true);
-        }
-#endif
     }
 }

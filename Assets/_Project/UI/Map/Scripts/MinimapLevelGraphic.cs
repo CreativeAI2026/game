@@ -4,10 +4,7 @@ using UnityEngine.UI;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// ミニマップの1つの階を、距離フィールドのテクスチャ(<see cref="MinimapLayout.Level.Field"/>)で描く。
-    /// 四角形を、階の図に 1 枚と階段ごとに 1 枚だけ作り、縁のなめらかさは専用のシェーダー(MinimapShape)が決める。
-    /// 頂点はワールドの XZ そのまま(1 = 1u)で、図の左下を原点にした相対位置。表示の大きさは親の scale で決まる。
-    /// <see cref="MinimapMap"/> が階の数だけ作って使う。
+    /// ミニマップの1つの階を距離フィールドで描く。頂点はワールドの XZ そのまま(1 = 1u)で、大きさは親の scale で決まる。
     /// </summary>
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class MinimapLevelGraphic : MaskableGraphic
@@ -21,9 +18,7 @@ namespace CreativeAI.UI
         private float _stepSpacing = 0.9f;
         private Material _instance; // 階ごとに ID 画像が違うので、階ごとに持つ
 
-        /// <summary>
-        /// 描く階を決める。<paramref name="template"/> のシェーダーの設定を複製して、この階のテクスチャを付ける。
-        /// </summary>
+        /// <summary>描く階を決める。<paramref name="template"/> を複製して、この階のテクスチャを付ける。</summary>
         public void Show(MinimapLayout.Level level, Material template, float stepSpacing)
         {
             _level = level;
@@ -36,9 +31,7 @@ namespace CreativeAI.UI
             SetAllDirty();
         }
 
-        /// <summary>
-        /// 色や太さを変えた <paramref name="template"/> を、描いている階にそのまま当て直す(Play 中に Inspector で変えたとき)。
-        /// </summary>
+        /// <summary>色や太さを変えた <paramref name="template"/> を、描いている階に当て直す。</summary>
         public void Refresh(Material template, float stepSpacing)
         {
             if (_level == null)
@@ -48,8 +41,7 @@ namespace CreativeAI.UI
             SetVerticesDirty();
         }
 
-        // マテリアルは毎回作り直す。Mask の中では Unity がマテリアルの複製をキャッシュするので、
-        // 同じマテリアルのテクスチャや値を書き換えても、描画に使われる複製には届かない
+        // Mask の中では Unity が複製をキャッシュし、書き換えが届かないので毎回作り直す
         private void ApplyMaterial(Material template)
         {
             DestroyInstance();
@@ -69,9 +61,7 @@ namespace CreativeAI.UI
             _instance = null;
         }
 
-        /// <summary>
-        /// 階の図の位置を置く。親の pivot を、ワールドの原点に当たる点として、そこからの位置で決める。
-        /// </summary>
+        /// <summary>親の pivot をワールドの原点として、階の図を置く。</summary>
         public void Place(Vector2 originPivot)
         {
             rectTransform.anchorMin = originPivot;
@@ -89,8 +79,7 @@ namespace CreativeAI.UI
             EnableShaderChannels();
         }
 
-        // シェーダーへ図の大きさと階段の段の情報を渡す uv1 を、キャンバスが送るようにする。
-        // MinimapMap が作った直後はまだ親が無く canvas が null なので、OnEnable だけでなく Show でも呼ぶ
+        // uv1 をキャンバスが送るようにする。作った直後は canvas が null なので Show でも呼ぶ
         private void EnableShaderChannels()
         {
             var parent = canvas;
@@ -126,7 +115,7 @@ namespace CreativeAI.UI
                 AddStairSteps(vh, stair, area.min);
         }
 
-        // 階段の段の線を描く四角形。段の位置はシェーダーが、階段の左下からの位置で決める。
+        // 段の位置はシェーダーが、階段の左下からの位置で決める
         private void AddStairSteps(VertexHelper vh, MinimapLayout.Stair stair, Vector2 origin)
         {
             var rect = stair.Rect;
@@ -145,7 +134,7 @@ namespace CreativeAI.UI
             AddQuad(vh, min, size, start, end, extra);
         }
 
-        // 左下 min・大きさ size の四角形。uv0 は左下で start、右上で end(間は補間)、uv1 は全頂点で同じ値。
+        // uv0 は左下で start、右上で end(間は補間)、uv1 は全頂点で同じ値
         private void AddQuad(
             VertexHelper vh,
             Vector2 min,
@@ -157,7 +146,6 @@ namespace CreativeAI.UI
         {
             Color32 c = color;
             var first = vh.currentVertCount;
-            // 左下・左上・右上・右下の順
             for (var i = 0; i < 4; i++)
             {
                 var tx = i >= 2 ? 1f : 0f;

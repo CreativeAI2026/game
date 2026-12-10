@@ -3,8 +3,7 @@ using UnityEngine;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// 常駐UIの出し入れ。GameObject ごと止めると購読が切れて戻れないため、CanvasGroup で透明・入力なしにして生かしたまま隠す。
-    /// Canvas は UIRoot 側の入れ物が持つので、中身はこの CanvasGroup で出し入れする。
+    /// 常駐UIの出し入れ。GameObject ごと止めると購読が切れるため、CanvasGroup で生かしたまま隠す。
     /// </summary>
     public static class ResidentUIVisibility
     {

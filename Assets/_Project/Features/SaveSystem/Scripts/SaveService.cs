@@ -5,7 +5,7 @@ namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// セーブ。進行度・フラグ(ProgressManager)・所持品(InventoryManager)・装備(EquipmentSlots)・
-    /// 即時食材の枠(QuickFoodSlots)・拾い済みのフィールドアイテム(FieldItemManager)・既読の会話行・プレイヤー状態(現在HP・座標・向き)・武器を
+    /// 即時食材の枠(QuickFoodSlots)・拾い済みのフィールドアイテム(FieldItemManager)・プレイヤー状態(現在HP・座標・向き)・武器を
     /// <see cref="SaveData"/> にまとめて1ファイルに書く。読み戻すのは <see cref="LoadService"/>。
     /// マニュアルセーブ専用(セーブUIの「はい」から Save を呼ぶ)。単一スロット上書き。
     /// </summary>
@@ -51,8 +51,6 @@ namespace CreativeAI.Gameplay
             }
 
             data.pickedItemIds.AddRange(session.PickedItems.Snapshot());
-
-            data.readLineIds.AddRange(session.ReadLines.Snapshot());
 
             // 入手ずみ武器と選択武器。
             data.ownedWeaponKeys.AddRange(session.Weapons.CaptureOwnedWeaponKeys());

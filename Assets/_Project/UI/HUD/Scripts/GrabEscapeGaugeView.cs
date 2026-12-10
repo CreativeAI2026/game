@@ -5,10 +5,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// 掴み・拘束から抜け出すゲージ(レバガチャの振りほどき度)の表示。
-    /// 敵から <see cref="GrabEscapeEvents"/> で届く表示・更新・非表示を受けて切り替える。
-    /// </summary>
+    /// <summary>掴み・拘束から抜け出すゲージ(レバガチャの振りほどき度)を、<see cref="GrabEscapeEvents"/> を受けて表示する。</summary>
     public sealed class GrabEscapeGaugeView : MonoBehaviour
     {
         [Header("アイコン")]
@@ -62,7 +59,6 @@ namespace CreativeAI.UI
 
             SetVisible(false);
 
-            // イベントの購読
             GrabEscapeEvents.OnShowGauge += Show;
             GrabEscapeEvents.OnUpdateGauge += UpdateValue;
             GrabEscapeEvents.OnHideGauge += Hide;
@@ -70,7 +66,6 @@ namespace CreativeAI.UI
 
         private void OnDestroy()
         {
-            // イベントの購読解除
             GrabEscapeEvents.OnShowGauge -= Show;
             GrabEscapeEvents.OnUpdateGauge -= UpdateValue;
             GrabEscapeEvents.OnHideGauge -= Hide;
@@ -81,7 +76,7 @@ namespace CreativeAI.UI
             if (!_isVisible)
                 return;
 
-            // 電撃演出：ゲージ全体を点滅させる
+            // 電撃演出
             float alpha = Mathf.Lerp(
                 _blinkAlphaMin,
                 1f,
@@ -135,33 +130,20 @@ namespace CreativeAI.UI
             }
         }
 
-        private void SetIconSprite(Sprite sprite)
-        {
-            if (_iconImage == null)
-                return;
-
-            _iconImage.sprite = sprite;
-        }
+        private void SetIconSprite(Sprite sprite) => _iconImage.sprite = sprite;
 
         private void SetVisible(bool visible)
         {
             _isVisible = visible;
-            if (_canvasGroup != null)
-            {
-                _canvasGroup.alpha = visible ? 1f : 0f;
-                _canvasGroup.blocksRaycasts = visible;
-                _canvasGroup.interactable = visible;
-            }
+            _canvasGroup.alpha = visible ? 1f : 0f;
+            _canvasGroup.blocksRaycasts = visible;
+            _canvasGroup.interactable = visible;
         }
 
         private void RefreshLabel()
         {
             float ratio = _maxValue > 0f ? Mathf.Clamp01(_currentValue / _maxValue) : 0f;
-
-            if (_labelText != null)
-            {
-                _labelText.SetText("{0}%", Mathf.RoundToInt(ratio * 100f));
-            }
+            _labelText.SetText("{0}%", Mathf.RoundToInt(ratio * 100f));
         }
     }
 }

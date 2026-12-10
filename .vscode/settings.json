@@ -60,7 +60,7 @@
         "*.asset": "yaml",
         "*.meta": "yaml",
         "*.prefab": "yaml",
-        "*.unity": "yaml",
+        "*.unity": "yaml"
     },
     "explorer.fileNesting.enabled": true,
     "explorer.fileNesting.patterns": {
@@ -69,8 +69,4 @@
     },
     "dotnet.defaultSolution": "game.slnx",
     "dotnet.enableWorkspaceBasedDevelopment": false
-    // "[csharp]":{
-    //     "editor.defaultFormatter": "csharpier.csharpier"
-    //     "breadcrumbs.showArrays": true
-    // }
 }

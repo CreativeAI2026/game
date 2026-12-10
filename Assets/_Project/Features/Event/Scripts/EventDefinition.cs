@@ -412,7 +412,7 @@ namespace CreativeAI.Gameplay
             new() { _kind = StepKind.Battle, _encounterId = encounterId };
 
         /// <summary>
-        /// 会話UIの演出コマンド1つ(window.hide / portrait.left.shake / wait など)。
+        /// 会話UIの演出コマンド1つ(window.hide / portrait.left.hide / wait など)。
         /// 実行は IDialogueView.RunCommand → ConversationPanel の演出コマンドルータ。
         /// </summary>
         public static EventStep Command(string command, string arg = null) =>

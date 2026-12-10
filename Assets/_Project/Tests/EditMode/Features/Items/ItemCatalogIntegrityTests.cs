@@ -8,7 +8,7 @@ using UnityEditor;
 namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
-    /// ItemCatalog の整合性の検証(ID の重複・参照切れ・登録漏れ・レシピの組み立て)。
+    /// ItemCatalog とアイコン画像の整合性の検証(ID の重複・参照切れ・登録漏れ・レシピ・画像の名前とサイズ)。
     /// </summary>
     public sealed class ItemCatalogIntegrityTests
     {
@@ -43,6 +43,13 @@ namespace CreativeAI.Tests.EditMode
                 catalog.Items,
                 "ItemCatalog.items とサブアセットが一致しません。"
             );
+        }
+
+        [Test]
+        public void ItemIcons_FollowPlacementNamingAndSizeRules()
+        {
+            List<string> errors = ItemCatalogSync.ValidateImages();
+            Assert.That(errors, Is.Empty, string.Join("\n", errors));
         }
 
         [Test]

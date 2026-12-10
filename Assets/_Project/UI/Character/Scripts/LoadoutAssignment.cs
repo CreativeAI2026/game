@@ -7,8 +7,7 @@ using UnityEngine;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// キャラクター画面の食材3枠(クイックアイテム)と装備3枠。どの枠を選んでいるか、枠への付け外し・入れ替え、
-    /// 枠の表示の更新、開いたときに枠が順に出てくる演出を受け持つ。枠の中身は QuickFoodSlots と EquipmentSlots が持つ。
+    /// キャラクター画面の食材3枠と装備3枠の選択・付け外し・表示。中身は QuickFoodSlots と EquipmentSlots が持つ。
     /// </summary>
     internal sealed class LoadoutAssignment
     {
@@ -45,8 +44,6 @@ namespace CreativeAI.UI
             int index = 0;
             foreach (var slot in _quickSlots.Concat(_equipmentSlots))
             {
-                if (slot == null)
-                    continue;
                 var transform = slot.transform;
                 if (!_restScales.TryGetValue(transform, out var restScale))
                 {
@@ -101,6 +98,7 @@ namespace CreativeAI.UI
         /// <summary>入れられる側の枠だけを明るくする。</summary>
         public void SetAvailable(bool quick, bool equipment)
         {
+            // ドラッグの終わりは画面の破棄中にも届き、そのとき枠は先に壊れていることがある
             foreach (var slot in _quickSlots)
                 if (slot != null)
                     slot.SetAvailable(quick);
@@ -112,6 +110,7 @@ namespace CreativeAI.UI
         /// <summary>ドラッグ中の入れ替え後の見せ方を消す。</summary>
         public void ClearPreviews()
         {
+            // SetAvailable と同じく、破棄中に呼ばれることがある
             foreach (var slot in _quickSlots.Concat(_equipmentSlots))
                 if (slot != null)
                     slot.ClearPreview();

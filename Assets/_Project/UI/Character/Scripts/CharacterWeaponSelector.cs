@@ -11,15 +11,15 @@ namespace CreativeAI.UI
     public sealed class CharacterWeaponSelection
     {
         [SerializeField]
-        private MenuTabButton _button;
+        private TabButton _button;
 
         [SerializeField]
         private WeaponData _data;
 
-        public MenuTabButton Button => _button;
+        public TabButton Button => _button;
         public WeaponData Data => _data;
 
-        public CharacterWeaponSelection(MenuTabButton button, WeaponData data)
+        public CharacterWeaponSelection(TabButton button, WeaponData data)
         {
             _button = button;
             _data = data;
@@ -27,7 +27,7 @@ namespace CreativeAI.UI
     }
 
     /// <summary>
-    /// キャラクター画面の武器ボタン、選択状態、武器詳細表示をまとめて管理する。
+    /// キャラクター画面の武器ボタン・選択・詳細表示を管理する。
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class CharacterWeaponSelector : MonoBehaviour
@@ -67,10 +67,8 @@ namespace CreativeAI.UI
         [SerializeField, Min(0f)]
         private float _sectionDelay = 0.06f;
 
-        // 選んでいない武器のアイコンと名前の色(選んでいる武器は白)。
+        // 選んでいない武器のアイコンの色(選んでいる武器は白)。名前の色は TabButton が変える。
         private static readonly Color DimmedIcon = new(.62f, .65f, .7f, 1);
-        private static readonly Color DimmedLabel =
-            UIVisualTheme.Muted * new Color(.7f, .7f, .7f, 1);
 
         public event Action<WeaponData> SelectionChanged;
 
@@ -79,7 +77,7 @@ namespace CreativeAI.UI
 
         private WeaponManager _ownership;
         private bool _initialized;
-        private TmpTypewriterPlayer _typewriter;
+        private TextTypewriter _typewriter;
 
         /// <summary>所持を反映する。未所持の武器のボタンは隠し、選んでいる武器が未所持なら選び直す。</summary>
         public void SetOwnedWeapons(WeaponManager manager)
@@ -99,7 +97,7 @@ namespace CreativeAI.UI
         private bool IsOwned(WeaponData data) =>
             data != null && (_ownership == null || _ownership.IsOwned(data));
 
-        // 開いたときに選ぶ武器: 実際に選んでいる武器。所持を知らない(テストで単体の prefab を開いた)ときは並びの先頭。
+        // 所持を知らない(テストで単体の prefab を開いた)ときは並びの先頭。
         private WeaponData DefaultWeapon() =>
             _ownership != null
                 ? _ownership.Selected
@@ -107,13 +105,13 @@ namespace CreativeAI.UI
 
         private void Awake()
         {
-            _typewriter = new TmpTypewriterPlayer(this);
+            _typewriter = new TextTypewriter(this);
             Initialize();
         }
 
         private void OnEnable()
         {
-            _typewriter ??= new TmpTypewriterPlayer(this);
+            _typewriter ??= new TextTypewriter(this);
             Initialize();
             Select(DefaultWeapon());
         }
@@ -142,7 +140,7 @@ namespace CreativeAI.UI
                 SelectRelative(direction > 0 ? 1 : -1);
         }
 
-        // 入手ずみの武器を、ゲーム中の切り替えと同じ順(WeaponCatalog の並び)で1つ進む/戻る。
+        // ゲーム中の切り替えと同じ順(WeaponCatalog の並び)で進む。
         private void SelectRelative(int step)
         {
             var owned = _ownership != null ? _ownership.Owned : null;
@@ -177,7 +175,7 @@ namespace CreativeAI.UI
             _initialized = true;
         }
 
-        private void OnButtonClicked(MenuTabButton button) =>
+        private void OnButtonClicked(TabButton button) =>
             Select(_weapons.Find(weapon => weapon?.Button == button)?.Data);
 
         private void ApplySelection()
@@ -191,8 +189,6 @@ namespace CreativeAI.UI
                 var icon = weapon.Button.transform.Find("WeaponIcon");
                 if (icon != null && icon.TryGetComponent<Image>(out var image))
                     image.color = selected ? Color.white : DimmedIcon;
-                if (weapon.Button.Label != null)
-                    weapon.Button.Label.color = selected ? Color.white : DimmedLabel;
             }
 
             WeaponData data = SelectedWeapon;
@@ -222,7 +218,7 @@ namespace CreativeAI.UI
 
         private void PlayText(TMP_Text text, string value, int sectionIndex)
         {
-            _typewriter ??= new TmpTypewriterPlayer(this);
+            _typewriter ??= new TextTypewriter(this);
             _typewriter.Play(
                 text,
                 value,

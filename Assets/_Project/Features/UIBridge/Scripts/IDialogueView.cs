@@ -35,7 +35,7 @@ namespace CreativeAI.Gameplay
         IEnumerator ShowWeaponGet(string weaponKey, string message);
 
         /// <summary>
-        /// command ステップの演出コマンド(window.hide / portrait.left.shake / wait など)を実行する。
+        /// command ステップの演出コマンド(window.hide / portrait.left.hide / wait など)を実行する。
         /// </summary>
         IEnumerator RunCommand(string command, string argument);
 
@@ -48,11 +48,5 @@ namespace CreativeAI.Gameplay
         /// 会話ウィンドウを演出なしでその場で消す。イベントを途中で打ち切ったときに EventPlayer が呼ぶ。
         /// </summary>
         void HideImmediate();
-
-        /// <summary>
-        /// これから表示する行が、どのイベントのものかを伝える。既読は(イベント, 話者, 本文)で数えるので、
-        /// 別のイベントの同じ台詞を、初めてなのに既読として飛ばさない。EventPlayer がイベントの開始時に呼ぶ。
-        /// </summary>
-        void BeginEvent(string eventId) { }
     }
 }

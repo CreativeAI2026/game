@@ -110,7 +110,7 @@ namespace CreativeAI.Tests.EditMode
             _yes.onClick.Invoke();
             File.Delete(SavePath);
 
-            _root.GetComponent<SaveDialogPanel>().Open();
+            _root.SetActive(true);
             _yes.onClick.Invoke();
 
             Assert.IsTrue(LoadService.HasSave());

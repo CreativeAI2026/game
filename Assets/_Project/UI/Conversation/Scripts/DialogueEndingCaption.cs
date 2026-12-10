@@ -4,10 +4,7 @@ using UnityEngine;
 
 namespace CreativeAI.UI
 {
-    /// <summary>
-    /// エンディングの題名を画面の右下に出す。暗転した幕の上に重ねて、フェードで現れてフェードで消える。
-    /// 会話UIルートの親の子として実行時に生成する(DialogueBackdrop と同じ作り)。
-    /// </summary>
+    /// <summary>エンディングの題名を、暗転した幕の上の右下にフェードで出す。</summary>
     internal sealed class DialogueEndingCaption
     {
         public const float DefaultSeconds = 4f;
