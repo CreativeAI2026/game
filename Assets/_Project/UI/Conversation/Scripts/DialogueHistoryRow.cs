@@ -10,7 +10,8 @@ namespace CreativeAI.UI
         private const float PortraitZoom = 1.25f;
         private static readonly Color FrameColor = new(0.055f, 0.075f, 0.1f, 0.98f);
         private static readonly Color ObscuredFrameColor = new(0.018f, 0.025f, 0.04f, 1f);
-        private static readonly Color OutlineColor = new(0.3f, 0.55f, 0.75f, 0.42f);
+        private const float OutlineAlpha = 0.6f;
+        private static readonly Color ObscuredNameColor = new(0.75f, 0.9f, 1f, 1f);
         private static readonly Color ObscuredOutlineColor = new(0.16f, 0.24f, 0.34f, 0.42f);
         private static readonly Color ObscuredPortraitColor = new(0.045f, 0.06f, 0.085f, 1f);
         private static readonly Color ItemBackgroundColor = new(0.045f, 0.12f, 0.15f, 0.88f);
@@ -30,9 +31,6 @@ namespace CreativeAI.UI
         [Header("セリフ")]
         [SerializeField]
         private TMP_Text _name;
-
-        [SerializeField]
-        private HorizontalLayoutGroup _rowLayout;
 
         [SerializeField]
         private Image _portraitFrame;
@@ -88,25 +86,22 @@ namespace CreativeAI.UI
             _name.text = entry.Speaker;
             _body.text = entry.Body;
 
+            // 正体を隠している間は、キャラの色も出さない
             bool obscured = entry.PortraitObscured;
+            _name.color = obscured ? ObscuredNameColor : entry.ThemeColor;
             _portraitFrame.color = obscured ? ObscuredFrameColor : FrameColor;
-            _portraitOutline.effectColor = obscured ? ObscuredOutlineColor : OutlineColor;
+            _portraitOutline.effectColor = obscured
+                ? ObscuredOutlineColor
+                : new Color(
+                    entry.ThemeColor.r,
+                    entry.ThemeColor.g,
+                    entry.ThemeColor.b,
+                    OutlineAlpha
+                );
             _portrait.gameObject.SetActive(entry.Portrait != null);
             _portrait.sprite = entry.Portrait;
             _portrait.color = obscured ? ObscuredPortraitColor : Color.white;
-
-            bool right = entry.Side == DialoguePortraitSide.Right;
-            _portrait.rectTransform.localScale = new Vector3(
-                (right ? -1f : 1f) * PortraitZoom,
-                PortraitZoom,
-                1f
-            );
-            // 右に立つ人は、アイコンを行の右端に置く
-            if (right)
-            {
-                _portraitFrame.transform.SetAsLastSibling();
-                _rowLayout.childAlignment = TextAnchor.UpperRight;
-            }
+            _portrait.rectTransform.localScale = new Vector3(PortraitZoom, PortraitZoom, 1f);
         }
     }
 }

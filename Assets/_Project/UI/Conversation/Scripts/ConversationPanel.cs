@@ -338,7 +338,7 @@ namespace CreativeAI.UI
                     displayName,
                     DialogueMarkupParser.Parse(text).Text,
                     resolved.Icon,
-                    resolved.Side,
+                    resolved.ThemeColor,
                     portraitObscured
                 );
         }

@@ -105,7 +105,7 @@ namespace CreativeAI.UI
             string speaker,
             string body,
             Sprite portrait,
-            DialoguePortraitSide side,
+            Color themeColor,
             bool portraitObscured = false
         )
         {
@@ -114,7 +114,7 @@ namespace CreativeAI.UI
                     speaker ?? string.Empty,
                     body ?? string.Empty,
                     portrait,
-                    side,
+                    themeColor,
                     portraitObscured,
                     ++_recordedCount
                 )
