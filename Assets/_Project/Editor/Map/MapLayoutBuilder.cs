@@ -553,6 +553,7 @@ namespace CreativeAI.EditorTools
             public List<char[,]> Grids;
             public List<char[,]> FloorColors; // 階ごと。```floor が無い階は null
             public Dictionary<char, StairDir> StairDirs; // 本文で向きを指定した階段(上る向き)
+            public List<Dictionary<(bool Horizontal, int Line), int>> FaceSides; // 階ごと。本文で揃える面を指定した壁の線(+1 / -1)
         }
 
         /// <summary>
@@ -662,11 +663,19 @@ namespace CreativeAI.EditorTools
             List<Dictionary<int, string>> target = null;
             Dictionary<int, string> current = null;
             var rowPattern = new Regex(@"^\s*(-?\d+)\|(.*)$");
+            // 本文の指定は、その後に続く図(```text)の階に効く(各階の見出しの下・図の前に書く)
+            var faceSides = new List<Dictionary<(bool Horizontal, int Line), int>>();
 
             foreach (var raw in File.ReadAllLines(path))
             {
                 var line = raw.TrimEnd();
                 var fence = line.Trim();
+                if (current == null)
+                {
+                    while (faceSides.Count <= maps.Count)
+                        faceSides.Add(new Dictionary<(bool Horizontal, int Line), int>());
+                    ReadFaceSide(line, faceSides[maps.Count], b, path);
+                }
                 if (current == null && (fence == "```text" || fence == "```floor"))
                 {
                     target = fence == "```text" ? maps : colors;
@@ -706,6 +715,16 @@ namespace CreativeAI.EditorTools
                 if (minRow < 0)
                 {
                     maps[f] = maps[f].ToDictionary(kv => kv.Key - minRow, kv => kv.Value);
+                    if (f < faceSides.Count)
+                        faceSides[f] = faceSides[f]
+                            .ToDictionary(
+                                kv =>
+                                    (
+                                        kv.Key.Horizontal,
+                                        kv.Key.Horizontal ? kv.Key.Line - minRow : kv.Key.Line
+                                    ),
+                                kv => kv.Value
+                            );
                     if (f < colors.Count)
                         colors[f] = colors[f].ToDictionary(kv => kv.Key - minRow, kv => kv.Value);
                     var def = b.Floors[f];
@@ -731,6 +750,14 @@ namespace CreativeAI.EditorTools
                 Grids = grids,
                 FloorColors = floorColors,
                 StairDirs = ReadStairDirs(b, path),
+                FaceSides = Enumerable
+                    .Range(0, b.Floors.Length)
+                    .Select(f =>
+                        f < faceSides.Count
+                            ? faceSides[f]
+                            : new Dictionary<(bool Horizontal, int Line), int>()
+                    )
+                    .ToList(),
             };
         }
 
@@ -840,7 +867,43 @@ namespace CreativeAI.EditorTools
                 Grids = grids,
                 FloorColors = grids.Select(_ => (char[,])null).ToList(),
                 StairDirs = ReadStairDirs(b, path),
+                FaceSides = grids
+                    .Select(_ => new Dictionary<(bool Horizontal, int Line), int>())
+                    .ToList(),
             };
+        }
+
+        static readonly Regex FaceSidePattern = new(
+            @"面揃え\s*[（(]\s*(col|row)\s*(-?\d+)\s*[）)]\s*は\s*([←→↑↓])"
+        );
+
+        /// <summary>
+        /// 本文の「面揃え（col 22）は ←」「面揃え（row 40）は ↑」を読む。その線に乗るガラス `$` と
+        /// `#` に挟まれた扉を、矢印の向きの面へ揃える(自動の判定 <see cref="FlushToCorridor"/> /
+        /// <see cref="FacesPositive"/> より優先)。col には ← →、row には ↑ ↓ を書く。
+        /// </summary>
+        static void ReadFaceSide(
+            string line,
+            Dictionary<(bool Horizontal, int Line), int> into,
+            Building b,
+            string path
+        )
+        {
+            foreach (Match m in FaceSidePattern.Matches(line))
+            {
+                var horizontal = m.Groups[1].Value == "row";
+                var arrow = m.Groups[3].Value;
+                var valid = horizontal ? arrow is "↑" or "↓" : arrow is "←" or "→";
+                if (!valid)
+                {
+                    Debug.LogWarning(
+                        $"[MapLayoutBuilder] {b.Name}: 「{m.Value}」の矢印が線の向きに合いません"
+                            + "(col には ← →、row には ↑ ↓)。無視します。"
+                    );
+                    continue;
+                }
+                into[(horizontal, int.Parse(m.Groups[2].Value))] = arrow is "→" or "↑" ? 1 : -1;
+            }
         }
 
         /// <summary>
@@ -1115,7 +1178,10 @@ namespace CreativeAI.EditorTools
                 IsStacked(mainFloors)
             );
             for (var f = 0; f < floors.Length; f++)
+            {
                 FlushToCorridor(glassLayouts[f], grids[f], floorMasks[f]);
+                ApplyFaceSides(glassLayouts[f], map.FaceSides[f]);
+            }
 
             for (var f = 0; f < floors.Length; f++)
             {
@@ -1261,6 +1327,7 @@ namespace CreativeAI.EditorTools
                     var def = Doors.First(d => d.Symbol == grid[r, c]);
                     doorPrefabs.TryGetValue(def.Symbol, out var prefab);
                     var eastWest = IsEastWest(grid, rows, cols, r, c);
+                    var facesPositive = FacesPositive(grid, rows, cols, r, c, eastWest);
                     CreateDoor(
                         doorGroup,
                         prefab,
@@ -1268,11 +1335,18 @@ namespace CreativeAI.EditorTools
                         r,
                         c,
                         eastWest,
-                        FacesPositive(grid, rows, cols, r, c, eastWest),
+                        facesPositive,
                         doorGlassMat,
                         glass,
                         PanelAlong(grid, rows, cols, r, c, eastWest),
-                        WallOffsetAt(glassLayout, rows, cols, r, c, eastWest),
+                        BetweenSolidWalls(grid, rows, cols, r, c, eastWest)
+                            ? SolidWallDoorOffset(
+                                map.FaceSides[f]
+                                    .TryGetValue((eastWest, eastWest ? r : c), out var side)
+                                    ? side > 0
+                                    : facesPositive
+                            )
+                            : WallOffsetAt(glassLayout, rows, cols, r, c, eastWest),
                         OpenAbove(r, c) ? openHeight : wallHeight,
                         TiersAt(r, c)
                     );
@@ -3084,6 +3158,50 @@ namespace CreativeAI.EditorTools
             }
             return 0f;
         }
+
+        /// <summary>
+        /// 扉のマスの両隣(壁の向きに沿った2マス)がどちらも `#` か。`#` は1マスまるごとの箱なので、
+        /// 中央に置いた扉は両面から 2u 奥まって見える(ガラスの列と違って寄せ量が無い)。
+        /// </summary>
+        static bool BetweenSolidWalls(
+            char[,] grid,
+            int rows,
+            int cols,
+            int row,
+            int col,
+            bool horizontal
+        )
+        {
+            bool IsWallAt(int r, int c) =>
+                r >= 0 && c >= 0 && r < rows && c < cols && grid[r, c] == '#';
+            return horizontal
+                ? IsWallAt(row, col - 1) && IsWallAt(row, col + 1)
+                : IsWallAt(row - 1, col) && IsWallAt(row + 1, col);
+        }
+
+        /// <summary>
+        /// 本文で面を指定した線(<see cref="ReadFaceSide"/>)に乗るガラスの列を、その面へ揃える。
+        /// </summary>
+        static void ApplyFaceSides(
+            LineLayout layout,
+            Dictionary<(bool Horizontal, int Line), int> sides
+        )
+        {
+            for (var i = 0; i < layout.Runs.Count; i++)
+            {
+                var horizontal = layout.Horizontals[i];
+                var key = (horizontal, horizontal ? layout.Runs[i].Row : layout.Runs[i].Col);
+                if (sides.TryGetValue(key, out var side))
+                    layout.Offsets[i] = side * (Cell * 0.5f - GlassPanelDepth * 0.5f);
+            }
+        }
+
+        /// <summary>
+        /// `#` に挟まれた扉の寄せ量。表(サイン面)=廊下側の壁の面に、袖・垂れの板(厚み <see cref="DoorGlassThickness"/>)を揃える
+        /// (廊下から見て引っ込まないように。部屋側は壁の厚みぶんのくぼみになる)。
+        /// </summary>
+        static float SolidWallDoorOffset(bool facesPositive) =>
+            (facesPositive ? 1f : -1f) * (Cell * 0.5f - DoorGlassThickness * 0.5f);
 
         static void CreateDoor(
             Transform parent,
