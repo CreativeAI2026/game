@@ -125,6 +125,12 @@ MonoBehaviour:
   _stage: {fileID: 0}
   _distanceFromEdge: 10
   _heightAboveStageTop: 0.8
+  _obstacleLayers:
+    serializedVersion: 2
+    m_Bits: 64
+  _obstacleClearance: 2
+  _maxDetour: 20
+  _detourSlope: 0.5
 --- !u!114 &5675709260622790522
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -26,6 +26,9 @@ namespace CreativeAI.Gameplay
 
         public KurageBossOrbitPath Path => _path;
 
+        /// <summary>今いる所が、障害物を避けて外へ膨らんだ所か。膨らんだ所からは攻撃を始めない。</summary>
+        public bool IsInDetour => _path.IsDetour(CurrentS);
+
         private void Awake()
         {
             Assert.IsNotNull(_path, $"{name}: 周回路(KurageBossOrbitPath)が設定されていません");
@@ -49,7 +52,9 @@ namespace CreativeAI.Gameplay
         public void Move(float direction, float speed)
         {
             Vector3 before = transform.position;
-            CurrentS = Mathf.Repeat(CurrentS + direction * speed * Time.deltaTime, _path.Length);
+            // 障害物を避けて膨らんだ所では、s の1m より実際の移動が長くなるので、その分 s の進みを減らして速さをそろえる
+            float advance = direction * speed * Time.deltaTime / _path.StretchAt(CurrentS);
+            CurrentS = Mathf.Repeat(CurrentS + advance, _path.Length);
             transform.position = _path.Evaluate(CurrentS);
 
             // クリップの左右は正面から見た向きで付いている(move_left は体の +X 側へ進む。触手のなびく向きで確かめた)。
@@ -103,6 +108,21 @@ namespace CreativeAI.Gameplay
         public float DirectionToward(Vector3 target, float arriveDistance)
         {
             float goal = _path.FindClosestS(target);
+            return DirectionTo(goal, arriveDistance);
+        }
+
+        /// <summary>
+        /// 周回路に沿って、target に一番近い「膨らんでいない(攻撃を始められる)所」へ向かう時の向き(+1/-1)。十分近ければ 0。
+        /// 膨らんだ所にいる間は、止まって攻撃を始めないよう、着いたとみなさずに出るまで進ませる。
+        /// </summary>
+        public float DirectionTowardAttackable(Vector3 target, float arriveDistance)
+        {
+            float goal = _path.FindClosestAttackableS(target);
+            return DirectionTo(goal, IsInDetour ? 0f : arriveDistance);
+        }
+
+        private float DirectionTo(float goal, float arriveDistance)
+        {
             float signed = _path.SignedDistance(CurrentS, goal);
             if (Mathf.Abs(signed) <= arriveDistance)
                 return 0f;

@@ -468,17 +468,24 @@ namespace CreativeAI.Gameplay
 
             if (_usingRope)
             {
-                // 根元の向きだけを動かし、その先は紐の物理に任せる。筋肉のうねりも力として加え続ける
-                UpdateRootDirection(deltaTime);
+                // 根元の向きだけを動かし、その先は紐の物理に任せる。筋肉のうねりも力として加え続ける。
+                // 根元のバネは振りの間とても速い(_strikeFollowSpeed)ので、重いマップで1フレームが長いと
+                // 1回で進めた時に行き過ぎて発散し、触手が暴れる。紐と同じ細かい間隔に分け、根元と紐を一緒に進める
                 _musclePower = writhePower * _ropeWritheScale;
-                _ropeSimulation.Step(
-                    deltaTime,
-                    _rope,
-                    RootDirection(),
-                    transform.position,
-                    _muscleDirection,
-                    _tension
-                );
+                int steps = Mathf.Max(1, Mathf.CeilToInt(deltaTime / TentacleRope.MaxStep));
+                float stepTime = deltaTime / steps;
+                for (int i = 0; i < steps; i++)
+                {
+                    UpdateRootDirection(stepTime);
+                    _ropeSimulation.Step(
+                        stepTime,
+                        _rope,
+                        RootDirection(),
+                        transform.position,
+                        _muscleDirection,
+                        _tension
+                    );
+                }
                 _ropeSimulation.WriteToBones();
             }
             else

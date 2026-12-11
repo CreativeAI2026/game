@@ -50,8 +50,8 @@ namespace CreativeAI.Gameplay
     /// </summary>
     public class TentacleRope
     {
-        // フレームが重くても紐が暴れないよう、この間隔に分けて進める
-        private const float MaxStep = 1f / 120f;
+        /// <summary>フレームが重くても紐が暴れないよう、1回の計算で進める時間の上限（秒）。これより長いフレームは分けて進める。</summary>
+        public const float MaxStep = 1f / 120f;
 
         // 穴を漏斗の形にする深さ（m）。地面すれすれでは穴の縁まで通れて、この深さで中心へ寄り切る。
         // 沈むほど少しずつ中心へ寄るので、急に寄せて継ぎ目が跳ねることがない
