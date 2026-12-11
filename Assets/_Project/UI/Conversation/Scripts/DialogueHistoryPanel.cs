@@ -310,20 +310,20 @@ namespace CreativeAI.UI
             _latestButton.SetActive(_isOpen && IsScrolledUp());
         }
 
-        // 右端の目印を、見えている範囲の位置と大きさに合わせる
+        // 右端の丸いつまみを、スクロール位置の高さへ動かす
         private void RefreshScrollIndicator()
         {
             if (_scrollIndicator == null || _scrollRect == null || _content == null)
                 return;
             float viewportHeight = Mathf.Max(1f, _scrollRect.viewport.rect.height);
             float contentHeight = Mathf.Max(viewportHeight, _content.rect.height);
-            float size = Mathf.Clamp(viewportHeight / contentHeight, 0.08f, 1f);
-            float start = (1f - size) * _scrollRect.verticalNormalizedPosition;
             var rect = _scrollIndicator.rectTransform;
-            rect.anchorMin = new Vector2(0f, start);
-            rect.anchorMax = new Vector2(1f, start + size);
-            rect.offsetMin = rect.offsetMax = Vector2.zero;
-            _scrollIndicator.gameObject.SetActive(size < 0.995f);
+            rect.anchorMin = rect.anchorMax = new Vector2(
+                0.5f,
+                _scrollRect.verticalNormalizedPosition
+            );
+            rect.anchoredPosition = Vector2.zero;
+            _scrollIndicator.gameObject.SetActive(viewportHeight / contentHeight < 0.995f);
         }
     }
 }
