@@ -14,6 +14,9 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private PlayerParameterData _playerData;
 
+        /// <summary>デバッグ用。true の間は、被ダメージを受けない。切り替えは DevTools の OneHitKillDebugToggle が行う。</summary>
+        public static bool DebugInvincible { get; set; }
+
         public float CurrentHp { get; private set; }
 
         /// <summary>HP が 0 になったか。死亡後は被ダメージ・回復を受け付けない。</summary>
@@ -197,7 +200,7 @@ namespace CreativeAI.Gameplay
 
         public void TakeDamage(float damage, bool isCritical, bool suppressFlinch = false)
         {
-            if (IsDead)
+            if (IsDead || DebugInvincible)
                 return;
 
             // 無敵は攻撃の連続被弾を防ぐためのもの。毒・拘束などの持続ダメージ(suppressFlinch)は止めない

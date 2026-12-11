@@ -53,7 +53,7 @@
               {"kind":"line","portrait":"hero_surprised","text":"「っ！？  やっばい！」"},
               {"kind":"line","portrait":"hero_surprised","text":"「うわあああっ！？  待て待て、話通じる感じじゃねーぞコレ！」"},
               {"kind":"line","portrait":"hero_anger","text":"「クソッ、一旦逃げるか…！」"},
-              {"kind":"command","command":"enemy.appear","arg":"tutorial_1"}
+              {"kind":"command","command":"enemy.appear","arg":"tutorial_1:Door_R_37_8"}
 
             ],
             "nextProgress":2

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.Serialization;
 
 namespace CreativeAI.Gameplay
@@ -42,6 +43,9 @@ namespace CreativeAI.Gameplay
         private float _signedAngle;
         private float _progress; // 0 = 閉、1 = 開
         private bool _ready;
+        private Vector3 _doorwayCenter; // 扉ルートから見た、閉じた扉板の外形の中心
+        private Vector3 _doorwaySize; // 同じく外形の大きさ
+        private NavMeshObstacle _enemyBlock; // 敵の経路を戸口でふさぐ障害物(必要になるまで作らない)
 
         /// <summary>開いている(開き切っていなくても、開ける指示が出ていれば true)。</summary>
         public bool IsOpen { get; private set; }
@@ -57,6 +61,55 @@ namespace CreativeAI.Gameplay
 
         // シーン上の扉。イベントが名前で指すために、Awake から OnDestroy の間だけ載せる。
         private static readonly List<SwingDoor> Doors = new();
+
+        // 敵に追われている間の制限。逃げ込み先の扉(名前)だけは制限の対象にしない。
+        private static readonly HashSet<string> RefugeDoorNames = new();
+        private static bool _isPursuitLockActive;
+
+        // 戸口の障害物の厚み(m)の下限。扉板が薄くても、経路をふさげる厚みにする
+        private const float MinBlockThickness = 0.4f;
+
+        /// <summary>
+        /// 敵に追われている間の制限中で、この扉が制限の対象か。対象の扉は開けられず、敵も通れない。
+        /// 逃げ込み先の扉は、人は開けられるが、敵は通れない。
+        /// </summary>
+        public bool IsPursuitLocked => _isPursuitLockActive && !RefugeDoorNames.Contains(name);
+
+        /// <summary>
+        /// 敵に追われている間の制限を始める。逃げ込み先以外の扉を閉じ、すべての扉の戸口を敵の経路からふさぐ。
+        /// 閉じる扉は <see cref="IsPursuitLocked"/> で開けられなくなる。
+        /// </summary>
+        public static void BeginPursuitLock(IEnumerable<string> refugeDoorNames)
+        {
+            RefugeDoorNames.Clear();
+            RefugeDoorNames.UnionWith(refugeDoorNames);
+            _isPursuitLockActive = true;
+            Doors.RemoveAll(d => d == null);
+            foreach (var door in Doors)
+            {
+                if (!RefugeDoorNames.Contains(door.name))
+                    door.Close();
+                door.SetBlocksEnemies(true);
+            }
+        }
+
+        /// <summary>敵に追われている間の制限をやめる。扉の戸口を敵に開放する。</summary>
+        public static void EndPursuitLock()
+        {
+            _isPursuitLockActive = false;
+            RefugeDoorNames.Clear();
+            Doors.RemoveAll(d => d == null);
+            foreach (var door in Doors)
+                door.SetBlocksEnemies(false);
+        }
+
+        // ドメインの再読み込みを切っていても、次の再生へ制限を持ち越さない
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            RefugeDoorNames.Clear();
+            _isPursuitLockActive = false;
+        }
 
         /// <summary>名前で指した扉を閉じる。見つからなければ警告するだけで何もしない。</summary>
         public static void CloseByName(string doorName)
@@ -92,6 +145,11 @@ namespace CreativeAI.Gameplay
             _closedPos = transform.InverseTransformPoint(_leaf.position);
             _closedRot = Quaternion.Inverse(transform.rotation) * _leaf.rotation;
             _hinge = FindHinge(transform, _leaf, _hingeAtPositiveX, _openTowardPositiveZ);
+            if (TryGetLeafBounds(transform, _leaf, out var min, out var max))
+            {
+                _doorwayCenter = (min + max) * 0.5f;
+                _doorwaySize = max - min;
+            }
 
             // 後から足した項目は既存シーンだと 0 で読まれるので既定値へ戻す
             float angle = _openAngle > 0f ? _openAngle : DefaultOpenAngle;
@@ -125,12 +183,25 @@ namespace CreativeAI.Gameplay
             bool positiveZ
         )
         {
+            if (!TryGetLeafBounds(root, leaf, out var min, out var max))
+                return root.InverseTransformPoint(leaf.position);
+            return new Vector3(positiveX ? max.x : min.x, 0f, positiveZ ? max.z : min.z);
+        }
+
+        /// <summary>扉ルートから見た、扉板の外形(最小・最大の角)。レンダラーが無ければ false。</summary>
+        private static bool TryGetLeafBounds(
+            Transform root,
+            Transform leaf,
+            out Vector3 min,
+            out Vector3 max
+        )
+        {
+            min = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+            max = new Vector3(float.MinValue, float.MinValue, float.MinValue);
             var renderers = leaf.GetComponentsInChildren<Renderer>(true);
             if (renderers.Length == 0)
-                return root.InverseTransformPoint(leaf.position);
+                return false;
 
-            var min = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
-            var max = new Vector3(float.MinValue, float.MinValue, float.MinValue);
             foreach (var r in renderers)
             {
                 var b = r.localBounds;
@@ -146,7 +217,31 @@ namespace CreativeAI.Gameplay
                     max = Vector3.Max(max, p);
                 }
             }
-            return new Vector3(positiveX ? max.x : min.x, 0f, positiveZ ? max.z : min.z);
+            return true;
+        }
+
+        // 戸口の経路を敵からふさぐ(人は通れる)。障害物は初めて必要になったときに作る。
+        private void SetBlocksEnemies(bool block)
+        {
+            if (!_ready)
+                return;
+            if (_enemyBlock == null)
+            {
+                if (!block)
+                    return;
+                var blockObject = new GameObject("EnemyBlock");
+                blockObject.transform.SetParent(transform, false);
+                _enemyBlock = blockObject.AddComponent<NavMeshObstacle>();
+                _enemyBlock.shape = NavMeshObstacleShape.Box;
+                _enemyBlock.carving = true;
+                _enemyBlock.center = _doorwayCenter;
+                _enemyBlock.size = new Vector3(
+                    _doorwaySize.x,
+                    _doorwaySize.y,
+                    Mathf.Max(_doorwaySize.z, MinBlockThickness)
+                );
+            }
+            _enemyBlock.enabled = block;
         }
 
         public void Toggle() => SetOpen(!IsOpen);
