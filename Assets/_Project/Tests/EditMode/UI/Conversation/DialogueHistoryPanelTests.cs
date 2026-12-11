@@ -6,7 +6,7 @@ using UnityEngine;
 namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
-    /// 会話履歴パネルの追加と、上限を超えた分のトリムの検証。
+    /// 会話履歴パネルの追加・トリムと、上下キー送りの基準行の検証。
     /// </summary>
     public class DialogueHistoryPanelTests
     {
@@ -70,6 +70,18 @@ namespace CreativeAI.Tests.EditMode
                 "_recordNumber"
             );
             Assert.AreEqual("004", recordNumber.text);
+        }
+
+        [TestCase(0f, 0)]
+        [TestCase(98f, 0)]
+        [TestCase(100f, 1)]
+        [TestCase(250f, 2)]
+        [TestCase(900f, 2)]
+        public void FindTopRowIndex_ReturnsFirstRowStillVisible(float offset, int expected)
+        {
+            var bottoms = new[] { 100f, 200f, 300f };
+
+            Assert.AreEqual(expected, DialogueHistoryPanel.FindTopRowIndex(bottoms, offset));
         }
     }
 }
