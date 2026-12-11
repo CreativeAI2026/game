@@ -8,19 +8,10 @@ using UnityEngine.TestTools;
 namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
-    /// イベントの前後に立たせる人物の出し入れの検証。
+    /// イベントの前後に立たせる人物の出し入れ・移動・向きの検証。
     /// </summary>
     public sealed class EventCharacterPresenceTests
     {
-        // 決着しない戦闘。イベントを再生中のまま止める。
-        private sealed class EndlessBattle : IEventBattle
-        {
-            public IEnumerator Fight(string encounterId)
-            {
-                yield return null;
-            }
-        }
-
         private readonly TestResidents _residents = new();
         private ProgressManager _progress;
         private GameObject _root;
@@ -76,7 +67,7 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void HidesWhileHideEventIsPlaying()
         {
-            var player = new EventPlayer(_progress, battle: new EndlessBattle());
+            var player = new EventPlayer(_progress, battle: new EndlessEventBattle());
             var playing = player.Play(_hideEvent);
             playing.MoveNext();
 
@@ -90,7 +81,7 @@ namespace CreativeAI.Tests.EditMode
         private EventPlayer StartUnrelatedEvent()
         {
             TestReflection.SetField(_presence, "_hideOnEvents", new EventDefinition[0]);
-            var player = new EventPlayer(_progress, battle: new EndlessBattle());
+            var player = new EventPlayer(_progress, battle: new EndlessEventBattle());
             player.Play(_hideEvent).MoveNext();
             return player;
         }
@@ -124,11 +115,31 @@ namespace CreativeAI.Tests.EditMode
             Assert.IsTrue(VisibleAt(10), "イベントが show なしで終わっても、消したままにしない");
         }
 
+        [TestCase("", false)]
+        [TestCase("same", true)]
+        [TestCase("notsame", false)]
+        public void RequiredFlag_ShowsOnlyOnTheMatchingRoute(string heroChoice, bool expected)
+        {
+            TestReflection.SetField(_presence, "_requiredFlagKey", "hero_choice");
+            TestReflection.SetField(_presence, "_requiredFlagValue", "same");
+            _progress.SetFlag("hero_choice", heroChoice);
+
+            Assert.AreEqual(expected, VisibleAt(10));
+        }
+
+        [Test]
+        public void WithoutRequiredFlag_TheRouteDoesNotMatter()
+        {
+            _progress.SetFlag("hero_choice", "notsame");
+
+            Assert.IsTrue(VisibleAt(10));
+        }
+
         [Test]
         public void HideOnlyAfterEnd_KeepsShowingWhileTheEventPlaysThenHides()
         {
             TestReflection.SetField(_presence, "_hideOnlyAfterEnd", true);
-            var player = new EventPlayer(_progress, battle: new EndlessBattle());
+            var player = new EventPlayer(_progress, battle: new EndlessEventBattle());
             player.Play(_hideEvent).MoveNext();
 
             Assert.IsTrue(VisibleAt(10), "再生中は消さない");
@@ -141,7 +152,10 @@ namespace CreativeAI.Tests.EditMode
             TestReflection.Invoke(_presence, "Awake");
             var point = new GameObject("Point", typeof(SpawnPoint));
             TestReflection.SetField(point.GetComponent<SpawnPoint>(), "_id", "p1");
-            point.transform.SetPositionAndRotation(new Vector3(1f, 2f, 3f), Quaternion.Euler(0f, 90f, 0f));
+            point.transform.SetPositionAndRotation(
+                new Vector3(1f, 2f, 3f),
+                Quaternion.Euler(0f, 90f, 0f)
+            );
 
             EventWorldCommands.Run(
                 EventCharacterPresence.MoveToCommand,
@@ -169,6 +183,79 @@ namespace CreativeAI.Tests.EditMode
             );
 
             Assert.AreEqual(new Vector3(5f, 0f, 5f), _root.transform.position);
+        }
+
+        [Test]
+        public void MovedFromProgress_MovesTheCharacterToThePointAndBack()
+        {
+            TestReflection.Invoke(_presence, "Awake");
+            var point = new GameObject("Point");
+            point.transform.SetPositionAndRotation(
+                new Vector3(4f, 0f, 6f),
+                Quaternion.Euler(0f, 90f, 0f)
+            );
+            TestReflection.SetField(_presence, "_movedPoint", point.transform);
+            TestReflection.SetField(_presence, "_movedFromProgress", 11);
+
+            VisibleAt(10);
+            Assert.AreEqual(Vector3.zero, _root.transform.position, "まだ元の場所");
+
+            VisibleAt(11);
+            Assert.AreEqual(
+                new Vector3(4f, 0f, 6f),
+                _root.transform.position,
+                "進行度に達したら移る"
+            );
+            Assert.AreEqual(90f, _root.transform.eulerAngles.y, 0.01f);
+
+            VisibleAt(10);
+            Assert.AreEqual(Vector3.zero, _root.transform.position, "戻ったら元の場所");
+            Object.DestroyImmediate(point);
+        }
+
+        // 同じ人物名の別の人物(モデルを遠くに置く)を作る。
+        private (GameObject root, EventCharacterPresence presence) AddSameCharacter(string id)
+        {
+            var root = new GameObject("Twin");
+            var model = new GameObject("TwinModel");
+            model.transform.SetParent(root.transform);
+            var presence = root.AddComponent<EventCharacterPresence>();
+            TestReflection.SetField(presence, "_model", model);
+            TestReflection.SetField(presence, "_characterId", id);
+            TestReflection.Invoke(presence, "Awake");
+            TestReflection.SetField(_presence, "_characterId", id);
+            return (root, presence);
+        }
+
+        [Test]
+        public void ShowingTheSameCharacterTwice_Warns()
+        {
+            TestReflection.Invoke(_presence, "Awake");
+            var (twin, twinPresence) = AddSameCharacter("Alice");
+            TestReflection.Invoke(twinPresence, "Update"); // 先に 1 人目が出ている
+            _progress.AdvanceTo(10);
+
+            LogAssert.Expect(LogType.Warning, new Regex("同じ人物"));
+            TestReflection.Invoke(_presence, "Update"); // 2 人目が出る
+
+            TestReflection.Invoke(twinPresence, "OnDestroy");
+            Object.DestroyImmediate(twin);
+        }
+
+        [Test]
+        public void ShowingDifferentCharacters_DoesNotWarn()
+        {
+            TestReflection.Invoke(_presence, "Awake");
+            var (twin, twinPresence) = AddSameCharacter("Alice");
+            TestReflection.SetField(_presence, "_characterId", "Bob");
+            TestReflection.Invoke(twinPresence, "Update");
+            _progress.AdvanceTo(10);
+
+            TestReflection.Invoke(_presence, "Update");
+
+            LogAssert.NoUnexpectedReceived();
+            TestReflection.Invoke(twinPresence, "OnDestroy");
+            Object.DestroyImmediate(twin);
         }
 
         [Test]

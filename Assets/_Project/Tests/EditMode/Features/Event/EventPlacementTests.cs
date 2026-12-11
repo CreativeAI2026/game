@@ -25,7 +25,8 @@ namespace CreativeAI.Tests.EditMode
         private const string DoorScenePath = "Assets/_Project/Scenes/Field/Field_Area01.unity";
 
         // 人物に話しかけて始めるイベント(EventInteractor)は、人物を置いたボスシーンに置く。
-        private const string BossScenePath = "Assets/_Project/Scenes/Field/Field_Area01_Bosses.unity";
+        private const string BossScenePath =
+            "Assets/_Project/Scenes/Field/Field_Area01_Bosses.unity";
 
         private Scene _scene;
         private bool _openedByTest;

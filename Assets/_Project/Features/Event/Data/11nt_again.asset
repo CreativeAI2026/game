@@ -42,7 +42,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -66,7 +66,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -90,7 +90,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -113,7 +113,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -136,7 +136,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -159,7 +159,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -183,7 +183,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -207,7 +207,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -230,7 +230,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -254,7 +254,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -279,7 +279,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -302,7 +302,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -325,7 +325,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -348,7 +348,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -371,7 +371,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -394,7 +394,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -417,7 +417,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -440,7 +440,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -463,7 +463,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -486,7 +486,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -509,7 +509,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -533,7 +533,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -557,7 +557,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -580,7 +580,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -604,7 +604,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -627,7 +627,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -650,7 +650,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -673,7 +673,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -697,7 +697,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -720,7 +720,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: tutorial_11nt
+    _encounterId: tutorial_11nt
     _message: 
     _command: 
     _arg: 
@@ -743,7 +743,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 

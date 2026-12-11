@@ -924,7 +924,7 @@ namespace CreativeAI.EditorTools
                     if (
                         (
                             ArgRequiredCommands.Contains(command)
-                            || EventWorldCommands.Handles(command)
+                            || EventWorldCommands.RequiresArg(command)
                         ) && string.IsNullOrWhiteSpace(arg)
                     )
                     {
@@ -1167,14 +1167,24 @@ namespace CreativeAI.EditorTools
                 // 先頭・末尾に並ぶ command(暗転や人物の移動)は読み飛ばし、その内側の端を見る。
                 var firstIndex = Array.FindIndex(kinds, k => k != StepKind.Command);
                 var lastIndex = Array.FindLastIndex(kinds, k => k != StepKind.Command);
-                if (firstIndex >= 0 && kinds[firstIndex] is StepKind first && first != StepKind.Line)
+                if (
+                    firstIndex >= 0
+                    && kinds[firstIndex] is StepKind first
+                    && first != StepKind.Line
+                )
                 {
-                    report.Error(id, "steps の先頭は line である必要があります(battle 配置制約)。");
+                    report.Error(
+                        id,
+                        "steps の先頭(command を除く)は line である必要があります(battle 配置制約)。"
+                    );
                     ok = false;
                 }
                 if (lastIndex >= 0 && kinds[lastIndex] is StepKind last && last != StepKind.Line)
                 {
-                    report.Error(id, "steps の末尾は line である必要があります(battle 配置制約)。");
+                    report.Error(
+                        id,
+                        "steps の末尾(command を除く)は line である必要があります(battle 配置制約)。"
+                    );
                     ok = false;
                 }
             }

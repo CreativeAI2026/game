@@ -311,6 +311,7 @@
 
     {
      "id": "7_encountering_strangehead",
+      "activation": "interact",
       "conditions": [
         { "type": "progress", "value": 7 }
       ],
@@ -321,6 +322,12 @@
         {"kind":"line","portrait":"robot_normal","text":"「対象を視認。全高約225センチメートル。生体反応と機械構造が混在しており、当機のデータベースのいかなるカテゴリにも該当しません。警戒レベルの引き上げを推奨します。」"},
         {"kind":"line","portrait":"hero_anger","text":"「言われなくても分かってるっての…さっきの白いバケモノみてーに、いきなり飛びかかってくんじゃねーだろうな。」"},
         {"kind":"line","text":"アオイはカッターの剣の柄を強く握り締め、身構えながらじりじりと歩み寄った。"},
+        //蓄音機が話し始めるところで暗転し、二人を向かい合わせて会話を横から映す
+        {"kind":"command","command":"background.black.fill","arg":"0.5"},
+        {"kind":"command","command":"player.moveTo","arg":"7_talk_aoi"},
+        {"kind":"command","command":"character.moveTo","arg":"Gramophone_7:7_talk_gramophone"},
+        {"kind":"command","command":"camera.fix","arg":"7_shot"},
+        {"kind":"command","command":"background.black.clear","arg":"0.5"},
         {"kind":"line","portrait":"gramophone_normal","text":"「――おや。そのように険しいお顔で物騒なものを構えられると、いささか困ってしまいますね。」"},
         {"kind":"line","portrait":"hero_surprised","text":"「ッ！ 喋った……！？」"},
         {"kind":"line","portrait":"gramophone_normal","text":"「ええ、喋りますとも。ご安心ください、私はこの施設をうろつく粗暴な連中とは違います。無闇に貴方を害するつもりはございませんよ。」"},
@@ -501,10 +508,31 @@
             {"kind":"line","portrait":"robot_normal","text":"「キミが自殺志願者でなければ、そこに行く際には先に準備を整えることをお勧めしますよ。」"},
             {"kind":"line","portrait":"hero_normal","text":"「りょーかい。」"}
           ]
-          }}
+          }},
+
+        //暗転して蓄音機の向きを元に戻し、カメラも戻す
+        {"kind":"command","command":"background.black.fill","arg":"0.5"},
+        {"kind":"command","command":"character.moveTo","arg":"Gramophone_7:7_home_gramophone"},
+        {"kind":"command","command":"camera.release"},
+        {"kind":"command","command":"background.black.clear","arg":"0.5"}
 
       ],
       "nextProgress": 8
+    },
+
+    //蓄音機に話しかける。7 のあと〜8 が始まるまで、何度でも話せる(仮のセリフ。シナリオ担当が差し替える)
+    {
+     "id": "7_talk_gramophone",
+      "activation": "interact",
+      "repeat": "always",
+      "conditions": [
+        { "type": "progress", "value": 8 }
+      ],
+      "steps": [
+        {"kind":"line","portrait":"gramophone_normal","text":"「おや、まだ何かご用でしょうか。 道中、足元と周囲の気配にはくれぐれもご注意を。」"},
+        {"kind":"line","portrait":"hero_question","text":"「…ほんとに消えたわけじゃなかったのかよ。」"},
+        {"kind":"line","portrait":"gramophone_normal","text":"「ええ、私は記録係ですから。 また御用の際はいつでもどうぞ。」"}
+      ]
     },
 
     //以下藤井ルート
@@ -534,8 +562,8 @@
       ],
       "steps": [
         {"kind":"command","command":"background.black.fill","arg":"0.5"},
-        {"kind":"command","command":"player.moveTo","arg":"kurage9_talk_aoi"},
-        {"kind":"command","command":"character.moveTo","arg":"Sumire_9:kurage9_talk_sumire"},
+        {"kind":"command","command":"player.moveTo","arg":"9_talk_aoi"},
+        {"kind":"command","command":"character.moveTo","arg":"Sumire_9:9_talk_sumire"},
         {"kind":"command","command":"background.black.clear","arg":"0.5"},
         {"kind":"line","speaker":"？？？","portrait":"girl_fear","text":"「はぁ……はぁ……。誰か……いないの……？」"},
         {"kind":"line","portrait":"hero_surprised","text":"「無事か！？」"},
@@ -545,13 +573,14 @@
         {"kind":"line","portrait":"hero_anger","text":"「こいつは、俺が相手する！」"},
         {"kind":"command","command":"background.black.fill","arg":"0.5"},
         {"kind":"command","command":"character.hide","arg":"Sumire_9"},
-        {"kind":"command","command":"character.hide","arg":"Kurage_9"},
-        {"kind":"command","command":"player.moveTo","arg":"kurage9_battle_aoi"},
+        {"kind":"command","command":"character.hide","arg":"KurageBossDecoy_9"},
+        {"kind":"command","command":"player.moveTo","arg":"9_battle_aoi"},
         {"kind":"command","command":"background.black.clear","arg":"0.5"},
         { "kind": "battle", "arena": "kurage_9" },
         {"kind":"command","command":"background.black.fill","arg":"0.5"},
-        {"kind":"command","command":"character.moveTo","arg":"Sumire_9:kurage9_after_sumire"},
-        {"kind":"command","command":"player.moveTo","arg":"kurage9_after_aoi"},
+        {"kind":"command","command":"character.moveTo","arg":"Sumire_9:9_after_sumire"},
+        {"kind":"command","command":"player.moveTo","arg":"9_after_aoi"},
+        {"kind":"command","command":"camera.fix","arg":"9_after_shot"},
         {"kind":"command","command":"character.show","arg":"Sumire_9"},
         {"kind":"command","command":"background.black.clear","arg":"0.5"},
         {"kind":"line","portrait":"robot_normal","text":"「目標沈黙。 おつかれさまー。」"},
@@ -594,6 +623,7 @@
         {"kind":"line","portrait":"hero_normal","text":"「行くぞ。」"},
         {"kind":"command","command":"background.black.fill","arg":"0.5"},
         {"kind":"command","command":"character.hide","arg":"Sumire_9"},
+        {"kind":"command","command":"camera.release"},
         {"kind":"command","command":"background.black.clear","arg":"0.5"}
       ],
       "nextProgress": 10
@@ -1462,8 +1492,8 @@
       ],
       "steps": [
          {"kind":"command","command":"background.black.fill","arg":"0.5"},
-         {"kind":"command","command":"player.moveTo","arg":"kurage9_talk_aoi"},
-         {"kind":"command","command":"character.moveTo","arg":"Sumire_9:kurage9_talk_sumire"},
+         {"kind":"command","command":"player.moveTo","arg":"9_talk_aoi"},
+         {"kind":"command","command":"character.moveTo","arg":"Sumire_9:9_talk_sumire"},
          {"kind":"command","command":"background.black.clear","arg":"0.5"},
          {"kind":"line","portrait":"hero_confused","text":"「うわ、なんだアレ。 キモ…。」"},
          {"kind":"line","portrait":"robot_normal","text":"「外見的な特徴から推測するに、ヒドロ虫綱の群体… いわゆる『カツオノエボシ』と、哺乳類の胎児を強引に融合させたようなキメラ構造ですね。」"},
@@ -1483,13 +1513,14 @@
          {"kind":"line","portrait":"robot_normal","text":"「…相変わらず、合理的な言い訳を見つけるのがお上手ですね。」"},
          {"kind":"command","command":"background.black.fill","arg":"0.5"},
          {"kind":"command","command":"character.hide","arg":"Sumire_9"},
-         {"kind":"command","command":"character.hide","arg":"Kurage_9"},
-         {"kind":"command","command":"player.moveTo","arg":"kurage9_battle_aoi"},
+         {"kind":"command","command":"character.hide","arg":"KurageBossDecoy_9"},
+         {"kind":"command","command":"player.moveTo","arg":"9_battle_aoi"},
          {"kind":"command","command":"background.black.clear","arg":"0.5"},
          { "kind": "battle", "arena": "kurage_9nt" },
          {"kind":"command","command":"background.black.fill","arg":"0.5"},
-         {"kind":"command","command":"character.moveTo","arg":"Sumire_9:kurage9_after_sumire"},
-         {"kind":"command","command":"player.moveTo","arg":"kurage9_after_aoi"},
+         {"kind":"command","command":"character.moveTo","arg":"Sumire_9:9_after_sumire"},
+         {"kind":"command","command":"player.moveTo","arg":"9_after_aoi"},
+        {"kind":"command","command":"camera.fix","arg":"9_after_shot"},
          {"kind":"command","command":"character.show","arg":"Sumire_9"},
          {"kind":"command","command":"background.black.clear","arg":"0.5"},
          {"kind":"line","portrait":"hero_normal","text":"「はぁ… なんとかなったな。」"},
@@ -1546,6 +1577,7 @@
          {"kind":"line","portrait":"girl_smile","text":"「っ…！ はい、ありがとうございます、アオイさん！」"},
          {"kind":"command","command":"background.black.fill","arg":"0.5"},
          {"kind":"command","command":"character.hide","arg":"Sumire_9"},
+         {"kind":"command","command":"camera.release"},
          {"kind":"command","command":"background.black.clear","arg":"0.5"}
       ],
       "nextProgress": 10
@@ -1559,6 +1591,10 @@
         //一階に行ったら
       ],
       "steps": [
+        {"kind":"command","command":"background.black.fill","arg":"0.5"},
+        {"kind":"command","command":"player.moveTo","arg":"10nt_talk_aoi"},
+        {"kind":"command","command":"camera.fix","arg":"10nt_shot"},
+        {"kind":"command","command":"background.black.clear","arg":"0.5"},
         {"kind":"line","portrait":"hero_normal","text":"「1階は… ここで合ってるよな。吹き抜けの下ってことはアッチの方か。」"},
         {"kind":"line","portrait":"hero_normal","text":"「つか、今さらなんだけどさ。 アンタ、あんなヤバいのに襲われてたのにマジで怪我ひとつなかったのか？」"},
         {"kind":"line","portrait":"girl_surprised","text":"「えっ…？」"},
@@ -1594,9 +1630,30 @@
         {"kind":"line","portrait":"girl_fear","text":"「で、でもアオイさん… わたしのせいで、また危険な目に遭わせてしまうんじゃ……。」"},
         {"kind":"line","portrait":"hero_smile","text":"「気にすんなって。 どっちみち鍵が必要なら、そいつを探して倒さなきゃなんねーんだし。」"},
         {"kind":"line","portrait":"hero_normal","text":"「よし、中央行くか。」"},
-        {"kind":"line","portrait":"gramophone_normal","text":"「どうかお気をつけて。 お嬢さんのその熱が、これ以上酷くならないことを祈っておりますよ。」"}
+        {"kind":"line","portrait":"gramophone_normal","text":"「どうかお気をつけて。 お嬢さんのその熱が、これ以上酷くならないことを祈っておりますよ。」"},
+        {"kind":"command","command":"background.black.fill","arg":"0.5"},
+        {"kind":"command","command":"character.hide","arg":"Sumire_10nt"},
+        {"kind":"command","command":"character.moveTo","arg":"Gramophone_10nt:10nt_after_gramophone"},
+        {"kind":"command","command":"camera.release"},
+        {"kind":"command","command":"background.black.clear","arg":"0.5"}
       ],
       "nextProgress": 11
+    },
+
+    //蓄音機に話しかける。10nt のあと〜11nt が始まるまで、何度でも話せる(仮のセリフ。シナリオ担当が差し替える)
+    {
+     "id": "10nt_talk_gramophone",
+      "activation": "interact",
+      "repeat": "always",
+      "conditions": [
+        { "type": "progress", "value": 11 },
+        { "type": "flag", "key": "hero_choice", "value": "notsame" }
+      ],
+      "steps": [
+        {"kind":"line","portrait":"gramophone_normal","text":"「中央へ向かわれるのでしたね。 道中、足元と周囲の気配にはくれぐれもご注意を。」"},
+        {"kind":"line","portrait":"hero_question","text":"「なんすか、急に。 なんか知ってるんすか。」"},
+        {"kind":"line","portrait":"gramophone_normal","text":"「いえいえ、ただの記録係の心配性ですよ。 どうかお気をつけて。」"}
+      ]
     },
 
     {
@@ -1733,12 +1790,18 @@
 
     {
      "id": "13nt_end",
+      "activation": "interact",
       "conditions": [
         { "type": "progress", "value": 13 },
         { "type": "flag", "key": "hero_choice", "value": "notsame" } 
         //ある場所に行ったら　
       ],
       "steps": [
+        //蓄音機に話しかけて始まる。暗転して二人を向かい合わせ、会話を横から映す
+        {"kind":"command","command":"background.black.fill","arg":"0.5"},
+        {"kind":"command","command":"player.moveTo","arg":"13nt_talk_aoi"},
+        {"kind":"command","command":"camera.fix","arg":"13nt_shot"},
+        {"kind":"command","command":"background.black.clear","arg":"0.5"},
         {"kind":"line","text":"アオイが振り抜いた刃が異形を深く貫くと、彼女は大きく一度だけ跳ね上がり―― そのままズルズルと床へ沈み込み、動かなくなった。"},
         {"kind":"line","text":"血濡れた真珠のネックレスが、静まり返った床にぽつんと転がっている。"},
         {"kind":"line","portrait":"hero_normal","text":"「ハァ……っ、ハァ……っ、……はぁ、……っ。」"},

@@ -4422,6 +4422,9 @@ MonoBehaviour:
   _door: {fileID: 25690352}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &25690351
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -5092,6 +5095,9 @@ MonoBehaviour:
   _door: {fileID: 32047978}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &32047977
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -5511,6 +5517,9 @@ MonoBehaviour:
   _door: {fileID: 33978416}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &33978415
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -14445,6 +14454,9 @@ MonoBehaviour:
   _door: {fileID: 98268854}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &98268853
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -14614,6 +14626,9 @@ MonoBehaviour:
   _door: {fileID: 99743354}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &99743353
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -18124,6 +18139,8 @@ MonoBehaviour:
   _door: {fileID: 133775489}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
   _blockEvent: {fileID: 11400000, guid: 1e1e78d140a3d1d48958e5a73461c7a8, type: 2}
 --- !u!135 &133775488
 SphereCollider:
@@ -18749,6 +18766,9 @@ MonoBehaviour:
   _door: {fileID: 140288490}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &140288489
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -19343,6 +19363,9 @@ MonoBehaviour:
   _door: {fileID: 144207337}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &144207336
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -19976,6 +19999,9 @@ MonoBehaviour:
   _door: {fileID: 150851439}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &150851438
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -22463,6 +22489,9 @@ MonoBehaviour:
   _door: {fileID: 170357830}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &170357829
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -24690,6 +24719,9 @@ MonoBehaviour:
   _door: {fileID: 182887920}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &182887919
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -32619,6 +32651,9 @@ MonoBehaviour:
   _door: {fileID: 244342241}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &244342240
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -33116,6 +33151,9 @@ MonoBehaviour:
   _door: {fileID: 246977345}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &246977344
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -37004,6 +37042,9 @@ MonoBehaviour:
   _door: {fileID: 280881176}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &280881175
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -38249,6 +38290,9 @@ MonoBehaviour:
   _door: {fileID: 293333261}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &293333260
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -41340,6 +41384,9 @@ MonoBehaviour:
   _door: {fileID: 316031225}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &316031224
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -52088,6 +52135,9 @@ MonoBehaviour:
   _door: {fileID: 402862357}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &402862356
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -54027,6 +54077,9 @@ MonoBehaviour:
   _door: {fileID: 417717312}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &417717311
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -55602,6 +55655,9 @@ MonoBehaviour:
   _door: {fileID: 432336727}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &432336726
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -60927,6 +60983,9 @@ MonoBehaviour:
   _door: {fileID: 469095643}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &469095642
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -67628,6 +67687,7 @@ MonoBehaviour:
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
   _unlockEvent: {fileID: 11400000, guid: 1c6303c9beff8dd4a96ced552fd0ea83, type: 2}
   _lockedEvent: {fileID: 11400000, guid: a7681f49a5b3dca47a2c303e210a63ea, type: 2}
+  _blockEvent: {fileID: 0}
 --- !u!135 &518683522
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -74263,6 +74323,9 @@ MonoBehaviour:
   _door: {fileID: 571082762}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &571082761
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -75661,6 +75724,9 @@ MonoBehaviour:
   _door: {fileID: 582554965}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &582554964
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -89123,6 +89189,9 @@ MonoBehaviour:
   _door: {fileID: 686611883}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &686611882
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -97702,6 +97771,9 @@ MonoBehaviour:
   _door: {fileID: 762265268}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &762265267
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -99997,6 +100069,9 @@ MonoBehaviour:
   _door: {fileID: 778797432}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &778797431
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -100322,6 +100397,9 @@ MonoBehaviour:
   _door: {fileID: 779676667}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &779676666
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -105627,6 +105705,9 @@ MonoBehaviour:
   _door: {fileID: 832972248}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &832972247
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -121769,6 +121850,9 @@ MonoBehaviour:
   _door: {fileID: 961120910}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &961120909
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -122628,6 +122712,9 @@ MonoBehaviour:
   _door: {fileID: 968123756}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &968123755
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -123914,6 +124001,9 @@ MonoBehaviour:
   _door: {fileID: 975507175}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &975507174
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -128559,6 +128649,9 @@ MonoBehaviour:
   _door: {fileID: 1011074655}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1011074654
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -128938,6 +129031,9 @@ MonoBehaviour:
   _door: {fileID: 1013296495}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1013296494
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -129386,6 +129482,9 @@ MonoBehaviour:
   _door: {fileID: 1015431408}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1015431407
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -129597,6 +129696,9 @@ MonoBehaviour:
   _door: {fileID: 1017299761}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1017299760
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -134056,6 +134158,9 @@ MonoBehaviour:
   _door: {fileID: 1045256204}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1045256203
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -146883,6 +146988,9 @@ MonoBehaviour:
   _door: {fileID: 1145808661}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1145808660
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -152724,6 +152832,9 @@ MonoBehaviour:
   _door: {fileID: 1190492160}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1190492159
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -152934,6 +153045,9 @@ MonoBehaviour:
   _door: {fileID: 1191648516}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1191648515
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -153571,6 +153685,9 @@ MonoBehaviour:
   _door: {fileID: 1193979639}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1193979638
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -159573,6 +159690,9 @@ MonoBehaviour:
   _door: {fileID: 1249354126}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1249354125
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -159976,6 +160096,9 @@ MonoBehaviour:
   _door: {fileID: 1252085944}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1252085943
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -165479,6 +165602,9 @@ MonoBehaviour:
   _door: {fileID: 1301350150}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1301350149
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -167071,6 +167197,9 @@ MonoBehaviour:
   _door: {fileID: 1312025750}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1312025749
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -168448,6 +168577,9 @@ MonoBehaviour:
   _door: {fileID: 1321317539}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1321317538
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -168904,6 +169036,9 @@ MonoBehaviour:
   _door: {fileID: 1326477778}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1326477777
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -169313,6 +169448,9 @@ MonoBehaviour:
   _door: {fileID: 1329430146}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1329430145
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -169486,6 +169624,9 @@ MonoBehaviour:
   _door: {fileID: 1330575603}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1330575602
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -169581,6 +169722,9 @@ MonoBehaviour:
   _door: {fileID: 1330604428}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1330604427
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -193465,6 +193609,9 @@ MonoBehaviour:
   _door: {fileID: 1515067388}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1515067387
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -199844,6 +199991,9 @@ MonoBehaviour:
   _door: {fileID: 1561697552}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1561697551
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -207893,6 +208043,9 @@ MonoBehaviour:
   _door: {fileID: 1616606017}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1616606016
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -215071,6 +215224,9 @@ MonoBehaviour:
   _door: {fileID: 1672574962}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1672574961
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -215956,6 +216112,9 @@ MonoBehaviour:
   _door: {fileID: 1679761189}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1679761188
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -219298,6 +219457,9 @@ MonoBehaviour:
   _door: {fileID: 1697883216}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1697883215
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -234760,6 +234922,9 @@ MonoBehaviour:
   _door: {fileID: 1813927013}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1813927012
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -236056,6 +236221,9 @@ MonoBehaviour:
   _door: {fileID: 1828056867}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1828056866
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -236712,6 +236880,9 @@ MonoBehaviour:
   _door: {fileID: 1834197939}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1834197938
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -243576,6 +243747,9 @@ MonoBehaviour:
   _door: {fileID: 1881521177}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1881521176
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -244024,6 +244198,9 @@ MonoBehaviour:
   _door: {fileID: 1887332494}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1887332493
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -245607,6 +245784,9 @@ MonoBehaviour:
   _door: {fileID: 1899355346}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1899355345
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -246735,6 +246915,9 @@ MonoBehaviour:
   _door: {fileID: 1910902670}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1910902669
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -248795,6 +248978,9 @@ MonoBehaviour:
   _door: {fileID: 1928954265}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1928954264
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -249532,6 +249718,9 @@ MonoBehaviour:
   _door: {fileID: 1935775540}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1935775539
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -255277,6 +255466,9 @@ MonoBehaviour:
   _door: {fileID: 1974196575}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &1974196574
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -261066,6 +261258,9 @@ MonoBehaviour:
   _door: {fileID: 2010391431}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &2010391430
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -261634,6 +261829,9 @@ MonoBehaviour:
   _door: {fileID: 2014054496}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &2014054495
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -261729,6 +261927,9 @@ MonoBehaviour:
   _door: {fileID: 2015150626}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &2015150625
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -264266,6 +264467,9 @@ MonoBehaviour:
   _door: {fileID: 2027994656}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &2027994655
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -264912,6 +265116,9 @@ MonoBehaviour:
   _door: {fileID: 2034124739}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &2034124738
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -274778,6 +274985,9 @@ MonoBehaviour:
   _door: {fileID: 2114165642}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &2114165641
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -276433,6 +276643,9 @@ MonoBehaviour:
   _door: {fileID: 2123700725}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &2123700724
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -277499,6 +277712,9 @@ MonoBehaviour:
   _door: {fileID: 2133286582}
   _openLabel: "\u6249\u3092\u958B\u3051\u308B"
   _closeLabel: "\u6249\u3092\u9589\u3058\u308B"
+  _unlockEvent: {fileID: 0}
+  _lockedEvent: {fileID: 0}
+  _blockEvent: {fileID: 0}
 --- !u!135 &2133286581
 SphereCollider:
   m_ObjectHideFlags: 0

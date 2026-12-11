@@ -153,6 +153,18 @@ namespace CreativeAI.Gameplay
                 resettable.ForceReset();
         }
 
+        /// <summary>
+        /// 行動の途中(鎌の投擲・コンボなど)を打ち切って、立ち姿へ戻す。
+        /// 装備中の武器を選び直すのと同じ処理なので、飛んでいる鎌は回収され、止めた投げモーションも元に戻る。
+        /// イベントが暗転の裏でプレイヤーを動かすときに、戦闘の動作を引きずらないために使う。
+        /// </summary>
+        public void SettleToIdle()
+        {
+            ApplySelection(_weapons.Selected);
+            if (_animator != null)
+                _animator.Update(0f); // 次のフレームを待たず、立ちモーションを反映する
+        }
+
         /// <summary>選択中の武器のモデルを出し、Animator を合わせる。null なら全部しまう。</summary>
         private void ApplySelection(WeaponData weapon)
         {

@@ -68,7 +68,7 @@ MonoBehaviour:
     _encounterId: 
     _message: 
     _command: player.moveTo
-    _arg: kurage9_talk_aoi
+    _arg: 9_talk_aoi
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
@@ -91,7 +91,7 @@ MonoBehaviour:
     _encounterId: 
     _message: 
     _command: character.moveTo
-    _arg: Sumire_9:kurage9_talk_sumire
+    _arg: Sumire_9:9_talk_sumire
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
@@ -321,7 +321,7 @@ MonoBehaviour:
     _encounterId: 
     _message: 
     _command: character.hide
-    _arg: Kurage_9
+    _arg: KurageBossDecoy_9
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
@@ -344,7 +344,7 @@ MonoBehaviour:
     _encounterId: 
     _message: 
     _command: player.moveTo
-    _arg: kurage9_battle_aoi
+    _arg: 9_battle_aoi
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
@@ -436,7 +436,7 @@ MonoBehaviour:
     _encounterId: 
     _message: 
     _command: character.moveTo
-    _arg: Sumire_9:kurage9_after_sumire
+    _arg: Sumire_9:9_after_sumire
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
@@ -459,7 +459,30 @@ MonoBehaviour:
     _encounterId: 
     _message: 
     _command: player.moveTo
-    _arg: kurage9_after_aoi
+    _arg: 9_after_aoi
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: camera.fix
+    _arg: 9_after_shot
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
@@ -1431,6 +1454,29 @@ MonoBehaviour:
     _message: 
     _command: character.hide
     _arg: Sumire_9
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: camera.release
+    _arg: 
     _cases: []
     _thenTarget: 0
     _elseTarget: 0

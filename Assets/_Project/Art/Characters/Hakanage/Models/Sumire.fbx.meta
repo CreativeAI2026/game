@@ -1,9 +1,39 @@
 fileFormatVersion: 2
-guid: 0a14b4db072549b4d9f2b9e8383e92c1
+guid: 283ea68581037bc4fb7475a22e2e9348
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_4309e475_4be4_4afb_b589_5df4098d7e31
+    second: {fileID: 2100000, guid: eb30411eb34bcd54ea70425d993e4b40, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "\u30DE\u30C6\u30EA\u30A2\u30EB"
+    second: {fileID: 2100000, guid: d0d0896e4773302488023ea7ae2e2cfa, type: 2}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: body_Bake
+    second: {fileID: 2800000, guid: 87704addc7a9964499dda7a31bc30ce5, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: gothic_dress_3d_model_basecolor
+    second: {fileID: 2800000, guid: 582e7a068b3be7c4c9fe5c4ec7c37641, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: "\u3059\u307F\u308C\u77B3"
+    second: {fileID: 2800000, guid: 4cccd4384c80e7440bf9fbe519059f62, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: "\u30B9\u30DF\u30EC\uFF3F\u76EE\uFF3FBake"
+    second: {fileID: 2800000, guid: 4476cd24972921b47bf7c6ff563d11b5, type: 3}
   materials:
     materialImportMode: 2
     materialName: 0

@@ -744,6 +744,46 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void Parse_ArglessCommand_WithoutArg_IsOk()
+        {
+            // camera.release は arg を取らない。
+            const string json =
+                @"{ ""events"": [ {
+                    ""id"": ""release_shot"",
+                    ""conditions"": [ { ""type"": ""progress"", ""value"": 0 } ],
+                    ""steps"": [
+                        { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""a"" },
+                        { ""kind"": ""command"", ""command"": ""camera.release"" }
+                    ],
+                    ""nextProgress"": 1
+                } ] }";
+
+            var report = EventImporter.Parse(json);
+
+            Assert.IsFalse(report.HasErrors);
+        }
+
+        [Test]
+        public void Parse_CommandThatNeedsArg_WithoutArg_IsError()
+        {
+            const string json =
+                @"{ ""events"": [ {
+                    ""id"": ""fix_shot"",
+                    ""conditions"": [ { ""type"": ""progress"", ""value"": 0 } ],
+                    ""steps"": [
+                        { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""a"" },
+                        { ""kind"": ""command"", ""command"": ""camera.fix"" }
+                    ],
+                    ""nextProgress"": 1
+                } ] }";
+
+            var report = EventImporter.Parse(json);
+
+            Assert.IsTrue(report.HasErrors);
+            Assert.IsTrue(report.Diagnostics.Any(d => d.Message.Contains("arg")));
+        }
+
+        [Test]
         public void Parse_DuplicateId_IsError()
         {
             const string json =
