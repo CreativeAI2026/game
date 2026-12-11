@@ -56,6 +56,18 @@ namespace CreativeAI.Tests.EditMode
             );
         }
 
+        [TestCase(30f, 0f)]
+        [TestCase(30f, 500f)]
+        [TestCase(30f, 1500f)]
+        public void RawDamageForFinal_ReturnsDamageThatBecomesFinalAfterDefense(
+            float finalDamage,
+            float defense
+        )
+        {
+            float raw = DamageFormula.RawDamageForFinal(finalDamage, defense);
+            Assert.AreEqual(finalDamage, DamageFormula.ApplyDefense(raw, defense), 1e-3f);
+        }
+
         [TestCase(0f, 0f)]
         [TestCase(0.2f, 500f)]
         [TestCase(5f, 1_000_000f)]

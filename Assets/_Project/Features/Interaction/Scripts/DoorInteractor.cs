@@ -79,7 +79,8 @@ namespace CreativeAI.Gameplay
         private bool IsBlocked =>
             (_door == null || !_door.IsOpen) && EventAvailability.IsMet(_blockEvent);
 
-        protected override bool HasTarget => _door != null;
+        // 敵に追われている間の、逃げ込み先以外の扉は、プロンプトも出さず操作も受け付けない
+        protected override bool HasTarget => _door != null && !_door.IsPursuitLocked;
 
         // 鍵がかかっていても、プロンプトは普通の扉と同じ(開けようとして調べるイベントが始まる)。
         protected override string ActionLabel => _door.IsOpen ? _closeLabel : _openLabel;

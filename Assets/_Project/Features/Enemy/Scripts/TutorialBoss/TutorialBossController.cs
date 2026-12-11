@@ -56,7 +56,7 @@ namespace CreativeAI.Gameplay
             "アニメーションの再生速度。攻撃の振りも速くなる(走りの足の動きは速さに合わせて速くなる)"
         )]
         [SerializeField, Min(1f)]
-        private float _eventPursuitAnimationSpeed = 4f;
+        private float _eventPursuitAnimationSpeed = 2.5f;
 
         [Tooltip("攻撃と攻撃の間隔に掛ける倍率。小さいほど積極的に攻撃する")]
         [SerializeField, Min(0.05f)]

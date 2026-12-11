@@ -266,7 +266,7 @@ MonoBehaviour:
     _encounterId: 
     _message: 
     _command: enemy.appear
-    _arg: tutorial_1
+    _arg: tutorial_1:Door_R_37_8
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
