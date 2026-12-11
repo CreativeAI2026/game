@@ -12,6 +12,9 @@ namespace CreativeAI.UI
     /// <summary>会話UIの実体。<see cref="UIManager"/> が子から見つけて EventPlayer に渡す。</summary>
     public sealed class ConversationPanel : MonoBehaviour, IDialogueView
     {
+        /// <summary>正体を隠している間の名前の色。会話画面とログで共通にする。</summary>
+        internal static readonly Color ObscuredNameColor = new(0.72f, 0.72f, 0.74f, 1f);
+
         public enum ConversationState
         {
             Hidden,
@@ -325,14 +328,14 @@ namespace CreativeAI.UI
             bool showName = !narration && !string.IsNullOrEmpty(displayName);
             SetWindowSprite(narration);
             _nameText.text = displayName;
-            _nameText.color = resolved.ThemeColor;
+            bool portraitObscured =
+                !narration
+                && (_portraits.IsObscured(resolved.Side) || displayName is "？？？" or "???");
+            _nameText.color = portraitObscured ? ObscuredNameColor : resolved.ThemeColor;
             // 折り返した2行目以降も左端から始める
             _bodyText.alignment = TextAlignmentOptions.MidlineLeft;
             _chrome.PlayLineTextEntrance(showName); // 名前欄の出し入れもここでする
 
-            bool portraitObscured =
-                !narration
-                && (_portraits.IsObscured(resolved.Side) || displayName is "？？？" or "???");
             if (_historyPanel != null)
                 _historyPanel.AddEntry(
                     displayName,
