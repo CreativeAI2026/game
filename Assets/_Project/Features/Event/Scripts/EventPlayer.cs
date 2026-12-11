@@ -15,6 +15,9 @@ namespace CreativeAI.Gameplay
         /// <summary>いまイベントを再生している EventPlayer。再生していなければ null。</summary>
         public static EventPlayer Playing { get; private set; }
 
+        /// <summary>いま再生しているイベントの ID。再生していなければ null。</summary>
+        public static string PlayingEventId => Playing?._playingId;
+
         /// <summary>この EventPlayer がイベントを再生中か。</summary>
         public bool IsPlaying => Playing == this;
 

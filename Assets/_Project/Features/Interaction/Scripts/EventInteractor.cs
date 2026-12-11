@@ -7,7 +7,7 @@ namespace CreativeAI.Gameplay
     /// 近接判定とプロンプトは <see cref="ProximityInteractor"/> が受け持ち、発火条件は <see cref="EventTrigger"/> と同じ
     /// <see cref="EventAvailability"/> で見る。1回きりのイベントは、見終えるとプロンプトごと出なくなる。
     /// 再生は持っている <see cref="EventPlayer"/> を自身のコルーチンとして回し、無効になったら打ち切る。
-    /// 戦闘(battle)を含むイベントは取り込み時に弾かれるので、敵の配線は持たない。
+    /// 戦闘(battle)は名前でボスシーンの BattleEncounter を呼ぶので、このクラスに敵の配線は要らない。
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class EventInteractor : ProximityInteractor

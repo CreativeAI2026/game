@@ -351,16 +351,6 @@ namespace CreativeAI.EditorTools
                 WarnBranchKeys(stepArray, id, report);
             }
 
-            // 調べる([E])イベントは敵を出す場所(EventTrigger の配線)を持たないので、戦闘は含められない。
-            if (
-                activation == EventActivation.Interact
-                && steps.Any(s => s != null && s.Kind == StepKind.Battle)
-            )
-            {
-                report.Error(id, "activation が interact のイベントに battle は書けません。");
-                ok = false;
-            }
-
             // useItem は「やめる」でイベントを打ち切る。自動発火だと、トリガーの中に居るままなので
             // 条件を満たしたまま同じイベントがすぐ再発火し、抜け出せなくなる。調べる([E])に限る。
             if (
@@ -934,7 +924,7 @@ namespace CreativeAI.EditorTools
                     if (
                         (
                             ArgRequiredCommands.Contains(command)
-                            || EventWorldCommands.Handles(command)
+                            || EventWorldCommands.RequiresArg(command)
                         ) && string.IsNullOrWhiteSpace(arg)
                     )
                     {
@@ -1158,7 +1148,7 @@ namespace CreativeAI.EditorTools
         }
 
         /// <summary>
-        /// battle 配置制約: 先頭・末尾は line。battle は会話の途中のみ。
+        /// battle 配置制約: 先頭・末尾は line(暗転や移動の command は読み飛ばす)。battle は会話の途中のみ。
         /// かつ 1イベントにつき battle は最大1つ。
         /// kind が解析できなかったステップ(null)は既に別途エラー済みなのでここでは無視する。
         /// </summary>
@@ -1174,14 +1164,27 @@ namespace CreativeAI.EditorTools
             // battle を含まないイベントには適用しない。
             if (battleCount > 0)
             {
-                if (kinds[0] is StepKind first && first != StepKind.Line)
+                // 先頭・末尾に並ぶ command(暗転や人物の移動)は読み飛ばし、その内側の端を見る。
+                var firstIndex = Array.FindIndex(kinds, k => k != StepKind.Command);
+                var lastIndex = Array.FindLastIndex(kinds, k => k != StepKind.Command);
+                if (
+                    firstIndex >= 0
+                    && kinds[firstIndex] is StepKind first
+                    && first != StepKind.Line
+                )
                 {
-                    report.Error(id, "steps の先頭は line である必要があります(battle 配置制約)。");
+                    report.Error(
+                        id,
+                        "steps の先頭(command を除く)は line である必要があります(battle 配置制約)。"
+                    );
                     ok = false;
                 }
-                if (kinds[^1] is StepKind last && last != StepKind.Line)
+                if (lastIndex >= 0 && kinds[lastIndex] is StepKind last && last != StepKind.Line)
                 {
-                    report.Error(id, "steps の末尾は line である必要があります(battle 配置制約)。");
+                    report.Error(
+                        id,
+                        "steps の末尾(command を除く)は line である必要があります(battle 配置制約)。"
+                    );
                     ok = false;
                 }
             }
