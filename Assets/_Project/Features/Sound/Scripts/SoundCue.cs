@@ -13,7 +13,8 @@ namespace CreativeAI.Gameplay
     [CreateAssetMenu(menuName = "CreativeAI/Sound/SoundCue", fileName = "NewSoundCue")]
     public class SoundCue : ScriptableObject
     {
-        // 立体音が最大音量で聞こえる距離と、それより遠くても小さくならなくなる距離（m）。どの音も同じにする
+        // 立体音が最大音量で聞こえる距離と、それより遠くても小さくならなくなる距離（人の大きさ基準の m）。どの音も同じにする。
+        // 鳴らす時に SoundDistanceSettings の世界の大きさの倍率を掛ける
         private const float MinDistance = 1f;
         private const float MaxDistance = 20f;
 
@@ -107,8 +108,10 @@ namespace CreativeAI.Gameplay
             source.volume = _volume;
             source.pitch = 1f + Random.Range(-_pitchVariation, _pitchVariation);
             source.spatialBlend = _is3D ? 1f : 0f;
-            source.minDistance = MinDistance;
-            source.maxDistance = MaxDistance;
+            // 距離は人の大きさ基準で書いてあるので、世界の大きさの倍率を掛けて実際の距離にする
+            float worldScale = SoundDistanceSettings.WorldScale;
+            source.minDistance = MinDistance * worldScale;
+            source.maxDistance = MaxDistance * worldScale;
         }
     }
 }
