@@ -13,7 +13,8 @@ namespace CreativeAI.Gameplay
     [CreateAssetMenu(menuName = "CreativeAI/Sound/SoundCue", fileName = "NewSoundCue")]
     public class SoundCue : ScriptableObject
     {
-        // 立体音が最大音量で聞こえる距離と、それより遠くても小さくならなくなる距離（m）。どの音も同じにする
+        // 立体音が最大音量で聞こえる距離と、それより遠くても小さくならなくなる距離（人の大きさ基準の m）。どの音も同じにする。
+        // 鳴らす時に SoundDistanceSettings の世界の大きさの倍率を掛ける
         private const float MinDistance = 1f;
         private const float MaxDistance = 20f;
 
@@ -63,7 +64,13 @@ namespace CreativeAI.Gameplay
 
         public SoundCategory Category => _category;
         public float Volume => _volume;
-        public bool HasClip => _clips != null && _clips.Length > 0;
+
+        /// <summary>
+        /// 素材がそろっているか。空の欄が1つでもあれば false（鳴らす側が未設定の警告を出す）。
+        /// 空の欄を許すと、その欄が選ばれた時だけ警告も出ずに無音になるため。
+        /// </summary>
+        public bool HasClip =>
+            _clips != null && _clips.Length > 0 && Array.TrueForAll(_clips, clip => clip != null);
 
         /// <summary>素材の大きさの上げ下げ（dB）。音量をそろえるツールが使う（再生時には使わない）。</summary>
         public float LoudnessOffsetDb => _loudnessOffsetDb;
@@ -105,10 +112,13 @@ namespace CreativeAI.Gameplay
         {
             source.outputAudioMixerGroup = SoundSet.GroupFor(_category);
             source.volume = _volume;
+            SoundRolloff.ApplyTo(source, MinDistance / MaxDistance);
             source.pitch = 1f + Random.Range(-_pitchVariation, _pitchVariation);
             source.spatialBlend = _is3D ? 1f : 0f;
-            source.minDistance = MinDistance;
-            source.maxDistance = MaxDistance;
+            // 距離は人の大きさ基準で書いてあるので、世界の大きさの倍率を掛けて実際の距離にする
+            float worldScale = SoundDistanceSettings.WorldScale;
+            source.minDistance = MinDistance * worldScale;
+            source.maxDistance = MaxDistance * worldScale;
         }
     }
 }
