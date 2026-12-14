@@ -32,8 +32,8 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void AddEntry_StacksHistoryAndCanOpenAndClose()
         {
-            _panel.AddEntry("主人公", "最初の発言", null, DialoguePortraitSide.Left);
-            _panel.AddEntry("相手", "次の発言", null, DialoguePortraitSide.Right);
+            _panel.AddEntry("主人公", "最初の発言", null, Color.white);
+            _panel.AddEntry("相手", "次の発言", null, Color.white);
             _panel.AddChoiceEntry(null, "一緒に行く");
             _panel.AddRewardEntry("鍵を手に入れた。", false);
 
@@ -49,9 +49,9 @@ namespace CreativeAI.Tests.EditMode
         public void AddEntry_OverMaximum_TrimsOldestEntryAndView()
         {
             TestReflection.SetField(_panel, "_maxEntries", 2);
-            _panel.AddEntry("A", "one", null, DialoguePortraitSide.Left);
-            _panel.AddEntry("B", "two", null, DialoguePortraitSide.Right);
-            _panel.AddEntry("C", "three", null, DialoguePortraitSide.Left);
+            _panel.AddEntry("A", "one", null, Color.white);
+            _panel.AddEntry("B", "two", null, Color.white);
+            _panel.AddEntry("C", "three", null, Color.white);
 
             Assert.AreEqual(2, _panel.EntryCount);
             Assert.AreEqual(2, _content.childCount);
@@ -62,7 +62,7 @@ namespace CreativeAI.Tests.EditMode
         {
             TestReflection.SetField(_panel, "_maxEntries", 2);
             for (int i = 0; i < 4; i++)
-                _panel.AddEntry("A", $"line {i}", null, DialoguePortraitSide.Left);
+                _panel.AddEntry("A", $"line {i}", null, Color.white);
 
             var last = _content.GetChild(_content.childCount - 1);
             var recordNumber = TestReflection.GetField<TMPro.TMP_Text>(

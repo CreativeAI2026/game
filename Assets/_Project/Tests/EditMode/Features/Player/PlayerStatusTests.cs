@@ -186,6 +186,24 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void TakeDamage_WhileDebugInvincible_TakesNoDamage()
+        {
+            _status.RestoreHp(1000f);
+            PlayerStatus.DebugInvincible = true;
+            try
+            {
+                _status.TakeDamage(1_000_000f, isCritical: false);
+            }
+            finally
+            {
+                PlayerStatus.DebugInvincible = false;
+            }
+
+            Assert.AreEqual(1000f, _status.CurrentHp, 1e-2f);
+            Assert.IsFalse(_status.IsDead);
+        }
+
+        [Test]
         public void TakeDamage_GuaranteesAtLeastOneDamage()
         {
             // 軽減後に1未満になってもノーダメージにはしない。

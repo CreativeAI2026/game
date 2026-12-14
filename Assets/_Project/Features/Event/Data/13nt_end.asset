@@ -33,6 +33,98 @@ MonoBehaviour:
     _itemKey: 
     _negate: 0
   _steps:
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: background.black.fill
+    _arg: 0.5
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: player.moveTo
+    _arg: 13nt_talk_aoi
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: camera.fix
+    _arg: 13nt_shot
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: background.black.clear
+    _arg: 0.5
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
   - _kind: 0
     _speaker: 
     _portrait: 
@@ -3137,7 +3229,7 @@ MonoBehaviour:
     _encounterId: 
     _message: 
     _command: ending.caption
-    _arg: "4,End B 『CLOSED SPACE, CLOSED MIND』"
+    _arg: "4,End B \u300ECLOSED SPACE, CLOSED MIND\u300F"
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
@@ -3197,4 +3289,4 @@ MonoBehaviour:
   _nextProgress: 14
   _repeat: 0
   _keepsProgress: 0
-  _activation: 0
+  _activation: 1

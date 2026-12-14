@@ -21,5 +21,11 @@ namespace CreativeAI.Gameplay
             float reduction = DefenseConstant / (DefenseConstant + Mathf.Max(0f, defense));
             return Mathf.Max(1f, rawDamage * reduction);
         }
+
+        /// <summary>防御で軽減されたあとに、ちょうど finalDamage になる攻撃側のダメージ。<see cref="ApplyDefense"/> の逆算。</summary>
+        public static float RawDamageForFinal(float finalDamage, float defense)
+        {
+            return finalDamage * (DefenseConstant + Mathf.Max(0f, defense)) / DefenseConstant;
+        }
     }
 }

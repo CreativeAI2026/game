@@ -46,6 +46,7 @@ namespace CreativeAI.Tests.EditMode
         [TearDown]
         public void TearDown()
         {
+            SwingDoor.EndPursuitLock();
             _residents.Clear();
             Object.DestroyImmediate(_doorGo);
         }
@@ -68,6 +69,36 @@ namespace CreativeAI.Tests.EditMode
             _door.Step(1f);
             Assert.AreEqual(0f, Quaternion.Angle(Quaternion.identity, leaf.localRotation), 0.01f);
             Assert.Less(leaf.localPosition.magnitude, 0.001f, "閉めたら元の位置に戻る");
+        }
+
+        [Test]
+        public void PursuitLock_ClosesAndLocksOtherDoors_AndBlocksEnemiesAtEveryDoorway()
+        {
+            _door.Open();
+            _door.Step(1f);
+
+            SwingDoor.BeginPursuitLock(new[] { "Refuge" });
+
+            Assert.IsFalse(_door.IsOpen, "逃げ込み先でない扉は閉じられる");
+            Assert.IsTrue(_door.IsPursuitLocked);
+            var block = _doorGo.GetComponentInChildren<UnityEngine.AI.NavMeshObstacle>();
+            Assert.IsNotNull(block, "戸口に敵の経路をふさぐ障害物ができる");
+            Assert.IsTrue(block.enabled);
+
+            SwingDoor.EndPursuitLock();
+
+            Assert.IsFalse(_door.IsPursuitLocked);
+            Assert.IsFalse(block.enabled, "制限が終われば敵に開放する");
+        }
+
+        [Test]
+        public void PursuitLock_LeavesTheRefugeDoorOpenable_ButStillBlocksEnemies()
+        {
+            SwingDoor.BeginPursuitLock(new[] { "Door" });
+
+            Assert.IsFalse(_door.IsPursuitLocked);
+            var block = _doorGo.GetComponentInChildren<UnityEngine.AI.NavMeshObstacle>();
+            Assert.IsTrue(block != null && block.enabled);
         }
 
         [Test]
@@ -118,6 +149,20 @@ namespace CreativeAI.Tests.EditMode
             float angle = Quaternion.Angle(Quaternion.identity, _leafGo.transform.localRotation);
             Assert.Greater(angle, 0f, "回り始めている");
             Assert.Less(angle, 90f, "1フレームで開き切らない");
+        }
+
+        [Test]
+        public void Interact_WhilePursuitLocked_IsNotAccepted_ButTheRefugeDoorIs()
+        {
+            PlayerEnters();
+            SwingDoor.BeginPursuitLock(new[] { "Refuge" });
+            Assert.IsFalse(
+                _interactor.CanInteract(),
+                "逃げ込み先でない扉は、追われている間は操作できない"
+            );
+
+            SwingDoor.BeginPursuitLock(new[] { "Door" });
+            Assert.IsTrue(_interactor.CanInteract(), "逃げ込み先の扉は操作できる");
         }
 
         [Test]

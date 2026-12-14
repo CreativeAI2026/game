@@ -1,0 +1,122 @@
+using System.Collections;
+using System.Text.RegularExpressions;
+using CreativeAI.Gameplay;
+using NUnit.Framework;
+using Unity.Cinemachine;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace CreativeAI.Tests.EditMode
+{
+    /// <summary>
+    /// イベントで固定する演出カメラ(目印の位置へ移して優先度を上げる・イベントが終わったら戻す)の検証。
+    /// </summary>
+    public sealed class EventShotCameraTests
+    {
+        private readonly TestResidents _residents = new();
+        private ProgressManager _progress;
+        private GameObject _cameraGo;
+        private GameObject _markerGo;
+        private CinemachineCamera _camera;
+        private EventShotCamera _shot;
+        private EventShotPoint _marker;
+        private EventDefinition _event;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _progress = _residents.Session().Progress;
+            _event = EventDefinition.Create(
+                "shot_event",
+                null,
+                new[] { EventStep.Battle("arena") },
+                nextProgress: 1
+            );
+
+            _cameraGo = new GameObject("EventShotCamera", typeof(CinemachineCamera));
+            _camera = _cameraGo.GetComponent<CinemachineCamera>();
+            _shot = _cameraGo.AddComponent<EventShotCamera>();
+            TestReflection.Invoke(_shot, "Awake");
+
+            _markerGo = new GameObject("Marker");
+            _marker = _markerGo.AddComponent<EventShotPoint>();
+            TestReflection.SetField(_marker, "_id", "shot1");
+            TestReflection.SetField(_marker, "_fieldOfView", 33f);
+            _markerGo.transform.SetPositionAndRotation(
+                new Vector3(1f, 2f, 3f),
+                Quaternion.Euler(0f, 90f, 0f)
+            );
+            TestReflection.Invoke(_marker, "Awake");
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            TestReflection.Invoke(_marker, "OnDestroy");
+            TestReflection.Invoke(_shot, "OnDestroy");
+            _residents.Clear();
+            Object.DestroyImmediate(_markerGo);
+            Object.DestroyImmediate(_cameraGo);
+            Object.DestroyImmediate(_event);
+        }
+
+        // 何かのイベントを再生中にする(command はイベントの再生中にだけ実行される)。
+        private EventPlayer StartEvent()
+        {
+            var player = new EventPlayer(_progress, battle: new EndlessEventBattle());
+            player.Play(_event).MoveNext();
+            return player;
+        }
+
+        [Test]
+        public void FixCommand_MovesTheCameraToTheMarkerAndRaisesItsPriority()
+        {
+            StartEvent();
+
+            EventWorldCommands.Run(EventShotCamera.FixCommand, "shot1", _progress);
+
+            Assert.AreEqual(new Vector3(1f, 2f, 3f), _cameraGo.transform.position);
+            Assert.AreEqual(90f, _cameraGo.transform.eulerAngles.y, 0.01f);
+            Assert.AreEqual(33f, _camera.Lens.FieldOfView, 0.01f);
+            Assert.Greater(_camera.Priority.Value, 0);
+        }
+
+        [Test]
+        public void ReleaseCommand_ReturnsThePriority()
+        {
+            StartEvent();
+            EventWorldCommands.Run(EventShotCamera.FixCommand, "shot1", _progress);
+
+            EventWorldCommands.Run(EventShotCamera.ReleaseCommand, "", _progress);
+
+            Assert.AreEqual(0, _camera.Priority.Value);
+        }
+
+        [Test]
+        public void TheShotIsReleasedWhenTheEventStopsWithoutReleasing()
+        {
+            var player = StartEvent();
+            EventWorldCommands.Run(EventShotCamera.FixCommand, "shot1", _progress);
+
+            player.Abort();
+            TestReflection.Invoke(_shot, "Update");
+
+            Assert.AreEqual(
+                0,
+                _camera.Priority.Value,
+                "イベントが release なしで終わっても、固定したままにしない"
+            );
+        }
+
+        [Test]
+        public void FixCommand_WithUnknownMarker_WarnsAndKeepsTheCamera()
+        {
+            StartEvent();
+
+            LogAssert.Expect(LogType.Warning, new Regex("nowhere"));
+            EventWorldCommands.Run(EventShotCamera.FixCommand, "nowhere", _progress);
+
+            Assert.AreEqual(0, _camera.Priority.Value);
+        }
+    }
+}

@@ -13,7 +13,7 @@ namespace CreativeAI.DevTools
         public const int OneHitKillSlot = 2;
 
         private const float Margin = 8f;
-        private const float SlotWidth = 200f;
+        private const float SlotWidth = 280f;
         private const float Height = 24f;
 
         /// <summary>指定した位置にラベルを描く。OnGUI の中から呼ぶ。</summary>

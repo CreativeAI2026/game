@@ -22,7 +22,7 @@ MonoBehaviour:
       x: -240
       y: -32
       width: 420
-      height: 204
+      height: 324
     Field: {fileID: 2800000, guid: e22bd10190a884db19ab7a7f8e31f6fc, type: 3}
     Ids: {fileID: 2800000, guid: 0e7e46e7ee81a4132a76d325d8f2d4e8, type: 3}
     Stairs:
@@ -49,7 +49,7 @@ MonoBehaviour:
       x: -240
       y: 48
       width: 420
-      height: 164
+      height: 284
     Field: {fileID: 2800000, guid: 8f6d532819c954e97be12ee68e41e150, type: 3}
     Ids: {fileID: 2800000, guid: 3e79e4f83143e49f7ae55711ba2fe066, type: 3}
     Stairs:
@@ -76,7 +76,7 @@ MonoBehaviour:
       x: -240
       y: 88
       width: 420
-      height: 164
+      height: 284
     Field: {fileID: 2800000, guid: bcd8615733b5a4d9ab163b5a3a878f94, type: 3}
     Ids: {fileID: 2800000, guid: ad411fba34ce04124b751c11741d563f, type: 3}
     Stairs:

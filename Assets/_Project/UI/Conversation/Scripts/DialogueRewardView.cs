@@ -73,12 +73,14 @@ namespace CreativeAI.UI
                 return;
             }
             _itemImage.sprite = icon;
-            SetRect(_itemImage.rectTransform, _position, _itemSize);
-            SetRect(_itemBackdrop.rectTransform, _position, _itemSize + new Vector2(150f, 110f));
+            _itemMask ??= RevealMask.Create("ItemRevealMask", _itemBackdrop, _itemImage);
+            Vector2 backdropSize = _itemSize + new Vector2(150f, 110f);
+            SetSize(_itemImage.rectTransform, _itemSize);
+            SetSize(_itemBackdrop.rectTransform, backdropSize);
             _itemBackdrop.gameObject.SetActive(true);
             _itemImage.gameObject.SetActive(true);
-            PrepareEntrance(_itemBackdrop.gameObject);
-            PrepareEntrance(_itemImage.gameObject);
+            _itemMask.Place(_position, backdropSize);
+            _itemMask.SetOpen(0f);
         }
 
         /// <summary>武器モデルを撮って登場前の状態で出す。出せなければ false。</summary>
@@ -164,13 +166,14 @@ namespace CreativeAI.UI
             RenderOnce(camera, _renderTexture);
 
             _weaponBackdrop.color = _weaponBackdropColor;
-            SetRect(_weaponBackdrop.rectTransform, _position, _weaponImageSize);
+            _weaponMask ??= RevealMask.Create("WeaponRevealMask", _weaponBackdrop, _weaponImage);
+            SetSize(_weaponBackdrop.rectTransform, _weaponImageSize);
             _weaponImage.texture = _renderTexture;
-            SetRect(_weaponImage.rectTransform, _position, _weaponImageSize);
+            SetSize(_weaponImage.rectTransform, _weaponImageSize);
             _weaponBackdrop.gameObject.SetActive(true);
             _weaponImage.gameObject.SetActive(true);
-            PrepareEntrance(_weaponBackdrop.gameObject);
-            PrepareEntrance(_weaponImage.gameObject);
+            _weaponMask.Place(_position, _weaponImageSize);
+            _weaponMask.SetOpen(0f);
             return true;
         }
 
@@ -178,21 +181,21 @@ namespace CreativeAI.UI
         public IEnumerator AnimateItemIn()
         {
             GameSounds.Play(s => s.ItemGet, this);
-            return AnimateIn(ItemTargets);
+            return AnimateIn(_itemMask);
         }
 
         /// <summary>アイテム画像の退場演出。</summary>
-        public IEnumerator AnimateItemOut() => AnimateOut(ItemTargets);
+        public IEnumerator AnimateItemOut() => AnimateOut(_itemMask);
 
         /// <summary>武器の登場演出。</summary>
         public IEnumerator AnimateWeaponIn()
         {
             GameSounds.Play(s => s.WeaponGet, this);
-            return AnimateIn(WeaponTargets);
+            return AnimateIn(_weaponMask);
         }
 
         /// <summary>武器の退場演出。</summary>
-        public IEnumerator AnimateWeaponOut() => AnimateOut(WeaponTargets);
+        public IEnumerator AnimateWeaponOut() => AnimateOut(_weaponMask);
 
         /// <summary>出ている入手表示をすべて片付ける。</summary>
         public void HideAll()
@@ -223,19 +226,9 @@ namespace CreativeAI.UI
             _renderTexture = null;
         }
 
-        // 演出のたびに配列を作らないよう、最初に使うときに作って使い回す
-        private GameObject[] _itemTargets;
-        private GameObject[] _weaponTargets;
-        private GameObject[] ItemTargets => _itemTargets ??= Targets(_itemBackdrop, _itemImage);
-        private GameObject[] WeaponTargets =>
-            _weaponTargets ??= Targets(_weaponBackdrop, _weaponImage);
-
-        private static GameObject[] Targets(Graphic backdrop, Graphic image) =>
-            new[]
-            {
-                backdrop != null ? backdrop.gameObject : null,
-                image != null ? image.gameObject : null,
-            };
+        // 枠の中身を中央から切り抜くマスク。最初に表示するときに作って使い回す
+        private RevealMask _itemMask;
+        private RevealMask _weaponMask;
 
         private static void SetActive(Graphic graphic, bool active)
         {
@@ -243,55 +236,76 @@ namespace CreativeAI.UI
                 graphic.gameObject.SetActive(active);
         }
 
-        private static void SetRect(RectTransform rect, Vector2 position, Vector2 size)
+        // マスクの子として中央に置き、大きさだけ決める(位置はマスク側が持つ)
+        private static void SetSize(RectTransform rect, Vector2 size)
         {
-            rect.anchoredPosition = position;
+            rect.anchoredPosition = Vector2.zero;
             rect.sizeDelta = size;
         }
 
-        private static void PrepareEntrance(GameObject target)
+        private static IEnumerator AnimateIn(RevealMask mask)
         {
-            if (!target.TryGetComponent(out CanvasGroup group))
-                group = target.AddComponent<CanvasGroup>();
-            group.alpha = 0f;
-            target.transform.localScale = Vector3.one * 0.86f;
-        }
-
-        private static IEnumerator AnimateIn(GameObject[] targets)
-        {
-            const float duration = 0.28f;
+            if (mask == null) // 表示に失敗して出ていないときは演出もしない
+                yield break;
+            const float duration = 0.32f;
             for (float elapsed = 0f; elapsed < duration; elapsed += FrameDelta())
             {
-                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
-                float scale = Mathf.Lerp(0.86f, 1f, t) + Mathf.Sin(t * Mathf.PI) * 0.025f;
-                ApplyVisual(targets, t, scale);
+                mask.SetOpen(Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration)));
                 yield return null;
             }
-            ApplyVisual(targets, 1f, 1f);
+            mask.SetOpen(1f);
         }
 
-        private static IEnumerator AnimateOut(GameObject[] targets)
+        private static IEnumerator AnimateOut(RevealMask mask)
         {
-            const float duration = 0.18f;
+            if (mask == null)
+                yield break;
+            const float duration = 0.2f;
             for (float elapsed = 0f; elapsed < duration; elapsed += FrameDelta())
             {
-                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
-                ApplyVisual(targets, 1f - t, Mathf.Lerp(1f, 0.94f, t));
+                mask.SetOpen(1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration)));
                 yield return null;
             }
-            ApplyVisual(targets, 0f, 0.94f);
+            mask.SetOpen(0f);
         }
 
-        private static void ApplyVisual(GameObject[] targets, float alpha, float scale)
+        /// <summary>枠の中身を、中央の横線から上下に開いて見せるマスク。</summary>
+        private sealed class RevealMask
         {
-            foreach (var target in targets)
+            private const float LineHeight = 3f; // 開き始めの横線の太さ
+
+            private readonly RectTransform _rect;
+            private Vector2 _fullSize;
+
+            private RevealMask(RectTransform rect) => _rect = rect;
+
+            /// <summary>背景と中身を子にしたマスクを作る。元の親と並び順は引き継ぐ。</summary>
+            public static RevealMask Create(string name, Graphic backdrop, Graphic content)
             {
-                if (target == null)
-                    continue;
-                if (target.TryGetComponent(out CanvasGroup group))
-                    group.alpha = alpha;
-                target.transform.localScale = Vector3.one * scale;
+                var original = backdrop.transform;
+                var go = new GameObject(name, typeof(RectTransform), typeof(RectMask2D));
+                var rect = (RectTransform)go.transform;
+                rect.SetParent(original.parent, false);
+                rect.SetSiblingIndex(original.GetSiblingIndex());
+                rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+                backdrop.transform.SetParent(rect, false);
+                content.transform.SetParent(rect, false);
+                return new RevealMask(rect);
             }
+
+            /// <summary>マスクの中心位置と、全部開いたときの大きさを決める。</summary>
+            public void Place(Vector2 position, Vector2 fullSize)
+            {
+                _fullSize = fullSize;
+                _rect.anchoredPosition = position;
+            }
+
+            /// <summary>開き具合を決める(0 = 横線、1 = 全部見える)。</summary>
+            public void SetOpen(float open) =>
+                _rect.sizeDelta = new Vector2(
+                    _fullSize.x,
+                    Mathf.Lerp(LineHeight, _fullSize.y, Mathf.Clamp01(open))
+                );
         }
 
         private static void RenderOnce(Camera camera, RenderTexture destination)

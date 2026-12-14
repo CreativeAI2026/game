@@ -12,6 +12,8 @@ namespace CreativeAI.Tests.EditMode
         private readonly TestResidents _residents = new();
         private GameObject _go;
         private DoorInteractor _interactor;
+        private GameObject _eventsGo;
+        private DoorEvents _events;
         private ProgressManager _progress;
         private EventDefinition _unlockEvent;
         private EventDefinition _lockedEvent;
@@ -23,6 +25,12 @@ namespace CreativeAI.Tests.EditMode
             _progress = _residents.Session().Progress;
             _go = new GameObject("Door", typeof(BoxCollider));
             _interactor = _go.AddComponent<DoorInteractor>();
+            // 扉のイベントはイベントシーン側の DoorEvents に置き、扉のパスで結び付ける
+            _eventsGo = new GameObject("DoorEvents");
+            _eventsGo.SetActive(false);
+            _events = _eventsGo.AddComponent<DoorEvents>();
+            TestReflection.SetField(_events, "_door", _interactor.Path);
+            _eventsGo.SetActive(true);
             _unlockEvent = EventDefinition.Create(
                 "unlock_event",
                 new[] { EventCondition.Progress(5) },
@@ -45,6 +53,7 @@ namespace CreativeAI.Tests.EditMode
         public void TearDown()
         {
             _residents.Clear();
+            Object.DestroyImmediate(_eventsGo);
             Object.DestroyImmediate(_go);
             Object.DestroyImmediate(_unlockEvent);
             Object.DestroyImmediate(_lockedEvent);
@@ -54,9 +63,9 @@ namespace CreativeAI.Tests.EditMode
 
         private void SetEvents(bool withLockedEvent = true)
         {
-            TestReflection.SetField(_interactor, "_unlockEvent", _unlockEvent);
+            TestReflection.SetField(_events, "_unlockEvent", _unlockEvent);
             if (withLockedEvent)
-                TestReflection.SetField(_interactor, "_lockedEvent", _lockedEvent);
+                TestReflection.SetField(_events, "_lockedEvent", _lockedEvent);
         }
 
         [Test]
@@ -145,7 +154,7 @@ namespace CreativeAI.Tests.EditMode
                 advancesProgress: false,
                 activation: EventActivation.Interact
             );
-            TestReflection.SetField(_interactor, "_blockEvent", _blockEvent);
+            TestReflection.SetField(_events, "_blockEvent", _blockEvent);
         }
 
         [Test]

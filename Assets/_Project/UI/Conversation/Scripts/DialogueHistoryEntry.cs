@@ -17,7 +17,7 @@ namespace CreativeAI.UI
             string speaker,
             string body,
             Sprite portrait,
-            DialoguePortraitSide side,
+            Color themeColor,
             bool portraitObscured,
             int sequence
         )
@@ -25,7 +25,7 @@ namespace CreativeAI.UI
             Speaker = speaker;
             Body = body;
             Portrait = portrait;
-            Side = side;
+            ThemeColor = themeColor;
             PortraitObscured = portraitObscured;
             Kind = string.IsNullOrWhiteSpace(speaker)
                 ? DialogueHistoryEntryKind.Narration
@@ -39,7 +39,7 @@ namespace CreativeAI.UI
             Speaker = string.Empty;
             Body = selectedChoice;
             Portrait = null;
-            Side = DialoguePortraitSide.Left;
+            ThemeColor = Color.white;
             PortraitObscured = false;
             Kind = DialogueHistoryEntryKind.Choice;
             ChoiceList = choiceList;
@@ -51,7 +51,7 @@ namespace CreativeAI.UI
             Speaker = string.Empty;
             Body = rewardText;
             Portrait = null;
-            Side = DialoguePortraitSide.Left;
+            ThemeColor = Color.white;
             PortraitObscured = false;
             Kind = weapon
                 ? DialogueHistoryEntryKind.RewardWeapon
@@ -63,7 +63,7 @@ namespace CreativeAI.UI
         public string Speaker { get; }
         public string Body { get; }
         public Sprite Portrait { get; }
-        public DialoguePortraitSide Side { get; }
+        public Color ThemeColor { get; }
         public bool PortraitObscured { get; }
         public DialogueHistoryEntryKind Kind { get; }
         public int Sequence { get; }

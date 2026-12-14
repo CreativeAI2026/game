@@ -22,7 +22,7 @@ namespace CreativeAI.Gameplay
         /// ボス本体を水平に <paramref name="target"/> の方へ滑らかに向ける。
         /// 水平の距離の2乗が <paramref name="minSqrDistance"/> 未満なら、向きが定まらないので回さない。
         /// </summary>
-        /// <param name="speed">1秒あたりの補間の速さ(Slerp の t に deltaTime と掛けて使う)</param>
+        /// <param name="speed">補間の速さ(大きいほど速く向く。FPS によらず同じ速さで向く)</param>
         protected void FaceTowards(Vector3 target, float speed, float minSqrDistance = 0.0001f)
         {
             Vector3 direction = target - boss.transform.position;
@@ -35,9 +35,16 @@ namespace CreativeAI.Gameplay
             boss.transform.rotation = Quaternion.Slerp(
                 boss.transform.rotation,
                 Quaternion.LookRotation(direction),
-                Time.deltaTime * speed
+                TurnBlend(speed, Time.deltaTime)
             );
         }
+
+        /// <summary>
+        /// 毎フレームの向き直り(Slerp)で使う補間の割合。deltaTime × speed をそのまま使うと、
+        /// FPS が低いほど 1 秒で向き切る速さが増えるため、FPS によらず同じ速さになる指数の形にする。
+        /// </summary>
+        public static float TurnBlend(float speed, float deltaTime) =>
+            1f - Mathf.Exp(-speed * deltaTime);
 
         /// <summary>
         /// 攻撃の行動中か（通常攻撃・通常攻撃2・特殊攻撃・はじき返し。走り込みの接近フェーズも含む）。

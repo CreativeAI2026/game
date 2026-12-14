@@ -16,8 +16,8 @@ namespace CreativeAI.Gameplay
         // 引き寄せた後に、体が触れる距離からさらに空けておく間隔（m）。0だと引き寄せ直後に押し合いになる
         private const float PullContactMargin = 0.5f;
 
-        // イベントで追わせている間の、一撃で倒すためのダメージ(防御で減っても最大HPを超える値)
-        private const float OneHitKillDamage = 1000000f;
+        // イベントで追わせている間の、1 回のヒットで与えるダメージ(防御で減ったあとの、最大HPに対する割合)
+        private const float EventPursuitDamageRatio = 0.3f;
 
         private float _attackStateTimer;
 
@@ -270,7 +270,7 @@ namespace CreativeAI.Gameplay
         /// </summary>
         private void HandlePlayerHitLanded(Vector3 hitPoint)
         {
-            // イベントで追わせている間は、一撃でゲームオーバー。ガードされても防げない(この場面のプレイヤーは武器を持たない)。
+            // イベントで追わせている間は、引き寄せず、最大HPの 3 割のダメージを与える。ガードされても防げない(この場面のプレイヤーは武器を持たない)。
             // 無敵(回避中など)の間だけは、通常どおり当たらない。
             if (
                 boss.IsEventPursuit
@@ -278,7 +278,14 @@ namespace CreativeAI.Gameplay
                 && boss.Player.TryGetComponent(out PlayerStatus status)
             )
             {
-                status.TakeDamage(OneHitKillDamage, false);
+                // 防御で減る分を見込み、実際に受けるダメージが最大HPの割合どおりになるようにする
+                status.TakeDamage(
+                    DamageFormula.RawDamageForFinal(
+                        status.CurrentMaxHp * EventPursuitDamageRatio,
+                        status.CurrentDefense
+                    ),
+                    false
+                );
                 return;
             }
 

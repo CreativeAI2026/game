@@ -33,6 +33,98 @@ MonoBehaviour:
     _itemKey: 
     _negate: 0
   _steps:
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: background.black.fill
+    _arg: 0.5
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: player.moveTo
+    _arg: 10nt_talk_aoi
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: camera.fix
+    _arg: 10nt_shot
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: background.black.clear
+    _arg: 0.5
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
   - _kind: 0
     _speaker: 
     _portrait: hero_normal
@@ -42,7 +134,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -66,7 +158,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -89,7 +181,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -113,7 +205,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -136,7 +228,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -159,7 +251,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -182,7 +274,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -205,7 +297,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -229,7 +321,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -253,7 +345,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -276,7 +368,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -300,7 +392,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -323,7 +415,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -346,7 +438,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -370,7 +462,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -393,7 +485,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -416,7 +508,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -439,7 +531,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -463,7 +555,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -487,7 +579,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -510,7 +602,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -534,7 +626,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -557,7 +649,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -581,7 +673,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -604,7 +696,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -627,7 +719,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -650,7 +742,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -673,7 +765,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -697,7 +789,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -720,7 +812,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -743,7 +835,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -768,7 +860,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -791,7 +883,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -814,7 +906,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -837,7 +929,7 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
@@ -860,10 +952,125 @@ MonoBehaviour:
     _options: []
     _itemKey: 
     _weaponKey: 
-    _arenaId: 
+    _encounterId: 
     _message: 
     _command: 
     _arg: 
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: background.black.fill
+    _arg: 0.5
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: character.hide
+    _arg: Sumire_10nt
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: character.moveTo
+    _arg: Gramophone_10nt:10nt_after_gramophone
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: camera.release
+    _arg: 
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: background.black.clear
+    _arg: 0.5
     _cases: []
     _thenTarget: 0
     _elseTarget: 0

@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 858f11bf7ac04ef1a88f80026e740e0f, type: 3}
+  m_Name: 7_talk_gramophone
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventDefinition
+  _id: 7_talk_gramophone
+  _conditions:
+  - _type: 0
+    _progressValue: 8
+    _isRange: 0
+    _min: -2147483648
+    _max: 2147483647
+    _flagKey: 
+    _flagValue: 
+    _itemKey: 
+    _negate: 0
+  _steps:
+  - _kind: 0
+    _speaker: 
+    _portrait: gramophone_normal
+    _text: "\u300C\u304A\u3084\u3001\u307E\u3060\u4F55\u304B\u3054\u7528\u3067\u3057\u3087\u3046\u304B\u3002
+      \u9053\u4E2D\u3001\u8DB3\u5143\u3068\u5468\u56F2\u306E\u6C17\u914D\u306B\u306F\u304F\u308C\u3050\u308C\u3082\u3054\u6CE8\u610F\u3092\u3002\u300D"
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: 
+    _arg: 
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 0
+    _speaker: 
+    _portrait: hero_question
+    _text: "\u300C\u2026\u307B\u3093\u3068\u306B\u6D88\u3048\u305F\u308F\u3051\u3058\u3083\u306A\u304B\u3063\u305F\u306E\u304B\u3088\u3002\u300D"
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: 
+    _arg: 
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 0
+    _speaker: 
+    _portrait: gramophone_normal
+    _text: "\u300C\u3048\u3048\u3001\u79C1\u306F\u8A18\u9332\u4FC2\u3067\u3059\u304B\u3089\u3002
+      \u307E\u305F\u5FA1\u7528\u306E\u969B\u306F\u3044\u3064\u3067\u3082\u3069\u3046\u305E\u3002\u300D"
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: 
+    _arg: 
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  _nextProgress: 0
+  _repeat: 2
+  _keepsProgress: 1
+  _activation: 1

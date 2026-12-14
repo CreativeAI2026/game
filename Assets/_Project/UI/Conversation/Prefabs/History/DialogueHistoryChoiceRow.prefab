@@ -706,7 +706,6 @@ MonoBehaviour:
   _body: {fileID: 7203512810854105867}
   _currentMarker: {fileID: 1495221703995614911}
   _name: {fileID: 0}
-  _rowLayout: {fileID: 0}
   _portraitFrame: {fileID: 0}
   _portraitOutline: {fileID: 0}
   _portrait: {fileID: 0}
@@ -864,9 +863,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
-  m_MinWidth: 76
+  m_MinWidth: 104
   m_MinHeight: -1
-  m_PreferredWidth: 76
+  m_PreferredWidth: 104
   m_PreferredHeight: -1
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
