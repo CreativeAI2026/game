@@ -64,7 +64,13 @@ namespace CreativeAI.Gameplay
 
         public SoundCategory Category => _category;
         public float Volume => _volume;
-        public bool HasClip => _clips != null && _clips.Length > 0;
+
+        /// <summary>
+        /// 素材がそろっているか。空の欄が1つでもあれば false（鳴らす側が未設定の警告を出す）。
+        /// 空の欄を許すと、その欄が選ばれた時だけ警告も出ずに無音になるため。
+        /// </summary>
+        public bool HasClip =>
+            _clips != null && _clips.Length > 0 && Array.TrueForAll(_clips, clip => clip != null);
 
         /// <summary>素材の大きさの上げ下げ（dB）。音量をそろえるツールが使う（再生時には使わない）。</summary>
         public float LoudnessOffsetDb => _loudnessOffsetDb;
@@ -106,6 +112,7 @@ namespace CreativeAI.Gameplay
         {
             source.outputAudioMixerGroup = SoundSet.GroupFor(_category);
             source.volume = _volume;
+            SoundRolloff.ApplyTo(source, MinDistance / MaxDistance);
             source.pitch = 1f + Random.Range(-_pitchVariation, _pitchVariation);
             source.spatialBlend = _is3D ? 1f : 0f;
             // 距離は人の大きさ基準で書いてあるので、世界の大きさの倍率を掛けて実際の距離にする
