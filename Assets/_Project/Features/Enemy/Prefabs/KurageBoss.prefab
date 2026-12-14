@@ -23,6 +23,8 @@ GameObject:
   - component: {fileID: 8414664108098955601}
   - component: {fileID: 5876773975100021574}
   - component: {fileID: 3217153392236925589}
+  - component: {fileID: 4046426904039250305}
+  - component: {fileID: 8021266214669420984}
   m_Layer: 9
   m_Name: KurageBoss
   m_TagString: Enemy
@@ -166,10 +168,14 @@ MonoBehaviour:
   _ringLandSound: {fileID: 11400000, guid: 2b5a5057518c87c43aa4f476eb4af6eb, type: 2}
   _ringSqueezeSound: {fileID: 11400000, guid: 5af8bde0a88b9014b81b7bba48ce371f, type: 2}
   _ringBreakSound: {fileID: 11400000, guid: 17186777262bcab40a605464ff0275c1, type: 2}
-  _targetAppearSound: {fileID: 0}
-  _targetBreakSound: {fileID: 0}
-  _targetsClearedSound: {fileID: 0}
-  _targetsFailedSound: {fileID: 0}
+  _targetAppearSound: {fileID: 11400000, guid: e739e1df4456c5040a268680d4e39b8e, type: 2}
+  _targetBreakSound: {fileID: 11400000, guid: 251756d1406c35c45bae72899d48b74e, type: 2}
+  _targetsClearedSound: {fileID: 11400000, guid: 9a442e94677f5994d814aa1e331fa7f2, type: 2}
+  _targetsFailedSound: {fileID: 11400000, guid: a7482919f4031a7489620bb6bfda3711, type: 2}
+  _targetCountdownSound: {fileID: 11400000, guid: 6ac2e647e865bbb4991bc4c183c2fd3a, type: 2}
+  _starDropFlashSound: {fileID: 11400000, guid: a6b8a886f8ba3eb44a816ee15abf00ae, type: 2}
+  _starDropTeleportSound: {fileID: 11400000, guid: ba4d9b4794d353248a8866f3672c1369, type: 2}
+  _starDropExplosionSound: {fileID: 11400000, guid: f32a09f7072eed948944a7669f33cd7e, type: 2}
 --- !u!114 &1627639548763541260
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -355,10 +361,59 @@ MonoBehaviour:
   _patterns:
   - {fileID: 11400000, guid: 24273e0cd5bf3df4daebc6b91bc9431e, type: 2}
   - {fileID: 11400000, guid: 89b9ed7aca99096418e6f92c2ee0f12f, type: 2}
-  _centerHeight: 3
-  _telegraphDuration: 1.5
-  _timeLimit: 10
+  _appearEffect: {fileID: 2909739732612567669, guid: 127af6876bb26774bb0cb55aaaedd898, type: 3}
+  _centerHeight: 6
+  _appearSeconds: 0.5
+  _telegraphDuration: 1
+  _timeLimit: 15
   _failDamageMultiplier: 4
+--- !u!114 &4046426904039250305
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1254817577893401342}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c5348bf224b57341a2ef5e8b190caa4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.KurageBossStarDrop
+  _timeline:
+    _gatherSeconds: 1
+    _flashSeconds: 1
+    _hoverSeconds: 0.6
+    _flickerSeconds: 0.75
+    _fallSeconds: 2.5
+  _gatherHeight: 17
+  _dropHeight: 17
+  _orbPrefab: {fileID: 3892712036208119432, guid: 33851d993d0373c4dba80469e36e47a0, type: 3}
+  _flashEffect: {fileID: 6534252451457484409, guid: 4fc6e217b119aab488b7037693df780d, type: 3}
+  _teleportOutEffect: {fileID: 2014005360071544963, guid: 32c2dd348a3e8a54ab191ee2c1e14846, type: 3}
+  _teleportInEffect: {fileID: 6199905584249173227, guid: 355f78dafcd081b4eac2efd717b4e64d, type: 3}
+  _explosionEffect: {fileID: 3466690794204795701, guid: 2f2bf8ed14051b74ca87200119f29b01, type: 3}
+  _bloomIntensity: 4
+  _bloomThreshold: 0.9
+  _bloomScatter: 0.7
+  _twinkleFrequency: 6
+  _twinkleMinWeight: 0.25
+--- !u!114 &8021266214669420984
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1254817577893401342}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27ba32e7f4aff5a44957a13a878b290b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.KurageBossTargetAttackEffects
+  _breakEffect: {fileID: 3571262807859158371, guid: 5b17ad1653bd11b4a87cdf3678e54bcb, type: 3}
+  _chargingEffect: {fileID: 5304999582113267417, guid: 02b711e78e6a07049a2b3c6946efb957, type: 3}
+  _chargingStartEmission: 0.2
+  _chargedEffect: {fileID: 3571262807859158371, guid: 0dbe48c051b3249449482247d36d332b, type: 3}
+  _clearedEffect: {fileID: 9217444537174610354, guid: 4fb2bfe1073f5e04bb33b2a945058df3, type: 3}
 --- !u!1 &3134970511177144099
 GameObject:
   m_ObjectHideFlags: 0

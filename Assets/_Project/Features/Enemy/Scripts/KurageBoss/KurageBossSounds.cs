@@ -64,6 +64,38 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private SoundCue _targetsFailedSound;
 
+        [Tooltip(
+            "制限時間の間、繰り返し鳴らすカウントダウン。1秒ちょうどのクリップ（カチ1回とエコー）にすると、1秒ごとに鳴る"
+        )]
+        [SerializeField]
+        private SoundCue _targetCountdownSound;
+
+        [Header("光の弾（的当ての失敗）")]
+        [Tooltip("残った的が集まってきらっと光る音")]
+        [SerializeField]
+        private SoundCue _starDropFlashSound;
+
+        [Tooltip("光の弾がマップ中央の上空へテレポートした音")]
+        [SerializeField]
+        private SoundCue _starDropTeleportSound;
+
+        [Tooltip("光の弾が着地して大爆発した音")]
+        [SerializeField]
+        private SoundCue _starDropExplosionSound;
+
+        // 制限時間の間だけ鳴らすカウントダウン
+        private LoopingSound _countdownLoop;
+
+        private void Awake() => _countdownLoop = new LoopingSound(gameObject);
+
+        private void OnDisable() => _countdownLoop.StopImmediately();
+
+        /// <summary>的当ての制限時間のカウントダウンを鳴らし始める。最初のカチをはっきり鳴らすためフェードしない。</summary>
+        public void StartTargetCountdown() => _countdownLoop.Play(_targetCountdownSound, this, 0f);
+
+        /// <summary>カウントダウンを止める。鳴っていなければ何もしない。</summary>
+        public void StopTargetCountdown() => _countdownLoop.Stop();
+
         public void PlayStab() => PlayAt(_stabSound, transform.position);
 
         public void PlayPortalOpen(Vector3 position) => PlayAt(_portalOpenSound, position);
@@ -89,6 +121,14 @@ namespace CreativeAI.Gameplay
         public void PlayTargetsCleared(Vector3 position) => PlayAt(_targetsClearedSound, position);
 
         public void PlayTargetsFailed(Vector3 position) => PlayAt(_targetsFailedSound, position);
+
+        public void PlayStarDropFlash(Vector3 position) => PlayAt(_starDropFlashSound, position);
+
+        public void PlayStarDropTeleport(Vector3 position) =>
+            PlayAt(_starDropTeleportSound, position);
+
+        public void PlayStarDropExplosion(Vector3 position) =>
+            PlayAt(_starDropExplosionSound, position);
 
         private void PlayAt(SoundCue cue, Vector3 position) =>
             GameAudio.PlaySe(cue, position, this);

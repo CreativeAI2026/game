@@ -3,6 +3,7 @@
 //   Orb    … 光の粒（小さく鋭い芯＋淡いにじみ）
 //   Ring   … 細い光の輪（天使のわっかに合わせた形。内側にごく淡いもやを持つ）
 //   Streak … 光の筋（U 方向へ細く伸び、両端へ向かって消える。鋭い芯の線＋淡いにじみ）
+//   Target … 的当ての的の模様（同心の帯2本・外周の細い輪・上下左右の目盛り）。中心は空けて芯の玉を見せる
 // 既定の Volume はブルーム無し・トーンマッピング無しなので、HDR で光らせる前提にしない。
 // 明るさは「頂点カラー × 頂点アルファ × _Intensity」で決まり、淡く重ねて主張しすぎない光にする。
 Shader "CreativeAI/KurageHolyGlow"
@@ -11,7 +12,7 @@ Shader "CreativeAI/KurageHolyGlow"
     {
         _Color ("色", Color) = (1, 1, 1, 1)
         _Intensity ("強度", Float) = 1
-        [KeywordEnum(Orb, Ring, Streak)] _Shape ("形", Float) = 0
+        [KeywordEnum(Orb, Ring, Streak, Target)] _Shape ("形", Float) = 0
 
         [Header(Orb)]
         _OrbCoreSharpness ("芯の絞り（大きいほど小さく鋭い）", Float) = 9
@@ -53,7 +54,7 @@ Shader "CreativeAI/KurageHolyGlow"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma shader_feature_local _SHAPE_ORB _SHAPE_RING _SHAPE_STREAK
+            #pragma shader_feature_local _SHAPE_ORB _SHAPE_RING _SHAPE_STREAK _SHAPE_TARGET
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
@@ -96,6 +97,12 @@ Shader "CreativeAI/KurageHolyGlow"
                 return output;
             }
 
+            // a〜b の範囲だけ 1 になる帯。境目は画面上の1ピクセル分(aa)でなめらかにしてギザギザを防ぐ
+            half TargetBand(float x, float a, float b, float aa)
+            {
+                return smoothstep(a - aa, a + aa, x) * (1.0 - smoothstep(b - aa, b + aa, x));
+            }
+
             half4 Frag(Varyings input) : SV_Target
             {
                 // 板の中心を原点、端を ±1 とする
@@ -116,6 +123,16 @@ Shader "CreativeAI/KurageHolyGlow"
                 float y2 = p.y * p.y;
                 half across = exp(-y2 * _StreakSharpness) + _StreakGlowAmount * exp(-y2 * _StreakGlowSharpness);
                 shape = along * across * saturate((1.0 - abs(p.y)) * 4.0);
+            #elif defined(_SHAPE_TARGET)
+                // 板の端(1)を目盛りの外端とした割合。的の実寸(外端0.95m)に対し、帯0.25〜0.37m・0.48〜0.60m、輪0.70〜0.74m、目盛り0.80m〜
+                float aa = fwidth(r);
+                shape = TargetBand(r, 0.263, 0.389, aa) + TargetBand(r, 0.505, 0.632, aa) + TargetBand(r, 0.737, 0.779, aa);
+                // 目盛り: 上下左右の軸に沿った細い棒
+                float2 q = abs(p);
+                float along = max(q.x, q.y);
+                float across = min(q.x, q.y);
+                float aaTick = fwidth(across);
+                shape += TargetBand(along, 0.842, 0.99, aa) * (1.0 - smoothstep(0.026 - aaTick, 0.026 + aaTick, across));
             #else
                 half edge = saturate(1.0 - r);
                 shape = exp(-r * r * _OrbCoreSharpness) + _OrbHaloAmount * edge * edge;

@@ -32,11 +32,30 @@ namespace CreativeAI.Gameplay
         public KurageBossTargetCountdownResult Result { get; private set; } =
             KurageBossTargetCountdownResult.Running;
 
+        /// <summary>制限時間（秒）。</summary>
+        public float TimeLimit { get; }
+
         public KurageBossTargetCountdown(int targetCount, float timeLimit)
         {
             Assert.IsTrue(targetCount > 0, "的の数は1以上にする");
             RemainingTargets = targetCount;
             RemainingSeconds = timeLimit;
+            TimeLimit = timeLimit;
+        }
+
+        /// <summary>
+        /// 的に溜まった力（0〜1）。カウントダウンの音が鳴る1秒ごとに一段ずつ上がり、時間切れで 1 になる。
+        /// 音と同じ拍子で上げるのは、「あの的が時間を数えて溜めている」と音と見た目を結びつけるため。
+        /// </summary>
+        /// <param name="riseSeconds">一段上がるのにかける時間（秒）。カチの立ち上がりに合わせて短くする</param>
+        public float ChargeLevel(float riseSeconds)
+        {
+            if (TimeLimit <= 0f)
+                return 1f;
+            float elapsed = TimeLimit - RemainingSeconds;
+            float step = Mathf.Floor(elapsed);
+            float rise = riseSeconds > 0f ? Mathf.Clamp01((elapsed - step) / riseSeconds) : 1f;
+            return Mathf.Clamp01((step + rise) / Mathf.Ceil(TimeLimit));
         }
 
         /// <summary>的を1つ壊した。時間切れの後に壊しても数えない。</summary>

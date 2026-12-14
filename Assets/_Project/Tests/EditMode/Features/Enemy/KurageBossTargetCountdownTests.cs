@@ -50,5 +50,21 @@ namespace CreativeAI.Tests.EditMode
 
             Assert.AreEqual(KurageBossTargetCountdownResult.Cleared, countdown.Tick(5f));
         }
+
+        // カチが鳴った直後に一段上がり、次のカチまでは止まっている（10秒なら一段 0.1）
+        [TestCase(0f, 0f)]
+        [TestCase(0.15f, 0.1f)]
+        [TestCase(0.9f, 0.1f)]
+        [TestCase(1.075f, 0.15f)]
+        [TestCase(5.5f, 0.6f)]
+        [TestCase(9.5f, 1f)]
+        [TestCase(10f, 1f)]
+        public void ChargeLevel_RisesOneStepPerSecond(float elapsed, float expected)
+        {
+            var countdown = new KurageBossTargetCountdown(5, 10f);
+            countdown.Tick(elapsed);
+
+            Assert.AreEqual(expected, countdown.ChargeLevel(0.15f), 1e-4f);
+        }
     }
 }

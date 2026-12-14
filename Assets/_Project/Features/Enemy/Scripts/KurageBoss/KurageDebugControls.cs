@@ -212,6 +212,7 @@ namespace CreativeAI.Gameplay
             string targetState =
                 !targets.IsActive ? "なし"
                 : targets.IsTelegraphing ? "予兆"
+                : targets.IsDropping ? $"光の弾({_boss.StarDrop.Phase})"
                 : $"残り{targets.RemainingTargets}個 {targets.RemainingSeconds:0.0}秒";
             string text =
                 $"<b>クラゲボス デバッグ</b>  ({_toggleKey} で表示切替)\n"

@@ -21,6 +21,7 @@ namespace CreativeAI.Gameplay
     [RequireComponent(typeof(KurageBossStabReach))]
     [RequireComponent(typeof(KurageBossStabEffects))]
     [RequireComponent(typeof(KurageBossTargetAttack))]
+    [RequireComponent(typeof(KurageBossStarDrop))]
     public sealed class KurageBossController : EnemyBaseController
     {
         [Header("周回")]
@@ -141,6 +142,9 @@ namespace CreativeAI.Gameplay
         public KurageBossRingRestraint Restraint { get; private set; }
         public KurageBossTargetAttack TargetAttack { get; private set; }
 
+        /// <summary>的当てに失敗した時の大技（光の弾）。</summary>
+        public KurageBossStarDrop StarDrop { get; private set; }
+
         /// <summary>プレイヤーの体力。的当ての時間切れのダメージを与える相手。</summary>
         public PlayerStatus PlayerStatus { get; private set; }
 
@@ -186,6 +190,7 @@ namespace CreativeAI.Gameplay
             StabReach = GetComponent<KurageBossStabReach>();
             StabEffects = GetComponent<KurageBossStabEffects>();
             TargetAttack = GetComponent<KurageBossTargetAttack>();
+            StarDrop = GetComponent<KurageBossStarDrop>();
             PlayerStatus = Player.GetComponent<PlayerStatus>();
             Assert.IsNotNull(PlayerStatus, $"{Player.name}: PlayerStatus がありません");
             _phase = GetComponent<EnemyHpPhaseTracker>();

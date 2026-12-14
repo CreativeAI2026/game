@@ -15,6 +15,9 @@ namespace CreativeAI.Gameplay
         public static readonly int Drill = Animator.StringToHash("Drill");
         public static readonly int Ring = Animator.StringToHash("Ring");
 
+        /// <summary>的当ての間、わっか投げの触手を掲げた所で止めた構えを取るか(Bool)。</summary>
+        public static readonly int TargetPose = Animator.StringToHash("TargetPose");
+
         /// <summary>怯み・死亡はクリップが後から来る。ステートとパラメータだけ先に用意してある。</summary>
         public static readonly int Flinch = Animator.StringToHash("Flinch");
         public static readonly int Die = Animator.StringToHash("Die");
