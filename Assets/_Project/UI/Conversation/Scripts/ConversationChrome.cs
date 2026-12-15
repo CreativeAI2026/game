@@ -15,6 +15,9 @@ namespace CreativeAI.UI
         [SerializeField]
         private RectTransform _window;
 
+        [SerializeField]
+        private GameObject _controls; // AUTO・SKIP・SPEED・LOG のボタン置き場。window.hide の間は隠す
+
         [Header("送りインジケーター")]
         [SerializeField]
         private GameObject _nextIndicator; // 送り待ちに小さくバウンドするインジケーター
@@ -106,6 +109,8 @@ namespace CreativeAI.UI
         {
             if (_window != null)
                 _window.gameObject.SetActive(!hidden);
+            if (_controls != null)
+                _controls.SetActive(!hidden);
         }
 
         /// <summary>名前と本文の出入りを動かす対象を受け取り、元の位置を覚える。</summary>
