@@ -31,6 +31,7 @@ namespace CreativeAI.UI
         public const string DialogueAuto = "DialogueAuto";
         public const string DialogueHistory = "DialogueHistory";
         public const string DialogueSpeed = "DialogueSpeed";
+        public const string DialogueHistoryPage = "DialogueHistoryPage";
 
         private const float MoveThreshold = 0.5f;
         private const float DefaultRepeatDelay = 0.5f;
