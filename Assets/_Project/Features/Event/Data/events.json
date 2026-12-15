@@ -676,6 +676,7 @@
 
     {
      "id": "11_again_strangehead",
+      "activation": "interact",
       "conditions": [
         { "type": "progress", "value": 11 },
         { "type": "flag", "key": "hero_choice", "value": "same" } 
@@ -1415,6 +1416,7 @@
 
     {
      "id": "21_end",
+      "activation": "interact",
       "conditions": [
         { "type": "progress", "value": 21 },
         { "type": "flag", "key": "hero_choice", "value": "same" } 
