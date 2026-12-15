@@ -19,9 +19,47 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private string _label = "調べる";
 
+        [Tooltip(
+            "オンにすると、発火できる間だけマップピンを出す。進行度を進めないイベント(何度でも調べられるものなど)では出さない。"
+        )]
+        [SerializeField]
+        private bool _showPin = true;
+
+        [Tooltip("ピンを出す位置(任意)。未設定ならこのオブジェクトの Collider の中心。")]
+        [SerializeField]
+        private Transform _pinPoint;
+
+        [Tooltip("人に話しかけるとき、その人物(任意)。指定すると頭上にピンを出して追従する。")]
+        [SerializeField]
+        private EventCharacterPresence _pinCharacter;
+
         private readonly EventPlayer _player = new();
+        private readonly EventPinHolder _pin = new();
+
+        /// <summary>ピンが出ているか。</summary>
+        public bool PinVisible => _pin.Visible;
 
         protected override bool HasTarget => EventAvailability.IsMet(_event);
+
+        // 同じ場所の EventTrigger がピンを出す設定なら、そちらに任せる(二重に出さない)。
+        private EventTrigger _pinTrigger;
+
+        private void Awake() => TryGetComponent(out _pinTrigger);
+
+        // 進行度やフラグが変わる通知が無い条件もあるので、毎フレーム見直す(生成は出るときの1回だけ)。
+        private void LateUpdate() => RefreshPin();
+
+        /// <summary>ピンを出す/消す。「ピンあり」で、イベントの発火条件を満たしている間だけ、進行度を進めるイベントのときに限って出す。</summary>
+        public void RefreshPin() =>
+            _pin.Refresh(
+                _showPin
+                    && HasTarget
+                    && _event.AdvancesProgress
+                    && (_pinTrigger == null || !_pinTrigger.ShowsPin),
+                this,
+                _pinPoint,
+                _pinCharacter
+            );
 
         protected override string ActionLabel => _label;
 
@@ -42,6 +80,7 @@ namespace CreativeAI.Gameplay
             // 再生中のまま消える(セーブ再開でシーンを読み直す等)と、続きを流さず進行度も進めずに打ち切る。
             StopAllCoroutines();
             _player.Abort();
+            _pin.Hide();
             base.OnDisable();
         }
     }
