@@ -25,6 +25,8 @@ namespace CreativeAI.Gameplay
         private Transform _face;
         private SpriteRenderer _renderer;
         private float _alpha; // 画像の透明度(0 で見えない)
+        private EventCharacterPresence _follow; // 頭上に付ける人物(付けなければ null)
+        private bool _following; // 人物に付いているか(人物が消えたら隠すため、null と区別する)
 
         /// <summary>今ある(作られて消えていない)ピン。HUD が距離や方向の表示に使う。</summary>
         public static IReadOnlyList<MapPin> Active => s_active;
@@ -51,9 +53,25 @@ namespace CreativeAI.Gameplay
 
         private void OnDisable() => s_active.Remove(this);
 
+        /// <summary>
+        /// 人物の頭上に付ける。人物が動けばピンも付いていき、人物が消えている間はピンも隠す。
+        /// </summary>
+        public void Follow(EventCharacterPresence character)
+        {
+            _follow = character;
+            _following = true;
+        }
+
         private void Update()
         {
-            Shown = !IsBusy();
+            var followVisible = true;
+            if (_following)
+            {
+                followVisible = _follow != null && _follow.TryGetHeadPosition(out var head);
+                if (followVisible)
+                    _basePosition = head;
+            }
+            Shown = followVisible && !IsBusy();
             UpdateFade();
             if (Shown || _alpha > 0f)
                 Bob(); // 消える間も浮かせて、止まって見えないようにする

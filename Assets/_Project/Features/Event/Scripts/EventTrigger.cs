@@ -31,7 +31,13 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private Transform _pinPoint;
 
-        private MapPin _pin;
+        [Tooltip(
+            "ピンを人物の頭上に出したいとき、その人物(任意)。指定すると、ピンの位置より優先する。"
+        )]
+        [SerializeField]
+        private EventCharacterPresence _pinCharacter;
+
+        private readonly EventPinHolder _pin = new();
         private Collider _playerInside; // トリガー内に居るプレイヤー(居なければ null)
         private bool _recheckPending; // 次フレームで条件を見直す
         private ProgressManager _progress;
@@ -150,8 +156,11 @@ namespace CreativeAI.Gameplay
                 _playerInside = null;
         }
 
+        /// <summary>ピンを出す設定か(いま出ているかではなく、設定)。</summary>
+        public bool ShowsPin => _showPin;
+
         /// <summary>ピンが出ているか。</summary>
-        public bool PinVisible => _pin != null;
+        public bool PinVisible => _pin.Visible;
 
         /// <summary>
         /// ピンを出す/消す。「ピンあり」で、イベントの発火条件を満たしている間だけ出す。
@@ -160,25 +169,10 @@ namespace CreativeAI.Gameplay
         public void RefreshPin()
         {
             var shouldShow = _showPin && _event != null && ConditionsMet();
-            if (!shouldShow)
-            {
-                HidePin();
-                return;
-            }
-            if (_pin != null)
-                return;
-
-            var position =
-                _pinPoint != null ? _pinPoint.position : GetComponent<Collider>().bounds.center;
-            _pin = MapPin.Create(position);
+            _pin.Refresh(shouldShow, this, _pinPoint, _pinCharacter);
         }
 
-        private void HidePin()
-        {
-            if (_pin != null)
-                _pin.Remove();
-            _pin = null;
-        }
+        private void HidePin() => _pin.Hide();
 
         private bool ConditionsMet() => EventAvailability.IsMet(_event);
 
