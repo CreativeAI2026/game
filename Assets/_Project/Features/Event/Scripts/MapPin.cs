@@ -67,7 +67,8 @@ namespace CreativeAI.Gameplay
             var followVisible = true;
             if (_following)
             {
-                followVisible = _follow != null && _follow.TryGetHeadPosition(out var head);
+                var head = _basePosition;
+                followVisible = _follow != null && _follow.TryGetHeadPosition(out head);
                 if (followVisible)
                     _basePosition = head;
             }
