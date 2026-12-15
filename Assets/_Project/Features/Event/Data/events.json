@@ -1437,6 +1437,7 @@
         {"kind":"line","portrait":"gramophone_normal","text":"おっと。"},
         {"kind":"line","portrait":"robot_normal","text":"うわーっ！"},
         {"kind":"line","text":"自分たちを閉じ込めていた檻が、音を立てて崩れ落ちていった。"},
+        {"kind":"command","command":"background.image","arg":"end_a,1.5"},
         {"kind":"line","text":"崩れた建物を眺める自分たちの背後から、日が昇ってくる。"},
         {"kind":"line","portrait":"hero_smile","text":"朝日、か。 ……きれいだな。"},
         {"kind":"line","portrait":"girl_smile","text":"はい！"},
@@ -1456,7 +1457,13 @@
         {"kind":"line","portrait":"hero_smile","text":"俺一人じゃ何もできなかった。みんなのおかげだ。"},
         {"kind":"line","portrait":"girl_smile","text":"アオイさん、これからも、末永くよろしくお願いします！"},
         {"kind":"line","portrait":"hero_smile","text":"ああ！"},
-        {"kind":"line","text":"END A：CLOSED SPACE"}
+        {"kind":"command","command":"portrait.left.hide"},
+        {"kind":"command","command":"portrait.right.hide"},
+        {"kind":"command","command":"window.hide"},
+        {"kind":"command","command":"background.black.fill","arg":"1.5"},
+        {"kind":"command","command":"ending.caption","arg":"4,End A『OPEN SPACE, OPEN MIND』"},
+        {"kind":"command","command":"wait","arg":"1"},
+        {"kind":"command","command":"game.title"}
       ],
       "nextProgress": 22
     },

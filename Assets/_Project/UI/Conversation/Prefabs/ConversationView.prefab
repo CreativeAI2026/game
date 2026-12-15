@@ -3661,6 +3661,8 @@ MonoBehaviour:
   _autoAdvanceDelay: 1.2
   _historyPanel: {fileID: 1016094104555985928}
   _backgrounds:
+  - Key: end_a
+    Sprite: {fileID: 21300000, guid: 5c2f8e1a7d3b4a9e86f0b1d4c7a23e95, type: 3}
   - Key: end_nt
     Sprite: {fileID: 21300000, guid: 5c2f8e1a7d3b4a9e86f0b1d4c7a23e95, type: 3}
   _autoControl: {fileID: 2696726095153382812}
@@ -3779,6 +3781,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.ConversationChrome
   _root: {fileID: 5832508917756522041}
   _window: {fileID: 2921108077164726442}
+  _controls: {fileID: 7960071132899939393}
   _nextIndicator: {fileID: 231409308591423045}
   _bounceHeight: 8
   _bounceDuration: 0.6
