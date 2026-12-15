@@ -68,11 +68,12 @@ namespace CreativeAI.Tests.EditMode
             Assert.That(_left.localPosition.x, Is.EqualTo(-0.5f).Within(0.001f));
         }
 
-        [Test]
-        public void Genkan1F_InTheScene_Opens()
+        [TestCase("1F")]
+        [TestCase("3F")]
+        public void Genkan_InTheScene_Opens(string floor)
         {
             // 部品の付け忘れやスクリプトの参照切れ(Missing)は、エラーが出ないまま扉が開かないだけになる。
-            const string path = "Assets/_Project/Scenes/Field/Field_Area01_Props_1F.unity";
+            var path = $"Assets/_Project/Scenes/Field/Field_Area01_Props_{floor}.unity";
             var scene = SceneManager.GetSceneByPath(path);
             var openedByTest = !scene.isLoaded;
             if (openedByTest)
@@ -83,7 +84,7 @@ namespace CreativeAI.Tests.EditMode
                     .GetRootGameObjects()
                     .Select(root => root.GetComponentInChildren<AutoSlidingDoor>(true))
                     .FirstOrDefault(found => found != null);
-                Assert.That(door, Is.Not.Null, "1F の玄関に AutoSlidingDoor がありません。");
+                Assert.That(door, Is.Not.Null, $"{floor} の玄関に AutoSlidingDoor がありません。");
 
                 var leaf = door.transform.Find("Door_Front_A_Glass");
                 var closed = leaf.position;
