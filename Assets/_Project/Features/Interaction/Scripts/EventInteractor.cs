@@ -19,7 +19,9 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private string _label = "調べる";
 
-        [Tooltip("オンにすると、発火できる間だけマップピンを出す。")]
+        [Tooltip(
+            "オンにすると、発火できる間だけマップピンを出す。進行度を進めないイベント(何度でも調べられるものなど)では出さない。"
+        )]
         [SerializeField]
         private bool _showPin = true;
 
@@ -47,10 +49,13 @@ namespace CreativeAI.Gameplay
         // 進行度やフラグが変わる通知が無い条件もあるので、毎フレーム見直す(生成は出るときの1回だけ)。
         private void LateUpdate() => RefreshPin();
 
-        /// <summary>ピンを出す/消す。「ピンあり」で、イベントの発火条件を満たしている間だけ出す。</summary>
+        /// <summary>ピンを出す/消す。「ピンあり」で、イベントの発火条件を満たしている間だけ、進行度を進めるイベントのときに限って出す。</summary>
         public void RefreshPin() =>
             _pin.Refresh(
-                _showPin && HasTarget && (_pinTrigger == null || !_pinTrigger.ShowsPin),
+                _showPin
+                    && HasTarget
+                    && _event.AdvancesProgress
+                    && (_pinTrigger == null || !_pinTrigger.ShowsPin),
                 this,
                 _pinPoint,
                 _pinCharacter

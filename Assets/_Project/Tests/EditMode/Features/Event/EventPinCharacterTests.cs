@@ -38,8 +38,8 @@ namespace CreativeAI.Tests.EditMode
                 null,
                 System.Array.Empty<EventStep>(),
                 0,
-                EventRepeat.Always,
-                advancesProgress: false,
+                EventRepeat.Progress,
+                advancesProgress: true,
                 activation: EventActivation.Interact
             );
             _interactorGo = new GameObject("Talk", typeof(BoxCollider));
@@ -138,6 +138,26 @@ namespace CreativeAI.Tests.EditMode
             _interactor.RefreshPin();
 
             Assert.IsFalse(_interactor.PinVisible);
+        }
+
+        [Test]
+        public void Interactor_EventThatDoesNotAdvanceProgress_DoesNotShowPin()
+        {
+            Object.DestroyImmediate(_event);
+            _event = EventDefinition.Create(
+                "chat",
+                null,
+                System.Array.Empty<EventStep>(),
+                0,
+                EventRepeat.Always,
+                advancesProgress: false,
+                activation: EventActivation.Interact
+            );
+            AddInteractor();
+
+            _interactor.RefreshPin();
+
+            Assert.IsFalse(_interactor.PinVisible, "進行度を進めない雑談にはピンを出さない");
         }
 
         [Test]
