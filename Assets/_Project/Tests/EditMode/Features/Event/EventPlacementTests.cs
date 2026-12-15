@@ -204,6 +204,28 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void EveryInteractTrigger_HasAnInteractorForTheSameEvent()
+        {
+            // EventTrigger は interact のイベントを発火しない。ピン出し用に置くなら、同じ場所に EventInteractor が要る。
+            var orphan = _triggers
+                .Where(t => EventOf(t) is { Activation: EventActivation.Interact })
+                .Where(t =>
+                    !t.TryGetComponent(out EventInteractor interactor)
+                    || new SerializedObject(interactor).FindProperty("_event").objectReferenceValue
+                        != EventOf(t)
+                )
+                .Select(t => t.name)
+                .ToList();
+
+            Assert.That(
+                orphan,
+                Is.Empty,
+                "調べても始まらないトリガー(EventInteractor が無いか、別のイベント): "
+                    + string.Join(", ", orphan)
+            );
+        }
+
+        [Test]
         public void EveryTrigger_IsUnderTheEventsRoot()
         {
             var stray = _triggers

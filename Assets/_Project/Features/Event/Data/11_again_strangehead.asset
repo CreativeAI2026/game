@@ -1240,4 +1240,4 @@ MonoBehaviour:
   _nextProgress: 12
   _repeat: 0
   _keepsProgress: 0
-  _activation: 0
+  _activation: 1

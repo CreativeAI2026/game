@@ -53,7 +53,12 @@ namespace CreativeAI.Gameplay
                     $"[EventTrigger] '{name}': Collider の Is Trigger がオフです。オンにしないと発火しません。",
                     this
                 );
-            if (_event != null && _event.Activation != EventActivation.Auto)
+            // interact のイベントでも、同じ場所の EventInteractor が発火するならピン出し用に置いてよい。
+            if (
+                _event != null
+                && _event.Activation != EventActivation.Auto
+                && !TryGetComponent(out EventInteractor _)
+            )
                 Debug.LogWarning(
                     $"[EventTrigger] '{name}': イベント '{_event.Id}' は activation が interact です。"
                         + " 入っても発火しません。EventInteractor に付け替えてください。",
