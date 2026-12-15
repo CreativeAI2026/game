@@ -55,7 +55,7 @@ namespace CreativeAI.Tests.EditMode
             Object.DestroyImmediate(_interactorGo);
             Object.DestroyImmediate(_characterGo);
             Object.DestroyImmediate(_event);
-            foreach (var pin in Object.FindObjectsByType<MapPin>(FindObjectsSortMode.None))
+            foreach (var pin in Object.FindObjectsByType<MapPin>())
                 Object.DestroyImmediate(pin.gameObject);
         }
 
