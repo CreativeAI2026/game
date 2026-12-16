@@ -84,8 +84,37 @@ namespace CreativeAI.Gameplay
         private Quaternion _baseRotation; // 移る前の向き
         private bool _isMoved; // いま移った先に居る
 
+        // モデルの頭の高さ(このオブジェクトの位置から)。初めて測ったときに覚える。まだ測っていなければ負。
+        private float _headHeight = -1f;
+
         /// <summary>人物の名前。同じ人物が同時に 2 人出ていないかを調べるのに使う。</summary>
         public string CharacterId => _characterId;
+
+        /// <summary>
+        /// 人物の頭の上の位置(マップピンを出す所)。モデルが出ていない間は false。
+        /// 高さはモデルの見た目の大きさから測り、人物が動けばそれに付いてくる。
+        /// </summary>
+        public bool TryGetHeadPosition(out Vector3 head)
+        {
+            head = transform.position;
+            if (_model == null || !_model.activeSelf)
+                return false;
+            if (_headHeight < 0f)
+                _headHeight = MeasureHeadHeight();
+            head += Vector3.up * _headHeight;
+            return true;
+        }
+
+        private float MeasureHeadHeight()
+        {
+            var renderers = _model.GetComponentsInChildren<Renderer>();
+            if (renderers.Length == 0)
+                return 0f;
+            var bounds = renderers[0].bounds;
+            for (var i = 1; i < renderers.Length; i++)
+                bounds.Encapsulate(renderers[i].bounds);
+            return Mathf.Max(0f, bounds.max.y - transform.position.y);
+        }
 
         // 話しかける判定や character.moveTo はこのオブジェクトの位置を使うので、モデルを親からずらすと見た目と判定が離れる。
         private void OnValidate()

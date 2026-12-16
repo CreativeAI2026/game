@@ -31,6 +31,10 @@ namespace CreativeAI.UI
         public const string DialogueAuto = "DialogueAuto";
         public const string DialogueHistory = "DialogueHistory";
         public const string DialogueSpeed = "DialogueSpeed";
+        public const string DialogueHistoryPage = "DialogueHistoryPage";
+        public const string CursorMove = "CursorMove";
+        public const string CursorClick = "CursorClick";
+        public const string CursorScroll = "CursorScroll";
 
         private const float MoveThreshold = 0.5f;
         private const float DefaultRepeatDelay = 0.5f;
@@ -57,6 +61,13 @@ namespace CreativeAI.UI
         {
             var action = ResolveAction(actionName);
             return action != null && action.IsPressed();
+        }
+
+        /// <summary>2軸のアクション(スティックなど)の今の値。見つからなければ 0。</summary>
+        public static Vector2 ReadVector2(string actionName)
+        {
+            var action = ResolveAction(actionName);
+            return action != null ? action.ReadValue<Vector2>() : Vector2.zero;
         }
 
         public static bool WasSubmitPressedThisFrame()
@@ -204,15 +215,20 @@ namespace CreativeAI.UI
                 }
                 if (_cachedUiMap != null)
                 {
-                    if (!_cachedUiMap.enabled)
-                        _cachedUiMap.Enable();
                     if (!_cachedActions.TryGetValue(actionName, out var action))
                     {
                         action = _cachedUiMap.FindAction(actionName, false);
                         _cachedActions.Add(actionName, action);
                     }
                     if (action != null)
+                    {
+                        // PlayerInput がアセットを複製に差し替えるとき元のアセットを丸ごと無効にし、
+                        // その後 UI 入力モジュールが自分のアクションだけ有効に戻す。マップは「一部有効」で
+                        // enabled が true になるため、マップではなく読むアクション自体で判定する
+                        if (!action.enabled)
+                            _cachedUiMap.Enable();
                         return action;
+                    }
                 }
             }
 
