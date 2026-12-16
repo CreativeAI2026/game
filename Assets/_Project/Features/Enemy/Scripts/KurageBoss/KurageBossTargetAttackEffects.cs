@@ -30,21 +30,45 @@ namespace CreativeAI.Gameplay
         private float _chargingStartEmission = 0.2f;
 
         [Tooltip(
-            "時間切れで溜めが満ちた瞬間に、残った各的の位置で1回出すエフェクト。この直後に的が頭上へ集まる"
+            "時間切れで溜めが満ちた瞬間に、残った各的の位置で1回出すエフェクト。"
+                + "直後に的が頭上へ集まるので、的が消えるまで的に付いていく（その場に置くと、上がっていく的の下に取り残される）"
         )]
         [SerializeField]
         private GameObject _chargedEffect;
 
         [Tooltip(
-            "的を全部壊された瞬間に、ボスの中心で1回出すエフェクト（ボスが的へ送っていた力が散る）"
+            "溜め完了のエフェクトの大きさ（プレハブの何倍か）。粒の大きさ・広がり・速さがまとめて変わる"
+        )]
+        [SerializeField, Min(0.1f)]
+        private float _chargedScale = 2f;
+
+        [Tooltip(
+            "的を全部壊された瞬間に、ボスの傘のあたりで1回出すエフェクト（ボスが的へ送っていた力が散る）"
         )]
         [SerializeField]
         private GameObject _clearedEffect;
+
+        [Tooltip(
+            "全部壊された時のエフェクトを出す、ボスの位置（ピボット）からの高さ（m）。傘（顔のある所）の中心に合わせる"
+        )]
+        [SerializeField]
+        private float _clearedHeight = 13f;
+
+        [Tooltip(
+            "全部壊された時のエフェクトの大きさ（プレハブの何倍か）。粒の大きさ・広がり・速さがまとめて変わる"
+        )]
+        [SerializeField, Min(0.1f)]
+        private float _clearedScale = 2f;
 
         private KurageBossTargetAttack _attack;
 
         // 各的に付けた溜めのエフェクト。添字は的の番号。止めた後はプールへ戻るので null にして触らない
         private readonly List<ChargingInstance> _charging = new();
+
+        // 溜め完了のエフェクトと、それが付いていく的。添字は揃えてある。
+        // 的が消えるか、エフェクトが終わってプールへ戻ったら付いていくのをやめる
+        private readonly List<Transform> _chargedFollowers = new();
+        private readonly List<Transform> _chargedTargets = new();
 
         private sealed class ChargingInstance
         {
@@ -74,9 +98,33 @@ namespace CreativeAI.Gameplay
             _attack.Finished -= OnFinished;
             _attack.Ended -= StopAllCharging;
             StopAllCharging();
+            _chargedFollowers.Clear();
+            _chargedTargets.Clear();
         }
 
         private void LateUpdate()
+        {
+            FollowChargedTargets();
+            UpdateCharging();
+        }
+
+        private void FollowChargedTargets()
+        {
+            for (int i = _chargedFollowers.Count - 1; i >= 0; i--)
+            {
+                Transform follower = _chargedFollowers[i];
+                Transform target = _chargedTargets[i];
+                if (!follower.gameObject.activeSelf || !target.gameObject.activeSelf)
+                {
+                    _chargedFollowers.RemoveAt(i);
+                    _chargedTargets.RemoveAt(i);
+                    continue;
+                }
+                follower.position = target.position;
+            }
+        }
+
+        private void UpdateCharging()
         {
             if (_charging.Count == 0)
                 return;
@@ -124,19 +172,31 @@ namespace CreativeAI.Gameplay
         private void OnTimedOut()
         {
             // 時間切れの時点で残っている的（集められる的）だけが満ちる
+            _chargedFollowers.Clear();
+            _chargedTargets.Clear();
             for (int i = 0; i < _attack.TargetCount; i++)
             {
-                KurageBossShootingTarget target = _attack.TargetAt(i);
-                if (target.gameObject.activeSelf)
-                    Play(_chargedEffect, target.transform.position);
+                Transform target = _attack.TargetAt(i).transform;
+                if (!target.gameObject.activeSelf)
+                    continue;
+                Transform spawned = Play(_chargedEffect, target.position, _chargedScale);
+                if (spawned == null)
+                    continue;
+                _chargedFollowers.Add(spawned);
+                _chargedTargets.Add(target);
             }
             StopAllCharging();
         }
 
         private void OnFinished(KurageBossTargetCountdownResult result)
         {
+            // ボスはこの間止まっているので、出す瞬間の位置で決めてよい
             if (result == KurageBossTargetCountdownResult.Cleared)
-                Play(_clearedEffect, _attack.Center);
+                Play(
+                    _clearedEffect,
+                    transform.position + Vector3.up * _clearedHeight,
+                    _clearedScale
+                );
         }
 
         private ChargingInstance Spawn(Vector3 position)
@@ -184,11 +244,17 @@ namespace CreativeAI.Gameplay
             _charging.Clear();
         }
 
-        private static void Play(GameObject prefab, Vector3 position)
+        /// <summary>1回出す。出したエフェクトを返す（プレハブが未設定なら null）。</summary>
+        private static Transform Play(GameObject prefab, Vector3 position, float scale = 1f)
         {
             // 未設定の欄は、エフェクトを作るまでの間は出さずに進める
-            if (prefab != null)
-                EffectPool.Play(prefab, position, Quaternion.identity);
+            if (prefab == null)
+                return null;
+            Transform spawned = EffectPool.Spawn(prefab, position, Quaternion.identity).transform;
+            // プールで使い回しても毎回ここで決め直すので、前の大きさは残らない。
+            // 粒の Scaling Mode は Hierarchy なので、ルートの大きさで粒の大きさ・広がり・速さがまとめて変わる
+            spawned.localScale = Vector3.one * scale;
+            return spawned;
         }
     }
 }

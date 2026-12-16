@@ -18,6 +18,11 @@ namespace CreativeAI.Gameplay
         /// <summary>的当ての間、わっか投げの触手を掲げた所で止めた構えを取るか(Bool)。</summary>
         public static readonly int TargetPose = Animator.StringToHash("TargetPose");
 
+        /// <summary>
+        /// 的を全部壊された（Trigger）。構えを解く時、これが立っていれば怯み、立っていなければ（時間切れで大技へ移った時）そのまま移動へ戻る。
+        /// </summary>
+        public static readonly int TargetsCleared = Animator.StringToHash("TargetsCleared");
+
         /// <summary>怯み・死亡はクリップが後から来る。ステートとパラメータだけ先に用意してある。</summary>
         public static readonly int Flinch = Animator.StringToHash("Flinch");
         public static readonly int Die = Animator.StringToHash("Die");

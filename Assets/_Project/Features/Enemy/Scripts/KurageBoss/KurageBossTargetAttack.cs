@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Assertions;
 
@@ -33,6 +35,10 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private GameObject _appearEffect;
 
+        [Tooltip("チャージ時間中に表示するオーラエフェクト")]
+        [SerializeField]
+        private ParticleSystem _auraEffect;
+
         [Tooltip(
             "的が回る中心の、ボスの位置（ピボット）からの高さ（m）。ボスの体の中心あたりに合わせる"
         )]
@@ -57,15 +63,26 @@ namespace CreativeAI.Gameplay
         [SerializeField, Min(0.1f)]
         private float _timeLimit = 10f;
 
-        [Tooltip("時間切れの時のダメージ。攻撃力に掛ける倍率（通常の攻撃は 1 前後）")]
+        [Tooltip("時間切れの時の総ダメージ。攻撃力に掛ける倍率（通常の攻撃は 1 前後）")]
         [SerializeField, Min(0f)]
         private float _failDamageMultiplier = 4f;
+
+        [Tooltip("連続ダメージを与える回数")]
+        [SerializeField, Min(1)]
+        private int _failDamageHits = 10;
+
+        [Tooltip(
+            "時間切れ時にプレイヤーに与える連続ダメージの時間。長すぎると爆発が無くなった後も受け続けるため、注意。"
+        )]
+        [SerializeField]
+        private float _failDamageDuration = 2.0f;
 
         // 作った的は消さずに使い回す
         private readonly List<KurageBossShootingTarget> _targets = new();
         private readonly List<KurageBossTargetOrbit> _orbits = new();
         private Action<KurageBossShootingTarget> _onTargetShot;
 
+        private CancellationTokenSource _failDamageCts;
         private EnemyStatus _status;
         private KurageBossSounds _sounds;
         private PlayerStatus _player;
@@ -132,9 +149,6 @@ namespace CreativeAI.Gameplay
         public float ChargeLevel =>
             _timerStarted && _countdown != null ? _countdown.ChargeLevel(ChargeRiseSeconds) : 0f;
 
-        /// <summary>的を回す中心（ボスの胴の高さ）。</summary>
-        public Vector3 Center => _center;
-
         /// <summary>今回出した的の数。壊れた的も含む。</summary>
         public int TargetCount => _activeCount;
 
@@ -168,6 +182,7 @@ namespace CreativeAI.Gameplay
             if (IsActive)
                 return;
 
+            _auraEffect.Play();
             _player = player;
             if (pattern == null)
                 pattern = _patterns[UnityEngine.Random.Range(0, _patterns.Length)];
@@ -295,6 +310,7 @@ namespace CreativeAI.Gameplay
         {
             _sounds.StopTargetCountdown();
             _sounds.PlayTargetsFailed(_center);
+            _auraEffect.Stop(withChildren: true, ParticleSystemStopBehavior.StopEmitting);
             _remainingForDrop.Clear();
             for (int i = 0; i < _activeCount; i++)
             {
@@ -313,16 +329,53 @@ namespace CreativeAI.Gameplay
             if (phase != KurageBossStarDropPhase.Exploded || !IsActive)
                 return;
 
-            End();
-            // 爆発はマップのほぼ全体に届く回避不能の攻撃なので、位置に関係なく当てる。
-            // 避け損ねた被弾ではないので焦り度の「回避失敗」に数えない（継続ダメージと同じ扱い）。
-            // 同じ理由で、直前の被弾による無敵時間で防がれないようにする
-            _player.TakeDamage(
-                _status.CurrentAttackPower * _failDamageMultiplier,
-                false,
-                isDamageOverTime: true
-            );
+            StopFailDamage();
+            _failDamageCts = new CancellationTokenSource();
+            DealFailDamageAsync(_player, _failDamageCts.Token).Forget();
+
             Finished?.Invoke(KurageBossTargetCountdownResult.TimedOut);
+        }
+
+        private async UniTaskVoid DealFailDamageAsync(PlayerStatus _player, CancellationToken ct)
+        {
+            float damagePerHit =
+                (_status.CurrentAttackPower * _failDamageMultiplier) / _failDamageHits;
+
+            for (int i = 0; i < _failDamageHits; i++)
+            {
+                if (ct.IsCancellationRequested || _player == null || _player.IsDead)
+                    return;
+
+                // 爆発はマップのほぼ全体に届く回避不能の攻撃なので、位置に関係なく当てる。
+                // 避け損ねた被弾ではないので焦り度の「回避失敗」に数えない（継続ダメージと同じ扱い）。
+                // 同じ理由で、直前の被弾による無敵時間で防がれないようにする
+                _player.TakeDamage(damagePerHit, false, isDamageOverTime: true);
+
+                float _failDamageInterval = _failDamageDuration / _failDamageHits;
+                if (i < _failDamageHits - 1)
+                {
+                    bool canceled = await UniTask
+                        .Delay(TimeSpan.FromSeconds(_failDamageInterval), cancellationToken: ct)
+                        .SuppressCancellationThrow();
+
+                    if (canceled)
+                        return;
+                }
+            }
+
+            End();
+        }
+
+        /// <summary>
+        /// 連続ダメージシーケンスを止める関数
+        /// </summary>
+        private void StopFailDamage()
+        {
+            if (_failDamageCts == null)
+                return;
+            _failDamageCts.Cancel();
+            _failDamageCts.Dispose();
+            _failDamageCts = null;
         }
 
         private void End()
@@ -332,6 +385,7 @@ namespace CreativeAI.Gameplay
             _timerStarted = false;
             _countdown = null;
             _sounds.StopTargetCountdown();
+            _auraEffect.Stop(withChildren: true, ParticleSystemStopBehavior.StopEmitting);
             _appearEffects.Clear();
             for (int i = 0; i < _activeCount; i++)
             {
@@ -354,7 +408,11 @@ namespace CreativeAI.Gameplay
             return _targets[index];
         }
 
-        private void OnDisable() => Cancel();
+        private void OnDisable()
+        {
+            Cancel();
+            StopFailDamage();
+        }
 
         private void OnDestroy()
         {
@@ -363,6 +421,7 @@ namespace CreativeAI.Gameplay
                 if (target != null)
                     Destroy(target.gameObject);
             }
+            StopFailDamage();
         }
 
         private void OnDrawGizmosSelected()

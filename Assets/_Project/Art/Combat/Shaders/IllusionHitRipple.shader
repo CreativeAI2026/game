@@ -1,8 +1,8 @@
-// 幻影を殴った所に広がる、空間が揺らぐ波紋（焦り度検証用）。パーティクルの板に使う。
+// 体の、攻撃が当たった（通り抜けた）所に広がる、空間が揺らぐ波紋（TBoss の幻影・クラゲのすり抜け）。パーティクルの板に使う。
 // 板の下の画面（_CameraOpaqueTexture）を、輪の形にずらして描き直す。輪の広がりは板の大きさ（Size over Lifetime）、
 // 揺れの強さは頂点カラーの a（Color over Lifetime）で決める。描き直すのは輪の所だけで（外は透明）、四角い輪郭は見えない。
 // 画面のコピーは縮小されていて少しぼけるため、輪の外まで描き直さない。黒い霧などの半透明より先に描く（Transparent-1）。
-Shader "CreativeAI/PanicVerification/IllusionHitRipple"
+Shader "CreativeAI/Combat/IllusionHitRipple"
 {
     Properties
     {

@@ -1,9 +1,9 @@
 #ifndef ILLUSION_BODY_HOLE_INCLUDED
 #define ILLUSION_BODY_HOLE_INCLUDED
 
-// 幻影を殴った所に開く、霧のようにふちが崩れた穴。
-// 穴の中心と半径は TBossSmokeFade が描画ごとに MaterialPropertyBlock で渡す（半径 0 なら穴なし）。
-// LitInput.hlsl の UnityPerMaterial に足せないため、穴の値は CBUFFER の外に置く（SRP Batcher の対象外になるが、幻影の数体だけなので許容）。
+// 体の、攻撃が当たった（通り抜けた）所に開く、霧のようにふちが崩れた穴。
+// 穴の中心と半径は、体を動かす側（TBossSmokeFade・KurageBossBodyPhasing）が描画ごとに MaterialPropertyBlock で渡す（半径 0 なら穴なし）。
+// LitInput.hlsl の UnityPerMaterial に足せないため、穴の値は CBUFFER の外に置く（SRP Batcher の対象外になるが、穴を開ける体は数体だけなので許容）。
 float4 _IllusionHole;      // xyz: 穴の中心（ワールド）、w: 画面から見た穴の半径（m）
 float _HoleNoiseScale;     // ふちの崩れの細かさ（1m あたりの模様の数）
 float _HoleNoiseAmount;    // ふちの崩れの深さ（m）。穴が小さくなると、崩れが穴より大きくなって霧の粒のように散って閉じる

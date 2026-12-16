@@ -1,7 +1,9 @@
-// 幻影の体を殴った時に、当たった所の周りだけ霧のように崩れた穴を開ける（焦り度検証用）。
-// 穴が無い所は URP Lit（不透明）と同じ計算・同じプロパティで描く。元のマテリアルの値をそのまま写して使う。
-// 不透明（AlphaTest の順番）で描くのは、殴った所に重ねる空間の歪み（_CameraOpaqueTexture を読む板）に体ごと映すため。
-Shader "CreativeAI/PanicVerification/IllusionBodyHole"
+// 体の、攻撃が当たった（通り抜けた）所の周りだけ、霧のようにふちが崩れた穴を開ける。
+// 使う所: TBoss の幻影を殴った時（不透明）／クラゲが的当ての構えで実体を失っている間に矢が通った時（半透明）。
+// 穴が無い所は URP Lit と同じ計算・同じプロパティで描く。元のマテリアルの値をそのまま写して使う。
+// 幻影は不透明（AlphaTest の順番）で描く。殴った所に重ねる空間の歪み（_CameraOpaqueTexture を読む板）に体ごと映すため。
+// 半透明で描く時は、マテリアルの _Surface を 1、_SrcBlend/_DstBlend/_ZWrite を URP Lit の半透明と同じ値にし、描く順番を 3000 にする。
+Shader "CreativeAI/Combat/IllusionBodyHole"
 {
     Properties
     {
@@ -22,6 +24,10 @@ Shader "CreativeAI/PanicVerification/IllusionBodyHole"
         [HDR] _EmissionColor("Emission Color", Color) = (0,0,0)
         _EmissionMap("Emission", 2D) = "white" {}
         _Cull("Cull", Float) = 2.0
+        // 既定は不透明。半透明で描くマテリアルだけ URP Lit の半透明と同じ値にする
+        [HideInInspector] _SrcBlend("__src", Float) = 1.0
+        [HideInInspector] _DstBlend("__dst", Float) = 0.0
+        [HideInInspector] _ZWrite("__zw", Float) = 1.0
         [ToggleUI] _ReceiveShadows("Receive Shadows", Float) = 1.0
 
         [Header(Hole)]
@@ -67,7 +73,8 @@ Shader "CreativeAI/PanicVerification/IllusionBodyHole"
                 "LightMode" = "UniversalForward"
             }
 
-            ZWrite On
+            Blend[_SrcBlend][_DstBlend]
+            ZWrite[_ZWrite]
             Cull[_Cull]
 
             HLSLPROGRAM

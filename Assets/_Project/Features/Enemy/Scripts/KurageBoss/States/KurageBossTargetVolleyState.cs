@@ -22,7 +22,17 @@ namespace CreativeAI.Gameplay
 
         public override void Enter()
         {
+            // 前回の的当てで立てたまま使われなかった合図を残さない
+            boss.Animator.ResetTrigger(KurageBossAnimatorParams.TargetsCleared);
+            boss.TargetAttack.Finished += OnFinished;
             boss.TargetAttack.Begin(boss.PlayerStatus, _pattern);
+        }
+
+        private void OnFinished(KurageBossTargetCountdownResult result)
+        {
+            // 構えを解くのと同じフレームに立てる。Animator はこれで怯みか移動かを選ぶ
+            if (result == KurageBossTargetCountdownResult.Cleared)
+                boss.Animator.SetTrigger(KurageBossAnimatorParams.TargetsCleared);
         }
 
         public override void Update()
@@ -40,6 +50,7 @@ namespace CreativeAI.Gameplay
 
         public override void Exit()
         {
+            boss.TargetAttack.Finished -= OnFinished;
             // 的が残ったままほかのステートへ移る（倒れた時など）なら、的を片付ける
             boss.TargetAttack.Cancel();
             boss.Animator.SetBool(KurageBossAnimatorParams.TargetPose, false);

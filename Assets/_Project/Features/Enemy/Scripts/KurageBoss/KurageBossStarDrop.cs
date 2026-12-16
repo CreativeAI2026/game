@@ -280,7 +280,7 @@ namespace CreativeAI.Gameplay
             Gizmos.DrawWireSphere(GatherPoint, 1f);
 
             KurageBossOrbitMover mover = GetComponent<KurageBossOrbitMover>();
-            if (mover == null || mover.Path == null)
+            if (mover == null || mover.Path == null || !mover.Path.HasStage)
                 return;
             Bounds stage = mover.Path.StageBounds;
             Vector3 ground = new Vector3(stage.center.x, stage.max.y, stage.center.z);

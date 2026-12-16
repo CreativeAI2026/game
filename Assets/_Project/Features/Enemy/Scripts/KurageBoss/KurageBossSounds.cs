@@ -56,6 +56,12 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private SoundCue _targetBreakSound;
 
+        [Tooltip(
+            "実体を失った体を矢が通り抜けた音。本体に当たった音（ダメージ）と聞き分けられる音にする"
+        )]
+        [SerializeField]
+        private SoundCue _bodyPassSound;
+
         [Tooltip("時間内に的を全部壊した音")]
         [SerializeField]
         private SoundCue _targetsClearedSound;
@@ -117,6 +123,8 @@ namespace CreativeAI.Gameplay
         public void PlayTargetAppear(Vector3 position) => PlayAt(_targetAppearSound, position);
 
         public void PlayTargetBreak(Vector3 position) => PlayAt(_targetBreakSound, position);
+
+        public void PlayBodyPass(Vector3 position) => PlayAt(_bodyPassSound, position);
 
         public void PlayTargetsCleared(Vector3 position) => PlayAt(_targetsClearedSound, position);
 

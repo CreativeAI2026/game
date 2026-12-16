@@ -10,13 +10,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 766c3419a3434274a4c1a87714a2bd3c, type: 3}
-  m_Name: BGM_TBoss_Battle
-  m_EditorClassIdentifier: SoundKit::SoundKit.SoundCue
+  m_Name: BGM_KurageBoss_Battle
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.SoundCue
   _clips:
-  - {fileID: 8300000, guid: 45d36d21d90c8ff45a1145972b1b0f12, type: 3}
+  - {fileID: 8300000, guid: 80a4ca2b8606c9842ad796bc989bb0d3, type: 3}
   _volume: 1
-  _loudnessOffsetDb: 0
+  _loudnessOffsetDb: 3
   _allowClipping: 0
   _pitchVariation: 0
   _category: 0
-  _is3D: 0
+  _is3D: 1

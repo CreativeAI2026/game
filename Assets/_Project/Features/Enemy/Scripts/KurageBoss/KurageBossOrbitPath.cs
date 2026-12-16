@@ -90,6 +90,11 @@ namespace CreativeAI.Gameplay
         /// <summary>ステージ上面の範囲（ワールド座標の AABB）。地面に出す攻撃の位置を収めるのに使う。</summary>
         public Bounds StageBounds => _stage.bounds;
 
+        /// <summary>
+        /// ステージが設定されているか。プレハブの編集中はシーンのステージを指せないので未設定になる（ギズモを描く時に確かめる）。
+        /// </summary>
+        public bool HasStage => _stage != null;
+
         private void Awake()
         {
             Assert.IsNotNull(_stage, $"{name}: 周回するステージ(Collider)が設定されていません");
