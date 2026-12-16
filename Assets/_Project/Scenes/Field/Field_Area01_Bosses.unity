@@ -1652,6 +1652,7 @@ MonoBehaviour:
   _playerTag: Player
   _event: {fileID: 11400000, guid: 5daae9770906dba46a2f834c1c29eab9, type: 2}
   _label: "\u8A71\u3059"
+  _pinCharacter: {fileID: 1882218532}
 --- !u!135 &7710116
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -1927,6 +1928,7 @@ MonoBehaviour:
   _playerTag: Player
   _event: {fileID: 11400000, guid: a7506abd577180e43b67f53bc1acaef2, type: 2}
   _label: "\u8A71\u3059"
+  _pinCharacter: {fileID: 93293212}
 --- !u!135 &7710210
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -2446,6 +2448,7 @@ MonoBehaviour:
   _playerTag: Player
   _event: {fileID: 11400000, guid: 427d9f56640088149bf53d95eb743ecb, type: 2}
   _label: "\u8A71\u3059"
+  _pinCharacter: {fileID: 456518847}
 --- !u!135 &841771923
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -2911,6 +2914,7 @@ MonoBehaviour:
   _playerTag: Player
   _event: {fileID: 11400000, guid: 3e721015d4280d163b54794a536d3550, type: 2}
   _label: "\u8A71\u3059"
+  _pinCharacter: {fileID: 456518847}
 --- !u!135 &1122490729
 SphereCollider:
   m_ObjectHideFlags: 0

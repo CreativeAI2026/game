@@ -748,6 +748,7 @@ GameObject:
   - component: {fileID: 111557811}
   - component: {fileID: 111557813}
   - component: {fileID: 111557814}
+  - component: {fileID: 111557815}
   m_Layer: 0
   m_Name: Event_11_AgainStrangeHead
   m_TagString: Untagged
@@ -764,7 +765,7 @@ Transform:
   m_GameObject: {fileID: 111557810}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 121.4, y: -40.8, z: -24}
+  m_LocalPosition: {x: 124, y: -40.8, z: -29}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -789,7 +790,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 12, y: 8, z: 8}
+  m_Size: {x: 10, y: 8, z: 6}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &111557814
 MonoBehaviour:
@@ -807,6 +808,21 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+--- !u!114 &111557815
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 111557810}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03578ee935ef4daf8bdea6c88714af77, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventInteractor
+  _playerTag: Player
+  _event: {fileID: 11400000, guid: a245fd8feaf71c1d5447fbb70596f7ef, type: 2}
+  _label: "\u6249\u3092\u8ABF\u3079\u308B"
 --- !u!1 &111557820
 GameObject:
   m_ObjectHideFlags: 0
@@ -1448,6 +1464,7 @@ GameObject:
   - component: {fileID: 111557911}
   - component: {fileID: 111557913}
   - component: {fileID: 111557914}
+  - component: {fileID: 111557915}
   m_Layer: 0
   m_Name: Event_21_End
   m_TagString: Untagged
@@ -1464,7 +1481,7 @@ Transform:
   m_GameObject: {fileID: 111557910}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 166.3, y: -24.8, z: 199}
+  m_LocalPosition: {x: 177, y: -24.8, z: 196}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1489,7 +1506,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 10, y: 8, z: 10}
+  m_Size: {x: 6, y: 8, z: 10}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &111557914
 MonoBehaviour:
@@ -1507,6 +1524,21 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+--- !u!114 &111557915
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 111557910}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03578ee935ef4daf8bdea6c88714af77, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventInteractor
+  _playerTag: Player
+  _event: {fileID: 11400000, guid: 88757027336331f4e8800461ccdc539a, type: 2}
+  _label: "\u6249\u3092\u8ABF\u3079\u308B"
 --- !u!1 &111558000
 GameObject:
   m_ObjectHideFlags: 0

@@ -49,7 +49,7 @@ namespace CreativeAI.UI
         private float _weaponFrameFill = 1.3f; // 投影サイズへの余白率(1.0でぴったり。小さいほど大きく写る)
 
         [SerializeField]
-        private Color _weaponBackdropColor = new(0f, 0f, 0f, 0.4f); // 武器背後の枠の色
+        private Color _weaponBackdropColor = new(0.88f, 0.9f, 0.93f, 0.95f); // 武器背後の枠のふちの色
 
         private GameObject _weaponRig;
         private RenderTexture _renderTexture;

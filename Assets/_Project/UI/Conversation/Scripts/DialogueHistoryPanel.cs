@@ -47,8 +47,7 @@ namespace CreativeAI.UI
         [SerializeField]
         private CanvasGroup _panelGroup;
 
-        [SerializeField]
-        private GameObject _latestButton;
+        private const int PageEntryCount = 5; // Shift を押しながら上下で送る件数
         private bool _isOpen;
 
         [SerializeField]
@@ -84,21 +83,63 @@ namespace CreativeAI.UI
                 SetOpen(false);
             }
 
-            if (IsOpen && _scrollRect != null)
+            // 上下キーで1件、Shift を押しながらで5件ずつ、読み返す方向(上)/新しい方向(下)へ送る
+            if (IsOpen && _scrollRect != null && UIInputActionMap.TryReadDiscreteMove(out var step))
             {
-                float scrollInput = UIInputActionMap.ReadNavigate().y;
-                if (Mathf.Abs(scrollInput) >= 0.2f)
+                if (step.y != 0)
                 {
-                    float contentHeight = _content != null ? _content.rect.height : 0f;
-                    float viewportHeight =
-                        _scrollRect.viewport != null ? _scrollRect.viewport.rect.height : 0f;
-                    float scrollable = Mathf.Max(1f, contentHeight - viewportHeight);
-                    float delta = (scrollInput * 600f * Time.unscaledDeltaTime) / scrollable;
-                    _scrollRect.verticalNormalizedPosition = Mathf.Clamp01(
-                        _scrollRect.verticalNormalizedPosition + delta
-                    );
+                    int count = UIInputActionMap.IsPressed(UIInputActionMap.DialogueHistoryPage)
+                        ? PageEntryCount
+                        : 1;
+                    ScrollByEntries(-step.y * count);
                 }
             }
+        }
+
+        // 画面の一番上に見えている行を基準に、delta 件ずつ離れた行の上端が一番上に来るよう送る
+        private void ScrollByEntries(int delta)
+        {
+            if (_rows.Count == 0 || _content == null || _scrollRect.viewport == null)
+                return;
+            float scrollable = _content.rect.height - _scrollRect.viewport.rect.height;
+            if (scrollable <= 0f)
+                return;
+
+            var tops = new float[_rows.Count];
+            var bottoms = new float[_rows.Count];
+            for (int i = 0; i < _rows.Count; i++)
+            {
+                var rowRect = (RectTransform)_rows[i].transform;
+                float localTop = _content
+                    .InverseTransformPoint(
+                        rowRect.TransformPoint(new Vector3(0f, rowRect.rect.yMax))
+                    )
+                    .y;
+                tops[i] = _content.rect.yMax - localTop;
+                bottoms[i] = tops[i] + rowRect.rect.height;
+            }
+
+            float offset = (1f - _scrollRect.verticalNormalizedPosition) * scrollable;
+            int current = FindTopRowIndex(bottoms, offset);
+            // 一番上の行が途中で切れているとき、上へ戻る基準は、その1つ下(丸ごと見えている行)にする。
+            // 最下端で押しても2件分戻らないようにするため
+            if (delta < 0 && tops[current] < offset - 1f && current < _rows.Count - 1)
+                current++;
+            int target = Mathf.Clamp(current + delta, 0, _rows.Count - 1);
+            _scrollRect.velocity = Vector2.zero;
+            _scrollRect.verticalNormalizedPosition = 1f - Mathf.Clamp01(tops[target] / scrollable);
+        }
+
+        /// <summary>上端からの位置が offset の画面で、一番上に見えている行の番号を返す。</summary>
+        /// <param name="bottoms">各行の下端の、コンテンツ上端からの距離(上の行から順)。</param>
+        public static int FindTopRowIndex(IReadOnlyList<float> bottoms, float offset)
+        {
+            for (int i = 0; i < bottoms.Count; i++)
+            {
+                if (bottoms[i] > offset + 1f)
+                    return i;
+            }
+            return Mathf.Max(0, bottoms.Count - 1);
         }
 
         public void AddEntry(
@@ -142,8 +183,6 @@ namespace CreativeAI.UI
                 return;
             if (followLatest)
                 ScrollToLatest();
-            else
-                RefreshLatestButton();
         }
 
         public void AddChoiceEntry(IReadOnlyList<ChoiceOption> options, string selectedText)
@@ -248,20 +287,12 @@ namespace CreativeAI.UI
                 openButton.onClick.RemoveAllListeners();
                 openButton.onClick.AddListener(() => SetOpen(true));
             }
-            if (
-                _latestButton != null
-                && _latestButton.TryGetComponent<Button>(out var latestButton)
-            )
-            {
-                latestButton.onClick.RemoveAllListeners();
-                latestButton.onClick.AddListener(ScrollToLatest);
-            }
             _closeButton.onClick.RemoveAllListeners();
             _closeButton.onClick.AddListener(() => SetOpen(false));
             if (_scrollRect != null)
             {
                 _scrollRect.onValueChanged.RemoveAllListeners();
-                _scrollRect.onValueChanged.AddListener(_ => RefreshScrollMarkers());
+                _scrollRect.onValueChanged.AddListener(_ => RefreshScrollIndicator());
             }
         }
 
@@ -293,37 +324,23 @@ namespace CreativeAI.UI
             Canvas.ForceUpdateCanvases();
             LayoutRebuilder.ForceRebuildLayoutImmediate(_content);
             _scrollRect.verticalNormalizedPosition = 0f;
-            RefreshScrollMarkers();
-        }
-
-        private void RefreshScrollMarkers()
-        {
-            RefreshLatestButton();
             RefreshScrollIndicator();
         }
 
-        // 上へ遡っている間だけ「最新へ」ボタンを出す
-        private void RefreshLatestButton()
-        {
-            if (_latestButton == null || _scrollRect == null)
-                return;
-            _latestButton.SetActive(_isOpen && IsScrolledUp());
-        }
-
-        // 右端の目印を、見えている範囲の位置と大きさに合わせる
+        // 右端の丸いつまみを、スクロール位置の高さへ動かす
         private void RefreshScrollIndicator()
         {
             if (_scrollIndicator == null || _scrollRect == null || _content == null)
                 return;
             float viewportHeight = Mathf.Max(1f, _scrollRect.viewport.rect.height);
             float contentHeight = Mathf.Max(viewportHeight, _content.rect.height);
-            float size = Mathf.Clamp(viewportHeight / contentHeight, 0.08f, 1f);
-            float start = (1f - size) * _scrollRect.verticalNormalizedPosition;
             var rect = _scrollIndicator.rectTransform;
-            rect.anchorMin = new Vector2(0f, start);
-            rect.anchorMax = new Vector2(1f, start + size);
-            rect.offsetMin = rect.offsetMax = Vector2.zero;
-            _scrollIndicator.gameObject.SetActive(size < 0.995f);
+            rect.anchorMin = rect.anchorMax = new Vector2(
+                0.5f,
+                _scrollRect.verticalNormalizedPosition
+            );
+            rect.anchoredPosition = Vector2.zero;
+            _scrollIndicator.gameObject.SetActive(viewportHeight / contentHeight < 0.995f);
         }
     }
 }
