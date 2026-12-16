@@ -882,6 +882,41 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void Parse_Command_ItemShowWithoutArg_IsError()
+        {
+            const string json =
+                @"{ ""events"": [ {
+                    ""id"": ""noitem"",
+                    ""conditions"": [ { ""type"": ""progress"", ""value"": 1 } ],
+                    ""steps"": [ { ""kind"": ""command"", ""command"": ""item.show"" } ],
+                    ""nextProgress"": 2
+                } ] }";
+
+            var report = EventImporter.Parse(json);
+
+            Assert.IsTrue(report.HasErrors);
+        }
+
+        [Test]
+        public void Parse_Command_ItemShowAndHide_AreKnown()
+        {
+            const string json =
+                @"{ ""events"": [ {
+                    ""id"": ""showitem"",
+                    ""conditions"": [ { ""type"": ""progress"", ""value"": 1 } ],
+                    ""steps"": [
+                        { ""kind"": ""command"", ""command"": ""item.show"", ""arg"": ""card_key"" },
+                        { ""kind"": ""command"", ""command"": ""item.hide"" }
+                    ],
+                    ""nextProgress"": 2
+                } ] }";
+
+            var report = EventImporter.Parse(json);
+
+            Assert.IsFalse(report.HasErrors, string.Join("\n", report.Diagnostics));
+        }
+
+        [Test]
         public void Parse_Command_UnknownName_IsError()
         {
             const string json =

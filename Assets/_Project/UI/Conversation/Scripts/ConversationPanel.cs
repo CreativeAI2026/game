@@ -122,7 +122,9 @@ namespace CreativeAI.UI
                 SetWindowHidden,
                 FindBackground,
                 _endingCaption,
-                GameStarter.ReturnToTitle
+                GameStarter.ReturnToTitle,
+                _rewards,
+                FindItemIcon
             );
             _chrome.BindLineText(_nameText, _bodyText);
             _chrome.SetAutoMode(IsAutoMode);
@@ -178,7 +180,7 @@ namespace CreativeAI.UI
         /// <summary>1行を立ち絵付きで表示し、タイプライター送出後にプレイヤーの送り入力を待つ。</summary>
         public IEnumerator ShowLine(string speaker, string portrait, string text)
         {
-            _rewards.HideAll();
+            _rewards.HideUnpinned(); // item.show の話題のアイテムは、台詞を送っても残す
             State = ConversationState.Entering;
             _chrome.PrepareLineText();
             yield return ShowAnimated();
@@ -572,6 +574,14 @@ namespace CreativeAI.UI
                 if (entry.Key == key)
                     return entry.Sprite;
             return null;
+        }
+
+        // item.show のキーから、ItemData の画像を引く。
+        private static Sprite FindItemIcon(string itemKey)
+        {
+            var data =
+                ItemCatalog.Instance != null ? ItemCatalog.Instance.GetItemByKey(itemKey) : null;
+            return data != null ? data.icon : null;
         }
 
         /// <summary>giveItem ステップの入手演出。message 省略時は「〜を手に入れた。」を名前から組み立てる。</summary>
