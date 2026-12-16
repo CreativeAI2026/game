@@ -26,6 +26,10 @@ namespace CreativeAI.Gameplay
                 EventCharacterPresence.ShowByName(arg),
             [EventCharacterPresence.MoveToCommand] = (arg, _) =>
                 EventCharacterPresence.MoveToByArg(arg),
+            [EventCharacterPresence.AppearAtCommand] = (arg, _) =>
+                EventCharacterPresence.AppearAtByArg(arg),
+            [EventCharacterPresence.AppearBesideCommand] = (arg, _) =>
+                EventCharacterPresence.AppearBesideByName(arg),
             [EventShotCamera.FixCommand] = (arg, _) => EventShotCamera.FixByName(arg),
             [EventShotCamera.ReleaseCommand] = (_, _) => EventShotCamera.ReleaseNow(),
         };

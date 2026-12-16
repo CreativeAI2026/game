@@ -27,6 +27,24 @@ namespace CreativeAI.Gameplay
         /// </summary>
         public const string MoveToCommand = "character.moveTo";
 
+        /// <summary>
+        /// 進行度に関係なく、いま再生中のイベントの間だけ人物を <see cref="SpawnPoint"/> に出す、イベントの command 名。
+        /// arg は <see cref="MoveToCommand"/> と同じ形。イベントが終われば自動で消える。
+        /// </summary>
+        public const string AppearAtCommand = "character.appearAt";
+
+        /// <summary>
+        /// 進行度に関係なく、いま再生中のイベントの間だけ人物をプレイヤーの斜め横に、プレイヤーのほうを向けて出す、イベントの command 名。
+        /// arg はこのオブジェクトの名前。イベントが終われば自動で消える。
+        /// </summary>
+        public const string AppearBesideCommand = "character.appearBeside";
+
+        /// <summary>プレイヤーの斜め横に出すときの、プレイヤーから見て右へのずれ(m)。</summary>
+        public const float BesideRight = 1.1f;
+
+        /// <summary>プレイヤーの斜め横に出すときの、プレイヤーから見て前へのずれ(m)。</summary>
+        public const float BesideForward = 0.9f;
+
         /// <summary><see cref="MoveToCommand"/> の arg で、人物の名前と SpawnPoint の ID を分ける文字。</summary>
         public const char MoveToSeparator = ':';
 
@@ -79,6 +97,9 @@ namespace CreativeAI.Gameplay
 
         // character.hide で消している間、消したイベントの ID。消していなければ null。
         private string _hiddenByEventId;
+
+        // character.appear* で出している間、出したイベントの ID。出していなければ null。
+        private string _appearedByEventId;
 
         private Vector3 _basePosition; // 移る前の位置
         private Quaternion _baseRotation; // 移る前の向き
@@ -159,32 +180,90 @@ namespace CreativeAI.Gameplay
         /// <see cref="MoveToCommand"/> の arg(「名前:SpawnPoint の ID」)で指した人物を、その目印へ移す。
         /// 人物か目印が見つからなければ警告するだけで、動かさない。
         /// </summary>
-        public static void MoveToByArg(string arg)
+        public static void MoveToByArg(string arg) => MoveToByArg(arg, out _);
+
+        private static bool MoveToByArg(string arg, out EventCharacterPresence moved)
         {
+            moved = null;
             var parts = arg.Split(MoveToSeparator);
             if (parts.Length != 2)
             {
                 Debug.LogWarning(
                     $"[EventCharacterPresence] {MoveToCommand} の arg は '名前{MoveToSeparator}SpawnPoint の ID' で書いてください(arg='{arg}')。"
                 );
-                return;
+                return false;
             }
 
             var found = Find(parts[0]);
             if (found == null)
-                return;
+                return false;
             var point = SpawnPoint.Find(parts[1]);
             if (point == null)
             {
                 Debug.LogWarning(
                     $"[EventCharacterPresence] SpawnPoint '{parts[1]}' が見つからないため、'{parts[0]}' を動かしません。"
                 );
-                return;
+                return false;
             }
             found.transform.SetPositionAndRotation(
                 point.transform.position,
                 point.transform.rotation
             );
+            moved = found;
+            return true;
+        }
+
+        /// <summary>
+        /// <see cref="AppearAtCommand"/> の arg(「名前:SpawnPoint の ID」)で指した人物を、その目印へ移して出す。
+        /// 人物か目印が見つからなければ警告するだけで、出さない。
+        /// </summary>
+        public static void AppearAtByArg(string arg)
+        {
+            if (MoveToByArg(arg, out var found))
+                found.Appear();
+        }
+
+        /// <summary>名前で指した人物を、プレイヤーの斜め横へ、プレイヤーのほうを向けて出す。人物かプレイヤーが居なければ警告するだけ。</summary>
+        public static void AppearBesideByName(string characterName)
+        {
+            var found = Find(characterName);
+            if (found == null)
+                return;
+            var player = PlayerRegistry.Current;
+            if (player == null)
+            {
+                Debug.LogWarning(
+                    $"[EventCharacterPresence] プレイヤーが居ないため、{characterName} を斜め横に出しません。"
+                );
+                return;
+            }
+            BesidePose(
+                player.transform.position,
+                player.transform.rotation,
+                out var position,
+                out var rotation
+            );
+            found.transform.SetPositionAndRotation(position, rotation);
+            found.Appear();
+        }
+
+        /// <summary>
+        /// プレイヤーの斜め前(右へ <see cref="BesideRight"/>、前へ <see cref="BesideForward"/>)の位置と、
+        /// そこからプレイヤーのほうを向く向き(水平のみ)を返す。
+        /// </summary>
+        public static void BesidePose(
+            Vector3 playerPosition,
+            Quaternion playerRotation,
+            out Vector3 position,
+            out Quaternion rotation
+        )
+        {
+            position =
+                playerPosition
+                + playerRotation * (Vector3.right * BesideRight + Vector3.forward * BesideForward);
+            var toPlayer = playerPosition - position;
+            toPlayer.y = 0f;
+            rotation = Quaternion.LookRotation(toPlayer.normalized, Vector3.up);
         }
 
         private static EventCharacterPresence Find(string characterName)
@@ -210,6 +289,13 @@ namespace CreativeAI.Gameplay
             Refresh();
         }
 
+        private void Appear()
+        {
+            _hiddenByEventId = null;
+            _appearedByEventId = EventPlayer.PlayingEventId;
+            Refresh();
+        }
+
         // イベントの開始は通知されないので、毎フレーム見比べる。
         private void Update() => Refresh();
 
@@ -223,8 +309,15 @@ namespace CreativeAI.Gameplay
             if (_hiddenByEventId != null && EventPlayer.PlayingEventId != _hiddenByEventId)
                 _hiddenByEventId = null;
 
+            // 出したイベントが終わったら、自動で消す。
+            if (_appearedByEventId != null && EventPlayer.PlayingEventId != _appearedByEventId)
+                _appearedByEventId = null;
+
             var visible =
-                _hiddenByEventId == null && IsVisibleAt(progress, EventPlayer.PlayingEventId);
+                _hiddenByEventId == null
+                && (
+                    _appearedByEventId != null || IsVisibleAt(progress, EventPlayer.PlayingEventId)
+                );
             if (_model.activeSelf == visible)
                 return;
             _model.SetActive(visible);
