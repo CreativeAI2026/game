@@ -39,22 +39,23 @@ namespace CreativeAI.EditorTools
                 "MapLayout.md",
                 new[]
                 {
+                    // 行番号は全階共通(同じ row = 同じ Z)なので、原点の X/Z はどの階も同じ。
+                    // 図の最下行は階ごとに違い、読み込み時に原点の Z をそのぶん北へずらす
                     new FloorDef("1F", new Vector3(-238f, -44.8f, -30f)),
-                    new FloorDef("2F", new Vector3(-238f, -36.8f, 10f)),
-                    new FloorDef("3F", new Vector3(-238f, -28.8f, 50f)),
+                    new FloorDef("2F", new Vector3(-238f, -36.8f, -30f)),
+                    new FloorDef("3F", new Vector3(-238f, -28.8f, -30f)),
                     // 3F の 2倍の高さ(16u)上。既存のクラゲボス部屋(Y -12.8)と棚田の4Fを細い空中通路で地続きにつなぐ。
-                    // 図には負の行(クラゲ部屋側)があり、読み込み時に原点の Z をそのぶん南へずらす(row 0 = この Z のまま)
-                    new FloorDef("4F", new Vector3(-238f, -12.8f, 90f)),
-                    // 4F からさらに 16u 上(3F→4F の折り返し階段 1 セットと同じ高さ)。Z 原点も 4F と揃えて 9 マス幅の教員室前エリアを確保。
-                    new FloorDef("5F", new Vector3(-238f, 3.2f, 90f)),
+                    new FloorDef("4F", new Vector3(-238f, -12.8f, -30f)),
+                    // 4F からさらに 16u 上(3F→4F の折り返し階段 1 セットと同じ高さ)。
+                    new FloorDef("5F", new Vector3(-238f, 3.2f, -30f)),
                 },
                 8f,
                 Kit.Standard,
                 perimeter: true
             ),
             // 研究棟。図は列見出し付きの書き方(<see cref="LoadRulerMap"/>)で、全階が真上に重なる。
-            // 地上(3F)の東端(列見出し 5 / 行 4〜5。Area01 を西へ広げたぶん橋を 5 マス短くした)が Area01 3F の西端 `X`(col 0 / row 37〜38)の西隣に
-            // 来るよう、「列見出し 0・行 0」のマスの中心を (-222, 182) に置く(Area01 3F の row 37 は Z=198)。
+            // 地上(3F)の東端(列見出し 33 / 行 5〜6)が Area01 3F の西端 `X`(col 0 / row 58〜59)の西隣に
+            // 来るよう、「列見出し 0・行 0」のマスの中心を (-110, 182) に置く(Area01 の row 58 は Z=202)。
             // 各階の原点の X/Z は図の範囲から読み込み時に決まるので、ここでは Y だけを使う。
             // 外周は図に壁を描いてあるので外周壁は作らない。
             // 階高は 16u(8u〜12u だと広い部屋に対して壁が低く見える)。3F を Area01 の 3F に揃え、下の階を下げている。
@@ -472,6 +473,50 @@ namespace CreativeAI.EditorTools
                 if (!supported)
                     mask[r, c] = false;
             }
+            // 下の階の折り返し階段の真上に重ねた階段(4F の j)は、下半分の段と踊り場の下にも張らない。
+            // 段の脇が歩ける床に接していれば部屋の床なので残す。上り口は、段の斜面が手前の床から始まるので抜けない
+            foreach (
+                var s in stairCells.Where(s =>
+                    s.LowerFloor == floor && s.BaseFraction == 0f && s.RiseFraction < 1f
+                )
+            )
+            {
+                var around = new RectInt(
+                    s.Col0 - 1,
+                    s.Row0 - 1,
+                    s.Col1 - s.Col0 + 3,
+                    s.Row1 - s.Row0 + 3
+                );
+                var stacked = stairCells.Any(below =>
+                    below.UpperFloor == floor
+                    && below.BaseFraction > 0f
+                    && below.Hole.Any(around.Contains)
+                );
+                if (!stacked)
+                    continue;
+                var alongRows = s.Dir == StairDir.North || s.Dir == StairDir.South;
+                bool IsWalkable(int r, int c) =>
+                    r >= 0 && c >= 0 && r < rows && c < cols && grid[r, c] == '.';
+                var besideFloor = alongRows
+                    ? Enumerable
+                        .Range(s.Row0, s.Row1 - s.Row0 + 1)
+                        .Any(r => IsWalkable(r, s.Col0 - 1) || IsWalkable(r, s.Col1 + 1))
+                    : Enumerable
+                        .Range(s.Col0, s.Col1 - s.Col0 + 1)
+                        .Any(c => IsWalkable(s.Row0 - 1, c) || IsWalkable(s.Row1 + 1, c));
+                if (besideFloor)
+                    continue;
+                for (var r = around.yMin; r < around.yMax; r++)
+                for (var c = around.xMin; c < around.xMax; c++)
+                    if (
+                        r >= 0
+                        && c >= 0
+                        && r < rows
+                        && c < cols
+                        && (grid[r, c] == s.Letter || grid[r, c] == Landing)
+                    )
+                        mask[r, c] = false;
+            }
             return mask;
         }
 
@@ -714,8 +759,10 @@ namespace CreativeAI.EditorTools
                     continue;
                 }
 
+                // 空行は階どうしで行数を揃えるための余白。読み飛ばして、図の端(北面・南面)の判定に混ぜない
+                // (途中の空行は ToGrid が「床なし」で埋める)
                 var m = rowPattern.Match(line);
-                if (m.Success)
+                if (m.Success && !string.IsNullOrWhiteSpace(m.Groups[2].Value))
                     current[int.Parse(m.Groups[1].Value)] = m.Groups[2].Value.TrimEnd();
             }
 
@@ -732,9 +779,9 @@ namespace CreativeAI.EditorTools
             var floors = (FloorDef[])b.Floors.Clone();
             for (var f = 0; f < b.Floors.Length; f++)
             {
-                // 負の行は、図の最下行を row 0 に詰め直し、原点の Z をそのぶん南へずらす(同じ行は同じ場所のまま)
+                // 図の最下行が 0 でなければ row 0 に詰め直し、原点の Z をそのぶんずらす(同じ行は同じ場所のまま)
                 var minRow = maps[f].Keys.Min();
-                if (minRow < 0)
+                if (minRow != 0)
                 {
                     maps[f] = maps[f].ToDictionary(kv => kv.Key - minRow, kv => kv.Value);
                     if (f < faceSides.Count)
@@ -1199,10 +1246,20 @@ namespace CreativeAI.EditorTools
                 "柵",
                 IsStacked(mainFloors)
             );
+            // 床を張らず、歩ける床の縁に沿って立てる柵の列(階ごと)
+            var narrowFences = new HashSet<int>[floors.Length];
             for (var f = 0; f < floors.Length; f++)
             {
                 FlushToCorridor(glassLayouts[f], grids[f], floorMasks[f]);
                 ApplyFaceSides(glassLayouts[f], map.FaceSides[f]);
+                narrowFences[f] = b.Perimeter
+                    ? NarrowToWalkway(
+                        fenceLayouts[f],
+                        grids[f],
+                        floorMasks[f],
+                        $"{b.Name} {floors[f].Name}"
+                    )
+                    : new HashSet<int>();
             }
 
             for (var f = 0; f < floors.Length; f++)
@@ -1378,6 +1435,20 @@ namespace CreativeAI.EditorTools
                     var fenceLayout = fenceLayouts[f];
                     var fenceGroup = NewGroup("Fences", parent);
                     for (var i = 0; i < fenceLayout.Runs.Count; i++)
+                    {
+                        if (narrowFences[f].Contains(i))
+                        {
+                            CreateFenceAlongFloor(
+                                fenceGroup,
+                                handrail,
+                                kit.HandrailScale,
+                                grid,
+                                fenceLayout,
+                                i,
+                                floorMask
+                            );
+                            continue;
+                        }
                         CreateFence(
                             fenceGroup,
                             handrail,
@@ -1389,6 +1460,7 @@ namespace CreativeAI.EditorTools
                             i,
                             floorMask
                         );
+                    }
                 }
 
                 // ガラス壁: 見た目は1マス1枚の等倍、当たりは run ごとの薄い箱
@@ -2968,6 +3040,18 @@ namespace CreativeAI.EditorTools
             return !(WallLike(r - 1, c) && WallLike(r + 1, c));
         }
 
+        /// <summary>左右に柵が無く、上下の両方が柵につながっている柵のマスか。</summary>
+        static bool JoinsFencesVertically(char[,] grid, int rows, int cols, int r, int c)
+        {
+            bool IsFenceAt(int y, int x) =>
+                y >= 0 && x >= 0 && y < rows && x < cols && grid[y, x] == Fence;
+            return IsFenceAt(r, c)
+                && IsFenceAt(r - 1, c)
+                && IsFenceAt(r + 1, c)
+                && !IsFenceAt(r, c - 1)
+                && !IsFenceAt(r, c + 1);
+        }
+
         /// <summary>
         /// 線状に並ぶもの(ガラス壁 `$` / 柵 `-`)の列(run)の並びと、列ごとの
         /// 「マスの中心からのずらし量」。角で先端同士を突き合わせるには、隣の列がどの面に
@@ -3007,11 +3091,13 @@ namespace CreativeAI.EditorTools
                 for (var i = 0; i < runs.Count; i++)
                 {
                     var run = runs[i];
-                    // 1マスだけの列は線の向きが決まらないので、周りの壁から向きを取る
+                    // 1マスだけの列は線の向きが決まらないので、周りの壁から向きを取る。
+                    // 上下だけが柵につながる1マスの柵(横の柵どうしを継ぐ所)は縦
                     horizontals[i] =
                         run.Length > 1
                             ? run.Horizontal
-                            : IsEastWest(grid, rows, cols, run.Row, run.Col);
+                            : !JoinsFencesVertically(grid, rows, cols, run.Row, run.Col)
+                                && IsEastWest(grid, rows, cols, run.Row, run.Col);
                     offsets[i] = MapLayoutBuilder.EdgeOffset(
                         hasFloor,
                         rows,
@@ -3126,6 +3212,134 @@ namespace CreativeAI.EditorTools
                 }
             }
             return (voidMinus, voidPlus);
+        }
+
+        /// <summary>
+        /// 次の柵は、柵のマスに床を張らず、歩ける床との境目に立てる。外側の縁に立てると、柵のマスのぶん(片側 4u)だけ
+        /// 通路が図の `.` より広くなるため。対象の列の番号を返し、<paramref name="hasFloor"/> から柵のマスの床を消す。
+        /// ・両端が `#` に突き当たる柵(壁の開口から続く空中通路・壁の切れ目をふさぐ柵)
+        /// ・幅1マスの空中の歩道(`-.-`)の両側の柵と、その突き当たりの柵(`---`)
+        /// 階をまたいだ揃えの後に行う(他の階の同じ列の柵まで動かさないように)。
+        /// </summary>
+        static HashSet<int> NarrowToWalkway(
+            LineLayout layout,
+            char[,] grid,
+            bool[,] hasFloor,
+            string where
+        )
+        {
+            var rows = grid.GetLength(0);
+            var cols = grid.GetLength(1);
+            char At(int r, int c) => r >= 0 && c >= 0 && r < rows && c < cols ? grid[r, c] : Void;
+
+            var narrow = new HashSet<int>();
+            for (var i = 0; i < layout.Runs.Count; i++)
+            {
+                var run = layout.Runs[i];
+                var horizontal = layout.Horizontals[i];
+                var dr = horizontal ? 0 : 1;
+                var dc = horizontal ? 1 : 0;
+                var (voidMinus, voidPlus) = VoidSides(hasFloor, rows, cols, run, horizontal);
+
+                var betweenWalls =
+                    voidMinus != voidPlus
+                    && At(run.Row - dr, run.Col - dc) == '#'
+                    && At(run.Row + dr * run.Length, run.Col + dc * run.Length) == '#';
+
+                var walkway = false;
+                foreach (var side in new[] { -1, 1 })
+                {
+                    int inner = 0, // 内側が歩ける床のマス
+                        oneWide = 0, // そのうち、向かいも柵(= 幅1マスの歩道)のマス
+                        outer = 0; // 外側が歩ける床のマス
+                    for (var k = 0; k < run.Length; k++)
+                    {
+                        var r = run.Row + dr * k;
+                        var c = run.Col + dc * k;
+                        if (At(r - dc * side, c - dr * side) == '.')
+                            outer++;
+                        if (At(r + dc * side, c + dr * side) != '.')
+                            continue;
+                        inner++;
+                        if (At(r + dc * side * 2, c + dr * side * 2) == Fence)
+                            oneWide++;
+                    }
+                    if (outer > 0 || inner == 0)
+                        continue;
+                    // 歩道の途中で別の歩道や階段につながるマスは向かいが柵でないので、過半数で見る
+                    var along = run.Length > 2 && oneWide * 2 > run.Length;
+                    var deadEnd =
+                        run.Length == 3
+                        && inner == 1
+                        && At(run.Row + dr + dc * side, run.Col + dc + dr * side) == '.';
+                    if (!along && !deadEnd)
+                        continue;
+                    walkway = true;
+                    layout.Offsets[i] = side * Cell * 0.5f;
+                }
+                if (!walkway && !betweenWalls)
+                    continue;
+                if (!walkway)
+                    layout.Offsets[i] = voidMinus ? Cell * 0.5f : -Cell * 0.5f;
+                narrow.Add(i);
+            }
+
+            // 判定は元の床で済ませてから、まとめて床を消す
+            foreach (var i in narrow)
+            {
+                var run = layout.Runs[i];
+                var horizontal = layout.Horizontals[i];
+                for (var k = 0; k < run.Length; k++)
+                    hasFloor[run.Row + (horizontal ? 0 : k), run.Col + (horizontal ? k : 0)] =
+                        false;
+                Debug.Log(
+                    $"[MapLayoutBuilder] {where}: row {run.Row} col {run.Col} からの柵({run.Length} マス)を通路の縁に揃えました。"
+                );
+            }
+            return narrow;
+        }
+
+        /// <summary>
+        /// 床を張らない柵のマス(<see cref="NarrowToWalkway"/>)の柵。マスの四辺のうち、歩ける床に接する辺に1本ずつ立てる
+        /// (曲がり角は2辺に立つので、継ぎ足しは要らない)。
+        /// </summary>
+        static void CreateFenceAlongFloor(
+            Transform parent,
+            GameObject prefab,
+            float scale,
+            char[,] grid,
+            LineLayout layout,
+            int runIndex,
+            bool[,] hasFloor
+        )
+        {
+            var rows = grid.GetLength(0);
+            var cols = grid.GetLength(1);
+            var run = layout.Runs[runIndex];
+            for (var i = 0; i < run.Length; i++)
+            {
+                var row = run.Row + (layout.Horizontals[runIndex] ? 0 : i);
+                var col = run.Col + (layout.Horizontals[runIndex] ? i : 0);
+                foreach (var (dr, dc) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                {
+                    var r = row + dr;
+                    var c = col + dc;
+                    if (r < 0 || c < 0 || r >= rows || c >= cols || !hasFloor[r, c])
+                        continue;
+                    // 壁との境目には要らない。床のある柵は、その柵が自分で縁に立つ
+                    if (grid[r, c] == '#' || grid[r, c] == Fence)
+                        continue;
+                    CreateHandrail(
+                        parent,
+                        prefab,
+                        scale,
+                        $"Handrail_{row}_{col}",
+                        new Vector3(Cell * (col + dc * 0.5f), 0f, Cell * (row + dr * 0.5f)),
+                        dr != 0,
+                        Cell
+                    );
+                }
+            }
         }
 
         /// <summary>

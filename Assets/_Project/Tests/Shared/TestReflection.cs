@@ -64,6 +64,26 @@ namespace CreativeAI.Tests
             }
         }
 
+        /// <summary>private な静的メソッドを呼ぶ。中で投げた例外は包まずにそのまま投げ直す。</summary>
+        public static object InvokeStatic(Type type, string name, params object[] args)
+        {
+            var method = type.GetMethod(
+                name,
+                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic
+            );
+            if (method == null)
+                throw new MissingMethodException(type.FullName, name);
+            try
+            {
+                return method.Invoke(null, args);
+            }
+            catch (TargetInvocationException e) when (e.InnerException != null)
+            {
+                ExceptionDispatchInfo.Capture(e.InnerException).Throw();
+                throw;
+            }
+        }
+
         /// <summary>private set の静的プロパティ(Instance など)へ値を入れる。null で解除。</summary>
         public static void SetStaticProperty<T>(string name, T value)
         {
