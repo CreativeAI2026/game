@@ -148,6 +148,7 @@ GameObject:
   - component: {fileID: 5740332557956082060}
   - component: {fileID: 4973239589131626183}
   - component: {fileID: 1486662636050312283}
+  - component: {fileID: 6091973019771952069}
   m_Layer: 5
   m_Name: c_navi
   m_TagString: Untagged
@@ -223,6 +224,7 @@ GameObject:
   - component: {fileID: 2178524602996197066}
   - component: {fileID: 4269435456214430074}
   - component: {fileID: 901321393910176644}
+  - component: {fileID: 7530839919160709986}
   m_Layer: 5
   m_Name: p_navi
   m_TagString: Untagged
@@ -298,6 +300,7 @@ GameObject:
   - component: {fileID: 6139685485171464354}
   - component: {fileID: 7274870284074143126}
   - component: {fileID: 5500696727951095527}
+  - component: {fileID: 5318928611774367400}
   m_Layer: 5
   m_Name: b_navi
   m_TagString: Untagged
@@ -1159,6 +1162,7 @@ GameObject:
   - component: {fileID: 8821786230102215922}
   - component: {fileID: 2803577204804617346}
   - component: {fileID: 3458945641039537429}
+  - component: {fileID: 4652190679002385385}
   m_Layer: 5
   m_Name: m_navi
   m_TagString: Untagged
@@ -1223,3 +1227,59 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &6091973019771952069
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 739112309039740021}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e8befc662ac45cfb8c97035c3b37229, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.InputDeviceSprite
+  _keyboardMouseSprite: {fileID: 21300000, guid: 3aed6f74894316f4b821b4e6e737af06, type: 3}
+  _gamepadSprite: {fileID: 21300000, guid: 33dfd8bf4bc732b4383c6b832736578a, type: 3}
+--- !u!114 &5318928611774367400
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1442577987277071056}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e8befc662ac45cfb8c97035c3b37229, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.InputDeviceSprite
+  _keyboardMouseSprite: {fileID: 21300000, guid: 01ef21df85690f347901e2c1cc317043, type: 3}
+  _gamepadSprite: {fileID: 21300000, guid: 49b26a399f41d404494bc17ba45e1a77, type: 3}
+--- !u!114 &7530839919160709986
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1401747444188569639}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e8befc662ac45cfb8c97035c3b37229, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.InputDeviceSprite
+  _keyboardMouseSprite: {fileID: 21300000, guid: e9c882629c2ae714ea3338cdc7954339, type: 3}
+  _gamepadSprite: {fileID: 21300000, guid: 803b9c5f168d25c4686bf25e924abdf0, type: 3}
+--- !u!114 &4652190679002385385
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9128582725051116449}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e8befc662ac45cfb8c97035c3b37229, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.InputDeviceSprite
+  _keyboardMouseSprite: {fileID: 21300000, guid: 6f10e7d7dbaab754da585ff3b92fdba2, type: 3}
+  _gamepadSprite: {fileID: 21300000, guid: ba639a72960659f41b39c92fcdfabde3, type: 3}

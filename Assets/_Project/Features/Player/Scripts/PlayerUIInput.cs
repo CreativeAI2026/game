@@ -17,16 +17,16 @@ namespace CreativeAI.Gameplay
         private const string PlayerMapName = "Player";
         private const string UIMapName = "UI";
 
-        /// <summary>キャラ画面の開閉キー(C)が押された。</summary>
+        /// <summary>キャラ画面の開閉キー(C / Y)が押された。</summary>
         public event Action CharacterPressed;
 
-        /// <summary>インベ画面の開閉キー(I / ＋)が押された。</summary>
+        /// <summary>インベ画面の開閉キー(B・I / X)が押された。</summary>
         public event Action InventoryPressed;
 
-        /// <summary>セーブ画面の開閉キー(十字下)が押された。</summary>
+        /// <summary>セーブ画面の開閉キー(P / −)が押された。</summary>
         public event Action SavePressed;
 
-        /// <summary>全画面マップの開閉キー(M)が押された。</summary>
+        /// <summary>全画面マップの開閉キー(M / ＋)が押された。</summary>
         public event Action MapPressed;
 
         /// <summary>ミニマップの拡大・縮小の切り替えキー(Z / 右スティック押し込み)が押された。Player マップのときだけ届く。</summary>
