@@ -312,6 +312,29 @@ MonoBehaviour:
     _endOnWrong: 0
     _usedText: 
     _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: player.guard
+    _arg: 
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
   - _kind: 0
     _speaker: 
     _portrait: aoi_surprised
@@ -467,6 +490,29 @@ MonoBehaviour:
     _encounterId: 
     _message: 
     _command: 
+    _arg: 
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: player.guardEnd
     _arg: 
     _cases: []
     _thenTarget: 0
@@ -1054,8 +1100,31 @@ MonoBehaviour:
     _weaponKey: 
     _encounterId: 
     _message: 
-    _command: character.hide
+    _command: character.appearBeside
     _arg: Haribote
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: camera.release
+    _arg: 
     _cases: []
     _thenTarget: 0
     _elseTarget: 0

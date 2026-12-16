@@ -294,6 +294,7 @@ namespace CreativeAI.Gameplay
         private void Finish()
         {
             _movement.Stop();
+            EventPlayerStance.GuardEnd();
             if (Playing == this)
                 Playing = null;
             _playingId = null;

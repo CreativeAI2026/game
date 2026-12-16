@@ -71,6 +71,10 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private GameObject _model;
 
+        [Tooltip("モデルが出ている間だけ有効にする当たり判定(倒れている置き物など、体に当たりたいとき)。空なら使わない")]
+        [SerializeField]
+        private Collider _solid;
+
         [Tooltip("この進行度になったら出す(直前のイベントの nextProgress)")]
         [SerializeField, Min(0)]
         private int _fromProgress;
@@ -166,10 +170,18 @@ namespace CreativeAI.Gameplay
             transform.GetPositionAndRotation(out _basePosition, out _baseRotation);
             // 最初の Update まで一瞬見えないように、読み込んだ時点で隠しておく。
             if (_model != null)
-                _model.SetActive(false);
+                SetModelActive(false);
         }
 
         private void OnDestroy() => Registered.Remove(this);
+
+        // モデルの出し入れと、体の当たり判定の有効・無効を揃える。
+        private void SetModelActive(bool active)
+        {
+            _model.SetActive(active);
+            if (_solid != null)
+                _solid.enabled = active;
+        }
 
         /// <summary>名前で指した人物を消す。見つからなければ警告するだけ。</summary>
         public static void HideByName(string characterName)
@@ -383,7 +395,7 @@ namespace CreativeAI.Gameplay
                 );
             if (_model.activeSelf == visible)
                 return;
-            _model.SetActive(visible);
+            SetModelActive(visible);
             if (visible)
                 WarnIfDuplicated();
         }

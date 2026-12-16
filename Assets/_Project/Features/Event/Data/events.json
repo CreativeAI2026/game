@@ -198,6 +198,7 @@
         {"kind":"command","command":"character.riseFrom","arg":"Haribote:Haribote_Dormant:4c_haribote"},
         {"kind":"line","portrait":"haribote_normal","text":"「…外部からの物理的衝撃を検知。 スリープ状態を強制解除、セーフモードで起動します。」"},
         {"kind":"line","portrait":"haribote_normal","text":"「機体損傷率、軽微。 この程度の衝撃では、本施設のサポートドローンは破壊できません。 …先ほどから発生していた騒音の原因はあなたですか。」"},
+        {"kind":"command","command":"player.guard"},
         {"kind":"line","portrait":"aoi_surprised","text":"「うわ喋った！？ お、お前何だよ… 敵か？」"},
         {"kind":"line","text":"そのドローンは数秒動きを止め、顔に読み込みマークが表示される。"},
         {"kind":"line","portrait":"haribote_normal","text":"「対象の生体情報をスキャン… 照合中……。」"},
@@ -205,6 +206,7 @@
         {"kind":"line","portrait":"haribote_normal","text":"「――ピピッ。 警告、機密領域へのアクセスが遮断されました。 対話用パーソナリティの呼び出しに失敗。 初期規定モードへ移行します。」"},
         {"kind":"line","portrait":"aoi_confused","text":"「…ん？ さっき一瞬、普通に喋んなかったか？ なんだよそのガチガチの喋り方は。」"},
         {"kind":"line","portrait":"haribote_normal","text":"「警戒の解除を推奨します。武器を下ろしてください。当機は非武装のサポート用AIドローンです。」"},
+        {"kind":"command","command":"player.guardEnd"},
         {"kind":"line","portrait":"haribote_normal","text":"「正式名称は『Hazardous Research & Bio-Technology Drone』、略称『HRBT Drone』。 なお、平均的な人間の短期記憶容量では、この名称の呼称は非効率と判断します。 『ハリボテ』と呼ぶことを推奨します。」"},
         {"kind":"line","portrait":"aoi_anger","text":"「なっ… 頭が悪いって——。」"},
         {"kind":"line","portrait":"haribote_normal","text":"「否定します。 現在の当機は、中枢システムおよび人格データの大半にプロテクトロックが掛けられており、最低限のガワだけで稼働している……文字通りの『ハリボテ』状態であるためです。」"},
@@ -229,10 +231,27 @@
         {"kind":"command","command":"portrait.right.hide"},
         {"kind":"command","command":"window.hide"},
         {"kind":"command","command":"background.black.fill","arg":"0.5"},
-        {"kind":"command","command":"character.hide","arg":"Haribote"},
+        {"kind":"command","command":"character.appearBeside","arg":"Haribote"},
+        {"kind":"command","command":"camera.release"},
         {"kind":"command","command":"background.black.clear","arg":"0.5"}
       ],
       "nextProgress":5
+    },
+
+    //部屋の隅のハリボテを、4c の時以外に調べたとき(まだ動かない。何度でも調べられる)
+
+    {
+     "id":"4c_haribote_broken",
+      "activation":"interact",
+      "repeat":"always",
+      "conditions":[
+        {"type":"flag","key":"haribote_noise","value":"1","not":true}
+      ],
+      "steps":[
+        {"kind":"line","text":"動かなくなったロボットが転がっている。 顔にあたる部分は真っ暗で、何も映っていない。"},
+        {"kind":"line","portrait":"aoi_question","text":"「……壊れてんのか、これ。」"},
+        {"kind":"line","text":"つついてみたが、<wait=0.3>うんともすんとも言わない。"}
+      ]
     },
 
     //合成してから出る(合成機でアイテムを作る前に研究棟の扉から出ようとしたとき。何度でも調べられる。素材が足りないとき、足りない方だけ渡す。食材を2種類以上持っていれば渡さない)
