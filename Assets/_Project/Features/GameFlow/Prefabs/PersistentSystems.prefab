@@ -680,6 +680,8 @@ GameObject:
   - component: {fileID: 1699493009}
   - component: {fileID: 1699493008}
   - component: {fileID: 1699493007}
+  - component: {fileID: 7652244009364564716}
+  - component: {fileID: 8250640323722999001}
   m_Layer: 0
   m_Name: EventSystem
   m_TagString: Untagged
@@ -760,3 +762,32 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1935485352}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7652244009364564716
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1699493006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b698b6d8c154105a3096cff13ae0827, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.GamepadCursor
+  _speed: 1200
+  _scrollRectSpeed: 800
+  _scrollTicksPerSecond: 8
+--- !u!114 &8250640323722999001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1699493006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f31b265ace2144e39e34536e59111ac3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.MenuCursorAppearance
+  _cursorTexture: {fileID: 2800000, guid: b8b56b67af664210895187c624bf10cb, type: 3}
+  _hotspot: {x: 6, y: 1}

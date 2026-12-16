@@ -21,8 +21,11 @@ namespace CreativeAI.Gameplay
 
         private InputAction _interactAction;
 
+        // パッドは Switch Pro コントローラーだけを想定し、ボタン名はその表記(A/B/X/Y)で出す
+        private const string GamepadDisplayLayout = "<SwitchProControllerHID>";
+
         // 毎フレーム文字列を作らないよう、入力の種類と文言が同じ間は前回のプロンプトを使う
-        private string _cachedScheme;
+        private InputDeviceKind? _cachedDevice;
         private string _cachedActionLabel;
         private string _cachedLabel;
 
@@ -115,30 +118,40 @@ namespace CreativeAI.Gameplay
         // キー表示は入力設定(Interact)から取る。キーを変えても表示がずれないように、ここには書かない。
         private string BuildLabel()
         {
-            string scheme = _playerInput != null ? _playerInput.currentControlScheme : null;
+            InputDeviceKind device = InputDeviceTracker.Current;
             string actionLabel = ActionLabel;
             if (
                 _cachedLabel != null
-                && _cachedScheme == scheme
+                && _cachedDevice == device
                 && _cachedActionLabel == actionLabel
             )
                 return _cachedLabel;
 
-            _cachedScheme = scheme;
+            _cachedDevice = device;
             _cachedActionLabel = actionLabel;
             _cachedLabel =
-                _interactAction != null ? $"[{KeyName(scheme)}] {actionLabel}" : actionLabel;
+                _interactAction != null ? $"[{KeyName(device)}] {actionLabel}" : actionLabel;
             return _cachedLabel;
         }
 
-        private string KeyName(string scheme)
+        private string KeyName(InputDeviceKind device)
         {
-            // Xbox / PS4 の操作方式もゲームパッドの割り当て(Gamepad)を使っている
-            string group =
-                string.IsNullOrEmpty(scheme) || scheme == "KeyboardMouse"
-                    ? "KeyboardMouse"
-                    : "Gamepad";
-            return _interactAction.GetBindingDisplayString(InputBinding.MaskByGroup(group));
+            if (device == InputDeviceKind.KeyboardMouse)
+                return _interactAction.GetBindingDisplayString(
+                    InputBinding.MaskByGroup("KeyboardMouse")
+                );
+
+            // 汎用の <Gamepad> のままだと Xbox の表記になるため、Switch Pro の配置で読み替える
+            int index = _interactAction.GetBindingIndex(InputBinding.MaskByGroup("Gamepad"));
+            if (index < 0)
+                return string.Empty;
+            string path = _interactAction
+                .bindings[index]
+                .effectivePath.Replace("<Gamepad>", GamepadDisplayLayout);
+            return InputControlPath.ToHumanReadableString(
+                path,
+                InputControlPath.HumanReadableStringOptions.OmitDevice
+            );
         }
     }
 }

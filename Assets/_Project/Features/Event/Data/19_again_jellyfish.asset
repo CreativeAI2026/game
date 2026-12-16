@@ -58,7 +58,7 @@ MonoBehaviour:
     _cancelText: 
   - _kind: 0
     _speaker: 
-    _portrait: hero_surprised
+    _portrait: aoi_surprised
     _text: "\u3046\u308F\u3063\uFF01"
     _flagKey: 
     _flagValue: 
@@ -104,7 +104,7 @@ MonoBehaviour:
     _cancelText: 
   - _kind: 0
     _speaker: 
-    _portrait: girl_surprised
+    _portrait: sumire_surprised
     _text: "\u30A2\u30AA\u30A4\u3055\u3093\uFF01 \u4E0A\u3067\u3059\uFF01"
     _flagKey: 
     _flagValue: 
@@ -150,7 +150,7 @@ MonoBehaviour:
     _cancelText: 
   - _kind: 0
     _speaker: 
-    _portrait: hero_anger
+    _portrait: aoi_anger
     _text: "\u30CF\u30C3\uFF01 \u4E0A\u7B49\u3060\uFF01 \u6483\u3061\u843D\u3068\u3057\u3066\u3084\u308B\uFF01"
     _flagKey: 
     _flagValue: 
@@ -196,7 +196,7 @@ MonoBehaviour:
     _cancelText: 
   - _kind: 0
     _speaker: 
-    _portrait: hero_normal
+    _portrait: aoi_normal
     _text: "\u30CF\u30A1\u2026\u2026\u3002"
     _flagKey: 
     _flagValue: 
@@ -219,7 +219,7 @@ MonoBehaviour:
     _cancelText: 
   - _kind: 0
     _speaker: 
-    _portrait: hero_question
+    _portrait: aoi_question
     _text: "\u307F\u3093\u306A\u3001\u602A\u6211\u306F\u306A\u3044\u304B\uFF1F"
     _flagKey: 
     _flagValue: 
@@ -242,7 +242,7 @@ MonoBehaviour:
     _cancelText: 
   - _kind: 0
     _speaker: 
-    _portrait: gramophone_normal
+    _portrait: tikuonki_normal
     _text: "\u8CB4\u65B9\u304C\u653B\u6483\u3092\u5F15\u304D\u4ED8\u3051\u3066\u304F\u308C\u305F\u304A\u304B\u3052\u3067\u3057\u3087\u3046\u3002
       \u79C1\u305F\u3061\u306F\u306A\u3093\u3068\u3082\u3042\u308A\u307E\u305B\u3093\u3002"
     _flagKey: 
@@ -266,7 +266,7 @@ MonoBehaviour:
     _cancelText: 
   - _kind: 0
     _speaker: 
-    _portrait: hero_smile
+    _portrait: aoi_smile
     _text: "\u306A\u3089\u826F\u304B\u3063\u305F\uFF01 \u884C\u304F\u305E\uFF01"
     _flagKey: 
     _flagValue: 

@@ -485,14 +485,14 @@ namespace CreativeAI.Tests.EditMode
                 new[] { EventCondition.Progress(0) },
                 new[]
                 {
-                    EventStep.Line("主人公", "hero_surprised", "…誰だ?"),
+                    EventStep.Line("主人公", "aoi_surprised", "…誰だ?"),
                     EventStep.GiveItem("old_key"),
                     EventStep.Choice(
                         "girl_choice",
                         new ChoiceOption("一緒に行く", "together"),
                         new ChoiceOption("ひとりで行く", "alone")
                     ),
-                    EventStep.Line("主人公", "hero_normal", "…そうか。"),
+                    EventStep.Line("主人公", "aoi_normal", "…そうか。"),
                 },
                 nextProgress: 6
             );
@@ -518,9 +518,9 @@ namespace CreativeAI.Tests.EditMode
                 new[] { EventCondition.Progress(0) },
                 new[]
                 {
-                    EventStep.Line("はかなげ少女", "girl_resolve", "これで、身を守って。"),
+                    EventStep.Line("はかなげ少女", "sumire_resolve", "これで、身を守って。"),
                     EventStep.GiveWeapon("scythe"),
-                    EventStep.Line("主人公", "hero_normal", "…ありがとう。"),
+                    EventStep.Line("主人公", "aoi_normal", "…ありがとう。"),
                 },
                 nextProgress: 6
             );
@@ -540,10 +540,10 @@ namespace CreativeAI.Tests.EditMode
                 new[] { EventCondition.Progress(0) },
                 new[]
                 {
-                    EventStep.Line("主人公", "hero_surprised", "地面が揺れた。"),
+                    EventStep.Line("主人公", "aoi_surprised", "地面が揺れた。"),
                     EventStep.Command("portrait.left.hide"),
                     EventStep.Command("wait", "0.5"),
-                    EventStep.Line("主人公", "hero_normal", "…収まったか。"),
+                    EventStep.Line("主人公", "aoi_normal", "…収まったか。"),
                 },
                 nextProgress: 6
             );
@@ -564,9 +564,9 @@ namespace CreativeAI.Tests.EditMode
                 new[] { EventCondition.Progress(0) },
                 new[]
                 {
-                    EventStep.Line("主人公", "hero_surprised", "…誰だ?"),
+                    EventStep.Line("主人公", "aoi_surprised", "…誰だ?"),
                     EventStep.Battle("wolf_boss_arena"),
-                    EventStep.Line("はかなげ少女", "girl_resolve", "……ありがとう。"),
+                    EventStep.Line("はかなげ少女", "sumire_resolve", "……ありがとう。"),
                 },
                 nextProgress: 6
             );

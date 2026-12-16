@@ -1789,6 +1789,7 @@ GameObject:
   - component: {fileID: 5481810593129938242}
   - component: {fileID: 8319984204089210780}
   - component: {fileID: 4265341310324744923}
+  - component: {fileID: 6543343146758410033}
   m_Layer: 0
   m_Name: ControlGuide
   m_TagString: Untagged
@@ -7080,3 +7081,17 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &6543343146758410033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1982752027823365426}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f17542bbb5d24926a5cad6b50518e6bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.InputDeviceText
+  _keyboardMouseText: SELECT   ARROWS     CONFIRM   ENTER     CANCEL   ESC
+  _gamepadText: SELECT   L STICK     CONFIRM   A     CANCEL   B

@@ -33,7 +33,7 @@ namespace CreativeAI.Tests.EditMode
                 {
                     new DialogueCharacterDefinition.Expression
                     {
-                        PortraitKey = "hero_normal",
+                        PortraitKey = "aoi_normal",
                         Sprite = _heroSprite,
                         Icon = _heroSprite,
                     },
@@ -54,7 +54,7 @@ namespace CreativeAI.Tests.EditMode
         public void KnownKey_ReturnsCharacterVisualAndMetadata()
         {
             var resolved = DialoguePortraitView.ResolveCharacter(
-                "hero_normal",
+                "aoi_normal",
                 new[] { _hero },
                 _defaultSprite,
                 DialoguePortraitSide.Left
@@ -72,7 +72,7 @@ namespace CreativeAI.Tests.EditMode
         public void KnownKey_SkipsNullEntriesAndFindsLaterCharacter()
         {
             var resolved = DialoguePortraitView.ResolveCharacter(
-                "hero_normal",
+                "aoi_normal",
                 new DialogueCharacterDefinition[] { null, _hero },
                 _defaultSprite,
                 DialoguePortraitSide.Left
@@ -105,7 +105,7 @@ namespace CreativeAI.Tests.EditMode
         public void NullCharacterList_FallsBackToDefaults()
         {
             var resolved = DialoguePortraitView.ResolveCharacter(
-                "hero_normal",
+                "aoi_normal",
                 null,
                 _defaultSprite,
                 DialoguePortraitSide.Right

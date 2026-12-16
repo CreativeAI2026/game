@@ -215,9 +215,9 @@ namespace CreativeAI.Tests.EditMode
         {
             var hero = MakeSprite();
             var girl = MakeSprite();
-            SetPortraitCatalog(entries: new[] { ("hero_normal", hero), ("girl_fear", girl) });
+            SetPortraitCatalog(entries: new[] { ("aoi_normal", hero), ("sumire_fear", girl) });
 
-            Drive(_view.ShowLine("はかなげ少女", "girl_fear", "来ないで……っ"));
+            Drive(_view.ShowLine("はかなげ少女", "sumire_fear", "来ないで……っ"));
 
             Assert.AreSame(girl, _portrait.sprite);
             Assert.IsTrue(_portrait.enabled, "立ち絵は表示される");
@@ -226,9 +226,9 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void ShowLine_UnknownPortraitKey_HidesThePortraitInsteadOfThrowing()
         {
-            SetPortraitCatalog(entries: new[] { ("hero_normal", MakeSprite()) });
+            SetPortraitCatalog(entries: new[] { ("aoi_normal", MakeSprite()) });
 
-            Assert.DoesNotThrow(() => Drive(_view.ShowLine("主人公", "hero_smirk", "…")));
+            Assert.DoesNotThrow(() => Drive(_view.ShowLine("主人公", "aoi_smirk", "…")));
 
             Assert.IsFalse(_portrait.enabled, "カタログに無いキーは立ち絵なし扱い");
         }
@@ -236,7 +236,7 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void ShowLine_EmptyPortraitKey_HidesThePortrait()
         {
-            SetPortraitCatalog(entries: new[] { ("hero_normal", MakeSprite()) });
+            SetPortraitCatalog(entries: new[] { ("aoi_normal", MakeSprite()) });
 
             Drive(_view.ShowLine("ナレーション", "", "……"));
 
@@ -311,8 +311,8 @@ namespace CreativeAI.Tests.EditMode
         public void ShowLine_Dialogue_UsesTheWindowWithNameTab()
         {
             var (named, _) = SetWindowSprites();
-            SetPortraitCatalog(entries: new[] { ("hero_normal", MakeSprite()) });
-            Drive(_view.ShowLine("主人公", "hero_normal", "台詞"));
+            SetPortraitCatalog(entries: new[] { ("aoi_normal", MakeSprite()) });
+            Drive(_view.ShowLine("主人公", "aoi_normal", "台詞"));
             Assert.AreSame(named, WindowImage.sprite);
         }
 
@@ -320,9 +320,9 @@ namespace CreativeAI.Tests.EditMode
         public void ShowLine_DialogueAfterNarration_BringsBackTheNameTab()
         {
             var (named, _) = SetWindowSprites();
-            SetPortraitCatalog(entries: new[] { ("hero_normal", MakeSprite()) });
+            SetPortraitCatalog(entries: new[] { ("aoi_normal", MakeSprite()) });
             Drive(_view.ShowLine(null, null, "地の文"));
-            Drive(_view.ShowLine("主人公", "hero_normal", "台詞"));
+            Drive(_view.ShowLine("主人公", "aoi_normal", "台詞"));
             Assert.AreSame(named, WindowImage.sprite);
         }
 
@@ -330,8 +330,8 @@ namespace CreativeAI.Tests.EditMode
         public void ShowItemGet_AfterDialogue_UsesTheWindowWithoutNameTab()
         {
             var (_, nameless) = SetWindowSprites();
-            SetPortraitCatalog(entries: new[] { ("hero_normal", MakeSprite()) });
-            Drive(_view.ShowLine("主人公", "hero_normal", "台詞"));
+            SetPortraitCatalog(entries: new[] { ("aoi_normal", MakeSprite()) });
+            Drive(_view.ShowLine("主人公", "aoi_normal", "台詞"));
             Drive(_view.ShowItemGet((Sprite)null, "入手した"));
             Assert.AreSame(nameless, WindowImage.sprite);
         }
@@ -339,8 +339,8 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void ShowLine_NarrationAfterClosedConversation_NeverShowsThePreviousPortrait()
         {
-            SetPortraitCatalog(entries: new[] { ("hero_normal", MakeSprite()) });
-            Drive(_view.ShowLine("主人公", "hero_normal", "前の会話"));
+            SetPortraitCatalog(entries: new[] { ("aoi_normal", MakeSprite()) });
+            Drive(_view.ShowLine("主人公", "aoi_normal", "前の会話"));
             Drive(_view.Close());
 
             AssertPortraitStaysHidden(_view.ShowLine(null, null, "地の文から始まる会話"));
@@ -349,8 +349,8 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void ShowLine_NarrationAfterAbortedConversation_NeverShowsThePreviousPortrait()
         {
-            SetPortraitCatalog(entries: new[] { ("hero_normal", MakeSprite()) });
-            Drive(_view.ShowLine("主人公", "hero_normal", "打ち切られる会話"));
+            SetPortraitCatalog(entries: new[] { ("aoi_normal", MakeSprite()) });
+            Drive(_view.ShowLine("主人公", "aoi_normal", "打ち切られる会話"));
             _view.HideImmediate();
 
             Assert.IsFalse(_portrait.enabled, "打ち切ったら立ち絵も消す");

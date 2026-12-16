@@ -185,8 +185,9 @@ namespace CreativeAI.Gameplay
             )
                 return true;
 
+            // パッドは Switch Pro の配置なので、決定は右のボタン(A)
             var gamepad = Gamepad.current;
-            return gamepad != null && gamepad.buttonSouth.wasPressedThisFrame;
+            return gamepad != null && gamepad.buttonEast.wasPressedThisFrame;
         }
 
         /// <summary>選択中は色と大きさを変え、押せない項目は暗くする。</summary>

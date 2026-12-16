@@ -1,0 +1,111 @@
+using System;
+using System.Linq;
+using System.Reflection;
+using CreativeAI.EditorTools;
+using NUnit.Framework;
+
+namespace CreativeAI.Tests.EditMode
+{
+    /// <summary>
+    /// 文字マップの柵のうち、空中の歩道と壁の切れ目の柵だけが床を張らず通路の縁に揃うことの検証。
+    /// </summary>
+    public sealed class MapWalkwayFenceTests
+    {
+        [Test]
+        public void 幅1マスの歩道は両側と突き当たりの柵の床を張らない()
+        {
+            var floor = FloorAfterNarrowing("#.#", "-.-", "-.-", "-.-", "-.-", "---");
+
+            Assert.That(floor, Is.EqualTo(new[] { "#.#", " . ", " . ", " . ", " . ", "   " }));
+        }
+
+        [Test]
+        public void 両端が壁に突き当たる柵は床を張らず壁の開口と同じ幅になる()
+        {
+            var floor = FloorAfterNarrowing("#..#", "-..-", "-..-", "-..-", "#..#");
+
+            Assert.That(floor, Is.EqualTo(new[] { "#..#", " .. ", " .. ", " .. ", "#..#" }));
+        }
+
+        [Test]
+        public void 部屋の縁の柵は床を残す()
+        {
+            var map = new[] { "#####", "#...-", "#...-", "#...-", "#----" };
+
+            Assert.That(FloorAfterNarrowing(map), Is.EqualTo(map));
+        }
+
+        [Test]
+        public void 横の柵どうしを継ぐ1マスの柵は縦向きになる()
+        {
+            var grid = Grid("....", "----", "-  -", "----");
+            var layout = BuildLayout(grid, Floor(grid));
+            var runOfCell = TestReflection.GetField<int[,]>(layout, "RunOfCell");
+            var horizontals = TestReflection.GetField<bool[]>(layout, "Horizontals");
+
+            Assert.That(horizontals[runOfCell[1, 0]], Is.False);
+            Assert.That(horizontals[runOfCell[1, 3]], Is.False);
+        }
+
+        // 図は北(上)の行から書く。床の無くなったマスを空白にした図を返す
+        private static string[] FloorAfterNarrowing(params string[] map)
+        {
+            var grid = Grid(map);
+            var floor = Floor(grid);
+            TestReflection.InvokeStatic(
+                typeof(MapLayoutBuilder),
+                "NarrowToWalkway",
+                BuildLayout(grid, floor),
+                grid,
+                floor,
+                "テスト"
+            );
+
+            return Enumerable
+                .Range(0, map.Length)
+                .Select(i => map.Length - 1 - i)
+                .Select(r =>
+                    string.Concat(
+                        Enumerable
+                            .Range(0, grid.GetLength(1))
+                            .Select(c => floor[r, c] ? grid[r, c] : ' ')
+                    )
+                )
+                .ToArray();
+        }
+
+        private static object BuildLayout(char[,] grid, bool[,] floor)
+        {
+            var type = typeof(MapLayoutBuilder).GetNestedType("LineLayout", BindingFlags.NonPublic);
+            Assert.That(type, Is.Not.Null);
+            Func<char, bool> isFence = ch => ch == '-';
+            return TestReflection.InvokeStatic(
+                type,
+                "Build",
+                grid,
+                floor,
+                grid.GetLength(0),
+                grid.GetLength(1),
+                isFence
+            );
+        }
+
+        private static char[,] Grid(params string[] map)
+        {
+            var grid = new char[map.Length, map[0].Length];
+            for (var r = 0; r < map.Length; r++)
+            for (var c = 0; c < map[0].Length; c++)
+                grid[r, c] = map[map.Length - 1 - r][c];
+            return grid;
+        }
+
+        private static bool[,] Floor(char[,] grid)
+        {
+            var floor = new bool[grid.GetLength(0), grid.GetLength(1)];
+            for (var r = 0; r < grid.GetLength(0); r++)
+            for (var c = 0; c < grid.GetLength(1); c++)
+                floor[r, c] = grid[r, c] != ' ';
+            return floor;
+        }
+    }
+}

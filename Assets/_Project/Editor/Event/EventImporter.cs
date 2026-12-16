@@ -25,21 +25,21 @@ namespace CreativeAI.EditorTools
             StringComparer.Ordinal
         )
         {
-            "hero_normal",
-            "hero_smile",
-            "hero_confused",
-            "hero_surprised",
-            "hero_question",
-            "hero_anger",
-            "girl_normal",
-            "girl_fear",
-            "girl_resolve",
-            "girl_smile",
-            "girl_wry_smile",
-            "girl_surprised",
-            "robot_normal",
-            "robot_thinking",
-            "gramophone_normal",
+            "aoi_normal",
+            "aoi_smile",
+            "aoi_confused",
+            "aoi_surprised",
+            "aoi_question",
+            "aoi_anger",
+            "sumire_normal",
+            "sumire_fear",
+            "sumire_resolve",
+            "sumire_smile",
+            "sumire_wry_smile",
+            "sumire_surprised",
+            "haribote_normal",
+            "haribote_thinking",
+            "tikuonki_normal",
         };
 
         /// <summary>
