@@ -24,21 +24,21 @@ namespace CreativeAI.Tests.EditMode
                     ""conditions"": [ { ""type"": ""progress"", ""value"": 5 } ],
                     ""steps"": [
                         { ""kind"": ""line"", ""text"": ""雨音の向こうで、古いレコードが途切れ途切れに鳴っている。"" },
-                        { ""kind"": ""line"", ""portrait"": ""hero_surprised"", ""text"": ""……知らない天井だ。"" },
+                        { ""kind"": ""line"", ""portrait"": ""aoi_surprised"", ""text"": ""……知らない天井だ。"" },
                         { ""kind"": ""command"", ""command"": ""portrait.right.obscure"" },
-                        { ""kind"": ""line"", ""speaker"": ""？？？"", ""portrait"": ""girl_fear"",
+                        { ""kind"": ""line"", ""speaker"": ""？？？"", ""portrait"": ""sumire_fear"",
                           ""text"": ""<whisper>あの……倒れていたあなたを運んだのは、その子です。</whisper>"" },
                         { ""kind"": ""command"", ""command"": ""portrait.right.reveal"" },
                         { ""kind"": ""battle"", ""arena"": ""boss_arena"" },
                         { ""kind"": ""command"", ""command"": ""portrait.left.hide"" },
-                        { ""kind"": ""line"", ""portrait"": ""hero_surprised"",
+                        { ""kind"": ""line"", ""portrait"": ""aoi_surprised"",
                           ""text"": ""<wait=0.25><shake><shout>蓄音機までしゃべるのか……。</shout></shake>"" },
                         { ""kind"": ""giveWeapon"", ""weaponKey"": ""scythe"", ""message"": ""錆びた鎌を手に入れた。"" },
                         { ""kind"": ""choice"", ""flag"": ""girl_choice"", ""options"": [
                             { ""text"": ""一緒に行く"", ""value"": ""together"" },
                             { ""text"": ""ひとりで行く"", ""value"": ""alone"" }
                         ]},
-                        { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""…そうか。"" }
+                        { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""…そうか。"" }
                     ],
                     ""nextProgress"": 6
                 } ] }";
@@ -76,7 +76,7 @@ namespace CreativeAI.Tests.EditMode
                         { ""kind"": ""line"", ""text"": ""少女と蓄音機が、旅支度を運んできた。"" },
                         { ""kind"": ""giveItem"", ""itemKey"": ""apple"", ""message"": ""傷のあるりんごを手に入れた。"" },
                         { ""kind"": ""giveItem"", ""itemKey"": ""umbrella"" },
-                        { ""kind"": ""line"", ""portrait"": ""hero_smile"", ""text"": ""助かるよ。"" }
+                        { ""kind"": ""line"", ""portrait"": ""aoi_smile"", ""text"": ""助かるよ。"" }
                     ],
                     ""nextProgress"": 8
                 } ] }";
@@ -98,9 +98,9 @@ namespace CreativeAI.Tests.EditMode
                     ""id"": ""girl_gift"",
                     ""conditions"": [ { ""type"": ""progress"", ""value"": 5 } ],
                     ""steps"": [
-                        { ""kind"": ""line"", ""speaker"": ""少女"", ""portrait"": ""girl_resolve"", ""text"": ""身を守って。"" },
+                        { ""kind"": ""line"", ""speaker"": ""少女"", ""portrait"": ""sumire_resolve"", ""text"": ""身を守って。"" },
                         { ""kind"": ""giveWeapon"", ""weaponKey"": ""scythe"" },
-                        { ""kind"": ""line"", ""speaker"": ""主人公"", ""portrait"": ""hero_normal"", ""text"": ""ありがとう。"" }
+                        { ""kind"": ""line"", ""speaker"": ""主人公"", ""portrait"": ""aoi_normal"", ""text"": ""ありがとう。"" }
                     ],
                     ""nextProgress"": 6
                 } ] }";
@@ -120,9 +120,9 @@ namespace CreativeAI.Tests.EditMode
                 @"{ ""events"": [ {
                     ""id"": ""bad_weapon"", ""conditions"": [ { ""type"": ""progress"", ""value"": 0 } ],
                     ""steps"": [
-                        { ""kind"": ""line"", ""speaker"": ""x"", ""portrait"": ""hero_normal"", ""text"": ""a"" },
+                        { ""kind"": ""line"", ""speaker"": ""x"", ""portrait"": ""aoi_normal"", ""text"": ""a"" },
                         { ""kind"": ""giveWeapon"", ""weaponKey"": ""axe"" },
-                        { ""kind"": ""line"", ""speaker"": ""x"", ""portrait"": ""hero_normal"", ""text"": ""b"" }
+                        { ""kind"": ""line"", ""speaker"": ""x"", ""portrait"": ""aoi_normal"", ""text"": ""b"" }
                     ],
                     ""nextProgress"": 1
                 } ] }";
@@ -140,9 +140,9 @@ namespace CreativeAI.Tests.EditMode
                 @"{ ""events"": [ {
                     ""id"": ""no_weapon_key"", ""conditions"": [ { ""type"": ""progress"", ""value"": 0 } ],
                     ""steps"": [
-                        { ""kind"": ""line"", ""speaker"": ""x"", ""portrait"": ""hero_normal"", ""text"": ""a"" },
+                        { ""kind"": ""line"", ""speaker"": ""x"", ""portrait"": ""aoi_normal"", ""text"": ""a"" },
                         { ""kind"": ""giveWeapon"" },
-                        { ""kind"": ""line"", ""speaker"": ""x"", ""portrait"": ""hero_normal"", ""text"": ""b"" }
+                        { ""kind"": ""line"", ""speaker"": ""x"", ""portrait"": ""aoi_normal"", ""text"": ""b"" }
                     ],
                     ""nextProgress"": 1
                 } ] }";
@@ -203,7 +203,7 @@ namespace CreativeAI.Tests.EditMode
                 @"{ ""events"": [ {
                     ""id"": ""girl_reunion"",
                     ""conditions"": [ { ""type"": ""progress"", ""value"": 8 } ],
-                    ""steps"": [ { ""kind"": ""line"", ""speaker"": ""少女"", ""portrait"": ""girl_smile"", ""text"": ""来られたね。"" } ]
+                    ""steps"": [ { ""kind"": ""line"", ""speaker"": ""少女"", ""portrait"": ""sumire_smile"", ""text"": ""来られたね。"" } ]
                 } ] }";
 
             var report = EventImporter.Parse(json);
@@ -221,7 +221,7 @@ namespace CreativeAI.Tests.EditMode
                 @"{ ""events"": [ {
                     ""id"": ""no_advance"",
                     ""conditions"": [ { ""type"": ""progress"", ""value"": 5 } ],
-                    ""steps"": [ { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""a"" } ],
+                    ""steps"": [ { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""a"" } ],
                     ""nextProgress"": 5
                 } ] }";
 
@@ -233,7 +233,7 @@ namespace CreativeAI.Tests.EditMode
         }
 
         private const string RepeatSteps =
-            @"""steps"": [ { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""a"" } ]";
+            @"""steps"": [ { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""a"" } ]";
 
         [Test]
         public void Parse_RepeatAlways_NoProgressNoNextProgress_IsOk()
@@ -357,9 +357,9 @@ namespace CreativeAI.Tests.EditMode
                 @"{ ""events"": [ { ""id"": ""x"", ""activation"": ""interact"", ""repeat"": ""once"",
                     ""conditions"": [ { ""type"": ""progress"", ""value"": 0 } ],
                     ""steps"": [
-                        { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""a"" },
+                        { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""a"" },
                         { ""kind"": ""battle"", ""arena"": ""boss_arena"" },
-                        { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""b"" } ] } ] }";
+                        { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""b"" } ] } ] }";
 
             var report = EventImporter.Parse(json);
 
@@ -374,7 +374,7 @@ namespace CreativeAI.Tests.EditMode
                 @"{ ""events"": [ { ""id"": ""craft_room_exit"", ""repeat"": ""always"",
                     ""conditions"": [ { ""type"": ""progress"", ""value"": 5 } ],
                     ""steps"": [
-                        { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""戻ろう。"" },
+                        { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""戻ろう。"" },
                         { ""kind"": ""command"", ""command"": ""player.moveTo"", ""arg"": ""craft_room_center"" } ] } ] }";
 
             var report = EventImporter.Parse(json);
@@ -390,7 +390,7 @@ namespace CreativeAI.Tests.EditMode
                 @"{ ""events"": [ { ""id"": ""x"", ""repeat"": ""always"",
                     ""conditions"": [ { ""type"": ""progress"", ""value"": 5 } ],
                     ""steps"": [
-                        { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""a"" },
+                        { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""a"" },
                         { ""kind"": ""command"", ""command"": ""player.moveTo"" } ] } ] }";
 
             var report = EventImporter.Parse(json);
@@ -405,7 +405,7 @@ namespace CreativeAI.Tests.EditMode
                 @"{ ""events"": [ { ""id"": ""craft_room_exit"", ""repeat"": ""always"",
                     ""conditions"": [ { ""type"": ""progress"", ""value"": 5 } ],
                     ""steps"": [
-                        { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""戻ろう。"" },
+                        { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""戻ろう。"" },
                         { ""kind"": ""command"", ""command"": ""player.walkTo"", ""arg"": ""craft_room_center"" } ] } ] }";
 
             var report = EventImporter.Parse(json);
@@ -421,7 +421,7 @@ namespace CreativeAI.Tests.EditMode
                 @"{ ""events"": [ { ""id"": ""x"", ""repeat"": ""always"",
                     ""conditions"": [ { ""type"": ""progress"", ""value"": 5 } ],
                     ""steps"": [
-                        { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""a"" },
+                        { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""a"" },
                         { ""kind"": ""command"", ""command"": ""player.walkTo"" } ] } ] }";
 
             var report = EventImporter.Parse(json);
@@ -579,7 +579,7 @@ namespace CreativeAI.Tests.EditMode
                 @"{ ""events"": [ {
                     ""id"": ""flag_only"",
                     ""conditions"": [ { ""type"": ""flag"", ""key"": ""k"", ""value"": ""v"" } ],
-                    ""steps"": [ { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""a"" } ],
+                    ""steps"": [ { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""a"" } ],
                     ""nextProgress"": 1
                 } ] }";
 
@@ -599,9 +599,9 @@ namespace CreativeAI.Tests.EditMode
                     ""id"": ""enemy_in_json"",
                     ""conditions"": [ { ""type"": ""progress"", ""value"": 1 } ],
                     ""steps"": [
-                        { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""来い"" },
+                        { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""来い"" },
                         { ""kind"": ""battle"", ""enemyKey"": ""wolf_boss"" },
-                        { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""終わり"" }
+                        { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""終わり"" }
                     ],
                     ""nextProgress"": 2
                 } ] }";
@@ -621,9 +621,9 @@ namespace CreativeAI.Tests.EditMode
                     ""id"": ""no_arena"",
                     ""conditions"": [ { ""type"": ""progress"", ""value"": 1 } ],
                     ""steps"": [
-                        { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""来い"" },
+                        { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""来い"" },
                         { ""kind"": ""battle"" },
-                        { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""終わり"" }
+                        { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""終わり"" }
                     ],
                     ""nextProgress"": 2
                 } ] }";
@@ -644,11 +644,11 @@ namespace CreativeAI.Tests.EditMode
                     ""id"": ""two_battles"",
                     ""conditions"": [ { ""type"": ""progress"", ""value"": 1 } ],
                     ""steps"": [
-                        { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""a"" },
+                        { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""a"" },
                         { ""kind"": ""battle"", ""arena"": ""boss_arena"" },
-                        { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""b"" },
+                        { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""b"" },
                         { ""kind"": ""battle"", ""arena"": ""boss_arena"" },
-                        { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""c"" }
+                        { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""c"" }
                     ],
                     ""nextProgress"": 2
                 } ] }";
@@ -667,7 +667,7 @@ namespace CreativeAI.Tests.EditMode
                 @"{ ""events"": [ {
                     ""id"": ""typo"",
                     ""conditions"": [ { ""type"": ""progress"", ""value"": 0 } ],
-                    ""steps"": [ { ""kind"": ""line"", ""portrait"": ""hero_smirk"", ""text"": ""!"" } ],
+                    ""steps"": [ { ""kind"": ""line"", ""portrait"": ""aoi_smirk"", ""text"": ""!"" } ],
                     ""nextProgress"": 1
                 } ] }";
 
@@ -675,7 +675,7 @@ namespace CreativeAI.Tests.EditMode
 
             Assert.IsTrue(report.HasErrors);
             Assert.AreEqual(0, report.Events.Count);
-            Assert.IsTrue(report.Diagnostics.Any(d => d.Message.Contains("hero_smirk")));
+            Assert.IsTrue(report.Diagnostics.Any(d => d.Message.Contains("aoi_smirk")));
         }
 
         [Test]
@@ -687,7 +687,7 @@ namespace CreativeAI.Tests.EditMode
                     ""conditions"": [ { ""type"": ""progress"", ""value"": 0 } ],
                     ""steps"": [
                         { ""kind"": ""battle"", ""arena"": ""boss_arena"" },
-                        { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""終わり"" }
+                        { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""終わり"" }
                     ],
                     ""nextProgress"": 1
                 } ] }";
@@ -708,9 +708,9 @@ namespace CreativeAI.Tests.EditMode
                     ""conditions"": [ { ""type"": ""progress"", ""value"": 0 } ],
                     ""steps"": [
                         { ""kind"": ""command"", ""command"": ""background.black.fill"", ""arg"": ""0.5"" },
-                        { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""前"" },
+                        { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""前"" },
                         { ""kind"": ""battle"", ""arena"": ""boss_arena"" },
-                        { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""後"" },
+                        { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""後"" },
                         { ""kind"": ""command"", ""command"": ""background.black.clear"", ""arg"": ""0.5"" }
                     ],
                     ""nextProgress"": 1
@@ -732,7 +732,7 @@ namespace CreativeAI.Tests.EditMode
                     ""steps"": [
                         { ""kind"": ""command"", ""command"": ""background.black.fill"", ""arg"": ""0.5"" },
                         { ""kind"": ""battle"", ""arena"": ""boss_arena"" },
-                        { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""終わり"" }
+                        { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""終わり"" }
                     ],
                     ""nextProgress"": 1
                 } ] }";
@@ -752,7 +752,7 @@ namespace CreativeAI.Tests.EditMode
                     ""id"": ""release_shot"",
                     ""conditions"": [ { ""type"": ""progress"", ""value"": 0 } ],
                     ""steps"": [
-                        { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""a"" },
+                        { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""a"" },
                         { ""kind"": ""command"", ""command"": ""camera.release"" }
                     ],
                     ""nextProgress"": 1
@@ -771,7 +771,7 @@ namespace CreativeAI.Tests.EditMode
                     ""id"": ""fix_shot"",
                     ""conditions"": [ { ""type"": ""progress"", ""value"": 0 } ],
                     ""steps"": [
-                        { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""a"" },
+                        { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""a"" },
                         { ""kind"": ""command"", ""command"": ""camera.fix"" }
                     ],
                     ""nextProgress"": 1
@@ -1022,14 +1022,14 @@ namespace CreativeAI.Tests.EditMode
                 @"{ ""events"": [ {
                     ""id"": ""pending_art"",
                     ""conditions"": [ { ""type"": ""progress"", ""value"": 1 } ],
-                    ""steps"": [ { ""kind"": ""line"", ""portrait"": ""hero_anger"", ""text"": ""…っ"" } ],
+                    ""steps"": [ { ""kind"": ""line"", ""portrait"": ""aoi_anger"", ""text"": ""…っ"" } ],
                     ""nextProgress"": 2
                 } ] }";
 
             var catalog = new EventImporter.ImportCatalog(
                 null,
                 null,
-                new HashSet<string> { "hero_normal" }
+                new HashSet<string> { "aoi_normal" }
             );
 
             var report = EventImporter.Parse(json, catalog);
@@ -1062,7 +1062,7 @@ namespace CreativeAI.Tests.EditMode
                 @"{ ""events"": [ {
                     ""id"": ""warns"", ""conditions"": [ { ""type"": ""progress"", ""value"": 0 } ],
                     ""steps"": [
-                        { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""どうぞ"" },
+                        { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""どうぞ"" },
                         { ""kind"": ""giveItem"", ""itemKey"": ""old_key"" }
                     ],
                     ""nextProgress"": 1
@@ -1082,7 +1082,7 @@ namespace CreativeAI.Tests.EditMode
                 @"{ ""events"": [ {
                     ""id"": ""ok_item"", ""conditions"": [ { ""type"": ""progress"", ""value"": 0 } ],
                     ""steps"": [
-                        { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""どうぞ"" },
+                        { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""どうぞ"" },
                         { ""kind"": ""giveItem"", ""itemKey"": ""old_key"" }
                     ],
                     ""nextProgress"": 1
@@ -1102,7 +1102,7 @@ namespace CreativeAI.Tests.EditMode
                 @"{ ""events"": [ {
                     ""id"": ""bad_item"", ""conditions"": [ { ""type"": ""progress"", ""value"": 0 } ],
                     ""steps"": [
-                        { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""どうぞ"" },
+                        { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""どうぞ"" },
                         { ""kind"": ""giveItem"", ""itemKey"": ""nonexistent"" }
                     ],
                     ""nextProgress"": 1
@@ -1124,7 +1124,7 @@ namespace CreativeAI.Tests.EditMode
                     { ""type"": ""progress"", ""value"": 10 },
                     { ""type"": ""hasItem"", ""itemKey"": ""{KEY}"" }
                 ],
-                ""steps"": [ { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""開きそうだ。"" } ],
+                ""steps"": [ { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""開きそうだ。"" } ],
                 ""nextProgress"": 11
             } ] }";
 
@@ -1197,7 +1197,7 @@ namespace CreativeAI.Tests.EditMode
                         { ""type"": ""progress"", ""value"": 1 },
                         { ""type"": ""hasItem"" }
                     ],
-                    ""steps"": [ { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""a"" } ],
+                    ""steps"": [ { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""a"" } ],
                     ""nextProgress"": 2
                 } ] }";
 
@@ -1217,7 +1217,7 @@ namespace CreativeAI.Tests.EditMode
                         { ""type"": ""progress"", ""value"": 1 },
                         { ""type"": ""hasWeapon"", ""weaponKey"": ""sword"" }
                     ],
-                    ""steps"": [ { ""kind"": ""line"", ""portrait"": ""hero_normal"", ""text"": ""a"" } ],
+                    ""steps"": [ { ""kind"": ""line"", ""portrait"": ""aoi_normal"", ""text"": ""a"" } ],
                     ""nextProgress"": 2
                 } ] }";
 
