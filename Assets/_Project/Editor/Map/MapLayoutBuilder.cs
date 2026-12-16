@@ -54,8 +54,8 @@ namespace CreativeAI.EditorTools
                 perimeter: true
             ),
             // 研究棟。図は列見出し付きの書き方(<see cref="LoadRulerMap"/>)で、全階が真上に重なる。
-            // 地上(3F)の東端(列見出し 33 / 行 5〜6)が Area01 3F の西端 `X`(col 0 / row 58〜59)の西隣に
-            // 来るよう、「列見出し 0・行 0」のマスの中心を (-110, 182) に置く(Area01 の row 58 は Z=202)。
+            // 地上(3F)の東端(列見出し 33 / 行 5〜6)が Area01 3F の西端 `X`(col 0 / row 69〜70)の西隣に
+            // 来るよう、「列見出し 0・行 0」のマスの中心を (-110, 226) に置く(Area01 の row 69 は Z=246)。
             // 各階の原点の X/Z は図の範囲から読み込み時に決まるので、ここでは Y だけを使う。
             // 外周は図に壁を描いてあるので外周壁は作らない。
             // 階高は 16u(8u〜12u だと広い部屋に対して壁が低く見える)。3F を Area01 の 3F に揃え、下の階を下げている。
@@ -73,7 +73,7 @@ namespace CreativeAI.EditorTools
                 Kit.Lab,
                 perimeter: false,
                 // 研究棟ごと東へ 28 マス(+112u)寄せて、Area01 3F とつなぐ橋を 28 マス短縮した(-222 → -110)。
-                rulerAnchor: new Vector2(-110f, 182f),
+                rulerAnchor: new Vector2(-110f, 226f),
                 ceilingFloors: new[] { "2F", "3F" }
             ),
         };

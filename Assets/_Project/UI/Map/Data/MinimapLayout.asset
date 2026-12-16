@@ -22,7 +22,7 @@ MonoBehaviour:
       x: -240
       y: -32
       width: 420
-      height: 420
+      height: 464
     Field: {fileID: 2800000, guid: e22bd10190a884db19ab7a7f8e31f6fc, type: 3}
     Ids: {fileID: 2800000, guid: 0e7e46e7ee81a4132a76d325d8f2d4e8, type: 3}
     Stairs:
@@ -49,7 +49,7 @@ MonoBehaviour:
       x: -240
       y: -32
       width: 420
-      height: 420
+      height: 464
     Field: {fileID: 2800000, guid: 8f6d532819c954e97be12ee68e41e150, type: 3}
     Ids: {fileID: 2800000, guid: 3e79e4f83143e49f7ae55711ba2fe066, type: 3}
     Stairs:
@@ -76,7 +76,7 @@ MonoBehaviour:
       x: -240
       y: -32
       width: 420
-      height: 420
+      height: 464
     Field: {fileID: 2800000, guid: bcd8615733b5a4d9ab163b5a3a878f94, type: 3}
     Ids: {fileID: 2800000, guid: ad411fba34ce04124b751c11741d563f, type: 3}
     Stairs:
@@ -103,7 +103,7 @@ MonoBehaviour:
       x: -240
       y: -32
       width: 420
-      height: 420
+      height: 464
     Field: {fileID: 2800000, guid: 963bbe4c5b9ca48d4a21a801875bb016, type: 3}
     Ids: {fileID: 2800000, guid: 62caab9a741794a4a89987372e61a933, type: 3}
     Stairs:
@@ -130,7 +130,7 @@ MonoBehaviour:
       x: -240
       y: -32
       width: 420
-      height: 420
+      height: 464
     Field: {fileID: 2800000, guid: 2cc5f89d3687c144eb46996074b223d7, type: 3}
     Ids: {fileID: 2800000, guid: d14914fb42764744abde8363742e2b42, type: 3}
     Stairs: []
@@ -141,7 +141,7 @@ MonoBehaviour:
     Bounds:
       serializedVersion: 2
       x: -636
-      y: -144
+      y: -100
       width: 312
       height: 184
     Field: {fileID: 2800000, guid: bd7d132ad38d34c33b525405f2ddf6f3, type: 3}
@@ -150,14 +150,14 @@ MonoBehaviour:
     - Rect:
         serializedVersion: 2
         x: -344
-        y: -132
+        y: -88
         width: 16
         height: 16
       Up: {x: 0, y: -1}
     - Rect:
         serializedVersion: 2
         x: -360
-        y: -132
+        y: -88
         width: 16
         height: 16
       Up: {x: 0, y: 1}
@@ -168,7 +168,7 @@ MonoBehaviour:
     Bounds:
       serializedVersion: 2
       x: -636
-      y: -144
+      y: -100
       width: 352
       height: 392
     Field: {fileID: 2800000, guid: cec98158564c54dbfbb90d20897812e3, type: 3}
@@ -177,7 +177,7 @@ MonoBehaviour:
     - Rect:
         serializedVersion: 2
         x: -336
-        y: 188
+        y: 232
         width: 32
         height: 8
       Up: {x: 1, y: 0}
@@ -188,7 +188,7 @@ MonoBehaviour:
     Bounds:
       serializedVersion: 2
       x: -332
-      y: 180
+      y: 224
       width: 92
       height: 48
     Field: {fileID: 2800000, guid: 76ceb90be1b2a4da1b0e10ea370406ff, type: 3}
