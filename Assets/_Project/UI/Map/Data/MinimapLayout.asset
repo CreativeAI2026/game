@@ -94,6 +94,20 @@ MonoBehaviour:
         width: 16
         height: 4
       Up: {x: -1, y: 0}
+    - Rect:
+        serializedVersion: 2
+        x: -140
+        y: 244
+        width: 16
+        height: 4
+      Up: {x: 1, y: 0}
+    - Rect:
+        serializedVersion: 2
+        x: -140
+        y: 248
+        width: 16
+        height: 4
+      Up: {x: -1, y: 0}
   - BuildingId: Area01
     Building: 
     Label: 4F
@@ -118,6 +132,20 @@ MonoBehaviour:
         serializedVersion: 2
         x: -156
         y: 100
+        width: 16
+        height: 4
+      Up: {x: -1, y: 0}
+    - Rect:
+        serializedVersion: 2
+        x: -140
+        y: 244
+        width: 16
+        height: 4
+      Up: {x: 1, y: 0}
+    - Rect:
+        serializedVersion: 2
+        x: -140
+        y: 248
         width: 16
         height: 4
       Up: {x: -1, y: 0}
