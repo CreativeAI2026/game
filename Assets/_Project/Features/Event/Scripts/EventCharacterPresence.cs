@@ -39,6 +39,13 @@ namespace CreativeAI.Gameplay
         /// </summary>
         public const string AppearBesideCommand = "character.appearBeside";
 
+        /// <summary>
+        /// 止まっていた人物(置き物)から、起動して浮き上がりながら目印へ移る、イベントの command 名。
+        /// arg は「出す人物の名前」「<see cref="MoveToSeparator"/>」「元の置き物の名前」「<see cref="MoveToSeparator"/>」「SpawnPoint の ID」を続けたもの。
+        /// 元の置き物は消え、動きの終わりを待たずに次のステップへ進む。
+        /// </summary>
+        public const string RiseFromCommand = "character.riseFrom";
+
         /// <summary>プレイヤーの斜め横に出すときの、プレイヤーから見て右へのずれ(m)。</summary>
         public const float BesideRight = 1.8f;
 
@@ -98,6 +105,10 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private bool _hideOnlyAfterEnd;
 
+        [Tooltip("オンにすると、戦闘中は隠す(同行する人物が戦いの邪魔にならないように)")]
+        [SerializeField]
+        private bool _hideDuringBattle;
+
         // character.hide で消している間、消したイベントの ID。消していなければ null。
         private string _hiddenByEventId;
 
@@ -108,36 +119,33 @@ namespace CreativeAI.Gameplay
         private Quaternion _baseRotation; // 移る前の向き
         private bool _isMoved; // いま移った先に居る
 
-        // モデルの頭の高さ(このオブジェクトの位置から)。初めて測ったときに覚える。まだ測っていなければ負。
-        private float _headHeight = -1f;
+        // モデルの描画物。ピンの位置を毎回測るので、初めて測ったときに覚える。
+        private Renderer[] _renderers;
+
+        /// <summary>出し入れするモデルの根(モデルが無ければ null)。</summary>
+        public GameObject ModelRoot => _model;
 
         /// <summary>人物の名前。同じ人物が同時に 2 人出ていないかを調べるのに使う。</summary>
         public string CharacterId => _characterId;
 
         /// <summary>
         /// 人物の頭の上の位置(マップピンを出す所)。モデルが出ていない間は false。
-        /// 高さはモデルの見た目の大きさから測り、人物が動けばそれに付いてくる。
+        /// 見た目の大きさ(描画の範囲)の上端の真上なので、傾けて置いたモデルでも見た目の頭上に出て、人物が動けば付いてくる。
         /// </summary>
         public bool TryGetHeadPosition(out Vector3 head)
         {
             head = transform.position;
             if (_model == null || !_model.activeSelf)
                 return false;
-            if (_headHeight < 0f)
-                _headHeight = MeasureHeadHeight();
-            head += Vector3.up * _headHeight;
-            return true;
-        }
+            _renderers ??= _model.GetComponentsInChildren<Renderer>();
+            if (_renderers.Length == 0)
+                return true;
 
-        private float MeasureHeadHeight()
-        {
-            var renderers = _model.GetComponentsInChildren<Renderer>();
-            if (renderers.Length == 0)
-                return 0f;
-            var bounds = renderers[0].bounds;
-            for (var i = 1; i < renderers.Length; i++)
-                bounds.Encapsulate(renderers[i].bounds);
-            return Mathf.Max(0f, bounds.max.y - transform.position.y);
+            var bounds = _renderers[0].bounds;
+            for (var i = 1; i < _renderers.Length; i++)
+                bounds.Encapsulate(_renderers[i].bounds);
+            head = new Vector3(bounds.center.x, bounds.max.y, bounds.center.z);
+            return true;
         }
 
         // 話しかける判定や character.moveTo はこのオブジェクトの位置を使うので、モデルを親からずらすと見た目と判定が離れる。
@@ -224,6 +232,56 @@ namespace CreativeAI.Gameplay
         {
             if (MoveToByArg(arg, out var found))
                 found.Appear();
+        }
+
+        /// <summary>
+        /// <see cref="RiseFromCommand"/> の arg で指した置き物を消し、同じ姿勢から人物を出して、目印へ起き上がらせる。
+        /// 人物・置き物・目印のどれかが見つからなければ警告するだけで、何もしない。
+        /// </summary>
+        public static void RiseFromByArg(string arg)
+        {
+            var parts = arg.Split(MoveToSeparator);
+            if (parts.Length != 3)
+            {
+                Debug.LogWarning(
+                    $"[EventCharacterPresence] {RiseFromCommand} の arg は '人物{MoveToSeparator}置き物{MoveToSeparator}SpawnPoint の ID' で書いてください(arg='{arg}')。"
+                );
+                return;
+            }
+
+            var found = Find(parts[0]);
+            var source = Find(parts[1]);
+            if (found == null || source == null)
+                return;
+            var point = SpawnPoint.Find(parts[2]);
+            if (point == null)
+            {
+                Debug.LogWarning(
+                    $"[EventCharacterPresence] SpawnPoint '{parts[2]}' が見つからないため、'{parts[0]}' を起き上がらせません。"
+                );
+                return;
+            }
+            if (source._model == null)
+                return;
+
+            // 置き物のモデルと同じ組み立てなので、モデルの根の位置と向きに、人物の根を重ねればぴったり重なる。
+            source._model.transform.GetPositionAndRotation(
+                out var startPosition,
+                out var startRotation
+            );
+            source.Hide();
+            found.transform.SetPositionAndRotation(startPosition, startRotation);
+            found.Appear();
+            found.StartCoroutine(
+                CharacterRise.Play(
+                    found.transform,
+                    found._model,
+                    startPosition,
+                    startRotation,
+                    point.transform.position,
+                    point.transform.rotation
+                )
+            );
         }
 
         /// <summary>名前で指した人物を、プレイヤーの斜め横へ、プレイヤーのほうを向けて出す。人物かプレイヤーが居なければ警告するだけ。</summary>
@@ -319,6 +377,7 @@ namespace CreativeAI.Gameplay
 
             var visible =
                 _hiddenByEventId == null
+                && !(_hideDuringBattle && GameModeManager.Current == GameMode.Battle)
                 && (
                     _appearedByEventId != null || IsVisibleAt(progress, EventPlayer.PlayingEventId)
                 );

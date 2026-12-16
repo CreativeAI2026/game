@@ -309,6 +309,33 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void HideDuringBattle_HidesOnlyWhileFighting()
+        {
+            TestReflection.SetField(_presence, "_hideDuringBattle", true);
+            Assert.IsTrue(VisibleAt(9));
+
+            var mode = _residents.Session().GameMode;
+            Assert.IsTrue(mode.TryStartBattle());
+            TestReflection.Invoke(_presence, "Update");
+            Assert.IsFalse(_model.activeSelf, "戦闘中は隠す");
+
+            mode.EndBattle();
+            TestReflection.Invoke(_presence, "Update");
+            Assert.IsTrue(_model.activeSelf, "戦闘が終わったら戻る");
+        }
+
+        [Test]
+        public void WithoutHideDuringBattle_StaysShownWhileFighting()
+        {
+            Assert.IsTrue(VisibleAt(9));
+
+            Assert.IsTrue(_residents.Session().GameMode.TryStartBattle());
+            TestReflection.Invoke(_presence, "Update");
+
+            Assert.IsTrue(_model.activeSelf);
+        }
+
+        [Test]
         public void AppearBesideCommand_ShowsOnlyWhileTheEventPlays()
         {
             TestReflection.Invoke(_presence, "Awake");
