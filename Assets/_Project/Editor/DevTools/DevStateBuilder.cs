@@ -88,6 +88,31 @@ namespace CreativeAI.EditorTools
                     items.Add(condition.ItemKey);
             }
 
+            // 同じ進行度で先に見終えているはずの 1 回きりのイベント(進行度を進めないもの)は、見終えた印を付ける。
+            // 付けないと、その場所の「調べる」のピンや発火がやり直しで残ってしまう。
+            bool reachedTarget = false;
+            foreach (var earlier in SortByProgress(all))
+            {
+                if (ReferenceEquals(earlier, target))
+                {
+                    reachedTarget = true;
+                    continue;
+                }
+                if (
+                    !reachedTarget
+                    && StartProgress(earlier) == targetProgress
+                    && earlier.Repeat == EventRepeat.Once
+                    && !earlier.AdvancesProgress
+                )
+                    flags.Add(
+                        new DevState.FlagEntry
+                        {
+                            key = ProgressFlags.Seen(earlier.Id),
+                            value = ProgressFlags.SeenValue,
+                        }
+                    );
+            }
+
             if (includeEarlierRewards)
             {
                 foreach (var earlier in SortByProgress(all))
