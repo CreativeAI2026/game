@@ -1609,6 +1609,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventShotPoint
   _id: 7_shot
   _fieldOfView: 45
+  _hideObjectNames: []
 --- !u!1 &7710113
 GameObject:
   m_ObjectHideFlags: 0
@@ -1657,6 +1658,8 @@ MonoBehaviour:
   _playerTag: Player
   _event: {fileID: 11400000, guid: 5daae9770906dba46a2f834c1c29eab9, type: 2}
   _label: "\u8A71\u3059"
+  _showPin: 1
+  _pinPoint: {fileID: 0}
   _pinCharacter: {fileID: 1882218532}
 --- !u!135 &7710116
 SphereCollider:
@@ -1727,6 +1730,9 @@ MonoBehaviour:
   _playerTag: Player
   _event: {fileID: 11400000, guid: 7c1e5a93b2d44f08a6e9d0135f8b2c47, type: 2}
   _label: "\u8A71\u3059"
+  _showPin: 1
+  _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!135 &7710120
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -1794,6 +1800,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventShotPoint
   _id: 9_after_shot
   _fieldOfView: 45
+  _hideObjectNames: []
 --- !u!1 &7710201
 GameObject:
   m_ObjectHideFlags: 0
@@ -1885,6 +1892,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventShotPoint
   _id: 13nt_shot
   _fieldOfView: 45
+  _hideObjectNames: []
 --- !u!1 &7710207
 GameObject:
   m_ObjectHideFlags: 0
@@ -1933,6 +1941,8 @@ MonoBehaviour:
   _playerTag: Player
   _event: {fileID: 11400000, guid: a7506abd577180e43b67f53bc1acaef2, type: 2}
   _label: "\u8A71\u3059"
+  _showPin: 1
+  _pinPoint: {fileID: 0}
   _pinCharacter: {fileID: 93293212}
 --- !u!135 &7710210
 SphereCollider:
@@ -2188,6 +2198,62 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 240934278440095731, guid: 21539e127b6c38d45a4813c60e767bb5, type: 3}
   m_PrefabInstance: {fileID: 344103564}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &359418289
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 359418291}
+  - component: {fileID: 359418290}
+  - component: {fileID: 359418292}
+  m_Layer: 0
+  m_Name: Haribote
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &359418290
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 359418289}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2676f6a25a2cb8240af8123ac04a32eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventCharacterPresence
+  _characterId: Haribote
+  _model: {fileID: 1676161059}
+  _fromProgress: 5
+  _requiredFlagKey: 
+  _requiredFlagValue: 
+  _movedPoint: {fileID: 0}
+  _movedFromProgress: 0
+  _hideOnEvents: []
+  _hideOnlyAfterEnd: 0
+  _hideDuringBattle: 1
+--- !u!4 &359418291
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 359418289}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1676161060}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &446748799
 GameObject:
   m_ObjectHideFlags: 0
@@ -2453,6 +2519,8 @@ MonoBehaviour:
   _playerTag: Player
   _event: {fileID: 11400000, guid: 427d9f56640088149bf53d95eb743ecb, type: 2}
   _label: "\u8A71\u3059"
+  _showPin: 1
+  _pinPoint: {fileID: 0}
   _pinCharacter: {fileID: 456518847}
 --- !u!135 &841771923
 SphereCollider:
@@ -2523,6 +2591,9 @@ MonoBehaviour:
   _playerTag: Player
   _event: {fileID: 11400000, guid: 58a0da4dafc30d1488cd13ba4d47e8a0, type: 2}
   _label: "\u8A71\u3059"
+  _showPin: 1
+  _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!135 &856937063
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -2895,6 +2966,8 @@ MonoBehaviour:
   _playerTag: Player
   _event: {fileID: 11400000, guid: 3e721015d4280d163b54794a536d3550, type: 2}
   _label: "\u8A71\u3059"
+  _showPin: 1
+  _pinPoint: {fileID: 0}
   _pinCharacter: {fileID: 456518847}
 --- !u!135 &1122490729
 SphereCollider:
@@ -3512,6 +3585,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventShotPoint
   _id: 10nt_shot
   _fieldOfView: 45
+  _hideObjectNames: []
 --- !u!1 &1369983020
 GameObject:
   m_ObjectHideFlags: 0
@@ -4663,6 +4737,431 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1248640120561047091, guid: 738727c6c9a457b4cb9ebb282c6644de, type: 3}
   m_PrefabInstance: {fileID: 1665928218}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1676161058
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 359418291}
+    m_Modifications:
+    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7372159169498890322, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_Name
+      value: Haribote
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+--- !u!1 &1676161059 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7372159169498890322, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+  m_PrefabInstance: {fileID: 1676161058}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1676161060 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+  m_PrefabInstance: {fileID: 1676161058}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1716990108
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1716990110}
+  - component: {fileID: 1716990109}
+  m_Layer: 0
+  m_Name: 4c_haribote
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1716990109
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1716990108}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88416b95fcef6481bafd60db67693fda, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.SpawnPoint
+  _id: 4c_haribote
+--- !u!4 &1716990110
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1716990108}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0.9307238, z: 0, w: 0.3657229}
+  m_LocalPosition: {x: -518.13, y: -42, z: 41.38}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1716990121}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1716990111
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1716990113}
+  - component: {fileID: 1716990112}
+  m_Layer: 0
+  m_Name: 4c_aoi
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1716990112
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1716990111}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88416b95fcef6481bafd60db67693fda, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.SpawnPoint
+  _id: 4c_aoi
+--- !u!4 &1716990113
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1716990111}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.3657229, z: 0, w: 0.9307238}
+  m_LocalPosition: {x: -521.19, y: -44.8, z: 38.08}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1716990121}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1716990114
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1716990115}
+  - component: {fileID: 1716990116}
+  m_Layer: 0
+  m_Name: 4c_shot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1716990115
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1716990114}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.10842431, y: -0.089536235, z: 0.00980581, w: 0.9900158}
+  m_LocalPosition: {x: -517.85, y: -41, z: 31.98}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1716990121}
+  m_LocalEulerAnglesHint: {x: 12.5, y: -10.335, z: 0}
+--- !u!114 &1716990116
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1716990114}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8e1e5789eda27b22a846d13955f24f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventShotPoint
+  _id: 4c_shot
+  _fieldOfView: 60
+  _hideObjectNames:
+  - caster_02
+--- !u!1 &1716990120
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1716990121}
+  m_Layer: 0
+  m_Name: Event_4c_FindHaribote
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1716990121
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1716990120}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1716990110}
+  - {fileID: 1716990113}
+  - {fileID: 1716990115}
+  - {fileID: 1716990131}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1716990130
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1716990131}
+  - component: {fileID: 1716990132}
+  - component: {fileID: 1716990133}
+  - component: {fileID: 1716990134}
+  - component: {fileID: 1716990135}
+  - component: {fileID: 1716990136}
+  m_Layer: 0
+  m_Name: Haribote_Dormant
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1716990131
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1716990130}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.0948575, y: 0.89871436, z: 0.24080978, w: -0.354013}
+  m_LocalPosition: {x: -518.13, y: -44.8, z: 41.38}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1716990142}
+  m_Father: {fileID: 1716990121}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!135 &1716990132
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1716990130}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 3
+  m_Center: {x: 0, y: 1.5, z: 0}
+--- !u!114 &1716990133
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1716990130}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2676f6a25a2cb8240af8123ac04a32eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventCharacterPresence
+  _characterId: Haribote
+  _model: {fileID: 1716990141}
+  _fromProgress: 0
+  _requiredFlagKey: 
+  _requiredFlagValue: 
+  _movedPoint: {fileID: 0}
+  _movedFromProgress: 0
+  _hideOnEvents:
+  - {fileID: 11400000, guid: 9c4e7a21d5b84f60a3e1b7d08f2c6a45, type: 2}
+  _hideOnlyAfterEnd: 1
+--- !u!114 &1716990134
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1716990130}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03578ee935ef4daf8bdea6c88714af77, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventInteractor
+  _playerTag: Player
+  _event: {fileID: 11400000, guid: 9c4e7a21d5b84f60a3e1b7d08f2c6a45, type: 2}
+  _label: "\u8ABF\u3079\u308B"
+  _showPin: 1
+  _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 1716990133}
+--- !u!114 &1716990135
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1716990130}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a9d2f7e1c5b4086b2e7f0a1d4c8e913, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.RestOnGround
+  _model: {fileID: 1716990142}
+  _sink: 0.18
+--- !u!114 &1716990136
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1716990130}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e4b6c1a9f2d4573a0c5e8b1d7f3a246, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.BlendShapeSwitch
+  _shapeName: "\u96FB\u6E90OFF"
+  _weight: 100
+--- !u!1001 &1716990140
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1716990131}
+    m_Modifications:
+    - target: {fileID: 5482369966280749363, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7372159169498890322, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_Name
+      value: Haribote
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+--- !u!1 &1716990141 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7372159169498890322, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+  m_PrefabInstance: {fileID: 1716990140}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1716990142 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+  m_PrefabInstance: {fileID: 1716990140}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1882218530
 GameObject:
   m_ObjectHideFlags: 0
@@ -5070,277 +5569,7 @@ MonoBehaviour:
   _hideOnEvents:
   - {fileID: 11400000, guid: 7a84fb24728c4c342afca84d6f33b190, type: 2}
   _hideOnlyAfterEnd: 0
---- !u!1 &1716990120
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1716990121}
-  m_Layer: 0
-  m_Name: Event_4b_ItemCombinationDone
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1716990121
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1716990120}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1716990110}
-  - {fileID: 1716990113}
-  - {fileID: 1716990115}
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1716990108
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1716990110}
-  - component: {fileID: 1716990109}
-  m_Layer: 0
-  m_Name: 4b_haribote
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1716990109
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1716990108}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 88416b95fcef6481bafd60db67693fda, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.SpawnPoint
-  _id: 4b_haribote
---- !u!4 &1716990110
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1716990108}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.9307238, z: 0, w: 0.3657229}
-  m_LocalPosition: {x: -518.13, y: -42, z: 41.38}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1716990121}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1716990111
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1716990113}
-  - component: {fileID: 1716990112}
-  m_Layer: 0
-  m_Name: 4b_aoi
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1716990112
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1716990111}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 88416b95fcef6481bafd60db67693fda, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.SpawnPoint
-  _id: 4b_aoi
---- !u!4 &1716990113
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1716990111}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0.3657229, z: 0, w: 0.9307238}
-  m_LocalPosition: {x: -523.79, y: -44.8, z: 35.29}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1716990121}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1716990114
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1716990115}
-  - component: {fileID: 1716990116}
-  m_Layer: 0
-  m_Name: 4b_shot
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1716990115
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1716990114}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0.063014954, y: -0.39857098, z: 0.027462376, w: 0.9145579}
-  m_LocalPosition: {x: -516.2, y: -41, z: 33.91}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1716990121}
-  m_LocalEulerAnglesHint: {x: 7.9, y: -47.1, z: 0}
---- !u!114 &1716990116
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1716990114}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f8e1e5789eda27b22a846d13955f24f6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventShotPoint
-  _id: 4b_shot
-  _fieldOfView: 60
---- !u!1 &359418289
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 359418291}
-  - component: {fileID: 359418290}
-  m_Layer: 0
-  m_Name: Haribote
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &359418291
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 359418289}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1676161060}
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &1676161058
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 359418291}
-    m_Modifications:
-    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7372159169498890322, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
-      propertyPath: m_Name
-      value: Haribote
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
---- !u!1 &1676161059 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 7372159169498890322, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
-  m_PrefabInstance: {fileID: 1676161058}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &1676161060 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
-  m_PrefabInstance: {fileID: 1676161058}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &359418290
+--- !u!114 &359418292
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -5349,18 +5578,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 359418289}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2676f6a25a2cb8240af8123ac04a32eb, type: 3}
+  m_Script: {fileID: 11500000, guid: e4b7c2a95d1f4380b6a2d9f0c3e17b84, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventCharacterPresence
-  _characterId: Haribote
-  _model: {fileID: 1676161059}
-  _fromProgress: 999
-  _requiredFlagKey: 
-  _requiredFlagValue: 
-  _movedPoint: {fileID: 0}
-  _movedFromProgress: 0
-  _hideOnEvents: []
-  _hideOnlyAfterEnd: 0
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.CompanionFollower
+  _offset: {x: 0.9, y: 2.8, z: -1.8}
+  _smoothTime: 0.35
+  _turnSpeed: 6
+  _snapDistance: 12
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

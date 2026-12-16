@@ -129,6 +129,7 @@
 
     {
      "id":"4_item_combination_tutorial",
+      "activation":"interact",
       //回復アイテム合成チュートリアル(前半。合成を促すところまで)
       "repeat": "once",
       "conditions":[
@@ -154,18 +155,13 @@
 
     {
      "id":"4b_item_combination_done",
+      "repeat": "once",
       "conditions":[
         {"type":"progress","value": 4 },
         {"type":"flag","key":"craft_tutorial","value":"1"},
         {"type":"flag","key":"crafted","value":"1"}
       ],
       "steps":[
-        {"kind":"command","command":"background.black.fill","arg":"0.5"},
-        {"kind":"command","command":"player.moveTo","arg":"4b_aoi"},
-        {"kind":"command","command":"character.appearAt","arg":"Haribote:4b_haribote"},
-        {"kind":"command","command":"camera.fix","arg":"4b_shot"},
-        {"kind":"command","command":"background.black.clear","arg":"0.5"},
-
         {"kind":"line","portrait":"aoi_surprised","text":"「うおぉ、なんか出てきた」"},
         {"kind":"line","portrait":"aoi_smile","text":"「へぇー、よく出来てんなぁ。 使えそうだ。」"},
         {"kind":"line","text":"……ジ…………"},
@@ -173,19 +169,33 @@
         {"kind":"line","text":"ジジッ… ピピピッ……ガ、ガガ…。"},
         {"kind":"line","portrait":"aoi_confused","text":"「やっぱ聞こえるな。」"},
         {"kind":"line","portrait":"aoi_question","text":"「あっちの方からか？」"},
-        {"kind":"line","text":"「ジジッ……ピピピッ……ガ、ガガ……」"},
-        {"kind":"line","portrait":"aoi_question","text":"「……ん？<wait=0.3> なんだ、今の音……？」"},
         {"kind":"line","text":"廊下の奥から、<wait=0.3>断続的な機械音が聞こえてくる。"},
         {"kind":"line","portrait":"aoi_normal","text":"「……あっちの部屋か。<wait=0.3> ちょっと覗いてみるか。」"},
+        {"kind":"setFlag","flag":"haribote_noise","value":"1"}
+      ]
+    },
+
+    //部屋の隅で止まっているハリボテを「調べる」と始まる(4b の続き。ハリボテが起動して同行するまで)
+
+    {
+     "id":"4c_find_haribote",
+      "activation":"interact",
+      "conditions":[
+        {"type":"progress","value": 4 },
+        {"type":"flag","key":"haribote_noise","value":"1"}
+      ],
+      "steps":[
+        {"kind":"command","command":"background.black.fill","arg":"0.5"},
+        {"kind":"command","command":"player.moveTo","arg":"4c_aoi"},
+        {"kind":"command","command":"camera.fix","arg":"4c_shot"},
+        {"kind":"command","command":"background.black.clear","arg":"0.5"},
+
         {"kind":"line","text":"部屋の隅に、<wait=0.3>小さな機械が転がっていた。"},
         {"kind":"line","portrait":"aoi_question","text":"「なんだこれ……ロボット？<wait=0.3> 壊れてんのか？」"},
         {"kind":"line","portrait":"aoi_normal","text":"「おーい。<wait=0.3> 生きてんのか、お前。」"},
         {"kind":"line","text":"アオイが機体を何度か叩くと、<wait=0.3>機械音が止まった。"},
         {"kind":"line","portrait":"aoi_confused","text":"「……あっ、やべ。<wait=0.3> 壊しちまったか……？」"},
-        {"kind":"line","portrait":"aoi_question","text":"「なんだこれ、ロボ？ 壊れてんのか？」"},
-        {"kind":"line","portrait":"aoi_normal","text":"「お～い。 動くのか、お前。」"},
-        {"kind":"line","text":"複数回殴ると、機械音が鳴りやんだ。"},
-        {"kind":"line","portrait":"aoi_surprised","text":"「あっやべ… 死んだか？」"},
+        {"kind":"command","command":"character.riseFrom","arg":"Haribote:Haribote_Dormant:4c_haribote"},
         {"kind":"line","portrait":"haribote_normal","text":"「…外部からの物理的衝撃を検知。 スリープ状態を強制解除、セーフモードで起動します。」"},
         {"kind":"line","portrait":"haribote_normal","text":"「機体損傷率、軽微。 この程度の衝撃では、本施設のサポートドローンは破壊できません。 …先ほどから発生していた騒音の原因はあなたですか。」"},
         {"kind":"line","portrait":"aoi_surprised","text":"「うわ喋った！？ お、お前何だよ… 敵か？」"},
