@@ -42,10 +42,11 @@ namespace CreativeAI.EditorTools
                     new FloorDef("1F", new Vector3(-238f, -44.8f, -30f)),
                     new FloorDef("2F", new Vector3(-238f, -36.8f, 10f)),
                     new FloorDef("3F", new Vector3(-238f, -28.8f, 50f)),
-                    // 原点 X は西へ5列広げたぶん(20u)元の -218 からずらしてある(元からある壁・床の位置は変わらない)。
-                    // 3F の 2倍の高さ(16u)上の離れ。3F の折り返し階段(踊り場で 8u ずつ)で上がる。
-                    // 図には負の行があり、読み込み時に原点の Z をそのぶん南へずらす(row 0 = この Z のまま)
-                    new FloorDef("4F", new Vector3(-238f, -12.8f, 50f), detached: true),
+                    // 3F の 2倍の高さ(16u)上。既存のクラゲボス部屋(Y -12.8)と棚田の4Fを細い空中通路で地続きにつなぐ。
+                    // 図には負の行(クラゲ部屋側)があり、読み込み時に原点の Z をそのぶん南へずらす(row 0 = この Z のまま)
+                    new FloorDef("4F", new Vector3(-238f, -12.8f, 90f)),
+                    // 4F からさらに 16u 上(3F→4F の折り返し階段 1 セットと同じ高さ)。Z 原点も 4F と揃えて 9 マス幅の教員室前エリアを確保。
+                    new FloorDef("5F", new Vector3(-238f, 3.2f, 90f)),
                 },
                 8f,
                 Kit.Standard,
@@ -70,16 +71,17 @@ namespace CreativeAI.EditorTools
                 16f,
                 Kit.Lab,
                 perimeter: false,
-                rulerAnchor: new Vector2(-222f, 182f),
+                // 研究棟ごと東へ 28 マス(+112u)寄せて、Area01 3F とつなぐ橋を 28 マス短縮した(-222 → -110)。
+                rulerAnchor: new Vector2(-110f, 182f),
                 ceilingFloors: new[] { "2F", "3F" }
             ),
         };
 
         // 外周壁を最上階の壁の上端からさらに伸ばす高さ。屋根(天井)はこの上端に張る。
         // 外周壁のある建物では、最上階の `#` も同じ高さまで伸ばす(内側の壁だけ低いと不揃いに見える)
-        // Area01 は 4F のボス(クラゲ、高さ約 17.5u)が屋根を突き抜けないよう 32u にしている。
+        // Area01 は 5F(+3.2)の上に 8+8=16u(屋根 Y=+19.2、3F→4F→5F→屋根がすべて 16u 刻み)を確保し、4Fのクラゲボス(高さ約 17.5u)も余裕で収まる。
         // 外周ガラスの格子(8u 角)が各階の床の高さにそろうよう、8 の倍数にする
-        const float PerimeterExtraHeight = 32f;
+        const float PerimeterExtraHeight = 8f;
 
         // 外周に開ける出入口。隣の建物へつながる開口で、外周壁をこの階の床の高さから上だけ抜く。
         const char Exit = 'X';
@@ -450,6 +452,26 @@ namespace CreativeAI.EditorTools
             foreach (var s in stairCells.Where(s => s.UpperFloor == floor))
             foreach (var cell in s.Hole.Where(v => v.y >= 0 && v.y < rows && v.x < cols))
                 mask[cell.y, cell.x] = false;
+            // 宙に浮いた重ね折り返し階段(4F の j/k など)の踊り場 `=` には下に床板を張らない
+            for (var r = 0; r < rows; r++)
+            for (var c = 0; c < cols; c++)
+            {
+                if (grid[r, c] != Landing)
+                    continue;
+                var supported = false;
+                foreach (var (dr, dc) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                {
+                    var nr = r + dr;
+                    var nc = c + dc;
+                    if (nr < 0 || nc < 0 || nr >= rows || nc >= cols)
+                        continue;
+                    var n = grid[nr, nc];
+                    if (n != Void && n != Landing && !IsStair(n))
+                        supported = true;
+                }
+                if (!supported)
+                    mask[r, c] = false;
+            }
             return mask;
         }
 
@@ -1220,15 +1242,28 @@ namespace CreativeAI.EditorTools
                 for (var c = 0; c < cols; c++)
                     wallMask[r, c] = grid[r, c] == '#' && !OnPerimeter(f, r, c);
 
+                // 直上の階(本棟の階)までの高さ。3F→4F のように 2 階分(16u)空く階は、教室を 1 階ぶん(8u)ではなく
+                // 階高(16u)天井にしつつ、吹き抜けやホール周りの壁は屋根・上階床下まで繋げる
+                var aboveY = main.Where(g => floors[g].Origin.y > floors[f].Origin.y + 0.01f)
+                    .Select(g => floors[g].Origin.y)
+                    .DefaultIfEmpty(floors[f].Origin.y + b.StoreyHeight)
+                    .Min();
+                var floorStorey = b.StoreyHeight;
+                if (!floors[f].Detached)
+                    floorStorey = aboveY - floors[f].Origin.y;
+                var floorWallHeight = floorStorey - FloorSlabThickness;
+
                 // 外周壁のある建物の最上階は、`#` とガラス・扉の周りを外周壁の上端まで伸ばす(上に床が無いので床板ぶんも縮めない)
                 // 最上階は本棟の階で決める(離れの階は外周壁の外の話なので普通の高さ)
                 var isTop =
                     !floors[f].Detached && Mathf.Approximately(floors[f].Origin.y, mainTopY);
+                var hasTallClearance =
+                    b.Perimeter
+                    && !floors[f].Detached
+                    && !isTop
+                    && floorStorey > b.StoreyHeight + 0.01f;
                 var wallHeight =
-                    isTop && b.Perimeter ? b.StoreyHeight + PerimeterExtraHeight : b.WallHeight;
-                var wallGroup = NewGroup("Walls", parent);
-                foreach (var rect in MergeRects(wallMask, rows, cols))
-                    CreateBox(wallGroup, "Wall", rect, wallHeight, wallHeight * 0.5f, wallMat);
+                    isTop && b.Perimeter ? b.StoreyHeight + PerimeterExtraHeight : floorWallHeight;
 
                 // 外周壁のある建物では、上のどの階にも床が無いマス(吹き抜けに面した所)のガラス・扉も
                 // 外周壁の上端まで伸ばす。階高で止めると、上の空間に対して囲いが低く見える
@@ -1254,19 +1289,89 @@ namespace CreativeAI.EditorTools
                     !floors[f].Detached
                     && main.Any(g =>
                     {
-                        if (
-                            Mathf.Abs(floors[g].Origin.y - floors[f].Origin.y - b.StoreyHeight)
-                            > 0.01f
-                        )
+                        if (Mathf.Abs(floors[g].Origin.y - aboveY) > 0.01f)
                             return false;
                         var um = floorMasks[g];
                         var ur = r + rowOffsets[f] - rowOffsets[g];
                         return ur >= 0 && ur < um.GetLength(0) && c < um.GetLength(1) && um[ur, c];
                     });
-                (int Count, float Height) TiersAt(int r, int c) =>
-                    OpenAbove(r, c) ? glass.Tiers(openHeight)
-                    : SlabAbove(r, c) ? (1, b.StoreyHeight - GlassSlabClearance)
-                    : glass.Tiers(wallHeight);
+
+                var wallGroup = NewGroup("Walls", parent);
+                var openWallRow = new bool[rows];
+                var enclosedFront = new bool[rows, cols];
+                if (hasTallClearance)
+                {
+                    var openWalls = new bool[rows, cols];
+                    var slabWalls = new bool[rows, cols];
+                    for (var r = 0; r < rows; r++)
+                    for (var c = 0; c < cols; c++)
+                    {
+                        if (!wallMask[r, c])
+                            continue;
+                        if (OpenAbove(r, c) && !(r > 0 && SlabAbove(r - 1, c)))
+                        {
+                            openWalls[r, c] = true;
+                            if (c > 0 && c < cols - 1)
+                                openWallRow[r] = true;
+                        }
+                        else
+                        {
+                            slabWalls[r, c] = true;
+                        }
+                    }
+                    foreach (var rect in MergeRects(openWalls, rows, cols))
+                        CreateBox(wallGroup, "Wall", rect, openHeight, openHeight * 0.5f, wallMat);
+                    foreach (var rect in MergeRects(slabWalls, rows, cols))
+                        CreateBox(
+                            wallGroup,
+                            "Wall",
+                            rect,
+                            floorWallHeight,
+                            floorWallHeight * 0.5f,
+                            wallMat
+                        );
+                    enclosedFront = CreateTallFloorRoomCeilings(
+                        parent,
+                        wallGroup,
+                        grid,
+                        floorMask,
+                        rows,
+                        cols,
+                        floorStorey,
+                        floorWallHeight,
+                        openHeight,
+                        openWallRow,
+                        OpenAbove,
+                        wallMat
+                    );
+                }
+                else
+                {
+                    foreach (var rect in MergeRects(wallMask, rows, cols))
+                        CreateBox(wallGroup, "Wall", rect, wallHeight, wallHeight * 0.5f, wallMat);
+                }
+
+                // 3F の北側教室(上に 4F が無いが壁に囲まれた教室)は南側教室と同じ 16u(floorWallHeight)に揃える。
+                // 図書館や体育館(外周ガラスに面した大空間)は屋根までガラスを伸ばす(openHeight)。
+                float OpeningWallHeightAt(int r, int c)
+                {
+                    if (hasTallClearance && enclosedFront[r, c])
+                        return floorWallHeight;
+                    if (OpenAbove(r, c))
+                        return openHeight;
+                    return wallHeight;
+                }
+
+                (int Count, float Height) TiersAt(int r, int c)
+                {
+                    if (hasTallClearance && enclosedFront[r, c])
+                        return glass.Tiers(floorStorey - GlassSlabClearance);
+                    if (OpenAbove(r, c))
+                        return glass.Tiers(openHeight);
+                    if (SlabAbove(r, c))
+                        return glass.Tiers(floorStorey - GlassSlabClearance);
+                    return glass.Tiers(wallHeight);
+                }
 
                 if (handrail != null)
                 {
@@ -1302,7 +1407,7 @@ namespace CreativeAI.EditorTools
                             fenceLayouts[f],
                             i,
                             wallMat,
-                            (r, c) => OpenAbove(r, c) ? openHeight : wallHeight,
+                            OpeningWallHeightAt,
                             TiersAt
                         );
                 }
@@ -1347,7 +1452,7 @@ namespace CreativeAI.EditorTools
                                     : facesPositive
                             )
                             : WallOffsetAt(glassLayout, rows, cols, r, c, eastWest),
-                        OpenAbove(r, c) ? openHeight : wallHeight,
+                        OpeningWallHeightAt(r, c),
                         TiersAt(r, c)
                     );
                 }
@@ -1765,6 +1870,136 @@ namespace CreativeAI.EditorTools
                     b.StoreyHeight - FloorSlabThickness * 1.5f,
                     mat
                 );
+        }
+
+        /// <summary>
+        /// 上の階まで 2 階分空く階(Area01 の 3F)で、上に 4F が無い囲われた教室(北側教室群など)に
+        /// 他の 3F 教室と同じ高さ(floorStorey = 16u)の天井板を張り、正面ガラス・扉の上から屋根までを壁で塞ぐ。
+        /// 廊下・ホール・図書館・北面外周ガラスに接する体育館などは天井を張らず屋根まで開放する。
+        /// 戻り値は「16u 高さで止める正面ガラス・扉」のマスク。
+        /// </summary>
+        static bool[,] CreateTallFloorRoomCeilings(
+            Transform parent,
+            Transform wallGroup,
+            char[,] grid,
+            bool[,] floorMask,
+            int rows,
+            int cols,
+            float floorStorey,
+            float floorWallHeight,
+            float openHeight,
+            bool[] openWallRow,
+            System.Func<int, int, bool> openAbove,
+            Material mat
+        )
+        {
+            // 廊下・ホール(X/Y/- から繋がる空間)と、北面外周(rows - 2)に接する大空間(体育館など)は屋根まで開放する
+            var tallSpace = new bool[rows, cols];
+            var queue = new Queue<Vector2Int>();
+            bool Passable(int r, int c)
+            {
+                if (!floorMask[r, c])
+                    return false;
+                var ch = grid[r, c];
+                return ch != '#' && !IsPanel(ch) && !IsDoor(ch);
+            }
+
+            for (var r = 0; r < rows; r++)
+            for (var c = 0; c < cols; c++)
+            {
+                if (!Passable(r, c))
+                    continue;
+                var ch = grid[r, c];
+                var isNorthEdge = r == rows - 2 && openWallRow[r];
+                var seed = ch == Exit || ch == AutoDoor || ch == Fence || isNorthEdge;
+                if (!seed)
+                    continue;
+                tallSpace[r, c] = true;
+                queue.Enqueue(new Vector2Int(c, r));
+            }
+            while (queue.Count > 0)
+            {
+                var p = queue.Dequeue();
+                foreach (var (dr, dc) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                {
+                    var nr = p.y + dr;
+                    var nc = p.x + dc;
+                    if (
+                        nr < 0
+                        || nc < 0
+                        || nr >= rows
+                        || nc >= cols
+                        || tallSpace[nr, nc]
+                        || !Passable(nr, nc)
+                    )
+                        continue;
+                    tallSpace[nr, nc] = true;
+                    queue.Enqueue(new Vector2Int(nc, nr));
+                }
+            }
+
+            var roomInterior = new bool[rows, cols];
+            for (var r = 0; r < rows; r++)
+            {
+                if (!openWallRow[r])
+                    continue;
+                for (var c = 0; c < cols; c++)
+                    if (Passable(r, c) && openAbove(r, c) && !tallSpace[r, c])
+                        roomInterior[r, c] = true;
+            }
+
+            var ceilingMask = (bool[,])roomInterior.Clone();
+            var enclosedFront = new bool[rows, cols];
+            for (var r = 0; r < rows; r++)
+            {
+                if (!openWallRow[r])
+                    continue;
+                for (var c = 0; c < cols; c++)
+                {
+                    if (!floorMask[r, c] || !openAbove(r, c))
+                        continue;
+                    var ch = grid[r, c];
+                    if (!IsPanel(ch) && !IsDoor(ch))
+                        continue;
+                    var facesRoom = false;
+                    foreach (var (dr, dc) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                    {
+                        var nr = r + dr;
+                        var nc = c + dc;
+                        if (nr >= 0 && nc >= 0 && nr < rows && nc < cols && roomInterior[nr, nc])
+                            facesRoom = true;
+                    }
+                    if (!facesRoom)
+                        continue;
+                    enclosedFront[r, c] = true;
+                    ceilingMask[r, c] = true;
+                }
+            }
+
+            var ceilingGroup = NewGroup(CeilingName, parent);
+            foreach (var rect in MergeRects(ceilingMask, rows, cols))
+                CreateBox(
+                    ceilingGroup,
+                    "RoomCeiling",
+                    rect,
+                    FloorSlabThickness,
+                    floorStorey - FloorSlabThickness * 0.5f,
+                    mat
+                );
+
+            var openHeaderH = openHeight - floorWallHeight;
+            if (openHeaderH > 0.01f)
+                foreach (var rect in MergeRects(enclosedFront, rows, cols))
+                    CreateBox(
+                        wallGroup,
+                        "HeaderWall",
+                        rect,
+                        openHeaderH,
+                        floorWallHeight + openHeaderH * 0.5f,
+                        mat
+                    );
+
+            return enclosedFront;
         }
 
         /// <summary>図の端から床なしのマスだけを伝って行けるマス(建物の外)。壁に囲まれた床なしは吹き抜けとして含めない。</summary>
