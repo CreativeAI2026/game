@@ -1134,7 +1134,7 @@ MonoBehaviour:
   - _kind: 0
     _speaker: 
     _portrait: hero_normal
-    _text: "\u300C\u540C\u3058\u306A\u3093\u3058\u3083\u306D\u30FC\u306E\u3001\u77E5\u3089\u3093\u3051\u3069\u3002\u300D"
+    _text: "\u300C\u540C\u3058\u3058\u3083\u306D\u30FC\u304B\u306A\u3001\u591A\u5206\u3002\u300D"
     _flagKey: 
     _flagValue: 
     _options: []
@@ -2198,7 +2198,7 @@ MonoBehaviour:
     _cancelText: 
   - _kind: 0
     _speaker: 
-    _portrait: robot_normal
+    _portrait: robot_thinking
     _text: "\u300CHRBT Drone \u518D\u8D77\u52D5\u4E2D\u2026\u2026\u3002 \u305D\u306E\u307E\u307E\u304A\u5F85\u3061\u304F\u3060\u3055\u3044\u3002\u300D"
     _flagKey: 
     _flagValue: 
@@ -2522,7 +2522,7 @@ MonoBehaviour:
   - _kind: 0
     _speaker: 
     _portrait: hero_surprised
-    _text: "\uFF08\u884C\u3063\u3066\u3057\u307E\u3063\u305F\u2026\u2026\u3002\u3042\u308C\uFF1F
+    _text: "\uFF08\u884C\u3063\u3061\u307E\u3063\u305F\u3002\u4F55\u3060\u3063\u305F\u3093\u3060\u3001\u30A2\u30A4\u30C4\u306F\u2026\u2026\u3002\u3042\u308C\uFF1F
       \u4FFA\u3001\u30A2\u30A4\u30C4\u306B\u540D\u524D\u6559\u3048\u305F\u304B\uFF1F\uFF09"
     _flagKey: 
     _flagValue: 
