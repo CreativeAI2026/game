@@ -163,6 +163,7 @@
         {"kind":"command","command":"background.black.fill","arg":"0.5"},
         {"kind":"command","command":"player.moveTo","arg":"4b_aoi"},
         {"kind":"command","command":"character.appearAt","arg":"Haribote:4b_haribote"},
+        {"kind":"command","command":"camera.fix","arg":"4b_shot"},
         {"kind":"command","command":"background.black.clear","arg":"0.5"},
 
         {"kind":"line","portrait":"aoi_surprised","text":"「うおぉ、なんか出てきた」"},
