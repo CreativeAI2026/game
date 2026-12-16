@@ -40,10 +40,13 @@ namespace CreativeAI.Gameplay
         public const string AppearBesideCommand = "character.appearBeside";
 
         /// <summary>プレイヤーの斜め横に出すときの、プレイヤーから見て右へのずれ(m)。</summary>
-        public const float BesideRight = 1.1f;
+        public const float BesideRight = 1.8f;
+
+        /// <summary>プレイヤーの斜め横に出すときの、プレイヤーの足元からの高さ(m)。4b で置いた浮かせ方に合わせる。</summary>
+        public const float BesideHeight = 2.8f;
 
         /// <summary>プレイヤーの斜め横に出すときの、プレイヤーから見て前へのずれ(m)。</summary>
-        public const float BesideForward = 0.9f;
+        public const float BesideForward = 1.5f;
 
         /// <summary><see cref="MoveToCommand"/> の arg で、人物の名前と SpawnPoint の ID を分ける文字。</summary>
         public const char MoveToSeparator = ':';
@@ -248,7 +251,7 @@ namespace CreativeAI.Gameplay
         }
 
         /// <summary>
-        /// プレイヤーの斜め前(右へ <see cref="BesideRight"/>、前へ <see cref="BesideForward"/>)の位置と、
+        /// プレイヤーの斜め前(右へ <see cref="BesideRight"/>、前へ <see cref="BesideForward"/>、上へ <see cref="BesideHeight"/>)の位置と、
         /// そこからプレイヤーのほうを向く向き(水平のみ)を返す。
         /// </summary>
         public static void BesidePose(
@@ -260,7 +263,8 @@ namespace CreativeAI.Gameplay
         {
             position =
                 playerPosition
-                + playerRotation * (Vector3.right * BesideRight + Vector3.forward * BesideForward);
+                + playerRotation * (Vector3.right * BesideRight + Vector3.forward * BesideForward)
+                + Vector3.up * BesideHeight;
             var toPlayer = playerPosition - position;
             toPlayer.y = 0f;
             rotation = Quaternion.LookRotation(toPlayer.normalized, Vector3.up);

@@ -287,7 +287,7 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
-        public void BesidePose_PlacesDiagonallyAheadOfThePlayerAndFacesThePlayer()
+        public void BesidePose_PlacesDiagonallyAheadAndAboveThePlayerAndFacesThePlayer()
         {
             EventCharacterPresence.BesidePose(
                 new Vector3(2f, 0f, 3f),
@@ -299,11 +299,12 @@ namespace CreativeAI.Tests.EditMode
             // 右(+x)を向いたプレイヤーから見て、右は -z、前は +x。
             var expected = new Vector3(
                 2f + EventCharacterPresence.BesideForward,
-                0f,
+                EventCharacterPresence.BesideHeight,
                 3f - EventCharacterPresence.BesideRight
             );
             Assert.AreEqual(0f, Vector3.Distance(expected, position), 0.001f);
-            var toPlayer = (new Vector3(2f, 0f, 3f) - position).normalized;
+            // 向きは水平のまま(高さは見ない)。
+            var toPlayer = new Vector3(2f - position.x, 0f, 3f - position.z).normalized;
             Assert.AreEqual(1f, Vector3.Dot(rotation * Vector3.forward, toPlayer), 0.001f);
         }
 
