@@ -18,14 +18,19 @@ namespace CreativeAI.Gameplay
         /// <summary>ラベルが変わった(消えた場合は null)。</summary>
         public static event System.Action<string> LabelChanged;
 
-        public static void Show(object owner, string label)
+        /// <summary>いま出しているプロンプトを目立つ色で描くか(話を先へ進める操作)。</summary>
+        public static bool Highlighted { get; private set; }
+
+        /// <summary>プロンプトを出す。<paramref name="highlighted"/> が違うだけでも描き直させる。</summary>
+        public static void Show(object owner, string label, bool highlighted = false)
         {
             if (owner == null || string.IsNullOrEmpty(label))
                 return;
-            if (ReferenceEquals(Owner, owner) && Label == label)
+            if (ReferenceEquals(Owner, owner) && Label == label && Highlighted == highlighted)
                 return;
             Owner = owner;
             Label = label;
+            Highlighted = highlighted;
             LabelChanged?.Invoke(Label);
         }
 
@@ -36,6 +41,7 @@ namespace CreativeAI.Gameplay
                 return;
             Owner = null;
             Label = null;
+            Highlighted = false;
             LabelChanged?.Invoke(null);
         }
 
@@ -46,6 +52,7 @@ namespace CreativeAI.Gameplay
         {
             Owner = null;
             Label = null;
+            Highlighted = false;
             LabelChanged = null;
         }
     }
