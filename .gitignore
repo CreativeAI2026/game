@@ -95,6 +95,8 @@ crashlytics-build.properties
 
 # 音量をそろえるツール（AudioLoudnessNormalizer）が保存する元の音声ファイル
 /AudioLoudnessBackup/
+# 音声エディタ（AudioClipEditWindow）が保存する、上書き前の音声ファイルと編集の記録
+/AudioEditBackup/
 
 # Unity crash recovery scenes
 /Assets/_Recovery/
