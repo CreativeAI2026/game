@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.Cinemachine;
 using UnityEngine;
 
@@ -7,6 +8,7 @@ namespace CreativeAI.Gameplay
     /// イベントの会話中に、決めた構図へ固定して映す演出カメラ。
     /// イベントの command で、<see cref="EventShotPoint"/> の ID を指して固定し(camera.fix)、戻す(camera.release)。
     /// 固定中は他のカメラより高い Priority で映すので、プレイヤーがどこから会話に入っても同じ絵になる。
+    /// 目印に隠すオブジェクトが指定されていれば、固定している間だけ隠す(戻すと元に戻す)。
     /// 戻し忘れても、固定したイベントが終わったら自動で戻す(打ち切りやセーブ再開でも固定が残らない)。
     /// 切り替えは暗転の裏で行う前提なので、ブレンドは MainCamera Custom Blends で「カット」にしておく。
     ///
@@ -32,6 +34,7 @@ namespace CreativeAI.Gameplay
         private CinemachineCamera _camera;
         private int _idlePriority;
         private string _firedByEventId; // 固定したイベントの ID。固定していなければ null。
+        private readonly List<GameObject> _hidden = new(); // 固定している間だけ隠しているオブジェクト
 
         private void Awake()
         {
@@ -42,6 +45,7 @@ namespace CreativeAI.Gameplay
 
         private void OnDestroy()
         {
+            RestoreHidden();
             if (Instance == this)
                 Instance = null;
         }
@@ -77,8 +81,10 @@ namespace CreativeAI.Gameplay
                 return;
             }
 
+            RestoreHidden(); // 続けて別の構図へ固定したら、前の構図で隠したものを戻す
             transform.SetPositionAndRotation(point.transform.position, point.transform.rotation);
             _camera.Lens.FieldOfView = point.FieldOfView;
+            HideObjects(point);
             _firedByEventId = EventPlayer.PlayingEventId;
             _camera.Priority = _activePriority;
         }
@@ -94,6 +100,33 @@ namespace CreativeAI.Gameplay
         {
             _firedByEventId = null;
             _camera.Priority = _idlePriority;
+            RestoreHidden();
+        }
+
+        // 名前で見つかった(出ている)ものだけ隠す。固定の1回につき名前で探すだけで、毎フレームは探さない。
+        private void HideObjects(EventShotPoint point)
+        {
+            foreach (var objectName in point.HideObjectNames)
+            {
+                var target = GameObject.Find(objectName);
+                if (target == null)
+                {
+                    Debug.LogWarning(
+                        $"[EventShotCamera] 隠すオブジェクト {objectName} が見つかりません(出ていない、または名前違い)。"
+                    );
+                    continue;
+                }
+                target.SetActive(false);
+                _hidden.Add(target);
+            }
+        }
+
+        private void RestoreHidden()
+        {
+            foreach (var target in _hidden)
+                if (target != null)
+                    target.SetActive(true);
+            _hidden.Clear();
         }
     }
 }
