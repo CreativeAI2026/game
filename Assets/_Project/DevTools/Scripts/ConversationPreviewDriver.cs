@@ -24,14 +24,14 @@ namespace CreativeAI.DevTools
         }
 
         private static readonly WaitForSecondsRealtime LoopInterval = new(0.4f);
-        private static readonly Speaker Protagonist = new("hero_normal");
-        private static readonly Speaker Robot = new("robot_normal");
-        private static readonly Speaker FragileGirlWorried = new("girl_wry_smile");
-        private static readonly Speaker FragileGirlFrightened = new("girl_fear");
-        private static readonly Speaker FragileGirlSmile = new("girl_smile");
-        private static readonly Speaker FragileGirlDetermined = new("girl_resolve");
-        private static readonly Speaker FragileGirlSurprised = new("girl_surprised");
-        private static readonly Speaker Gramophone = new("gramophone_normal");
+        private static readonly Speaker Protagonist = new("aoi_normal");
+        private static readonly Speaker Robot = new("haribote_normal");
+        private static readonly Speaker FragileGirlWorried = new("sumire_wry_smile");
+        private static readonly Speaker FragileGirlFrightened = new("sumire_fear");
+        private static readonly Speaker FragileGirlSmile = new("sumire_smile");
+        private static readonly Speaker FragileGirlDetermined = new("sumire_resolve");
+        private static readonly Speaker FragileGirlSurprised = new("sumire_surprised");
+        private static readonly Speaker Gramophone = new("tikuonki_normal");
 
         [SerializeField]
         private ConversationPanel _view; // 未割当なら常駐 UIManager の会話UIを使う
