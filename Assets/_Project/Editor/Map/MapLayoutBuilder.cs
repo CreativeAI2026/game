@@ -87,6 +87,9 @@ namespace CreativeAI.EditorTools
         // 外周に開ける出入口。隣の建物へつながる開口で、外周壁をこの階の床の高さから上だけ抜く。
         const char Exit = 'X';
 
+        // エレベータ。階をまたぐ縦穴で、モデルは小物として手で置く
+        const char Elevator = 'Z';
+
         // 外周に置く開かない自動ドア。`X` と同じく外周壁を開け、連続する `Y` ごとに1枚の自動ドアで塞ぐ。
         // モデルの実寸(枠・袖のガラス込みの幅と高さ)。横は連なりの長さに合わせ、縦は開口の高さに合わせて置く。
         // glb は元の 3.6 × 2.6 から扉・袖だけを縦に伸ばして(上の無目と検知センサー・扉のステッカーの大きさはそのまま)
@@ -774,6 +777,8 @@ namespace CreativeAI.EditorTools
                 return null;
             }
 
+            OpenElevatorShafts(maps);
+
             var grids = new List<char[,]>();
             var floorColors = new List<char[,]>();
             var floors = (FloorDef[])b.Floors.Clone();
@@ -828,6 +833,26 @@ namespace CreativeAI.EditorTools
                     )
                     .ToList(),
             };
+        }
+
+        /// <summary>
+        /// エレベータのマスを、一番下の階は歩ける床、それより上の階は床なし(縦穴)に置き換える。
+        /// <paramref name="maps"/> は下の階から順。行番号は全階共通なので、同じ行・列が真上に重なる。
+        /// </summary>
+        static void OpenElevatorShafts(List<Dictionary<int, string>> maps)
+        {
+            var shafts = new HashSet<(int Row, int Col)>();
+            foreach (var map in maps)
+            foreach (var row in map.Keys.ToList())
+                map[row] = string.Concat(
+                    map[row]
+                        .Select(
+                            (ch, col) =>
+                                ch != Elevator ? ch
+                                : shafts.Add((row, col)) ? '.'
+                                : Void
+                        )
+                );
         }
 
         /// <summary>
@@ -3217,8 +3242,10 @@ namespace CreativeAI.EditorTools
         /// <summary>
         /// 次の柵は、柵のマスに床を張らず、歩ける床との境目に立てる。外側の縁に立てると、柵のマスのぶん(片側 4u)だけ
         /// 通路が図の `.` より広くなるため。対象の列の番号を返し、<paramref name="hasFloor"/> から柵のマスの床を消す。
-        /// ・両端が `#` に突き当たる柵(壁の開口から続く空中通路・壁の切れ目をふさぐ柵)
-        /// ・幅1マスの空中の歩道(`-.-`)の両側の柵と、その突き当たりの柵(`---`)
+        /// ・両端が `#` に突き当たる柵(壁の開口から続く空中通路・壁の切れ目をふさぐ柵)。途中が階段の上り口で途切れていてもよい
+        /// ・幅1マスの空中の歩道(`-.-`)の両側の柵と、その突き当たりの柵(`---`)。向かいが柵でなく縦穴のときも同じ
+        /// ・エレベータの乗り場を囲む柵(縦穴の横と、縦穴の向かい)。乗り場が2マス以上の幅でもよい
+        /// ・どちらの側にも歩ける床が無い柵(エレベータの縦穴の外側)。床だけが宙に残るので、柵も床も作らない
         /// 階をまたいだ揃えの後に行う(他の階の同じ列の柵まで動かさないように)。
         /// </summary>
         static HashSet<int> NarrowToWalkway(
@@ -3232,6 +3259,39 @@ namespace CreativeAI.EditorTools
             var cols = grid.GetLength(1);
             char At(int r, int c) => r >= 0 && c >= 0 && r < rows && c < cols ? grid[r, c] : Void;
 
+            // 柵の端が壁に突き当たるか。階段の上り口で途切れていても、その先に同じ列の柵が続いて壁に届けばよい
+            bool ReachesWall(int r, int c, int stepR, int stepC)
+            {
+                const int StairGap = 2; // 折り返し階段の幅
+                var gap = 0;
+                while (gap < StairGap && (IsStair(At(r, c)) || At(r, c) == Void))
+                {
+                    gap++;
+                    r += stepR;
+                    c += stepC;
+                }
+                if (gap > 0 && At(r, c) != Fence)
+                    return false;
+                while (gap > 0 && At(r, c) == Fence)
+                {
+                    r += stepR;
+                    c += stepC;
+                }
+                return At(r, c) == '#';
+            }
+
+            // 歩ける床を何マスか挟んで(挟まなくてもよい)、柵の無い縦穴に面しているか
+            bool FacesShaft(int r, int c, int stepR, int stepC)
+            {
+                const int LandingDepth = 3; // エレベータの乗り場の奥行きの上限(マス)
+                for (var k = 0; k < LandingDepth && At(r, c) == '.'; k++)
+                {
+                    r += stepR;
+                    c += stepC;
+                }
+                return At(r, c) == Void;
+            }
+
             var narrow = new HashSet<int>();
             for (var i = 0; i < layout.Runs.Count; i++)
             {
@@ -3243,14 +3303,17 @@ namespace CreativeAI.EditorTools
 
                 var betweenWalls =
                     voidMinus != voidPlus
-                    && At(run.Row - dr, run.Col - dc) == '#'
-                    && At(run.Row + dr * run.Length, run.Col + dc * run.Length) == '#';
+                    && ReachesWall(run.Row - dr, run.Col - dc, -dr, -dc)
+                    && ReachesWall(run.Row + dr * run.Length, run.Col + dc * run.Length, dr, dc);
 
                 var walkway = false;
+                var besideFloor = false;
                 foreach (var side in new[] { -1, 1 })
                 {
                     int inner = 0, // 内側が歩ける床のマス
-                        oneWide = 0, // そのうち、向かいも柵(= 幅1マスの歩道)のマス
+                        oneWide = 0, // そのうち、向かいが歩けない(= 幅1マスの歩道)マス
+                        blocked = 0, // 内側が柵か縦穴のマス
+                        shaft = 0, // 内側の先に縦穴があるマス
                         outer = 0; // 外側が歩ける床のマス
                     for (var k = 0; k < run.Length; k++)
                     {
@@ -3258,28 +3321,33 @@ namespace CreativeAI.EditorTools
                         var c = run.Col + dc * k;
                         if (At(r - dc * side, c - dr * side) == '.')
                             outer++;
-                        if (At(r + dc * side, c + dr * side) != '.')
+                        if (FacesShaft(r + dc * side, c + dr * side, dc * side, dr * side))
+                            shaft++;
+                        var next = At(r + dc * side, c + dr * side);
+                        if (next is Fence or Void)
+                            blocked++;
+                        if (next != '.')
                             continue;
                         inner++;
-                        if (At(r + dc * side * 2, c + dr * side * 2) == Fence)
+                        if (At(r + dc * side * 2, c + dr * side * 2) is Fence or Void)
                             oneWide++;
                     }
+                    besideFloor |= inner > 0;
                     if (outer > 0 || inner == 0)
                         continue;
                     // 歩道の途中で別の歩道や階段につながるマスは向かいが柵でないので、過半数で見る
-                    var along = run.Length > 2 && oneWide * 2 > run.Length;
+                    var along = oneWide == run.Length || (run.Length > 2 && oneWide * 2 > inner);
                     var deadEnd =
-                        run.Length == 3
-                        && inner == 1
-                        && At(run.Row + dr + dc * side, run.Col + dc + dr * side) == '.';
-                    if (!along && !deadEnd)
+                        run.Length > 2 && inner == 1 && oneWide == 0 && blocked == run.Length - 1;
+                    var landing = run.Length > 2 && shaft > 0 && inner + blocked == run.Length;
+                    if (!along && !deadEnd && !landing)
                         continue;
                     walkway = true;
                     layout.Offsets[i] = side * Cell * 0.5f;
                 }
-                if (!walkway && !betweenWalls)
+                if (!walkway && !betweenWalls && besideFloor)
                     continue;
-                if (!walkway)
+                if (!walkway && betweenWalls)
                     layout.Offsets[i] = voidMinus ? Cell * 0.5f : -Cell * 0.5f;
                 narrow.Add(i);
             }
@@ -4158,12 +4226,16 @@ namespace CreativeAI.EditorTools
                 var lower in stairCells.Where(s => s.BaseFraction == 0f && s.RiseFraction < 1f)
             )
             {
-                var upper = stairCells.FirstOrDefault(u =>
-                    u.Letter != lower.Letter
-                    && u.LowerFloor == lower.LowerFloor
-                    && u.BaseFraction > 0f
-                    && (int)u.Dir == ((int)lower.Dir + 2) % 4
-                );
+                // 同じ階に折り返し階段が何組あってもよいよう、一番近い上半分と組にする
+                var upper = stairCells
+                    .Where(u =>
+                        u.Letter != lower.Letter
+                        && u.LowerFloor == lower.LowerFloor
+                        && u.BaseFraction > 0f
+                        && (int)u.Dir == ((int)lower.Dir + 2) % 4
+                    )
+                    .OrderBy(u => (Cells(u).center - Cells(lower).center).sqrMagnitude)
+                    .FirstOrDefault();
                 if (upper.Letter == default)
                     continue;
 
