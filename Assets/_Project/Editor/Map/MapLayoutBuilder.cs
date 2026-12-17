@@ -24,6 +24,10 @@ namespace CreativeAI.EditorTools
         const float FloorSlabThickness = 0.4f;
         const float FloorPatternSize = 6f; // 床の柄(絨毯のテクスチャ)1 枚が覆う実寸(u)。1 タイル 1u で 1 マスに 4×4 枚
 
+        // 1F アトリエ東側のガラス仕切り(Props_1F/Atelier/GlassWall22)のワールド X。
+        // 4u マス境界(-164)より 1.256u 西にあるため、アトリエのゴム床と廊下の境目をここへ揃える
+        const float AtelierEastSeamWorldX = -165.256f;
+
         const string ScenePath = "Assets/_Project/Scenes/Field/Field_Area01.unity";
         const string EnvDir = "Assets/_Project/Art/Environment/Models";
         const string MaterialDir = "Assets/_Project/Art/Environment/Materials";
@@ -80,9 +84,9 @@ namespace CreativeAI.EditorTools
 
         // 外周壁を最上階の壁の上端からさらに伸ばす高さ。屋根(天井)はこの上端に張る。
         // 外周壁のある建物では、最上階の `#` も同じ高さまで伸ばす(内側の壁だけ低いと不揃いに見える)
-        // Area01 は 5F(+3.2)の上に 8+8=16u(屋根 Y=+19.2、3F→4F→5F→屋根がすべて 16u 刻み)を確保し、4Fのクラゲボス(高さ約 17.5u)も余裕で収まる。
+        // Area01 は 5F(+3.2)の上に 8+16=24u(屋根 Y=+27.2)を確保し、5F から見上げた天井の圧迫感をなくしつつ 4F のクラゲボスも余裕で収める。
         // 外周ガラスの格子(8u 角)が各階の床の高さにそろうよう、8 の倍数にする
-        const float PerimeterExtraHeight = 8f;
+        const float PerimeterExtraHeight = 16f;
 
         // 外周に開ける出入口。隣の建物へつながる開口で、外周壁をこの階の床の高さから上だけ抜く。
         const char Exit = 'X';
@@ -290,11 +294,17 @@ namespace CreativeAI.EditorTools
 
             public static readonly Kit Standard = new Kit
             {
-                // 壁と床は研究棟と同じマテリアルを共有する(色を変えるときは両方そろって変わる)
+                // 壁は研究棟と同じマテリアルを共有する。床は既定が6色絨毯、部屋ごと ```floor で差し替える
                 WallMaterial = "Lab_Wall",
                 WallColor = new Color(0.906f, 0.906f, 0.906f),
                 FloorMaterial = "Lab_Floor",
                 FloorColor = new Color(0.24f, 0.24f, 0.24f),
+                FloorColors = new[]
+                {
+                    ('R', "Map_FloorRubber", new Color(0.28f, 0.29f, 0.29f)),
+                    ('C', "Map_FloorClassroom", new Color(0.26f, 0.27f, 0.29f)),
+                    ('G', "Map_FloorGym", new Color(0.81f, 0.71f, 0.55f)),
+                },
                 Panels = new[] { GlassPanel },
                 // 階段は「歩ける面」の寸法を使う。バウンディングボックス(高さ5.045 / 奥行6.736)は
                 // 手すりの上端と踏面のはみ出しを含むので、それで割ると踏面が上階の床に届かない。
@@ -309,20 +319,13 @@ namespace CreativeAI.EditorTools
                 FoldingStairs = new FoldingStairsModel("Structure/SteelStairs.glb"),
             };
 
-            // 研究棟のモデルから切り出した部品。
-            // 色は元のモデルが Unity で付いていた色に合わせる(赤は以前の研究棟のシーンで使っていた色)。
+            // 研究棟のモデルから切り出した部品。床は全階まとめて濃い黒の絨毯を使う。
             public static readonly Kit Lab = new Kit
             {
                 WallMaterial = "Lab_Wall",
                 WallColor = new Color(0.906f, 0.906f, 0.906f),
-                FloorMaterial = "Lab_Floor",
+                FloorMaterial = "Lab_FloorDeepBlack",
                 FloorColor = new Color(0.24f, 0.24f, 0.24f),
-                FloorColors = new[]
-                {
-                    ('B', "Lab_FloorBlue", new Color(0.256f, 0.297f, 0.405f)),
-                    ('R', "Lab_FloorRed", new Color(0.547f, 0.194f, 0.246f)),
-                    ('Y', "Lab_FloorYellow", new Color(0.62f, 0.612f, 0.243f)),
-                },
                 Panels = new[]
                 {
                     GlassPanel,
@@ -729,8 +732,8 @@ namespace CreativeAI.EditorTools
                 return LoadRulerMap(b, path, b.RulerAnchor.Value);
 
             var maps = new List<Dictionary<int, string>>();
-            var colors = new List<Dictionary<int, string>>();
-            List<Dictionary<int, string>> target = null;
+            var colors = new Dictionary<int, Dictionary<int, string>>();
+            var readingFloorColor = false;
             Dictionary<int, string> current = null;
             var rowPattern = new Regex(@"^\s*(-?\d+)\|(.*)$");
             // 本文の指定は、その後に続く図(```text)の階に効く(各階の見出しの下・図の前に書く)
@@ -748,7 +751,7 @@ namespace CreativeAI.EditorTools
                 }
                 if (current == null && (fence == "```text" || fence == "```floor"))
                 {
-                    target = fence == "```text" ? maps : colors;
+                    readingFloorColor = fence == "```floor";
                     current = new Dictionary<int, string>();
                     continue;
                 }
@@ -757,7 +760,25 @@ namespace CreativeAI.EditorTools
                 if (fence == "```")
                 {
                     if (current.Count > 0)
-                        target.Add(current);
+                    {
+                        if (!readingFloorColor)
+                        {
+                            maps.Add(current);
+                        }
+                        else
+                        {
+                            // 直前に読んだ階の図(maps.Count - 1)に紐付ける。
+                            // すでに埋まっている場合(末尾にまとめて書いた旧形式)は空いている最小の階へ入れる。
+                            var idx = maps.Count - 1;
+                            if (idx < 0 || colors.ContainsKey(idx))
+                            {
+                                idx = 0;
+                                while (colors.ContainsKey(idx))
+                                    idx++;
+                            }
+                            colors[idx] = current;
+                        }
+                    }
                     current = null;
                     continue;
                 }
@@ -799,8 +820,8 @@ namespace CreativeAI.EditorTools
                                     ),
                                 kv => kv.Value
                             );
-                    if (f < colors.Count)
-                        colors[f] = colors[f].ToDictionary(kv => kv.Key - minRow, kv => kv.Value);
+                    if (colors.TryGetValue(f, out var sc))
+                        colors[f] = sc.ToDictionary(kv => kv.Key - minRow, kv => kv.Value);
                     var def = b.Floors[f];
                     floors[f] = new FloorDef(
                         def.Name,
@@ -810,7 +831,7 @@ namespace CreativeAI.EditorTools
                 }
                 var grid = ToGrid(maps[f], $"{b.Name} {b.Floors[f].Name}");
                 grids.Add(grid);
-                floorColors.Add(f < colors.Count ? ToGrid(colors[f], null) : null);
+                floorColors.Add(colors.TryGetValue(f, out var fc) ? ToGrid(fc, null) : null);
                 Debug.Log(
                     $"[MapLayoutBuilder] {b.Name} {b.Floors[f].Name}: "
                         + $"{grid.GetLength(1)} × {grid.GetLength(0)} マス を読みました。"
@@ -1296,10 +1317,21 @@ namespace CreativeAI.EditorTools
                 var floorMask = floorMasks[f];
                 var where = $"{b.Name} {floors[f].Name}";
 
+                // 外周壁(`OnPerimeter` の `#`)は全階を貫く1枚の壁なので、その中に床板を置くと壁面と重なってチラつく
+                var floorBoxMask = new bool[rows, cols];
+                for (var r = 0; r < rows; r++)
+                for (var c = 0; c < cols; c++)
+                {
+                    var perimeterWall = OnPerimeter(f, r, c) && grid[r, c] == '#';
+                    floorBoxMask[r, c] = floorMask[r, c] && !perimeterWall;
+                }
+
                 var floorGroup = NewGroup("Floor", parent);
+                var isArea01FirstFloor = b.Name == "Area01" && floors[f].Name == "1F";
+                var atelierSeamLocalX = AtelierEastSeamWorldX - floors[f].Origin.x;
                 foreach (
                     var (mask, mat) in FloorMasksByColor(
-                        floorMask,
+                        floorBoxMask,
                         map.FloorColors[f],
                         rows,
                         cols,
@@ -1309,6 +1341,42 @@ namespace CreativeAI.EditorTools
                     )
                 )
                 foreach (var rect in MergeRects(mask, rows, cols))
+                {
+                    var minX = Cell * (rect.x - 0.5f);
+                    var maxX = Cell * (rect.x + rect.width - 0.5f);
+                    if (
+                        isArea01FirstFloor
+                        && mat != floorMat
+                        && minX < atelierSeamLocalX
+                        && maxX > atelierSeamLocalX
+                    )
+                    {
+                        var minZ = Cell * (rect.y - 0.5f);
+                        var maxZ = Cell * (rect.y + rect.height - 0.5f);
+                        CreateFloorBoxBounds(
+                            floorGroup,
+                            $"Floor_{rect.x}_{rect.y}",
+                            minX,
+                            atelierSeamLocalX,
+                            minZ,
+                            maxZ,
+                            -FloorSlabThickness * 0.5f,
+                            mat,
+                            wallMat
+                        );
+                        CreateFloorBoxBounds(
+                            floorGroup,
+                            $"Floor_{rect.x}_{rect.y}_Seam",
+                            atelierSeamLocalX,
+                            maxX,
+                            minZ,
+                            maxZ,
+                            -FloorSlabThickness * 0.5f,
+                            floorMat,
+                            wallMat
+                        );
+                        continue;
+                    }
                     CreateFloorBox(
                         floorGroup,
                         "Floor",
@@ -1317,6 +1385,7 @@ namespace CreativeAI.EditorTools
                         mat,
                         wallMat
                     );
+                }
 
                 // 建物の外周にあたるマスは階ごとに作らない(全階を貫く1枚の外壁で置き換える)
                 var wallMask = new bool[rows, cols];
@@ -1433,6 +1502,26 @@ namespace CreativeAI.EditorTools
                         CreateBox(wallGroup, "Wall", rect, wallHeight, wallHeight * 0.5f, wallMat);
                 }
 
+                // このマスの真上にある一番低い階の床までの高さ(2F が抜けていて 3F がある 1F 食堂ガラスなどでは 16u)。
+                // 上のどの階にも床が無ければ 0
+                float NextSlabHeight(int r, int c)
+                {
+                    if (floors[f].Detached)
+                        return 0f;
+                    var best = float.PositiveInfinity;
+                    foreach (var g in main)
+                    {
+                        var dy = floors[g].Origin.y - floors[f].Origin.y;
+                        if (dy <= 0.01f || dy >= best)
+                            continue;
+                        var um = floorMasks[g];
+                        var ur = r + rowOffsets[f] - rowOffsets[g];
+                        if (ur >= 0 && ur < um.GetLength(0) && c < um.GetLength(1) && um[ur, c])
+                            best = dy;
+                    }
+                    return float.IsPositiveInfinity(best) ? 0f : best;
+                }
+
                 // 3F の北側教室(上に 4F が無いが壁に囲まれた教室)は南側教室と同じ 16u(floorWallHeight)に揃える。
                 // 図書館や体育館(外周ガラスに面した大空間)は屋根までガラスを伸ばす(openHeight)。
                 float OpeningWallHeightAt(int r, int c)
@@ -1441,6 +1530,9 @@ namespace CreativeAI.EditorTools
                         return floorWallHeight;
                     if (OpenAbove(r, c))
                         return openHeight;
+                    var span = NextSlabHeight(r, c);
+                    if (span > floorStorey + 0.01f)
+                        return span - FloorSlabThickness;
                     return wallHeight;
                 }
 
@@ -1450,8 +1542,9 @@ namespace CreativeAI.EditorTools
                         return glass.Tiers(floorStorey - GlassSlabClearance);
                     if (OpenAbove(r, c))
                         return glass.Tiers(openHeight);
-                    if (SlabAbove(r, c))
-                        return glass.Tiers(floorStorey - GlassSlabClearance);
+                    var span = NextSlabHeight(r, c);
+                    if (span > 0.01f)
+                        return glass.Tiers(span - GlassSlabClearance);
                     return glass.Tiers(wallHeight);
                 }
 
@@ -2760,7 +2853,45 @@ namespace CreativeAI.EditorTools
             Material undersideMat
         )
         {
-            var go = CreateBox(parent, name, rect, FloorSlabThickness, centerY, mat);
+            var minX = Cell * (rect.x - 0.5f);
+            var maxX = Cell * (rect.x + rect.width - 0.5f);
+            var minZ = Cell * (rect.y - 0.5f);
+            var maxZ = Cell * (rect.y + rect.height - 0.5f);
+            CreateFloorBoxBounds(
+                parent,
+                $"{name}_{rect.x}_{rect.y}",
+                minX,
+                maxX,
+                minZ,
+                maxZ,
+                centerY,
+                mat,
+                undersideMat
+            );
+        }
+
+        /// <summary>ローカル XZ 範囲を直接指定して床板を作る(マス境界より細かい仕切りに境目を合わせるときに使う)。</summary>
+        static void CreateFloorBoxBounds(
+            Transform parent,
+            string name,
+            float minX,
+            float maxX,
+            float minZ,
+            float maxZ,
+            float centerY,
+            Material mat,
+            Material undersideMat
+        )
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(
+                (minX + maxX) * 0.5f,
+                centerY,
+                (minZ + maxZ) * 0.5f
+            );
+            go.transform.localScale = new Vector3(maxX - minX, FloorSlabThickness, maxZ - minZ);
             var filter = go.GetComponent<MeshFilter>();
             var mesh = Object.Instantiate(filter.sharedMesh);
             mesh.name = go.name;
@@ -2781,7 +2912,7 @@ namespace CreativeAI.EditorTools
         }
 
         /// <summary>
-        /// 下向きの面(裏面)の三角形だけを 2 つ目のサブメッシュへ分ける。
+        /// 上面(床の柄を貼る面)以外の三角形(裏面と側面)を 2 つ目のサブメッシュへ分ける。
         /// </summary>
         static void SplitUnderside(Mesh mesh)
         {
@@ -2790,7 +2921,7 @@ namespace CreativeAI.EditorTools
             var faces = new List<int>();
             var underside = new List<int>();
             for (var i = 0; i < triangles.Length; i += 3)
-                (normals[triangles[i]].y < -0.5f ? underside : faces).AddRange(
+                (normals[triangles[i]].y < 0.5f ? underside : faces).AddRange(
                     new[] { triangles[i], triangles[i + 1], triangles[i + 2] }
                 );
             mesh.subMeshCount = 2;
@@ -3329,7 +3460,7 @@ namespace CreativeAI.EditorTools
                         if (next != '.')
                             continue;
                         inner++;
-                        if (At(r + dc * side * 2, c + dr * side * 2) is Fence or Void)
+                        if (At(r + dc * side * 2, c + dr * side * 2) is Fence or Void or '#')
                             oneWide++;
                     }
                     besideFloor |= inner > 0;
@@ -3350,6 +3481,103 @@ namespace CreativeAI.EditorTools
                 if (!walkway && betweenWalls)
                     layout.Offsets[i] = voidMinus ? Cell * 0.5f : -Cell * 0.5f;
                 narrow.Add(i);
+            }
+
+            // 片端が壁 `#`、もう片端が幅1マス歩道の柵(`narrow`)と角でつながる幅2マスの歩道
+            // (壁沿い・`-..-` 空中通路)も柵マスの床を消して角を揃える(階段の途切れも跨ぐ)
+            bool JoinsNarrowFence(int r, int c)
+            {
+                foreach (var (ar, ac) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                {
+                    var nr = r + ar;
+                    var nc = c + ac;
+                    if (nr < 0 || nc < 0 || nr >= rows || nc >= cols)
+                        continue;
+                    var other = layout.RunOfCell[nr, nc];
+                    if (other >= 0 && narrow.Contains(other))
+                        return true;
+                }
+                return false;
+            }
+
+            bool ReachesNarrow(int r, int c, int stepR, int stepC)
+            {
+                const int StairGap = 2;
+                var gap = 0;
+                while (gap < StairGap && (IsStair(At(r, c)) || At(r, c) == Void))
+                {
+                    gap++;
+                    r += stepR;
+                    c += stepC;
+                }
+                while (At(r, c) == Fence)
+                {
+                    var other = layout.RunOfCell[r, c];
+                    if (other >= 0 && narrow.Contains(other))
+                        return true;
+                    r += stepR;
+                    c += stepC;
+                }
+                return false;
+            }
+
+            var addedNarrow = true;
+            while (addedNarrow)
+            {
+                addedNarrow = false;
+                for (var i = 0; i < layout.Runs.Count; i++)
+                {
+                    if (narrow.Contains(i))
+                        continue;
+                    var run = layout.Runs[i];
+                    var horizontal = layout.Horizontals[i];
+                    var dr = horizontal ? 0 : 1;
+                    var dc = horizontal ? 1 : 0;
+                    var (voidMinus, voidPlus) = VoidSides(hasFloor, rows, cols, run, horizontal);
+                    if (voidMinus == voidPlus)
+                        continue;
+                    var wallStart = ReachesWall(run.Row - dr, run.Col - dc, -dr, -dc);
+                    var wallEnd = ReachesWall(
+                        run.Row + dr * run.Length,
+                        run.Col + dc * run.Length,
+                        dr,
+                        dc
+                    );
+                    var narrowStart =
+                        JoinsNarrowFence(run.Row, run.Col)
+                        || ReachesNarrow(run.Row - dr, run.Col - dc, -dr, -dc);
+                    var narrowEnd =
+                        JoinsNarrowFence(
+                            run.Row + dr * (run.Length - 1),
+                            run.Col + dc * (run.Length - 1)
+                        )
+                        || ReachesNarrow(
+                            run.Row + dr * run.Length,
+                            run.Col + dc * run.Length,
+                            dr,
+                            dc
+                        );
+                    if (!((wallStart && narrowEnd) || (wallEnd && narrowStart)))
+                        continue;
+                    var side = voidMinus ? 1 : -1;
+                    var twoWide = 0;
+                    for (var k = 0; k < run.Length; k++)
+                    {
+                        var r = run.Row + dr * k;
+                        var c = run.Col + dc * k;
+                        if (
+                            At(r + dc * side, c + dr * side) == '.'
+                            && At(r + dc * side * 2, c + dr * side * 2) == '.'
+                            && At(r + dc * side * 3, c + dr * side * 3) is '#' or Fence or Void
+                        )
+                            twoWide++;
+                    }
+                    if (twoWide * 2 <= run.Length)
+                        continue;
+                    layout.Offsets[i] = side * Cell * 0.5f;
+                    narrow.Add(i);
+                    addedNarrow = true;
+                }
             }
 
             // 判定は元の床で済ませてから、まとめて床を消す
