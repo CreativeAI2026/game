@@ -7,5 +7,6 @@ namespace CreativeAI.Gameplay
         Tentacles,
         Ring,
         Targets,
+        Barrier,
     }
 }

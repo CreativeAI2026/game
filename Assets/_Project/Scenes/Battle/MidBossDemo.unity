@@ -321195,10 +321195,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: -4.40729
       objectReference: {fileID: 0}
-    - target: {fileID: 3217153392236925589, guid: c7f978d0c9f6e3945bedfc3add346733, type: 3}
-      propertyPath: _failDamageMultiplier
-      value: 6
-      objectReference: {fileID: 0}
     - target: {fileID: 3366245403261123565, guid: c7f978d0c9f6e3945bedfc3add346733, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
       value: 89.605835
@@ -321954,10 +321950,6 @@ PrefabInstance:
     - target: {fileID: 8199691030296484338, guid: c7f978d0c9f6e3945bedfc3add346733, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 2.8580816
-      objectReference: {fileID: 0}
-    - target: {fileID: 8308521912392793739, guid: c7f978d0c9f6e3945bedfc3add346733, type: 3}
-      propertyPath: _phasedFade
-      value: 0.25
       objectReference: {fileID: 0}
     - target: {fileID: 8537027461643642066, guid: c7f978d0c9f6e3945bedfc3add346733, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x

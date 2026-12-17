@@ -34,6 +34,11 @@ namespace CreativeAI.Gameplay
         /// <summary>HP が 0 になったか。死亡後は被ダメージを受け付けない(破棄までの間に当たっても怯み・警戒・死亡を再発火させない)。</summary>
         public bool IsDead { get; private set; }
 
+        /// <summary>
+        /// true の間は攻撃を受けても HP が減らず、怯みもしない(クラゲボスのバリアなど)。切り替えるのは持ち主の敵の行動側。
+        /// </summary>
+        public bool IsInvulnerable { get; set; }
+
         public float CurrentAttackPower
         {
             get
@@ -74,7 +79,7 @@ namespace CreativeAI.Gameplay
 
         public void TakeDamage(float damage, bool isCritical, bool suppressFlinch = false)
         {
-            if (IsDead)
+            if (IsDead || IsInvulnerable)
                 return;
 
             float finalDamage = DamageFormula.ApplyDefense(damage, CurrentDefense);

@@ -4865,6 +4865,7 @@ GameObject:
   - component: {fileID: 8308521912392793739}
   - component: {fileID: 5347994546321892363}
   - component: {fileID: 3317488148966369371}
+  - component: {fileID: 55342972466533072}
   m_Layer: 9
   m_Name: KurageBoss
   m_TagString: Enemy
@@ -4887,6 +4888,7 @@ Transform:
   m_Children:
   - {fileID: 5891492036450363627}
   - {fileID: 88338775959446433}
+  - {fileID: 2785099348886026460}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!54 &4702503200983685131
@@ -5035,13 +5037,13 @@ MonoBehaviour:
   _gripB: {fileID: 8879232703811336493}
   _bodyAnchor: {fileID: 181065763417932436}
   _gripFollowSharpness: 12
-  _vanishDuration: 0.8
+  _vanishDuration: 0.4
   _burstDuration: 0.15
   _hiddenBeforePlayerDuration: 0.4
-  _hiddenBeforeHeadDuration: 0.5
-  _formDuration: 0.6
-  _formHeight: 5.7
-  _poiseDuration: 1
+  _hiddenBeforeHeadDuration: 0.25
+  _formDuration: 0.3
+  _formHeight: 6.5
+  _poiseDuration: 0.75
   _lowerDuration: 0.3
   _restraintRadius: 1
   _restraintHeight: 3.2
@@ -5212,7 +5214,7 @@ MonoBehaviour:
   _appearSeconds: 0.5
   _telegraphDuration: 1
   _timeLimit: 15
-  _failDamageMultiplier: 5
+  _failDamageMultiplier: 6
   _failDamageHits: 20
   _failDamageDuration: 3
 --- !u!114 &4046426904039250305
@@ -5308,7 +5310,7 @@ MonoBehaviour:
     Phasing: {fileID: 2100000, guid: a4539d38d291d444db47ed988542f402, type: 2}
   - Original: {fileID: 2100000, guid: 9e543d3cbafaacd4db779399305c96fa, type: 2}
     Phasing: {fileID: 2100000, guid: cc51037bf86d14f419e5cde874fb7de8, type: 2}
-  _phasedFade: 0.55
+  _phasedFade: 0.25
   _fadeSeconds: 0.6
   _holeRadius:
     serializedVersion: 2
@@ -5401,6 +5403,130 @@ MonoBehaviour:
   _formCloudCount: 30
   _gatherDistance: {x: 1.2, y: 3}
   _gatherArrival: {x: 0.35, y: 1}
+--- !u!114 &55342972466533072
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1254817577893401342}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: daabd8e99cab00c4ba14f99debd73643, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.KurageBossBarrier
+  _shield: {fileID: 3069889610192360236}
+  _ballPrefab: {fileID: 4978566710438903445, guid: d102b14ec86eff644ab8f308a5105759, type: 3}
+  _centerHeight: 7.5
+  _shieldRadius: 10
+  _parriesToBreak: 3
+  _healRatioPerSecond: 0.015
+  _raiseDuration: 1.5
+  _shotIntervalRange: {x: 2.5, y: 3.5}
+  _doubleShotProbabilityByPhase:
+  - 0
+  - 0
+  - 0.3
+  _doubleShotDelay: 0.6
+  _spawnDistanceRange: {x: 8, y: 14}
+  _minAngleFromLastShot: 60
+  _edgeInset: 2
+  _telegraphDuration: 1.5
+  _ballSpeed: 10
+  _returnSpeed: 25
+  _ballDamageMultiplier: 0.6
+  _aimHeight: 3.2
+  _mashInterval: 0.5
+--- !u!1 &3069889610192360236
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2785099348886026460}
+  - component: {fileID: 8314833490577154226}
+  - component: {fileID: 8044264951122275946}
+  m_Layer: 0
+  m_Name: BarrierShield
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &2785099348886026460
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3069889610192360236}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 7.5, z: 0}
+  m_LocalScale: {x: 20, y: 20, z: 20}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8010007481128735186}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &8314833490577154226
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3069889610192360236}
+  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!23 &8044264951122275946
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3069889610192360236}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 3d7fcbd993d3d0b48bec0f69be02bc7c, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &3134970511177144099
 GameObject:
   m_ObjectHideFlags: 0

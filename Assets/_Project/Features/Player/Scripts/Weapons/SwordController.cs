@@ -37,6 +37,12 @@ namespace CreativeAI.Gameplay
         // ジャストパリィの残り受付時間(秒)。subAction を押した瞬間から数える
         private float _parryTimer;
 
+        // 直前の2回の防御の押下の時刻と、その時点の BlockedAttackCount。弾を連打で返せないようにするのに使う
+        private float _lastPressTime = float.NegativeInfinity;
+        private int _lastPressBlockedCount;
+        private float _previousPressTime = float.NegativeInfinity;
+        private int _previousPressBlockedCount;
+
         private GuardGauge _guardGauge;
         private PlayerFlinchHandler _flinchHandler;
 
@@ -66,6 +72,7 @@ namespace CreativeAI.Gameplay
             if (SubActionPressedThisFrame)
             {
                 _parryTimer = parryWindowDuration;
+                RecordPress();
             }
             else if (_parryTimer > 0f)
             {
@@ -85,54 +92,107 @@ namespace CreativeAI.Gameplay
             Vector3 hitPoint
         )
         {
-            if (CurrentState is SwordStateGuard or SwordStateParry)
+            if (!IsBlocking)
+                return false;
+
+            if (_parryTimer > 0f)
             {
-                // ガード入力がされている、またはパリィ受付時間中のみ防御成立
-                if (_parryTimer > 0f || Input.subAction)
+                PlayParryFeedback(hitPoint);
+
+                if (isMeleeAttack && attacker != null)
                 {
-                    BlockedAttackCount++;
-
-                    if (_parryTimer > 0f)
+                    // 崩れ方は敵ごとに異なるため、敵共通の受け口に任せる
+                    var enemyCon = attacker.GetComponentInParent<EnemyBaseController>();
+                    if (enemyCon != null)
                     {
-                        SpawnParryEffect(hitPoint);
-                        GameAudio.PlaySe(_parrySound, hitPoint, this);
-
-                        CameraShakeManager.Shake(0.4f);
-
-                        if (isMeleeAttack && attacker != null)
-                        {
-                            // 崩れ方は敵ごとに異なるため、敵共通の受け口に任せる
-                            var enemyCon = attacker.GetComponentInParent<EnemyBaseController>();
-                            if (enemyCon != null)
-                            {
-                                enemyCon.ForceParried();
-                            }
-                        }
-
-                        ChangeState(new SwordStateParry(this));
-
-                        // 一回のガード入力で一回のパリィのみ受け付けるため、タイマーを0にする
-                        _parryTimer = 0f;
-                        return true;
+                        enemyCon.ForceParried();
                     }
-
-                    SpawnGuardEffect(hitPoint);
-                    GameAudio.PlaySe(_guardSound, hitPoint, this);
-
-                    CameraShakeManager.Shake(0.2f);
-
-                    // この一撃までは防ぐが、メーターが尽きたら防御が割れて怯む。
-                    // 怯みの開始で武器は中立状態へ戻る(怯みの制限 → PlayerWeapons → ForceReset)
-                    if (GuardGauge.Absorb(damage, Time.time))
-                    {
-                        _flinchHandler.TriggerFlinch();
-                    }
-
-                    return true;
                 }
+
+                EnterParryState();
+                return true;
             }
 
-            return false;
+            Guard(damage, hitPoint);
+            return true;
+        }
+
+        /// <summary>
+        /// 敵の弾から呼ばれ、ガード/パリィ判定を行う。結果に応じて、弾き返す・消える・ダメージを与える、は弾の側で決める。
+        /// パリィの受付中でも、受付を開いた押下の直前（<paramref name="mashInterval"/> 秒以内）に何も防がなかった押下があれば、
+        /// 連打とみなしてパリィにせずガードとして扱う。連打で弾を返せると、焦っていない人も連打するようになり、
+        /// 焦り度の「スパム」（何も防がなかった押下）が焦りと関係なく増えてしまうため。
+        /// </summary>
+        /// <param name="mashInterval">これより短い間隔で押し直した時を連打とみなす（秒）</param>
+        public SwordBlockResult ReceiveProjectile(
+            float damage,
+            Vector3 hitPoint,
+            float mashInterval
+        )
+        {
+            if (!IsBlocking)
+                return SwordBlockResult.None;
+
+            if (_parryTimer > 0f && !IsMashing(mashInterval))
+            {
+                PlayParryFeedback(hitPoint);
+                EnterParryState();
+                return SwordBlockResult.Parried;
+            }
+
+            Guard(damage, hitPoint);
+            return SwordBlockResult.Guarded;
+        }
+
+        // ガード入力がされている、またはパリィ受付時間中のみ防御成立
+        private bool IsBlocking =>
+            CurrentState is SwordStateGuard or SwordStateParry
+            && (_parryTimer > 0f || Input.subAction);
+
+        private void RecordPress()
+        {
+            _previousPressTime = _lastPressTime;
+            _previousPressBlockedCount = _lastPressBlockedCount;
+            _lastPressTime = Time.time;
+            _lastPressBlockedCount = BlockedAttackCount;
+        }
+
+        // 最後の押下の直前に、何も防がなかった押下があったか（焦り度のスパムと同じ数え方）
+        private bool IsMashing(float mashInterval) =>
+            _lastPressTime - _previousPressTime <= mashInterval
+            && _lastPressBlockedCount == _previousPressBlockedCount;
+
+        private void PlayParryFeedback(Vector3 hitPoint)
+        {
+            BlockedAttackCount++;
+            SpawnParryEffect(hitPoint);
+            GameAudio.PlaySe(_parrySound, hitPoint, this);
+
+            CameraShakeManager.Shake(0.4f);
+        }
+
+        private void EnterParryState()
+        {
+            ChangeState(new SwordStateParry(this));
+
+            // 一回のガード入力で一回のパリィのみ受け付けるため、タイマーを0にする
+            _parryTimer = 0f;
+        }
+
+        private void Guard(float damage, Vector3 hitPoint)
+        {
+            BlockedAttackCount++;
+            SpawnGuardEffect(hitPoint);
+            GameAudio.PlaySe(_guardSound, hitPoint, this);
+
+            CameraShakeManager.Shake(0.2f);
+
+            // この一撃までは防ぐが、メーターが尽きたら防御が割れて怯む。
+            // 怯みの開始で武器は中立状態へ戻る(怯みの制限 → PlayerWeapons → ForceReset)
+            if (GuardGauge.Absorb(damage, Time.time))
+            {
+                _flinchHandler.TriggerFlinch();
+            }
         }
 
         private void SpawnGuardEffect(Vector3 hitPosition)

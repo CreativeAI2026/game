@@ -109,6 +109,8 @@ namespace CreativeAI.Gameplay
                 StartAttack(KurageBossAttackKind.Ring, null, "わっか");
             if (keyboard.f8Key.wasPressedThisFrame)
                 StartAttack(KurageBossAttackKind.Targets, null, "的当て");
+            if (keyboard.f11Key.wasPressedThisFrame)
+                StartAttack(KurageBossAttackKind.Barrier, null, "バリア");
             if (keyboard.digit9Key.wasPressedThisFrame)
             {
                 _boss.AutoAttacks = !_boss.AutoAttacks;
@@ -216,11 +218,12 @@ namespace CreativeAI.Gameplay
                 : $"残り{targets.RemainingTargets}個 {targets.RemainingSeconds:0.0}秒";
             string text =
                 $"<b>クラゲボス デバッグ</b>  ({_toggleKey} で表示切替)\n"
-                + $"状態: {_boss.CurrentStateName}   わっか: {halo}   的: {targetState}\n"
+                + $"状態: {_boss.CurrentStateName}   わっか: {halo}   的: {targetState}   "
+                + $"バリア: {(_boss.Barrier.IsActive ? $"{_boss.Barrier.ParryCount}/{_boss.Barrier.ParriesToBreak}" : "なし")}\n"
                 + $"自動の攻撃: {(_boss.AutoAttacks ? "ON" : "OFF")}   速さ: x{Time.timeScale}   "
                 + $"HPを減らさない: {(_keepPlayerHpFull ? "ON" : "OFF")}{(_playerStatus != null && _playerStatus.IsDead ? " (倒れている)" : "")}\n"
                 + "4: 突き   5: 触手(追いかける)   6: 触手(囲む)   7: 触手(ランダム)\n"
-                + "8: わっか   F8: 的当て\n"
+                + "8: わっか   F8: 的当て   F11: バリア\n"
                 + "9: 自動の攻撃 ON/OFF   0: 速さ切替   -: HPを減らさない ON/OFF\n"
                 + _lastAction;
             // 背景の赤い画面でも読めるよう、暗い下地を敷いて白い文字で書く

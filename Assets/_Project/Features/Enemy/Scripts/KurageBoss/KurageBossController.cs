@@ -8,6 +8,7 @@ namespace CreativeAI.Gameplay
     /// <summary>
     /// クラゲボスの行動の司令塔。ステージの周りを浮いて左右に回り(<see cref="KurageBossOrbitMover"/>)、
     /// 触手の突き・地面からの触手・わっか投げ・的当てを使い分ける。
+    /// HPの段階が上がると、次の攻撃の代わりにバリアを張る（段階ごとに1回）。
     ///
     /// 各攻撃の中身はステート(States/)と、攻撃ごとの部品(地面の触手・わっか・拘束)が持つ。
     /// ここは攻撃の選択と、部品どうしのつなぎ(わっかが捕まえたら拘束し、ボスは待機する等)だけを行う。
@@ -22,6 +23,7 @@ namespace CreativeAI.Gameplay
     [RequireComponent(typeof(KurageBossStabEffects))]
     [RequireComponent(typeof(KurageBossTargetAttack))]
     [RequireComponent(typeof(KurageBossStarDrop))]
+    [RequireComponent(typeof(KurageBossBarrier))]
     public sealed class KurageBossController : EnemyBaseController
     {
         [Header("周回")]
@@ -129,6 +131,9 @@ namespace CreativeAI.Gameplay
         // 直前の攻撃と、それが何回続いたか。同じ攻撃の偏りを防ぐのに使う
         private readonly AttackRepeatHistory<KurageBossAttackKind> _attackHistory = new();
 
+        // 最後にバリアを張ったHPの段階。段階が上がるたびに1回だけ張る（最初の段階では張らない）
+        private int _barrierPhaseIndex;
+
         /// <summary>今の攻撃が終わった後に、もう1回攻撃を続けるか。</summary>
         private bool _followUpPending;
 
@@ -144,6 +149,9 @@ namespace CreativeAI.Gameplay
 
         /// <summary>的当てに失敗した時の大技（光の弾）。</summary>
         public KurageBossStarDrop StarDrop { get; private set; }
+
+        /// <summary>HPの段階が上がった時に張るバリア。</summary>
+        public KurageBossBarrier Barrier { get; private set; }
 
         /// <summary>プレイヤーの体力。的当ての時間切れのダメージを与える相手。</summary>
         public PlayerStatus PlayerStatus { get; private set; }
@@ -168,7 +176,8 @@ namespace CreativeAI.Gameplay
                 is KurageBossStabState
                     or KurageBossTentacleSummonState
                     or KurageBossRingThrowState
-                    or KurageBossTargetVolleyState;
+                    or KurageBossTargetVolleyState
+                    or KurageBossBarrierState;
 
         protected override void Awake()
         {
@@ -191,6 +200,7 @@ namespace CreativeAI.Gameplay
             StabEffects = GetComponent<KurageBossStabEffects>();
             TargetAttack = GetComponent<KurageBossTargetAttack>();
             StarDrop = GetComponent<KurageBossStarDrop>();
+            Barrier = GetComponent<KurageBossBarrier>();
             PlayerStatus = Player.GetComponent<PlayerStatus>();
             Assert.IsNotNull(PlayerStatus, $"{Player.name}: PlayerStatus がありません");
             _phase = GetComponent<EnemyHpPhaseTracker>();
@@ -269,6 +279,9 @@ namespace CreativeAI.Gameplay
         /// <summary>周回を終えた時に呼ぶ。2連続にするかを抽選し、使える攻撃の中から重みで選んで始める。</summary>
         public void StartNextAttack()
         {
+            if (TryRaiseBarrier())
+                return;
+
             bool canTentacle = Time.time >= _nextTentacleTime;
             bool canRing = Time.time >= _nextRingTime && Halo.IsOnHead;
             bool canTargets =
@@ -284,6 +297,10 @@ namespace CreativeAI.Gameplay
         /// </summary>
         public void FinishAttack()
         {
+            // 段階が上がったのが攻撃の最中なら、その攻撃が終わった所で張る
+            if (AutoAttacks && TryRaiseBarrier())
+                return;
+
             if (!_followUpPending || !AutoAttacks)
             {
                 ChangeState(new KurageBossOrbitState(this));
@@ -299,6 +316,24 @@ namespace CreativeAI.Gameplay
                 canRing: Halo.IsOnHead,
                 canTargets: false
             );
+        }
+
+        /// <summary>
+        /// HPの段階が前にバリアを張った時より上がっていれば、バリアを張る。
+        /// 大ダメージで2段階をまたいだ時も1回だけ張る。
+        /// </summary>
+        /// <returns>張ったか</returns>
+        private bool TryRaiseBarrier()
+        {
+            int phaseIndex = _phase.CurrentPhaseIndex;
+            if (phaseIndex <= _barrierPhaseIndex)
+                return false;
+
+            _barrierPhaseIndex = phaseIndex;
+            // バリアの後は怯むので、決まっていた2回目の攻撃は出さない
+            _followUpPending = false;
+            ChangeState(new KurageBossBarrierState(this, phaseIndex));
+            return true;
         }
 
         /// <summary>使える攻撃の中から重みで1つ選び、クールダウンを入れて始める。直前と同じ攻撃は選ばれにくくする。</summary>
@@ -408,6 +443,12 @@ namespace CreativeAI.Gameplay
                         return false;
                     ChangeState(new KurageBossTargetVolleyState(this, targetPattern));
                     return true;
+                case KurageBossAttackKind.Barrier:
+                    // HPの段階による1回きりの回数には数えない（デバッグでは何度でも張れる）
+                    if (Barrier.IsActive)
+                        return false;
+                    ChangeState(new KurageBossBarrierState(this, _phase.CurrentPhaseIndex));
+                    return true;
             }
             return false;
         }
@@ -426,12 +467,14 @@ namespace CreativeAI.Gameplay
         {
             base.ForceFlinch();
             // 拘束中は攻撃を受けないはずだが、念のため待機を崩さない。
-            // 的当ての間は怯まない（ボスを殴って怯ませれば的当てを打ち切れる、という抜け道を作らないため）
+            // 的当ての間は怯まない（ボスを殴って怯ませれば的当てを打ち切れる、という抜け道を作らないため）。
+            // バリアの間も、割る以外の方法で打ち切れないよう怯まない
             if (
                 currentState
                 is KurageBossDeathState
                     or KurageBossIdleState
                     or KurageBossTargetVolleyState
+                    or KurageBossBarrierState
             )
                 return;
             ChangeState(new KurageBossFlinchState(this));
