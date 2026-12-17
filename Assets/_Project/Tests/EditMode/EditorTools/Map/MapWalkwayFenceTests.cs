@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using CreativeAI.EditorTools;
@@ -7,7 +8,7 @@ using NUnit.Framework;
 namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
-    /// 文字マップの柵のうち、空中の歩道と壁の切れ目の柵だけが床を張らず通路の縁に揃うことの検証。
+    /// 空中の歩道・壁の切れ目・エレベータの乗り場の柵と床が、図のとおりになることの検証。
     /// </summary>
     public sealed class MapWalkwayFenceTests
     {
@@ -25,6 +26,85 @@ namespace CreativeAI.Tests.EditMode
             var floor = FloorAfterNarrowing("#..#", "-..-", "-..-", "-..-", "#..#");
 
             Assert.That(floor, Is.EqualTo(new[] { "#..#", " .. ", " .. ", " .. ", "#..#" }));
+        }
+
+        [Test]
+        public void 階段の上り口で途切れた通路の柵も床を張らず壁の開口と同じ幅になる()
+        {
+            var withStairs = FloorAfterNarrowing(
+                "#..###",
+                "-..-  ",
+                "-..qq=",
+                "-..pp=",
+                "-..-  ",
+                "#..###"
+            );
+            var arrival = FloorAfterNarrowing("#..#", "-..-", "-.. ", "-..-", "#..#");
+
+            Assert.That(
+                withStairs,
+                Is.EqualTo(new[] { "#..###", " ..   ", " ..qq=", " ..pp=", " ..   ", "#..###" })
+            );
+            Assert.That(arrival, Is.EqualTo(new[] { "#..#", " .. ", " .. ", " .. ", "#..#" }));
+        }
+
+        [Test]
+        public void エレベータの乗り場は歩道と同じ幅になり縦穴の外側の柵には床を張らない()
+        {
+            var floor = FloorAfterNarrowing(
+                "-.-   ",
+                "-.-   ",
+                "-.----",
+                "-.-  -",
+                "-.-  -",
+                "-....-",
+                "------"
+            );
+
+            Assert.That(
+                floor,
+                Is.EqualTo(
+                    new[] { " .    ", " .    ", " .    ", " .    ", " .    ", " .... ", "      " }
+                )
+            );
+        }
+
+        [Test]
+        public void 幅2マスのエレベータの乗り場を囲む柵にも床を張らない()
+        {
+            var floor = FloorAfterNarrowing(
+                "-.-  ",
+                "-.-  ",
+                "-.---",
+                "-.  -",
+                "-.  -",
+                "-...-",
+                "-...-",
+                "-----"
+            );
+
+            Assert.That(
+                floor,
+                Is.EqualTo(
+                    new[] { " .   ", " .   ", " .   ", " .   ", " .   ", " ... ", " ... ", "     " }
+                )
+            );
+        }
+
+        [Test]
+        public void エレベータのマスは一番下の階だけ床になり上の階は縦穴になる()
+        {
+            var maps = new List<Dictionary<int, string>>
+            {
+                new() { [0] = "...", [1] = ".Z." },
+                new() { [0] = "...", [1] = ".ZZ" },
+                new() { [0] = "Z..", [1] = ".ZZ" },
+            };
+
+            TestReflection.InvokeStatic(typeof(MapLayoutBuilder), "OpenElevatorShafts", maps);
+
+            Assert.That(maps.Select(m => m[1]), Is.EqualTo(new[] { "...", ". .", ".  " }));
+            Assert.That(maps.Select(m => m[0]), Is.EqualTo(new[] { "...", "...", "..." }));
         }
 
         [Test]
