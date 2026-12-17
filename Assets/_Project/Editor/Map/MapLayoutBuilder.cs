@@ -3377,6 +3377,7 @@ namespace CreativeAI.EditorTools
         /// ・幅1マスの空中の歩道(`-.-`)の両側の柵と、その突き当たりの柵(`---`)。向かいが柵でなく縦穴のときも同じ
         /// ・エレベータの乗り場を囲む柵(縦穴の横と、縦穴の向かい)。乗り場が2マス以上の幅でもよい
         /// ・どちらの側にも歩ける床が無い柵(エレベータの縦穴の外側)。床だけが宙に残るので、柵も床も作らない
+        /// ただし両脇を壁に挟まれた通路の突き当たりの柵は、床を残して壁の角に立てる(手前に立てると壁だけが先へ出っ張る)。
         /// 階をまたいだ揃えの後に行う(他の階の同じ列の柵まで動かさないように)。
         /// </summary>
         static HashSet<int> NarrowToWalkway(
@@ -3479,9 +3480,29 @@ namespace CreativeAI.EditorTools
                 if (!walkway && !betweenWalls && besideFloor)
                     continue;
                 if (!walkway && betweenWalls)
-                    layout.Offsets[i] = voidMinus ? Cell * 0.5f : -Cell * 0.5f;
+                {
+                    var inside = voidMinus ? 1 : -1; // 床のある側
+                    // 両脇を壁に挟まれた通路の突き当たり。床を壁の角まで張り、柵もその角に立てる
+                    if (
+                        At(run.Row - dr + dc * inside, run.Col - dc + dr * inside) == '#'
+                        && At(
+                            run.Row + dr * run.Length + dc * inside,
+                            run.Col + dc * run.Length + dr * inside
+                        ) == '#'
+                    )
+                    {
+                        layout.Offsets[i] = -inside * Cell * 0.5f;
+                        continue;
+                    }
+                    layout.Offsets[i] = inside * Cell * 0.5f;
+                }
                 narrow.Add(i);
             }
+
+            bool IsNarrowFence(int r, int c) =>
+                At(r, c) == Fence
+                && layout.RunOfCell[r, c] >= 0
+                && narrow.Contains(layout.RunOfCell[r, c]);
 
             // 片端が壁 `#`、もう片端が幅1マス歩道の柵(`narrow`)と角でつながる幅2マスの歩道
             // (壁沿い・`-..-` 空中通路)も柵マスの床を消して角を揃える(階段の途切れも跨ぐ)
@@ -3557,7 +3578,11 @@ namespace CreativeAI.EditorTools
                             dr,
                             dc
                         );
-                    if (!((wallStart && narrowEnd) || (wallEnd && narrowStart)))
+                    // 両端とも通路の縁の柵に突き当たる(エレベータの縦穴の柵と、横の通路の柵を継ぐ所)
+                    var betweenNarrow =
+                        IsNarrowFence(run.Row - dr, run.Col - dc)
+                        && IsNarrowFence(run.Row + dr * run.Length, run.Col + dc * run.Length);
+                    if (!betweenNarrow && !(wallStart && narrowEnd) && !(wallEnd && narrowStart))
                         continue;
                     var side = voidMinus ? 1 : -1;
                     var twoWide = 0;
