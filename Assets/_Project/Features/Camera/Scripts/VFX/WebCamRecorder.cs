@@ -28,7 +28,11 @@ namespace CreativeAI.VisualTeam
         {
             if (WebCamTexture.devices.Length == 0)
             {
-                throw new();
+                // カメラの無い環境でもゲームは続ける（顔の推論だけが動かない）
+                Debug.LogWarning(
+                    "[WebCamRecorder] Webカメラが見つかりません。表情の推定は行いません。"
+                );
+                return;
             }
 
             string device = WebCamTexture.devices[0].name;

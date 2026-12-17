@@ -12,6 +12,9 @@ namespace CreativeAI.VisualTeam
     /// </summary>
     public class PostProcessor : MonoBehaviour
     {
+        [SerializeField, Min(0f)]
+        private float gain;
+
         [SerializeField]
         private Emotion source;
 
@@ -35,6 +38,9 @@ namespace CreativeAI.VisualTeam
         {
             // arousal値の二乗(符号を考慮)に比例して早くなる仮想心拍: float [0f, 1f]
             this.pulse = new(factor: () => 15f * Mathf.Min(this.source.arousal, 0.75f));
+
+            this.depth.mode.overrideState = true;
+            this.depth.mode.value = DepthOfFieldMode.Bokeh;
         }
 
         void Update()
@@ -57,14 +63,17 @@ namespace CreativeAI.VisualTeam
 
             anxiety.Affect(
                 parameter: ref vignette,
-                curve: (arg) => Mathf.Min(0.38f, 0.4f * arg) * this.pulse.Value
+                curve: (arg) => Mathf.Min(0.38f, 0.4f * arg) * this.pulse.Value * this.gain
             );
 
-            anxiety.Affect(parameter: ref depth, curve: (arg) => 15f * arg * this.pulse.Value);
+            anxiety.Affect(
+                parameter: ref depth,
+                curve: (arg) => 13f * arg * this.pulse.Value * this.gain
+            );
 
             valence.Affect(
                 parameter: ref saturation,
-                curve: (arg) => 80f * Mathf.Clamp(arg, -0.55f, 0f)
+                curve: (arg) => 80f * Mathf.Clamp(arg, -0.55f, 0f) * this.gain
             );
             /*
             valence.Affect(
