@@ -84,9 +84,9 @@ namespace CreativeAI.EditorTools
 
         // 外周壁を最上階の壁の上端からさらに伸ばす高さ。屋根(天井)はこの上端に張る。
         // 外周壁のある建物では、最上階の `#` も同じ高さまで伸ばす(内側の壁だけ低いと不揃いに見える)
-        // Area01 は 5F(+3.2)の上に 8+8=16u(屋根 Y=+19.2、3F→4F→5F→屋根がすべて 16u 刻み)を確保し、4Fのクラゲボス(高さ約 17.5u)も余裕で収まる。
+        // Area01 は 5F(+3.2)の上に 8+16=24u(屋根 Y=+27.2)を確保し、5F から見上げた天井の圧迫感をなくしつつ 4F のクラゲボスも余裕で収める。
         // 外周ガラスの格子(8u 角)が各階の床の高さにそろうよう、8 の倍数にする
-        const float PerimeterExtraHeight = 8f;
+        const float PerimeterExtraHeight = 16f;
 
         // 外周に開ける出入口。隣の建物へつながる開口で、外周壁をこの階の床の高さから上だけ抜く。
         const char Exit = 'X';
@@ -3460,7 +3460,7 @@ namespace CreativeAI.EditorTools
                         if (next != '.')
                             continue;
                         inner++;
-                        if (At(r + dc * side * 2, c + dr * side * 2) is Fence or Void)
+                        if (At(r + dc * side * 2, c + dr * side * 2) is Fence or Void or '#')
                             oneWide++;
                     }
                     besideFloor |= inner > 0;
@@ -3481,6 +3481,103 @@ namespace CreativeAI.EditorTools
                 if (!walkway && betweenWalls)
                     layout.Offsets[i] = voidMinus ? Cell * 0.5f : -Cell * 0.5f;
                 narrow.Add(i);
+            }
+
+            // 片端が壁 `#`、もう片端が幅1マス歩道の柵(`narrow`)と角でつながる幅2マスの歩道
+            // (壁沿い・`-..-` 空中通路)も柵マスの床を消して角を揃える(階段の途切れも跨ぐ)
+            bool JoinsNarrowFence(int r, int c)
+            {
+                foreach (var (ar, ac) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                {
+                    var nr = r + ar;
+                    var nc = c + ac;
+                    if (nr < 0 || nc < 0 || nr >= rows || nc >= cols)
+                        continue;
+                    var other = layout.RunOfCell[nr, nc];
+                    if (other >= 0 && narrow.Contains(other))
+                        return true;
+                }
+                return false;
+            }
+
+            bool ReachesNarrow(int r, int c, int stepR, int stepC)
+            {
+                const int StairGap = 2;
+                var gap = 0;
+                while (gap < StairGap && (IsStair(At(r, c)) || At(r, c) == Void))
+                {
+                    gap++;
+                    r += stepR;
+                    c += stepC;
+                }
+                while (At(r, c) == Fence)
+                {
+                    var other = layout.RunOfCell[r, c];
+                    if (other >= 0 && narrow.Contains(other))
+                        return true;
+                    r += stepR;
+                    c += stepC;
+                }
+                return false;
+            }
+
+            var addedNarrow = true;
+            while (addedNarrow)
+            {
+                addedNarrow = false;
+                for (var i = 0; i < layout.Runs.Count; i++)
+                {
+                    if (narrow.Contains(i))
+                        continue;
+                    var run = layout.Runs[i];
+                    var horizontal = layout.Horizontals[i];
+                    var dr = horizontal ? 0 : 1;
+                    var dc = horizontal ? 1 : 0;
+                    var (voidMinus, voidPlus) = VoidSides(hasFloor, rows, cols, run, horizontal);
+                    if (voidMinus == voidPlus)
+                        continue;
+                    var wallStart = ReachesWall(run.Row - dr, run.Col - dc, -dr, -dc);
+                    var wallEnd = ReachesWall(
+                        run.Row + dr * run.Length,
+                        run.Col + dc * run.Length,
+                        dr,
+                        dc
+                    );
+                    var narrowStart =
+                        JoinsNarrowFence(run.Row, run.Col)
+                        || ReachesNarrow(run.Row - dr, run.Col - dc, -dr, -dc);
+                    var narrowEnd =
+                        JoinsNarrowFence(
+                            run.Row + dr * (run.Length - 1),
+                            run.Col + dc * (run.Length - 1)
+                        )
+                        || ReachesNarrow(
+                            run.Row + dr * run.Length,
+                            run.Col + dc * run.Length,
+                            dr,
+                            dc
+                        );
+                    if (!((wallStart && narrowEnd) || (wallEnd && narrowStart)))
+                        continue;
+                    var side = voidMinus ? 1 : -1;
+                    var twoWide = 0;
+                    for (var k = 0; k < run.Length; k++)
+                    {
+                        var r = run.Row + dr * k;
+                        var c = run.Col + dc * k;
+                        if (
+                            At(r + dc * side, c + dr * side) == '.'
+                            && At(r + dc * side * 2, c + dr * side * 2) == '.'
+                            && At(r + dc * side * 3, c + dr * side * 3) is '#' or Fence or Void
+                        )
+                            twoWide++;
+                    }
+                    if (twoWide * 2 <= run.Length)
+                        continue;
+                    layout.Offsets[i] = side * Cell * 0.5f;
+                    narrow.Add(i);
+                    addedNarrow = true;
+                }
             }
 
             // 判定は元の床で済ませてから、まとめて床を消す
