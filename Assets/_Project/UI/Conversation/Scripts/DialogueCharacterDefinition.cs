@@ -39,6 +39,14 @@ namespace CreativeAI.UI
         private Vector2 _portraitOffset;
 
         [SerializeField]
+        [Tooltip("立ち絵を上下にふよふよさせる振れ幅(px)。0 なら動かさない")]
+        private float _floatAmplitude;
+
+        [SerializeField]
+        [Tooltip("ふよふよが1往復する秒数")]
+        private float _floatPeriod = 3f;
+
+        [SerializeField]
         private AudioClip _typingSound;
 
         [SerializeField]
@@ -48,6 +56,8 @@ namespace CreativeAI.UI
         public DialoguePortraitSide Side => _side;
         public Color ThemeColor => _themeColor;
         public Vector2 PortraitOffset => _portraitOffset;
+        public float FloatAmplitude => _floatAmplitude;
+        public float FloatPeriod => _floatPeriod;
         public AudioClip TypingSound => _typingSound;
         public IReadOnlyList<Expression> Expressions => _expressions;
 

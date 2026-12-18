@@ -17,7 +17,9 @@ namespace CreativeAI.UI
                 string displayName,
                 Color themeColor,
                 AudioClip typingSound,
-                Vector2 offset
+                Vector2 offset,
+                float floatAmplitude = 0f,
+                float floatPeriod = 3f
             )
             {
                 Sprite = sprite;
@@ -27,6 +29,8 @@ namespace CreativeAI.UI
                 ThemeColor = themeColor;
                 TypingSound = typingSound;
                 Offset = offset;
+                FloatAmplitude = floatAmplitude;
+                FloatPeriod = floatPeriod;
             }
 
             public Sprite Sprite { get; }
@@ -36,6 +40,8 @@ namespace CreativeAI.UI
             public Color ThemeColor { get; }
             public AudioClip TypingSound { get; }
             public Vector2 Offset { get; }
+            public float FloatAmplitude { get; }
+            public float FloatPeriod { get; }
         }
 
         // 地の文(立ち絵キーなし)の名前の色
@@ -88,6 +94,8 @@ namespace CreativeAI.UI
         private float _rightBaseTopY;
         private Vector2 _leftOffset;
         private Vector2 _rightOffset;
+        private Vector2 _leftFloat; // x: 振れ幅(px) / y: 周期(秒)
+        private Vector2 _rightFloat;
         private bool _leftShown;
         private bool _rightShown;
         private bool _leftObscured;
@@ -98,6 +106,17 @@ namespace CreativeAI.UI
         {
             EnsureSlots();
             HideImmediate();
+        }
+
+        // ふよふよするキャラクターが出ている間だけ、毎フレーム高さを更新する
+        private void LateUpdate()
+        {
+            if (!_slotsReady)
+                return;
+            if (_leftFloat.x > 0f && _left.enabled)
+                ApplySide(_left, DialoguePortraitSide.Left);
+            if (_rightFloat.x > 0f && _right.enabled)
+                ApplySide(_right, DialoguePortraitSide.Right);
         }
 
         /// <summary>立ち絵キーから表示内容を引く。キーが空なら地の文として扱う。</summary>
@@ -136,7 +155,9 @@ namespace CreativeAI.UI
                             character.DisplayName,
                             character.ThemeColor,
                             character.TypingSound,
-                            character.PortraitOffset
+                            character.PortraitOffset,
+                            character.FloatAmplitude,
+                            character.FloatPeriod
                         );
             }
             return new ResolvedPortrait(
@@ -171,6 +192,7 @@ namespace CreativeAI.UI
             active.sprite = resolved.Sprite;
             active.enabled = true;
             SetOffset(resolved.Side, resolved.Offset);
+            SetFloat(resolved.Side, resolved.FloatAmplitude, resolved.FloatPeriod);
             ApplySide(active, resolved.Side);
             if (resolved.Side == DialoguePortraitSide.Left)
                 _leftShown = true;
@@ -345,7 +367,16 @@ namespace CreativeAI.UI
             rect.anchorMin = new Vector2(anchorX, rect.anchorMin.y);
             rect.anchorMax = new Vector2(anchorX, rect.anchorMax.y);
             rect.pivot = new Vector2(rect.pivot.x, 1f);
-            rect.anchoredPosition = new Vector2(offset.x, baseTopY + offset.y + _portraitOffsetY);
+            Vector2 sway = side == DialoguePortraitSide.Left ? _leftFloat : _rightFloat;
+            float floatY =
+                sway.x > 0f
+                    ? Mathf.Sin(Time.unscaledTime * Mathf.PI * 2f / Mathf.Max(0.1f, sway.y))
+                        * sway.x
+                    : 0f;
+            rect.anchoredPosition = new Vector2(
+                offset.x,
+                baseTopY + offset.y + _portraitOffsetY + floatY
+            );
         }
 
         private void SetScale(Image portrait, DialoguePortraitSide side, float magnitude)
@@ -364,6 +395,15 @@ namespace CreativeAI.UI
                 _leftOffset = offset;
             else
                 _rightOffset = offset;
+        }
+
+        private void SetFloat(DialoguePortraitSide side, float amplitude, float period)
+        {
+            var value = new Vector2(amplitude, period);
+            if (side == DialoguePortraitSide.Left)
+                _leftFloat = value;
+            else
+                _rightFloat = value;
         }
 
         private static float ResolveTopY(Image portrait)
