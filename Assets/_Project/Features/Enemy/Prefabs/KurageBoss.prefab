@@ -10267,7 +10267,7 @@ MonoBehaviour:
   _centerHeight: 7.5
   _shieldRadius: 10
   _parriesToBreak: 5
-  _healRatioPerSecond: 0.015
+  _healRatioPerSecond: 0.005
   _auraEffect: {fileID: 4575996480836429892}
   _raiseDuration: 1.5
   _shotIntervalRange: {x: 1.5, y: 2.5}

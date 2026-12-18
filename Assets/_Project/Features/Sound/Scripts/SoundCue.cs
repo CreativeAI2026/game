@@ -58,6 +58,13 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private bool _is3D = true;
 
+        [Tooltip(
+            "オン：最大距離より遠くでも小さな音量で聞こえる（遠くの敵の音など）。"
+                + "オフ：最大距離で聞こえなくなる（置きっぱなしで鳴り続ける機械の音など、遠くで鳴り続けると邪魔な音）"
+        )]
+        [SerializeField]
+        private bool _audibleBeyondMaxDistance = true;
+
         /// <summary>直前に選んだ素材。複数あるときに同じ音が連続しないようにする。</summary>
         [NonSerialized]
         private int _lastClipIndex = -1;
@@ -112,7 +119,7 @@ namespace CreativeAI.Gameplay
         {
             source.outputAudioMixerGroup = SoundSet.GroupFor(_category);
             source.volume = _volume;
-            SoundRolloff.ApplyTo(source, MinDistance / MaxDistance);
+            SoundRolloff.ApplyTo(source, MinDistance / MaxDistance, _audibleBeyondMaxDistance);
             source.pitch = 1f + Random.Range(-_pitchVariation, _pitchVariation);
             source.spatialBlend = _is3D ? 1f : 0f;
             // 距離は人の大きさ基準で書いてあるので、世界の大きさの倍率を掛けて実際の距離にする

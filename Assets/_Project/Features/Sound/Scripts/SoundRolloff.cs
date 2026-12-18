@@ -14,15 +14,16 @@ namespace CreativeAI.Gameplay
         // 聞こえ方の調整はここで行う（SoundCue ごとには持たせない）
         private const float MinimumVolume = 0.25f;
 
-        // 前回作ったカーブと、その時の「最大音量の距離 ÷ 最大距離」。鳴らすたびにカーブを作らないよう使い回す
-        private static AnimationCurve _curve;
-        private static float _curveFullVolumeRatio = -1f;
+        // 前回作ったカーブと、その時の「最大音量の距離 ÷ 最大距離」。鳴らすたびにカーブを作らないよう、
+        // 遠くで下限を残すカーブ（[1]）と残さないカーブ（[0]）を別々に使い回す
+        private static readonly AnimationCurve[] Curves = new AnimationCurve[2];
+        private static readonly float[] CurveFullVolumeRatios = { -1f, -1f };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState()
         {
-            _curve = null;
-            _curveFullVolumeRatio = -1f;
+            Curves[0] = Curves[1] = null;
+            CurveFullVolumeRatios[0] = CurveFullVolumeRatios[1] = -1f;
         }
 
         /// <summary>
@@ -30,31 +31,46 @@ namespace CreativeAI.Gameplay
         /// </summary>
         /// <param name="source">設定する AudioSource</param>
         /// <param name="fullVolumeRatio">最大音量で聞こえる距離 ÷ 最大距離（0〜1）。カーブの横軸は最大距離を 1 とした距離のため</param>
-        public static void ApplyTo(AudioSource source, float fullVolumeRatio)
+        /// <param name="audibleBeyondMaxDistance">最大距離より遠くでも下限の音量を残すか。false なら最大距離で 0 にする</param>
+        public static void ApplyTo(
+            AudioSource source,
+            float fullVolumeRatio,
+            bool audibleBeyondMaxDistance = true
+        )
         {
             source.rolloffMode = AudioRolloffMode.Custom;
-            source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, CurveFor(fullVolumeRatio));
+            source.SetCustomCurve(
+                AudioSourceCurveType.CustomRolloff,
+                CurveFor(fullVolumeRatio, audibleBeyondMaxDistance)
+            );
         }
 
-        private static AnimationCurve CurveFor(float fullVolumeRatio)
+        private static AnimationCurve CurveFor(float fullVolumeRatio, bool audibleBeyondMaxDistance)
         {
             fullVolumeRatio = Mathf.Clamp01(fullVolumeRatio);
-            if (_curve == null || !Mathf.Approximately(_curveFullVolumeRatio, fullVolumeRatio))
+            int index = audibleBeyondMaxDistance ? 1 : 0;
+            if (
+                Curves[index] == null
+                || !Mathf.Approximately(CurveFullVolumeRatios[index], fullVolumeRatio)
+            )
             {
-                _curve = CreateCurve(fullVolumeRatio);
-                _curveFullVolumeRatio = fullVolumeRatio;
+                Curves[index] = CreateCurve(
+                    fullVolumeRatio,
+                    audibleBeyondMaxDistance ? MinimumVolume : 0f
+                );
+                CurveFullVolumeRatios[index] = fullVolumeRatio;
             }
-            return _curve;
+            return Curves[index];
         }
 
         // 0〜最大音量の距離は 1、そこから最大距離（横軸 1）まで下限の音量へまっすぐ下げる
-        private static AnimationCurve CreateCurve(float fullVolumeRatio)
+        private static AnimationCurve CreateCurve(float fullVolumeRatio, float floorVolume)
         {
-            float slope = -(1f - MinimumVolume) / Mathf.Max(1f - fullVolumeRatio, 0.0001f);
+            float slope = -(1f - floorVolume) / Mathf.Max(1f - fullVolumeRatio, 0.0001f);
             return new AnimationCurve(
                 new Keyframe(0f, 1f, 0f, 0f),
                 new Keyframe(fullVolumeRatio, 1f, 0f, slope),
-                new Keyframe(1f, MinimumVolume, slope, 0f)
+                new Keyframe(1f, floorVolume, slope, 0f)
             );
         }
     }
