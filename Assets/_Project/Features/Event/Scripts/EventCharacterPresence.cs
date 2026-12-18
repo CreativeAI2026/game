@@ -71,7 +71,9 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private GameObject _model;
 
-        [Tooltip("モデルが出ている間だけ有効にする当たり判定(倒れている置き物など、体に当たりたいとき)。空なら使わない")]
+        [Tooltip(
+            "モデルが出ている間だけ有効にする当たり判定(倒れている置き物など、体に当たりたいとき)。空なら使わない"
+        )]
         [SerializeField]
         private Collider _solid;
 
