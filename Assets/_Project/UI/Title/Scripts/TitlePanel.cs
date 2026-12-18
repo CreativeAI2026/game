@@ -47,12 +47,6 @@ namespace CreativeAI.UI
 
         private void Awake()
         {
-            // 暗転つきのシーン切り替えと UI 入力は、タイトルを開いた時点から要る
-            var config = ResidentBootstrapConfig.Load();
-            GameSession.EnsurePersistentSystems(
-                config != null ? config.PersistentSystemsPrefab : null
-            );
-
             if (_tapToStartButton == null)
             {
                 Debug.LogError("[TitlePanel] _tapToStartButton is not assigned.");

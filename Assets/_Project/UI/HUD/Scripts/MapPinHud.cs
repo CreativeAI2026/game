@@ -15,8 +15,7 @@ namespace CreativeAI.UI
         private const float ArrowSizeRatio = 0.05f; // 矢印の大きさ(画面の高さに対する割合)
         private const float FontSizeRatio = 0.04f;
 
-        // ミニマップのピンと同じ黄色と縁取りの色(目的地の色をそろえる)
-        private static readonly Color ArrowColor = new(1f, 0.8f, 0.15f, 1f);
+        // 縁取りの色(矢印の色は目的地の色 UIVisualTheme.Guide にそろえる)
         private static readonly Color OutlineColor = new(0.05f, 0.07f, 0.1f, 0.9f);
         private static readonly Vector2 OutlineDistance = new(1.5f, -1.5f);
 
@@ -84,7 +83,7 @@ namespace CreativeAI.UI
             arrowGo.transform.SetParent(root.transform, false);
             var image = arrowGo.GetComponent<Image>();
             image.sprite = _arrowSprite;
-            image.color = ArrowColor;
+            image.color = UIVisualTheme.Guide;
             image.raycastTarget = false;
             var outline = arrowGo.AddComponent<Outline>();
             outline.effectColor = OutlineColor;

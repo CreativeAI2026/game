@@ -15,8 +15,8 @@ namespace CreativeAI.Gameplay
         // いまプロンプトを出している対象(重複表示の調停用)。
         private static object s_owner;
 
-        /// <summary>ラベルが変わった(消えた場合は null)。</summary>
-        public static event System.Action<string> LabelChanged;
+        /// <summary>出ているプロンプト(<see cref="Label"/> か <see cref="Highlighted"/>)が変わった。</summary>
+        public static event System.Action Changed;
 
         /// <summary>いま出しているプロンプトを目立つ色で描くか(話を先へ進める操作)。</summary>
         public static bool Highlighted { get; private set; }
@@ -31,7 +31,7 @@ namespace CreativeAI.Gameplay
             s_owner = owner;
             Label = label;
             Highlighted = highlighted;
-            LabelChanged?.Invoke(Label);
+            Changed?.Invoke();
         }
 
         /// <summary>自分が出しているプロンプトを消す(他人のものには触らない)。</summary>
@@ -42,7 +42,7 @@ namespace CreativeAI.Gameplay
             s_owner = null;
             Label = null;
             Highlighted = false;
-            LabelChanged?.Invoke(null);
+            Changed?.Invoke();
         }
 
         /// <summary>購読者には通知せずに初期状態へ戻す。</summary>
@@ -53,7 +53,7 @@ namespace CreativeAI.Gameplay
             s_owner = null;
             Label = null;
             Highlighted = false;
-            LabelChanged = null;
+            Changed = null;
         }
     }
 }

@@ -533,7 +533,7 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
-        public void Play_CommandStep_RoutesToDialogueView()
+        public void Play_CommandStep_RoutesStageCommandsToDialogueView_AndWaitsWithoutIt()
         {
             var ev = EventDefinition.Create(
                 "shaken",
@@ -542,7 +542,7 @@ namespace CreativeAI.Tests.EditMode
                 {
                     EventStep.Line("主人公", "aoi_surprised", "地面が揺れた。"),
                     EventStep.Command("portrait.left.hide"),
-                    EventStep.Command("wait", "0.5"),
+                    EventStep.Command("wait", "0"),
                     EventStep.Line("主人公", "aoi_normal", "…収まったか。"),
                 },
                 nextProgress: 6
@@ -550,7 +550,35 @@ namespace CreativeAI.Tests.EditMode
 
             Drive(_player.Play(ev));
 
-            CollectionAssert.AreEqual(new[] { "portrait.left.hide", "wait:0.5" }, _view.Commands);
+            CollectionAssert.AreEqual(new[] { "portrait.left.hide" }, _view.Commands);
+            Assert.AreEqual(6, _pm.Progress);
+        }
+
+        [Test]
+        public void Play_GameTitleCommand_AsksToReturnToTitle_WithoutTheDialogueView()
+        {
+            int calls = 0;
+            _player = new EventPlayer(
+                _pm,
+                view: _view,
+                flow: new EventFlowCommands(() =>
+                {
+                    calls++;
+                    return false;
+                })
+            );
+            var ev = EventDefinition.Create(
+                "ending",
+                new[] { EventCondition.Progress(0) },
+                new[] { EventStep.Command("game.title") },
+                nextProgress: 6
+            );
+            LogAssert.Expect(LogType.Warning, new Regex("タイトルへ戻れなかった"));
+
+            Drive(_player.Play(ev));
+
+            Assert.AreEqual(1, calls);
+            CollectionAssert.IsEmpty(_view.Commands);
         }
 
         [Test]

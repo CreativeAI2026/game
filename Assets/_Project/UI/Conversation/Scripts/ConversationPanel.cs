@@ -122,7 +122,6 @@ namespace CreativeAI.UI
                 SetWindowHidden,
                 FindBackground,
                 _endingCaption,
-                GameStarter.ReturnToTitle,
                 _rewards,
                 FindItemIcon
             );

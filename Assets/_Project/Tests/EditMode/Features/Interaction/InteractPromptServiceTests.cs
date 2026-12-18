@@ -41,7 +41,7 @@ namespace CreativeAI.Tests.EditMode
         {
             var owner = new object();
             var notified = 0;
-            InteractPromptService.LabelChanged += _ => notified++;
+            InteractPromptService.Changed += () => notified++;
 
             InteractPromptService.Show(owner, "[E] 調べる");
             InteractPromptService.Show(owner, "[E] 調べる", highlighted: true);

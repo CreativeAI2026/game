@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace CreativeAI.Gameplay
@@ -33,6 +34,7 @@ namespace CreativeAI.Gameplay
         private readonly IWeaponGiver _weapons;
         private readonly IEventBattle _battle;
         private readonly EventPlayerMovement _movement = new();
+        private readonly EventFlowCommands _flow;
         private string _playingId; // 再生中のイベントの ID(二重発火の警告に出す)
 
         /// <summary>
@@ -44,7 +46,8 @@ namespace CreativeAI.Gameplay
             IDialogueView view = null,
             IItemGiver items = null,
             IWeaponGiver weapons = null,
-            IEventBattle battle = null
+            IEventBattle battle = null,
+            EventFlowCommands flow = null
         )
         {
             _progress = progress;
@@ -53,6 +56,7 @@ namespace CreativeAI.Gameplay
             _items = items;
             _weapons = weapons;
             _battle = battle ?? new EncounterBattle();
+            _flow = flow ?? new EventFlowCommands();
         }
 
         private IDialogueView View =>
@@ -64,12 +68,18 @@ namespace CreativeAI.Gameplay
 
         // 持ち物から選ばせ、正解なら true で返る。やめた・間違えて終了(EndOnWrong)・UI が無いときは false。
         // 間違いは消費せずセリフを出し、既定では選び直させる。
-        private IEnumerator RunUseItem(EventDefinition ev, EventStep step, Action<bool> done)
+        private IEnumerator RunUseItem(
+            EventDefinition ev,
+            EventStep step,
+            IDialogueView view,
+            Action<bool> done
+        )
         {
-            if (View == null || Items == null)
+            bool hasView = view is not NullDialogueView;
+            if (!hasView || Items == null)
             {
                 Debug.LogWarning(
-                    $"[EventPlayer] useItem を実行できません(event={ev.Id}, 会話UI={(View != null ? "あり" : "なし")}, IItemGiver={(Items != null ? "あり" : "なし")})。"
+                    $"[EventPlayer] useItem を実行できません(event={ev.Id}, 会話UI={(hasView ? "あり" : "なし")}, IItemGiver={(Items != null ? "あり" : "なし")})。"
                 );
                 done(false);
                 yield break;
@@ -78,12 +88,12 @@ namespace CreativeAI.Gameplay
             while (true)
             {
                 string picked = null;
-                yield return View.ShowItemPicker(step.Prompt, value => picked = value);
+                yield return view.ShowItemPicker(step.Prompt, value => picked = value);
                 if (picked == null)
                 {
                     // やめた: セリフがあれば出してから打ち切る。
                     if (!string.IsNullOrEmpty(step.CancelText))
-                        yield return View.ShowLine(step.Speaker, step.Portrait, step.CancelText);
+                        yield return view.ShowLine(step.Speaker, step.Portrait, step.CancelText);
                     done(false);
                     yield break;
                 }
@@ -92,12 +102,12 @@ namespace CreativeAI.Gameplay
                 {
                     // 使った実感を出す: セリフがあれば、次のステップへ進む前に出す。
                     if (!string.IsNullOrEmpty(step.UsedText))
-                        yield return View.ShowLine(step.Speaker, step.Portrait, step.UsedText);
+                        yield return view.ShowLine(step.Speaker, step.Portrait, step.UsedText);
                     done(true);
                     yield break;
                 }
 
-                yield return View.ShowLine(step.Speaker, step.Portrait, step.Text);
+                yield return view.ShowLine(step.Speaker, step.Portrait, step.Text);
                 if (step.EndOnWrong)
                 {
                     done(false);
@@ -150,10 +160,15 @@ namespace CreativeAI.Gameplay
                 yield break;
             }
 
-            if (View == null)
+            // 会話UIが無い場面(テスト等)でも同じ流れで進めるよう、何もしない会話UIを代わりに使う。
+            IDialogueView view = View;
+            if (view == null)
+            {
                 Debug.LogWarning(
                     $"[EventPlayer] IDialogueView 未設定 (event={ev.Id}). 会話は表示されません。"
                 );
+                view = NullDialogueView.Instance;
+            }
 
             // ここで会話になっている(操作不能)。途中で打ち切っても finally で必ず会話を終える。
             Playing = this;
@@ -177,8 +192,7 @@ namespace CreativeAI.Gameplay
                             Debug.LogError(
                                 $"[EventPlayer] 分岐先 {target} が不正です（位置={stepIndex}, event={ev.Id}）。"
                             );
-                            if (View != null)
-                                yield return View.Close();
+                            yield return view.Close();
                             yield break;
                         }
                         stepIndex = target - 1;
@@ -186,20 +200,18 @@ namespace CreativeAI.Gameplay
                     }
 
                     // 戦闘中に会話ウィンドウが残らないよう、battle の前に閉じる。
-                    if (step.Kind == StepKind.Battle && View != null)
-                        yield return View.Close();
+                    if (step.Kind == StepKind.Battle)
+                        yield return view.Close();
 
                     switch (step.Kind)
                     {
                         case StepKind.Line:
-                            if (View != null)
-                                yield return View.ShowLine(step.Speaker, step.Portrait, step.Text);
+                            yield return view.ShowLine(step.Speaker, step.Portrait, step.Text);
                             break;
 
                         case StepKind.Choice:
                             string picked = null;
-                            if (View != null)
-                                yield return View.ShowChoice(step.Options, v => picked = v);
+                            yield return view.ShowChoice(step.Options, v => picked = v);
                             if (!string.IsNullOrEmpty(picked))
                             {
                                 Progress?.SetFlag(step.FlagKey, picked);
@@ -219,8 +231,7 @@ namespace CreativeAI.Gameplay
                                 Items.Give(step.ItemKey);
                             // 入手演出は会話UI側(絵と名前は itemKey から UI が引く)。
                             // 会話UIが無い場面(テスト等)は在庫に入るだけで演出は出ない。
-                            if (View != null)
-                                yield return View.ShowItemGet(step.ItemKey, step.Message);
+                            yield return view.ShowItemGet(step.ItemKey, step.Message);
                             break;
 
                         case StepKind.GiveWeapon:
@@ -231,8 +242,7 @@ namespace CreativeAI.Gameplay
                                 );
                             else
                                 Weapons.GiveWeapon(step.WeaponKey);
-                            if (View != null)
-                                yield return View.ShowWeaponGet(step.WeaponKey, step.Message);
+                            yield return view.ShowWeaponGet(step.WeaponKey, step.Message);
                             break;
 
                         case StepKind.Battle:
@@ -242,12 +252,11 @@ namespace CreativeAI.Gameplay
 
                         case StepKind.UseItem:
                             bool useItemDone = false;
-                            yield return RunUseItem(ev, step, ok => useItemDone = ok);
+                            yield return RunUseItem(ev, step, view, ok => useItemDone = ok);
                             if (!useItemDone)
                             {
                                 // やめた・間違えて終了: 進行度も 1 回きりの印も進めずに打ち切る。
-                                if (View != null)
-                                    yield return View.Close();
+                                yield return view.Close();
                                 yield break;
                             }
                             break;
@@ -257,15 +266,16 @@ namespace CreativeAI.Gameplay
                                 EventWorldCommands.Run(step.CommandName, step.Arg, Progress);
                             else if (EventPlayerMovement.Handles(step.CommandName))
                                 yield return _movement.Run(step.CommandName, step.Arg);
-                            else if (View != null)
-                                yield return View.RunCommand(step.CommandName, step.Arg);
+                            else if (EventFlowCommands.Handles(step.CommandName))
+                                yield return _flow.Run(step.CommandName, step.Arg);
+                            else
+                                yield return view.RunCommand(step.CommandName, step.Arg);
                             break;
                     }
                 }
 
                 // 最後の台詞を出したまま終わらないよう、会話ウィンドウを閉じてから進行度を進める。
-                if (View != null)
-                    yield return View.Close();
+                yield return view.Close();
                 // 1回きりのイベントは、見終えた印をセーブされるフラグに残す(二度と発火しなくなる)。
                 if (ev.Repeat == EventRepeat.Once)
                     Progress?.SetFlag(ProgressFlags.Seen(ev.Id), ProgressFlags.SeenValue);
@@ -299,6 +309,36 @@ namespace CreativeAI.Gameplay
                 Playing = null;
             _playingId = null;
             GameModes?.EndDialogue();
+        }
+
+        // 会話UIが無いときの代わり。表示はせず、選択肢やアイテム選択は何も選ばずに返る。
+        private sealed class NullDialogueView : IDialogueView
+        {
+            public static readonly NullDialogueView Instance = new();
+
+            public IEnumerator ShowLine(string speaker, string portrait, string text) => Done();
+
+            public IEnumerator ShowChoice(
+                IReadOnlyList<ChoiceOption> options,
+                Action<string> onSelected
+            ) => Done();
+
+            public IEnumerator ShowItemPicker(string prompt, Action<string> onPicked) => Done();
+
+            public IEnumerator ShowItemGet(string itemKey, string message) => Done();
+
+            public IEnumerator ShowWeaponGet(string weaponKey, string message) => Done();
+
+            public IEnumerator RunCommand(string command, string argument) => Done();
+
+            public IEnumerator Close() => Done();
+
+            public void HideImmediate() { }
+
+            private static IEnumerator Done()
+            {
+                yield break;
+            }
         }
 
         // 本番の戦闘。シーンに置いた BattleEncounter を名前で呼ぶ。
