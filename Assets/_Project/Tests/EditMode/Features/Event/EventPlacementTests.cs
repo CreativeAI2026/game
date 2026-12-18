@@ -56,8 +56,10 @@ namespace CreativeAI.Tests.EditMode
             _doorScene = OpenOrGet(DoorScenePath, out _doorSceneOpenedByTest);
             _bossScene = OpenOrGet(BossScenePath, out _bossSceneOpenedByTest);
 
+            // 話しかけるイベントはボスシーン、調べて始まる場所(調合機の部屋など)のイベントはイベントシーンに置く。
             _interactEvents = _bossScene
                 .GetRootGameObjects()
+                .Concat(_scene.GetRootGameObjects())
                 .SelectMany(root => root.GetComponentsInChildren<EventInteractor>(true))
                 .Select(interactor =>
                     new SerializedObject(interactor).FindProperty("_event").objectReferenceValue

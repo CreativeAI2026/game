@@ -23,7 +23,10 @@ namespace CreativeAI.Gameplay
             var player = PlayerRegistry.Current;
             if (player == null)
                 return;
-            PlayerModel.Of(player).Animator.SetBool(PlayerAnimatorParams.IsGuarding, on);
+            // モデルを持たない主人公(テスト用など)では何もしない。
+            var model = player.GetComponentInChildren<PlayerModel>(true);
+            if (model != null)
+                model.Animator.SetBool(PlayerAnimatorParams.IsGuarding, on);
         }
     }
 }
