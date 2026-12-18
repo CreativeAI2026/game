@@ -7,7 +7,7 @@ namespace CreativeAI.UI
     /// <summary>
     /// 自分自身(子ではなくこの GameObject)を左クリックされたら、<see cref="Clicked"/> を出す。
     /// </summary>
-    public sealed class CloseOnSelfClick : MonoBehaviour, IPointerClickHandler
+    public sealed class SelfClickNotifier : MonoBehaviour, IPointerClickHandler
     {
         /// <summary>この GameObject 自身が左クリックされたときに呼ばれる。</summary>
         public event Action Clicked;

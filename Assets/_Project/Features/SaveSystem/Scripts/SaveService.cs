@@ -14,7 +14,7 @@ namespace CreativeAI.Gameplay
         public static void Save()
         {
             // セーブ可能なのは「フィールド移動中」だけ(戦闘モード中・会話イベント再生中は不可)。
-            // 会話・戦闘中はメニュー自体が開かない(UIManager)が、別経路からの呼び出しに備えた多重防御。
+            // 会話・戦闘中はメニュー自体が開かない(UIRoot)が、別経路からの呼び出しに備えた多重防御。
             if (!CanSaveNow(out string blockedReason))
             {
                 Debug.LogWarning(

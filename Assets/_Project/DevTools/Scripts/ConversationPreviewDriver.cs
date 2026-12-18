@@ -34,7 +34,7 @@ namespace CreativeAI.DevTools
         private static readonly Speaker Gramophone = new("tikuonki_normal");
 
         [SerializeField]
-        private ConversationPanel _view; // 未割当なら常駐 UIManager の会話UIを使う
+        private ConversationPanel _view; // 未割当なら常駐 UIRoot の会話UIを使う
 
         [SerializeField]
         private bool _loop = true; // プレビューを繰り返す
@@ -93,7 +93,7 @@ namespace CreativeAI.DevTools
         {
             IDialogueView view =
                 _view != null ? _view
-                : UIManager.Instance != null ? UIManager.Instance.DialogueView
+                : UIRoot.Instance != null ? UIRoot.Instance.DialogueView
                 : null;
             if (view == null)
             {

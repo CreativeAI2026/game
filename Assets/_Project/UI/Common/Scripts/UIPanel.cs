@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// 汎用パネル基底。開くのは UIManager が SetActive で行う。
+    /// 汎用パネル基底。開くのは UIRoot が SetActive で行う。
     /// </summary>
     public class UIPanel : MonoBehaviour
     {

@@ -56,7 +56,7 @@ namespace CreativeAI.Gameplay
         }
 
         private IDialogueView View =>
-            _view ?? (UIManager.Instance != null ? UIManager.Instance.DialogueView : null);
+            _view ?? (UIRoot.Instance != null ? UIRoot.Instance.DialogueView : null);
         private IItemGiver Items => _items ?? SessionState.Current?.Inventory;
         private IWeaponGiver Weapons => _weapons ?? SessionState.Current?.Weapons;
         private ProgressManager Progress => _progress ?? SessionState.Current?.Progress;

@@ -5,16 +5,16 @@ using UnityEngine;
 namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
-    /// UIManager で、操作で開く UI(キャラ / インベ / セーブ / 調合)が1つずつしか開かないことの検証。
+    /// UIRoot で、操作で開く UI(キャラ / インベ / セーブ / 調合)が1つずつしか開かないことの検証。
     /// 開くのは常に1つで、別のを開くと前のが閉じる。
     /// どれかが開いている間はメニュー中(<see cref="GameModeManager.IsMenuOpen"/>)になる(プレイヤーの操作を止めるため)。
     /// </summary>
-    public class UIManagerTests
+    public class UIRootTests
     {
         private readonly TestResidents _residents = new();
         private GameModeManager _gmm;
         private GameObject _rootGo;
-        private UIManager _router;
+        private UIRoot _uiRoot;
         private GameObject _character;
         private GameObject _inventory;
         private GameObject _save;
@@ -25,20 +25,20 @@ namespace CreativeAI.Tests.EditMode
         {
             _gmm = _residents.Session().GameMode;
             _rootGo = new GameObject("UIRoot");
-            _router = _rootGo.AddComponent<UIManager>();
+            _uiRoot = _rootGo.AddComponent<UIRoot>();
 
             _character = new GameObject("CharacterUI");
             _inventory = new GameObject("InventoryUI");
             _save = new GameObject("SaveUI");
             _craft = new GameObject("CraftUI");
 
-            TestReflection.SetField(_router, "_characterUI", _character);
-            TestReflection.SetField(_router, "_inventoryUI", _inventory);
-            TestReflection.SetField(_router, "_saveUI", _save);
-            TestReflection.SetField(_router, "_craftUI", _craft);
+            TestReflection.SetField(_uiRoot, "_characterUI", _character);
+            TestReflection.SetField(_uiRoot, "_inventoryUI", _inventory);
+            TestReflection.SetField(_uiRoot, "_saveUI", _save);
+            TestReflection.SetField(_uiRoot, "_craftUI", _craft);
 
             // EditMode では Awake が走らないので、パネル登録を明示的に行う。
-            TestReflection.Invoke(_router, "Awake");
+            TestReflection.Invoke(_uiRoot, "Awake");
         }
 
         [TearDown]
@@ -59,26 +59,26 @@ namespace CreativeAI.Tests.EditMode
             Assert.IsFalse(_inventory.activeSelf);
             Assert.IsFalse(_save.activeSelf);
             Assert.IsFalse(_craft.activeSelf);
-            Assert.IsFalse(_router.IsAnyPanelOpen);
+            Assert.IsFalse(_uiRoot.IsAnyPanelOpen);
         }
 
         [Test]
         public void Open_ShowsOnlyTheRequestedPanel()
         {
-            _router.Open(UIManager.UIId.Inventory);
+            _uiRoot.Open(UIRoot.UIId.Inventory);
 
             Assert.IsTrue(_inventory.activeSelf);
             Assert.IsFalse(_character.activeSelf);
             Assert.IsFalse(_save.activeSelf);
             Assert.IsFalse(_craft.activeSelf);
-            Assert.IsTrue(_router.IsAnyPanelOpen);
+            Assert.IsTrue(_uiRoot.IsAnyPanelOpen);
         }
 
         [Test]
         public void Open_Another_ClosesThePrevious()
         {
-            _router.Open(UIManager.UIId.Inventory);
-            _router.Open(UIManager.UIId.Save);
+            _uiRoot.Open(UIRoot.UIId.Inventory);
+            _uiRoot.Open(UIRoot.UIId.Save);
 
             Assert.IsFalse(_inventory.activeSelf, "排他: 前のパネルは閉じる");
             Assert.IsTrue(_save.activeSelf);
@@ -87,29 +87,29 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void CloseAll_ClosesEveryPanel()
         {
-            _router.Open(UIManager.UIId.Character);
+            _uiRoot.Open(UIRoot.UIId.Character);
 
-            _router.CloseAll();
+            _uiRoot.CloseAll();
 
-            Assert.IsFalse(_router.IsAnyPanelOpen);
+            Assert.IsFalse(_uiRoot.IsAnyPanelOpen);
         }
 
         [Test]
         public void Toggle_OpensThenClosesTheSamePanel()
         {
-            _router.Toggle(UIManager.UIId.Character);
+            _uiRoot.Toggle(UIRoot.UIId.Character);
             Assert.IsTrue(_character.activeSelf);
 
-            _router.Toggle(UIManager.UIId.Character);
+            _uiRoot.Toggle(UIRoot.UIId.Character);
             Assert.IsFalse(_character.activeSelf, "同じものを押したら閉じる");
         }
 
         [Test]
         public void Toggle_SwitchesWhenAnotherPanelIsOpen()
         {
-            _router.Open(UIManager.UIId.Character);
+            _uiRoot.Open(UIRoot.UIId.Character);
 
-            _router.Toggle(UIManager.UIId.Inventory);
+            _uiRoot.Toggle(UIRoot.UIId.Inventory);
 
             Assert.IsFalse(_character.activeSelf);
             Assert.IsTrue(_inventory.activeSelf);
@@ -119,10 +119,10 @@ namespace CreativeAI.Tests.EditMode
         public void Toggle_AfterPanelClosedItself_ReopensIt()
         {
             // パネル側の戻るボタンで閉じた状態(activeSelf=false)からでも整合する。
-            _router.Open(UIManager.UIId.Save);
+            _uiRoot.Open(UIRoot.UIId.Save);
             _save.SetActive(false);
 
-            _router.Toggle(UIManager.UIId.Save);
+            _uiRoot.Toggle(UIRoot.UIId.Save);
 
             Assert.IsTrue(_save.activeSelf);
         }
@@ -146,7 +146,7 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void CraftUiRequest_OpensCraftPanel()
         {
-            TestReflection.Invoke(_router, "OnEnable");
+            TestReflection.Invoke(_uiRoot, "OnEnable");
             try
             {
                 PressCraftStation();
@@ -156,7 +156,7 @@ namespace CreativeAI.Tests.EditMode
             }
             finally
             {
-                TestReflection.Invoke(_router, "OnDisable");
+                TestReflection.Invoke(_uiRoot, "OnDisable");
             }
         }
 
@@ -166,17 +166,17 @@ namespace CreativeAI.Tests.EditMode
             var noCraftGo = new GameObject("UIRootWithoutCraft");
             try
             {
-                var router = noCraftGo.AddComponent<UIManager>(); // 調合パネル未割当のルーター
-                TestReflection.SetStaticProperty<UIManager>("Instance", null); // 2つ目として捨てられないように
-                TestReflection.SetField(router, "_inventoryUI", _inventory);
-                TestReflection.Invoke(router, "Awake");
-                TestReflection.Invoke(router, "OnEnable");
+                var uiRoot = noCraftGo.AddComponent<UIRoot>(); // 調合パネル未割当のルーター
+                TestReflection.SetStaticProperty<UIRoot>("Instance", null); // 2つ目として捨てられないように
+                TestReflection.SetField(uiRoot, "_inventoryUI", _inventory);
+                TestReflection.Invoke(uiRoot, "Awake");
+                TestReflection.Invoke(uiRoot, "OnEnable");
 
                 PressCraftStation();
 
-                Assert.IsFalse(router.IsAnyPanelOpen);
+                Assert.IsFalse(uiRoot.IsAnyPanelOpen);
                 Assert.IsFalse(_gmm.IsMenuOpen);
-                TestReflection.Invoke(router, "OnDisable");
+                TestReflection.Invoke(uiRoot, "OnDisable");
             }
             finally
             {
@@ -187,7 +187,7 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void Open_OpensMenu()
         {
-            _router.Open(UIManager.UIId.Character);
+            _uiRoot.Open(UIRoot.UIId.Character);
 
             Assert.IsTrue(_gmm.IsMenuOpen);
         }
@@ -195,9 +195,9 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void CloseAll_ClosesMenu()
         {
-            _router.Open(UIManager.UIId.Character);
+            _uiRoot.Open(UIRoot.UIId.Character);
 
-            _router.CloseAll();
+            _uiRoot.CloseAll();
 
             Assert.IsFalse(_gmm.IsMenuOpen);
         }
@@ -205,8 +205,8 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void Toggle_Closing_ClosesMenu()
         {
-            _router.Toggle(UIManager.UIId.Inventory);
-            _router.Toggle(UIManager.UIId.Inventory);
+            _uiRoot.Toggle(UIRoot.UIId.Inventory);
+            _uiRoot.Toggle(UIRoot.UIId.Inventory);
 
             Assert.IsFalse(_gmm.IsMenuOpen);
         }
@@ -217,9 +217,9 @@ namespace CreativeAI.Tests.EditMode
             var changes = new System.Collections.Generic.List<bool>();
             _gmm.Changed += () => changes.Add(_gmm.IsMenuOpen);
 
-            _router.Open(UIManager.UIId.Character);
-            _router.Open(UIManager.UIId.Inventory); // 開いたまま切り替えてもモードは変わらない
-            _router.CloseAll();
+            _uiRoot.Open(UIRoot.UIId.Character);
+            _uiRoot.Open(UIRoot.UIId.Inventory); // 開いたまま切り替えてもモードは変わらない
+            _uiRoot.CloseAll();
 
             CollectionAssert.AreEqual(new[] { true, false }, changes);
         }
@@ -227,10 +227,10 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void ClosingPanel_DuringBattle_KeepsBattleMode()
         {
-            _router.Open(UIManager.UIId.Inventory);
+            _uiRoot.Open(UIRoot.UIId.Inventory);
             _gmm.TryStartBattle(); // 戦闘が始まった(アイコンバーがパネルを閉じる)
 
-            _router.CloseAll();
+            _uiRoot.CloseAll();
 
             Assert.AreEqual(GameMode.Battle, _gmm.Mode, "閉じても戦闘を Field に戻さない");
         }
@@ -239,7 +239,7 @@ namespace CreativeAI.Tests.EditMode
         public void PanelClosedItself_IsPickedUpByActivityRelay()
         {
             // 戻るボタンはルータを通らずに SetActive(false) で閉じる。
-            _router.Open(UIManager.UIId.Save);
+            _uiRoot.Open(UIRoot.UIId.Save);
             _save.SetActive(false);
 
             // EditMode では OnDisable が自動で走らないので、パネルに付いた通知役を明示的に呼ぶ。
@@ -255,13 +255,13 @@ namespace CreativeAI.Tests.EditMode
             var go = new GameObject("Router2");
             try
             {
-                var router = go.AddComponent<UIManager>();
-                TestReflection.SetStaticProperty<UIManager>("Instance", null); // 2つ目として捨てられないように
-                TestReflection.SetField(router, "_characterUI", _character);
-                TestReflection.Invoke(router, "Awake");
+                var uiRoot = go.AddComponent<UIRoot>();
+                TestReflection.SetStaticProperty<UIRoot>("Instance", null); // 2つ目として捨てられないように
+                TestReflection.SetField(uiRoot, "_characterUI", _character);
+                TestReflection.Invoke(uiRoot, "Awake");
 
-                Assert.DoesNotThrow(() => router.Open(UIManager.UIId.Craft));
-                Assert.IsFalse(router.IsAnyPanelOpen);
+                Assert.DoesNotThrow(() => uiRoot.Open(UIRoot.UIId.Craft));
+                Assert.IsFalse(uiRoot.IsAnyPanelOpen);
             }
             finally
             {
@@ -274,9 +274,9 @@ namespace CreativeAI.Tests.EditMode
         {
             _gmm.TryStartDialogue();
 
-            _router.Open(UIManager.UIId.Character);
+            _uiRoot.Open(UIRoot.UIId.Character);
 
-            Assert.IsFalse(_router.IsAnyPanelOpen, "会話中はメニューを開けない");
+            Assert.IsFalse(_uiRoot.IsAnyPanelOpen, "会話中はメニューを開けない");
             Assert.IsFalse(_gmm.IsMenuOpen);
         }
     }

@@ -11,7 +11,7 @@ namespace CreativeAI.Gameplay
     /// Prefab 編集時の注意: 常駐UIは各自の CanvasGroup で出し分けるため、GameObject をオフで保存しない
     /// (オフで保存すると実行時に二度と表示されない)。オン/オフで開閉するのはここが管理するパネルだけ。
     /// </summary>
-    public sealed class UIManager : MonoBehaviour
+    public sealed class UIRoot : MonoBehaviour
     {
         /// <summary>開け閉めするパネルの種類。</summary>
         public enum UIId
@@ -24,7 +24,7 @@ namespace CreativeAI.Gameplay
         }
 
         /// <summary>セッション常駐のインスタンス。セッション開始前は null。</summary>
-        public static UIManager Instance { get; private set; }
+        public static UIRoot Instance { get; private set; }
 
         [SerializeField]
         private GameObject _characterUI;
@@ -70,21 +70,21 @@ namespace CreativeAI.Gameplay
         /// UI 一式を1つだけ生成して常駐させる(既存ならそれを返す)。
         /// GameSession からプレイの状態を作った後に呼ぶ(UI がそれを購読するため)。
         /// </summary>
-        public static UIManager EnsureResident(GameObject uiRootPrefab)
+        public static UIRoot EnsureResident(GameObject uiRootPrefab)
         {
             if (Instance != null)
                 return Instance;
             if (uiRootPrefab == null)
             {
                 Debug.LogWarning(
-                    "[UIManager] uiRootPrefab が未割当です。Resources/ResidentBootstrapConfig の uiRootPrefab に UIRoot Prefab を設定してください。"
+                    "[UIRoot] uiRootPrefab が未割当です。Resources/ResidentBootstrapConfig の uiRootPrefab に UIRoot Prefab を設定してください。"
                 );
                 return null;
             }
 
             var go = Instantiate(uiRootPrefab);
             go.name = uiRootPrefab.name; // "(Clone)" を避ける
-            return go.GetComponent<UIManager>();
+            return go.GetComponent<UIRoot>();
         }
 
         /// <summary>

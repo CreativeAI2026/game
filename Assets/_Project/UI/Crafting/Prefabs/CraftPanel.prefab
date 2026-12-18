@@ -1722,7 +1722,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cfa7afeed0127c444abf422b3bf98117, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.Common.CloseOnSelfClick
+  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.Common.SelfClickNotifier
 --- !u!225 &3904025704835203233
 CanvasGroup:
   m_ObjectHideFlags: 0

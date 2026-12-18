@@ -4,8 +4,8 @@ using UnityEngine;
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// パネルの GameObject がオン・オフになったことを知らせる。<see cref="UIManager"/> が実行時に付ける。
-    /// パネルが自分の戻るボタンなどで閉じても、<see cref="UIManager"/> が毎フレーム見に行かずに済むようにするためのもの。
+    /// パネルの GameObject がオン・オフになったことを知らせる。<see cref="UIRoot"/> が実行時に付ける。
+    /// パネルが自分の戻るボタンなどで閉じても、<see cref="UIRoot"/> が毎フレーム見に行かずに済むようにするためのもの。
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class UIPanelActivityRelay : MonoBehaviour

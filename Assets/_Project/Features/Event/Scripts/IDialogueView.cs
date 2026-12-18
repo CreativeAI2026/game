@@ -6,7 +6,7 @@ using UnityEngine;
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// 会話UIの契約。実体は UI アセンブリ(CreativeAI.UI)の ConversationPanel で、EventPlayer は <see cref="UIManager.DialogueView"/> から受け取る。
+    /// 会話UIの契約。実体は UI アセンブリ(CreativeAI.UI)の ConversationPanel で、EventPlayer は <see cref="UIRoot.DialogueView"/> から受け取る。
     /// Gameplay は UI を参照できないため、EventPlayer は具象UIではなくこの契約に依存する。
     /// </summary>
     public interface IDialogueView

@@ -79,7 +79,7 @@ namespace CreativeAI.UI
         private CanvasGroup _resultCanvasGroup;
 
         [SerializeField]
-        private CloseOnSelfClick _resultCloseOnClick;
+        private SelfClickNotifier _resultCloseOnClick;
 
         [SerializeField]
         private Image _resultItemImage;
