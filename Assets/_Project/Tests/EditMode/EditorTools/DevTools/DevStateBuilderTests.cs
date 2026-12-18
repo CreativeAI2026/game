@@ -116,6 +116,39 @@ namespace CreativeAI.Tests.EditMode
             CollectionAssert.AreEqual(new[] { "apple", "note" }, state.importantItems);
         }
 
+        private EventDefinition MakeOnce(string id, EventCondition[] conditions, bool advances)
+        {
+            var ev = EventDefinition.Create(
+                id,
+                conditions,
+                new EventStep[0],
+                5,
+                EventRepeat.Once,
+                advances
+            );
+            _created.Add(ev);
+            return ev;
+        }
+
+        [Test]
+        public void ForEvent_MarksEarlierOnceEventsAtTheSameProgressAsSeen()
+        {
+            var seenBefore = MakeOnce("a_once_keeps", new[] { EventCondition.Progress(4) }, false);
+            var advancing = MakeOnce("b_once_advances", new[] { EventCondition.Progress(4) }, true);
+            var target = Make("c_target", new[] { EventCondition.Progress(4) });
+            var after = MakeOnce("d_once_keeps", new[] { EventCondition.Progress(4) }, false);
+
+            var state = DevStateBuilder.ForEvent(
+                target,
+                new[] { after, target, advancing, seenBefore },
+                false
+            );
+
+            Assert.AreEqual(1, state.flags.Length);
+            Assert.AreEqual(ProgressFlags.Seen("a_once_keeps"), state.flags[0].key);
+            Assert.AreEqual(ProgressFlags.SeenValue, state.flags[0].value);
+        }
+
         [Test]
         public void ForEvent_WithoutEarlierRewards_LeavesItemsAndWeaponsEmpty()
         {

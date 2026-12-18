@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -20,6 +21,15 @@ namespace CreativeAI.Gameplay
         [Tooltip("画角(度)。大きいほど広く映る")]
         [SerializeField, Range(10f, 90f)]
         private float _fieldOfView = 40f;
+
+        [Tooltip(
+            "この構図で映している間だけ隠すオブジェクトの名前(例: caster_02)。邪魔になる置き物用。別シーンのものも名前で指せる"
+        )]
+        [SerializeField]
+        private string[] _hideObjectNames = Array.Empty<string>();
+
+        /// <summary>この構図で映している間だけ隠すオブジェクトの名前。</summary>
+        public IReadOnlyList<string> HideObjectNames => _hideObjectNames;
 
         /// <summary>この目印から映すときの画角(度)。</summary>
         public float FieldOfView => _fieldOfView;

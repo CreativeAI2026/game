@@ -60,6 +60,8 @@ namespace CreativeAI.EditorTools
             "background.black.fill",
             "background.black.clear",
             "background.image",
+            "item.show",
+            "item.hide",
             "ending.caption",
             "game.title",
             "wait",
@@ -87,6 +89,7 @@ namespace CreativeAI.EditorTools
         private static readonly HashSet<string> ArgRequiredCommands = new(StringComparer.Ordinal)
         {
             "background.image",
+            "item.show",
             "ending.caption",
             EventPlayerMovement.MoveCommand,
             EventPlayerMovement.WalkCommand,

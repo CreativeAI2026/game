@@ -122,9 +122,18 @@ namespace CreativeAI.Tests.EditMode
         [TestCase("background.image")]
         [TestCase("ending.caption")]
         [TestCase("game.title")]
+        [TestCase("item.show")]
+        [TestCase("item.hide")]
         public void Create_ReturnsRoutine_ForStageCommands(string command)
         {
             Assert.IsNotNull(_stage.Create(command, null));
+        }
+
+        [Test]
+        public void ItemShowAndHide_WithoutARewardView_DoNothing()
+        {
+            Assert.DoesNotThrow(() => Drive(_stage.Create("item.show", "card_key")));
+            Assert.DoesNotThrow(() => Drive(_stage.Create("item.hide", null)));
         }
 
         [Test]

@@ -7352,6 +7352,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.CraftStationInteractor
   _playerTag: Player
   _label: "\u5408\u6210\u3059\u308B"
+  _guideAfterEvent: {fileID: 11400000, guid: 12218a7fb275f1a4991636aab603b97e, type: 2}
+  _pinPoint: {fileID: 0}
 --- !u!1001 &91915729
 PrefabInstance:
   m_ObjectHideFlags: 0

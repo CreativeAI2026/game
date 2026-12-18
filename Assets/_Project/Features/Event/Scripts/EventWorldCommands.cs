@@ -26,6 +26,14 @@ namespace CreativeAI.Gameplay
                 EventCharacterPresence.ShowByName(arg),
             [EventCharacterPresence.MoveToCommand] = (arg, _) =>
                 EventCharacterPresence.MoveToByArg(arg),
+            [EventCharacterPresence.AppearAtCommand] = (arg, _) =>
+                EventCharacterPresence.AppearAtByArg(arg),
+            [EventCharacterPresence.RiseFromCommand] = (arg, _) =>
+                EventCharacterPresence.RiseFromByArg(arg),
+            [EventCharacterPresence.AppearBesideCommand] = (arg, _) =>
+                EventCharacterPresence.AppearBesideByName(arg),
+            [EventPlayerStance.GuardCommand] = (_, _) => EventPlayerStance.Guard(),
+            [EventPlayerStance.GuardEndCommand] = (_, _) => EventPlayerStance.GuardEnd(),
             [EventShotCamera.FixCommand] = (arg, _) => EventShotCamera.FixByName(arg),
             [EventShotCamera.ReleaseCommand] = (_, _) => EventShotCamera.ReleaseNow(),
         };
@@ -34,6 +42,8 @@ namespace CreativeAI.Gameplay
         private static readonly HashSet<string> NoArgCommands = new(StringComparer.Ordinal)
         {
             EventShotCamera.ReleaseCommand,
+            EventPlayerStance.GuardCommand,
+            EventPlayerStance.GuardEndCommand,
         };
 
         /// <summary>command がここで扱うものか。</summary>

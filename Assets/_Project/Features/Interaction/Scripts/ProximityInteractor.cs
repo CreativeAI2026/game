@@ -32,6 +32,9 @@ namespace CreativeAI.Gameplay
         /// <summary>操作の対象が揃っているか(扉なら動かす扉がある、など)。揃っていなければ何も出さない。</summary>
         protected abstract bool HasTarget { get; }
 
+        /// <summary>プロンプトを目立つ色で出すか(話を先へ進める操作など)。既定は通常色。</summary>
+        protected virtual bool HighlightsPrompt => false;
+
         /// <summary>いま出すプロンプトの動作部分(「扉を開ける」など。キー表示は基底が付ける)。</summary>
         protected abstract string ActionLabel { get; }
 
@@ -94,7 +97,7 @@ namespace CreativeAI.Gameplay
                 return;
             }
 
-            InteractPromptService.Show(this, BuildLabel());
+            InteractPromptService.Show(this, BuildLabel(), HighlightsPrompt);
         }
 
         /// <summary>いま操作を受け付けられるか(範囲内 / 移動中 / 会話も戦闘もしていない)。</summary>
@@ -111,7 +114,7 @@ namespace CreativeAI.Gameplay
             if (!CanInteract())
                 return false;
             Perform();
-            InteractPromptService.Show(this, BuildLabel());
+            InteractPromptService.Show(this, BuildLabel(), HighlightsPrompt);
             return true;
         }
 

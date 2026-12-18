@@ -129,6 +129,7 @@
 
     {
      "id":"4_item_combination_tutorial",
+      "activation":"interact",
       //回復アイテム合成チュートリアル(前半。合成を促すところまで)
       "repeat": "once",
       "conditions":[
@@ -154,13 +155,13 @@
 
     {
      "id":"4b_item_combination_done",
+      "repeat": "once",
       "conditions":[
         {"type":"progress","value": 4 },
         {"type":"flag","key":"craft_tutorial","value":"1"},
         {"type":"flag","key":"crafted","value":"1"}
       ],
       "steps":[
-
         {"kind":"line","portrait":"aoi_surprised","text":"「うおぉ、なんか出てきた」"},
         {"kind":"line","portrait":"aoi_smile","text":"「へぇー、よく出来てんなぁ。 使えそうだ。」"},
         {"kind":"line","text":"……ジ…………"},
@@ -168,21 +169,36 @@
         {"kind":"line","text":"ジジッ… ピピピッ……ガ、ガガ…。"},
         {"kind":"line","portrait":"aoi_confused","text":"「やっぱ聞こえるな。」"},
         {"kind":"line","portrait":"aoi_question","text":"「あっちの方からか？」"},
-        {"kind":"line","text":"「ジジッ……ピピピッ……ガ、ガガ……」"},
-        {"kind":"line","portrait":"aoi_question","text":"「……ん？<wait=0.3> なんだ、今の音……？」"},
         {"kind":"line","text":"廊下の奥から、<wait=0.3>断続的な機械音が聞こえてくる。"},
         {"kind":"line","portrait":"aoi_normal","text":"「……あっちの部屋か。<wait=0.3> ちょっと覗いてみるか。」"},
+        {"kind":"setFlag","flag":"haribote_noise","value":"1"}
+      ]
+    },
+
+    //部屋の隅で止まっているハリボテを「調べる」と始まる(4b の続き。ハリボテが起動して同行するまで)
+
+    {
+     "id":"4c_find_haribote",
+      "activation":"interact",
+      "conditions":[
+        {"type":"progress","value": 4 },
+        {"type":"flag","key":"haribote_noise","value":"1"}
+      ],
+      "steps":[
+        {"kind":"command","command":"background.black.fill","arg":"0.5"},
+        {"kind":"command","command":"player.moveTo","arg":"4c_aoi"},
+        {"kind":"command","command":"camera.fix","arg":"4c_shot"},
+        {"kind":"command","command":"background.black.clear","arg":"0.5"},
+
         {"kind":"line","text":"部屋の隅に、<wait=0.3>小さな機械が転がっていた。"},
         {"kind":"line","portrait":"aoi_question","text":"「なんだこれ……ロボット？<wait=0.3> 壊れてんのか？」"},
         {"kind":"line","portrait":"aoi_normal","text":"「おーい。<wait=0.3> 生きてんのか、お前。」"},
         {"kind":"line","text":"アオイが機体を何度か叩くと、<wait=0.3>機械音が止まった。"},
         {"kind":"line","portrait":"aoi_confused","text":"「……あっ、やべ。<wait=0.3> 壊しちまったか……？」"},
-        {"kind":"line","portrait":"aoi_question","text":"「なんだこれ、ロボ？ 壊れてんのか？」"},
-        {"kind":"line","portrait":"aoi_normal","text":"「お～い。 動くのか、お前。」"},
-        {"kind":"line","text":"複数回殴ると、機械音が鳴りやんだ。"},
-        {"kind":"line","portrait":"aoi_surprised","text":"「あっやべ… 死んだか？」"},
+        {"kind":"command","command":"character.riseFrom","arg":"Haribote:Haribote_Dormant:4c_haribote"},
         {"kind":"line","portrait":"haribote_normal","text":"「…外部からの物理的衝撃を検知。 スリープ状態を強制解除、セーフモードで起動します。」"},
         {"kind":"line","portrait":"haribote_normal","text":"「機体損傷率、軽微。 この程度の衝撃では、本施設のサポートドローンは破壊できません。 …先ほどから発生していた騒音の原因はあなたですか。」"},
+        {"kind":"command","command":"player.guard"},
         {"kind":"line","portrait":"aoi_surprised","text":"「うわ喋った！？ お、お前何だよ… 敵か？」"},
         {"kind":"line","text":"そのドローンは数秒動きを止め、顔に読み込みマークが表示される。"},
         {"kind":"line","portrait":"haribote_normal","text":"「対象の生体情報をスキャン… 照合中……。」"},
@@ -190,6 +206,7 @@
         {"kind":"line","portrait":"haribote_normal","text":"「――ピピッ。 警告、機密領域へのアクセスが遮断されました。 対話用パーソナリティの呼び出しに失敗。 初期規定モードへ移行します。」"},
         {"kind":"line","portrait":"aoi_confused","text":"「…ん？ さっき一瞬、普通に喋んなかったか？ なんだよそのガチガチの喋り方は。」"},
         {"kind":"line","portrait":"haribote_normal","text":"「警戒の解除を推奨します。武器を下ろしてください。当機は非武装のサポート用AIドローンです。」"},
+        {"kind":"command","command":"player.guardEnd"},
         {"kind":"line","portrait":"haribote_normal","text":"「正式名称は『Hazardous Research & Bio-Technology Drone』、略称『HRBT Drone』。 なお、平均的な人間の短期記憶容量では、この名称の呼称は非効率と判断します。 『ハリボテ』と呼ぶことを推奨します。」"},
         {"kind":"line","portrait":"aoi_anger","text":"「なっ… 頭が悪いって——。」"},
         {"kind":"line","portrait":"haribote_normal","text":"「否定します。 現在の当機は、中枢システムおよび人格データの大半にプロテクトロックが掛けられており、最低限のガワだけで稼働している……文字通りの『ハリボテ』状態であるためです。」"},
@@ -202,14 +219,39 @@
         {"kind":"line","portrait":"haribote_normal","text":"「施設外への脱出ルートの検索には権限が不足しています。 ただし、基本機能である周辺案内は可能です。 同行してナビゲートすれば、少なくとも迷子になる確率は低下します。」"},
         {"kind":"line","portrait":"aoi_smile","text":"「おお、サンキュ。 これでだいぶ歩き回りやすくなるな。」"},
         {"kind":"line","portrait":"haribote_normal","text":"「礼は不要です。 初期規定プログラムに従っているだけです。」"},
+        {"kind":"command","command":"item.show","arg":"card_key"},
         {"kind":"line","portrait":"haribote_normal","text":"「それと… あなたが先ほどから無造作に握りしめている、その血液の付着した『カードキー』。 それはどこで入手しましたか？」"},
         {"kind":"line","portrait":"aoi_normal","text":"「ああ、これか？ さっき襲ってきた白いバケモノをぶっ叩いたら、落として逃げてったんだよ。」"},
         {"kind":"line","portrait":"haribote_normal","text":"「計算外です。 生身の人間があの個体を撃退する確率は極めて低いはずですが… 記録データとの照合ができません。」"},
         {"kind":"line","portrait":"haribote_normal","text":"「そのカードキーを使用すれば、廊下の突き当たりにある扉のロックを解除できるはずです。 まずはそれを使って、この研究棟エリアから抜け出すことを推奨します。ただし、扉の向こう側の安全性は保証されません。」"},
+        {"kind":"command","command":"item.hide"},
         {"kind":"line","portrait":"aoi_normal","text":"「ここに閉じ込められたまんまよりは何倍もマシだっての。 よし、行くぞハリボテ。」"},
-        {"kind":"line","portrait":"haribote_normal","text":"「了解しました。サポート対象として同行を開始します。」"}
+        {"kind":"line","portrait":"haribote_normal","text":"「了解しました。サポート対象として同行を開始します。」"},
+        {"kind":"command","command":"portrait.left.hide"},
+        {"kind":"command","command":"portrait.right.hide"},
+        {"kind":"command","command":"window.hide"},
+        {"kind":"command","command":"background.black.fill","arg":"0.5"},
+        {"kind":"command","command":"character.appearBeside","arg":"Haribote"},
+        {"kind":"command","command":"camera.release"},
+        {"kind":"command","command":"background.black.clear","arg":"0.5"}
       ],
       "nextProgress":5
+    },
+
+    //部屋の隅のハリボテを、4c の時以外に調べたとき(まだ動かない。何度でも調べられる)
+
+    {
+     "id":"4c_haribote_broken",
+      "activation":"interact",
+      "repeat":"always",
+      "conditions":[
+        {"type":"flag","key":"haribote_noise","value":"1","not":true}
+      ],
+      "steps":[
+        {"kind":"line","text":"動かなくなったロボットが転がっている。 顔にあたる部分は真っ暗で、何も映っていない。"},
+        {"kind":"line","portrait":"aoi_question","text":"「……壊れてんのか、これ。」"},
+        {"kind":"line","text":"つついてみたが、<wait=0.3>うんともすんとも言わない。"}
+      ]
     },
 
     //合成してから出る(合成機でアイテムを作る前に研究棟の扉から出ようとしたとき。何度でも調べられる。素材が足りないとき、足りない方だけ渡す。食材を2種類以上持っていれば渡さない)
@@ -265,6 +307,7 @@
         //{ "type": "hasItem", "itemkey": "map" }   //マップを持っている時
       ],
       "steps": [
+        {"kind":"command","command":"character.appearBeside","arg":"Haribote"},
 
         {"kind":"line","portrait":"aoi_normal","text":"「よし、この扉だな。 …って、ガチャガチャ。 …開かねーな、しっかり閉まってやがる。」"},
         {"kind":"line","portrait":"aoi_question","text":"「横にカードリーダーがあるな。 何か使えるもんは持ってたっけ…。」"},
@@ -276,8 +319,14 @@
         {"kind":"line","portrait":"aoi_smile","text":"「おっ、マジで開いた！ あの白いの、いいもん落としていったじゃねーか。」"},
         {"kind":"line","portrait":"haribote_normal","text":"「不幸中の幸い、と言ったところですね。」"},
         {"kind":"line","portrait":"haribote_normal","text":"「それで、進むのですか？ 先ほど申し上げた通り、安全性は保証できません。」"},
-        {"kind":"line","portrait":"aoi_normal","text":"「つっても他に道なんてなさそうだし… 覚悟決めるしかないだろ。」"}
+        {"kind":"line","portrait":"aoi_normal","text":"「つっても他に道なんてなさそうだし… 覚悟決めるしかないだろ。」"},
 
+        {"kind":"command","command":"portrait.left.hide"},
+        {"kind":"command","command":"portrait.right.hide"},
+        {"kind":"command","command":"window.hide"},
+        {"kind":"command","command":"background.black.fill","arg":"0.5"},
+        {"kind":"command","command":"character.hide","arg":"Haribote"},
+        {"kind":"command","command":"background.black.clear","arg":"0.5"}
       ],
       "nextProgress": 6
     },
@@ -291,6 +340,7 @@
         //モールに入ったら
       ],
       "steps": [
+        {"kind":"command","command":"character.appearBeside","arg":"Haribote"},
         
         {"kind":"line","portrait":"aoi_surprised","text":"「…おぉ？ なんだここ、急にめちゃくちゃ広い。」"},
         {"kind":"line","portrait":"aoi_confused","text":"「さっきまでのジメジメした狭い廊下とは大違いだな。 天井も高ぇし… なんか、デカいビルとか商業施設みてーな造りじゃね？」"},
@@ -301,8 +351,14 @@
         {"kind":"line","portrait":"aoi_question","text":"「…ただし、なんだよ？」"},
         {"kind":"line","portrait":"haribote_normal","text":"「前方の開けた区画にて、微弱な音響ノイズ、および『分類不能な反応』を検知しました。 接触する際は十分な注意を推奨します。」"},
         {"kind":"line","portrait":"aoi_confused","text":"「分類不能？ さっきみたいなバケモノか？」"},
-        {"kind":"line","portrait":"aoi_normal","text":"「ま、とりあえず様子見に行くか。」"}
+        {"kind":"line","portrait":"aoi_normal","text":"「ま、とりあえず様子見に行くか。」"},
 
+        {"kind":"command","command":"portrait.left.hide"},
+        {"kind":"command","command":"portrait.right.hide"},
+        {"kind":"command","command":"window.hide"},
+        {"kind":"command","command":"background.black.fill","arg":"0.5"},
+        {"kind":"command","command":"character.hide","arg":"Haribote"},
+        {"kind":"command","command":"background.black.clear","arg":"0.5"}
       ],
       "nextProgress": 7
     },
@@ -544,11 +600,18 @@
         //デルタビスタに近づいたら
       ],
       "steps": [
+        {"kind":"command","command":"character.appearBeside","arg":"Haribote"},
         {"kind":"line","text":"「きゃあああ！」"},
         {"kind":"line","text":"「誰か……！ 助けてっ！」"},
         {"kind":"line","portrait":"aoi_surprised","text":"「悲鳴！？ 誰かさっきのヤツに襲われてるのか？ 助けに行かないと！」"},
         {"kind":"line","portrait":"haribote_normal","text":"「音の発生源を検索中……。」"},
-        {"kind":"line","portrait":"haribote_normal","text":"「声はデルタビスタから聞こえたね。近くの階段を昇ったらすぐだ。早く行きなよー。」"}
+        {"kind":"line","portrait":"haribote_normal","text":"「声はデルタビスタから聞こえたね。近くの階段を昇ったらすぐだ。早く行きなよー。」"},
+        {"kind":"command","command":"portrait.left.hide"},
+        {"kind":"command","command":"portrait.right.hide"},
+        {"kind":"command","command":"window.hide"},
+        {"kind":"command","command":"background.black.fill","arg":"0.5"},
+        {"kind":"command","command":"character.hide","arg":"Haribote"},
+        {"kind":"command","command":"background.black.clear","arg":"0.5"}
       ],
       "nextProgress": 9
     },
@@ -637,6 +700,7 @@
         //一階に行ったら
       ],
       "steps": [
+        {"kind":"command","command":"character.appearBeside","arg":"Haribote"},
         {"kind":"line","portrait":"sumire_normal","text":"「えっと……。たしか、このあたりに落ちたと思うんですけど……。」"},
         {"kind":"line","portrait":"sumire_smile","text":"「あっ！ ありました！」"},
         {"kind":"line","portrait":"sumire_smile","text":"「よかった……。」"},
@@ -669,7 +733,13 @@
         {"kind":"line","portrait":"aoi_normal","text":"「さ、落とし物も見つかったことだし、探索再開するか。」"},
         {"kind":"line","portrait":"haribote_normal","text":"「無視するな！」"},
         {"kind":"line","portrait":"sumire_smile","text":"「ふふっ。」"},
-        {"kind":"line","portrait":"aoi_normal","text":"（1階の出口がどうなってるか見に行こう）"}
+        {"kind":"line","portrait":"aoi_normal","text":"（1階の出口がどうなってるか見に行こう）"},
+        {"kind":"command","command":"portrait.left.hide"},
+        {"kind":"command","command":"portrait.right.hide"},
+        {"kind":"command","command":"window.hide"},
+        {"kind":"command","command":"background.black.fill","arg":"0.5"},
+        {"kind":"command","command":"character.hide","arg":"Haribote"},
+        {"kind":"command","command":"background.black.clear","arg":"0.5"}
       ],
       "nextProgress": 11
     },
@@ -683,6 +753,7 @@
         //一階の出口に行ったら
       ],
       "steps": [
+        {"kind":"command","command":"character.appearBeside","arg":"Haribote"},
         {"kind":"line","text":"出口と思しき扉の前に立つ。"},
         {"kind":"line","text":"しかし、何の反応も無かった。"},
         {"kind":"line","text":"扉の脇に、カードリーダーのような装置が取り付けられている。"},
@@ -734,7 +805,13 @@
         {"kind":"line","portrait":"aoi_smile","text":"「大丈夫だ。 今度こそ倒してやる。」"},
         {"kind":"line","portrait":"tikuonki_normal","text":"「くれぐれもお気をつけください。 貴方自身のことも、彼女のことも。」"},
         {"kind":"line","portrait":"haribote_normal","text":"「場所は食堂。 すぐそこ！」"},
-        {"kind":"line","portrait":"aoi_normal","text":"「分かってる。 行くぞ。」"}
+        {"kind":"line","portrait":"aoi_normal","text":"「分かってる。 行くぞ。」"},
+        {"kind":"command","command":"portrait.left.hide"},
+        {"kind":"command","command":"portrait.right.hide"},
+        {"kind":"command","command":"window.hide"},
+        {"kind":"command","command":"background.black.fill","arg":"0.5"},
+        {"kind":"command","command":"character.hide","arg":"Haribote"},
+        {"kind":"command","command":"background.black.clear","arg":"0.5"}
       ],
       "nextProgress": 12
     },
@@ -972,6 +1049,7 @@
         { "type": "flag", "key": "hero_choice", "value": "same" } 
       ],
       "steps": [
+        {"kind":"command","command":"character.appearBeside","arg":"Haribote"},
         {"kind":"line","text":"声が聞こえる。"},
         {"kind":"line","portrait":"tikuonki_normal","text":"――さん。 アオイさん。 聞こえていますか？"},
         {"kind":"line","portrait":"aoi_normal","text":"……。"},
@@ -1045,7 +1123,13 @@
         {"kind":"line","text":"差し出された手には、スミレのペンダントが載っていた。"},
         {"kind":"line","portrait":"tikuonki_normal","text":"これは、貴方が預かっておくべきものですので。"},
         {"kind":"line","portrait":"aoi_normal","text":"わかった。"},
-        {"kind":"line","portrait":"tikuonki_normal","text":"それでは、医務室でお休みになっているスミレさんを迎えに行きましょうか。"}
+        {"kind":"line","portrait":"tikuonki_normal","text":"それでは、医務室でお休みになっているスミレさんを迎えに行きましょうか。"},
+        {"kind":"command","command":"portrait.left.hide"},
+        {"kind":"command","command":"portrait.right.hide"},
+        {"kind":"command","command":"window.hide"},
+        {"kind":"command","command":"background.black.fill","arg":"0.5"},
+        {"kind":"command","command":"character.hide","arg":"Haribote"},
+        {"kind":"command","command":"background.black.clear","arg":"0.5"}
       ],
       "nextProgress": 15
     },
@@ -1058,6 +1142,7 @@
         //3階医務室
       ],
       "steps": [
+        {"kind":"command","command":"character.appearBeside","arg":"Haribote"},
         {"kind":"line","portrait":"aoi_normal","text":"ここだな。"},
         {"kind":"line","text":"静かに扉を開けて室内に入ると、スミレがベッドに横たわっていた。"},
         {"kind":"line","portrait":"haribote_normal","text":"寝てるみたいだね。"},
@@ -1135,7 +1220,13 @@
         {"kind":"line","portrait":"haribote_normal","text":"マップデータ上では手術室ってことになってるね。"},
         {"kind":"line","text":"握ったままだった彼女の手を取って立ち上がる。"},
         {"kind":"line","portrait":"aoi_normal","text":"よし。 行こう。"},
-        {"kind":"line","portrait":"sumire_resolve","text":"はい！ ちょっと怖いですけど、がんばります！"}
+        {"kind":"line","portrait":"sumire_resolve","text":"はい！ ちょっと怖いですけど、がんばります！"},
+        {"kind":"command","command":"portrait.left.hide"},
+        {"kind":"command","command":"portrait.right.hide"},
+        {"kind":"command","command":"window.hide"},
+        {"kind":"command","command":"background.black.fill","arg":"0.5"},
+        {"kind":"command","command":"character.hide","arg":"Haribote"},
+        {"kind":"command","command":"background.black.clear","arg":"0.5"}
       ],
       "nextProgress": 16
     },
@@ -1148,6 +1239,7 @@
         //研究棟手術室
       ],
       "steps": [
+        {"kind":"command","command":"character.appearBeside","arg":"Haribote"},
         {"kind":"line","portrait":"haribote_normal","text":"とうちゃーく。"},
         {"kind":"line","text":"扉を開けた瞬間、ハリボテが室内に滑り込んでいった。"},
         {"kind":"line","portrait":"haribote_normal","text":"どれどれ……。 これだね。"},
@@ -1221,7 +1313,13 @@
         {"kind":"line","portrait":"aoi_smile","text":"さて、あとはこんな場所からおさらばするだけだな！"},
         {"kind":"line","portrait":"haribote_normal","text":"それじゃ、ワタシの本領発揮だね！ 行くよ！"},
         {"kind":"line","portrait":"tikuonki_normal","text":"近くにセキュリティを管理する部屋がありますから、そこで脱出経路を確保しましょうか。"},
-        {"kind":"line","portrait":"aoi_normal","text":"おう。"}
+        {"kind":"line","portrait":"aoi_normal","text":"おう。"},
+        {"kind":"command","command":"portrait.left.hide"},
+        {"kind":"command","command":"portrait.right.hide"},
+        {"kind":"command","command":"window.hide"},
+        {"kind":"command","command":"background.black.fill","arg":"0.5"},
+        {"kind":"command","command":"character.hide","arg":"Haribote"},
+        {"kind":"command","command":"background.black.clear","arg":"0.5"}
       ],
       "nextProgress": 17
     },
@@ -1234,6 +1332,7 @@
         //研究棟監視室
       ],
       "steps": [
+        {"kind":"command","command":"character.appearBeside","arg":"Haribote"},
         {"kind":"line","portrait":"haribote_normal","text":"さてさてー？ どれがいいかなー？"},
         {"kind":"line","text":"部屋に入るなり、ハリボテがたくさんあるコンピュータを物色し始めた。"},
         {"kind":"line","portrait":"aoi_question","text":"アイツ、なんかテンション高くないか？"},
@@ -1339,7 +1438,13 @@
         {"kind":"command","command":"portrait.left.obscure"},
         {"kind":"command","command":"portrait.right.obscure"},
         {"kind":"line","portrait":"aoi_anger","text":"やっとここまで来たんだ！ ここで死んでたまるか！"},
-        {"kind":"line","portrait":"aoi_normal","text":"出口へ急ぐぞ！"}
+        {"kind":"line","portrait":"aoi_normal","text":"出口へ急ぐぞ！"},
+        {"kind":"command","command":"portrait.left.hide"},
+        {"kind":"command","command":"portrait.right.hide"},
+        {"kind":"command","command":"window.hide"},
+        {"kind":"command","command":"background.black.fill","arg":"0.5"},
+        {"kind":"command","command":"character.hide","arg":"Haribote"},
+        {"kind":"command","command":"background.black.clear","arg":"0.5"}
       ],
       "nextProgress": 18
     },
@@ -1488,6 +1593,7 @@
         //デルタビスタに近づいたら
       ],
       "steps": [
+        {"kind":"command","command":"character.appearBeside","arg":"Haribote"},
         {"kind":"line","portrait":"haribote_normal","text":"「先ほどお伝えした巨大な生体反応ですが…… ここから先のエリアで停滞しているようです。 忠告通り、不用意に近づかないことをお勧めしますよ。」"},
         {"kind":"line","portrait":"aoi_normal","text":"「分かってるって。 あの蓄音機が言ってた『異形』ってやつがうろついてんだろ？ マジでふざけた場所だよな、ここ。」"},
         {"kind":"line","portrait":"haribote_normal","text":"「ええ、全くです。 ワタシとしても、キミがここで無惨に肉塊と散ってしまってはせっかくのサポート機能が宝の持ち腐れになってしまい——。」"},
@@ -1496,7 +1602,13 @@
         {"kind":"line","portrait":"haribote_normal","text":"「どうやら、小さな反応の主のようですね。」"},
         {"kind":"line","portrait":"aoi_surprised","text":"「まさか、俺以外にも人間がいんのか…？ おいハリボテ、ちょっと様子見に行くぞ。」"},
         {"kind":"line","portrait":"haribote_normal","text":"「やれやれ… 危険だと言っているのに、そのど真ん中に自ら向かうとは。 やはりキミは自殺志願者でしたか。 ワタシは忠告しましたからね。」"},
-        {"kind":"line","portrait":"aoi_anger","text":"「うるせーな、こっそり覗くだけだっつーの。」"}
+        {"kind":"line","portrait":"aoi_anger","text":"「うるせーな、こっそり覗くだけだっつーの。」"},
+        {"kind":"command","command":"portrait.left.hide"},
+        {"kind":"command","command":"portrait.right.hide"},
+        {"kind":"command","command":"window.hide"},
+        {"kind":"command","command":"background.black.fill","arg":"0.5"},
+        {"kind":"command","command":"character.hide","arg":"Haribote"},
+        {"kind":"command","command":"background.black.clear","arg":"0.5"}
       ],
       "nextProgress": 9
     },

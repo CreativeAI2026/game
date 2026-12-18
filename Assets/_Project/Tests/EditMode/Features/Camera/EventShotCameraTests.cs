@@ -82,6 +82,63 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void FixCommand_HidesTheListedObjectOnlyWhileTheShotIsFixed()
+        {
+            var prop = new GameObject("shot_hide_prop");
+            try
+            {
+                TestReflection.SetField(_marker, "_hideObjectNames", new[] { "shot_hide_prop" });
+                StartEvent();
+
+                EventWorldCommands.Run(EventShotCamera.FixCommand, "shot1", _progress);
+                Assert.IsFalse(prop.activeSelf, "映している間は隠す");
+
+                EventWorldCommands.Run(EventShotCamera.ReleaseCommand, "", _progress);
+                Assert.IsTrue(prop.activeSelf, "戻したら元に戻す");
+            }
+            finally
+            {
+                Object.DestroyImmediate(prop);
+            }
+        }
+
+        [Test]
+        public void TheHiddenObjectComesBackWhenTheEventStopsWithoutReleasing()
+        {
+            var prop = new GameObject("shot_hide_prop");
+            try
+            {
+                TestReflection.SetField(_marker, "_hideObjectNames", new[] { "shot_hide_prop" });
+                var player = StartEvent();
+                EventWorldCommands.Run(EventShotCamera.FixCommand, "shot1", _progress);
+
+                player.Abort();
+                TestReflection.Invoke(_shot, "Update");
+
+                Assert.IsTrue(prop.activeSelf, "release なしで終わっても、隠したままにしない");
+            }
+            finally
+            {
+                Object.DestroyImmediate(prop);
+            }
+        }
+
+        [Test]
+        public void FixCommand_HideObjectNotFound_WarnsAndStillFixesTheShot()
+        {
+            TestReflection.SetField(_marker, "_hideObjectNames", new[] { "no_such_prop_object" });
+            StartEvent();
+            LogAssert.Expect(
+                LogType.Warning,
+                new Regex("隠すオブジェクト no_such_prop_object が見つかりません")
+            );
+
+            EventWorldCommands.Run(EventShotCamera.FixCommand, "shot1", _progress);
+
+            Assert.Greater(_camera.Priority.Value, 0);
+        }
+
+        [Test]
         public void ReleaseCommand_ReturnsThePriority()
         {
             StartEvent();

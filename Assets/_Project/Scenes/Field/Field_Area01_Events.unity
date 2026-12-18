@@ -247,6 +247,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557710
 GameObject:
   m_ObjectHideFlags: 0
@@ -317,6 +318,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557720
 GameObject:
   m_ObjectHideFlags: 0
@@ -387,6 +389,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557730
 GameObject:
   m_ObjectHideFlags: 0
@@ -457,6 +460,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557740
 GameObject:
   m_ObjectHideFlags: 0
@@ -520,13 +524,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 111557740}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a56586cdac5543269b931c89ed799761, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CreativeAI.Core::CreativeAI.Core.EventTrigger
-  _event: {fileID: 11400000, guid: 12218a7fb275f1a4991636aab603b97e, type: 2}
+  m_Script: {fileID: 11500000, guid: 03578ee935ef4daf8bdea6c88714af77, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventInteractor
   _playerTag: Player
+  _event: {fileID: 11400000, guid: 12218a7fb275f1a4991636aab603b97e, type: 2}
+  _label: "調べる"
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557760
 GameObject:
   m_ObjectHideFlags: 0
@@ -597,6 +603,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557780
 GameObject:
   m_ObjectHideFlags: 0
@@ -667,6 +674,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557800
 GameObject:
   m_ObjectHideFlags: 0
@@ -737,6 +745,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557810
 GameObject:
   m_ObjectHideFlags: 0
@@ -808,6 +817,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!114 &111557815
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -823,6 +833,9 @@ MonoBehaviour:
   _playerTag: Player
   _event: {fileID: 11400000, guid: a245fd8feaf71c1d5447fbb70596f7ef, type: 2}
   _label: "\u6249\u3092\u8ABF\u3079\u308B"
+  _showPin: 1
+  _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557820
 GameObject:
   m_ObjectHideFlags: 0
@@ -893,6 +906,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557830
 GameObject:
   m_ObjectHideFlags: 0
@@ -963,6 +977,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557840
 GameObject:
   m_ObjectHideFlags: 0
@@ -1033,6 +1048,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557850
 GameObject:
   m_ObjectHideFlags: 0
@@ -1103,6 +1119,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557860
 GameObject:
   m_ObjectHideFlags: 0
@@ -1173,6 +1190,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557870
 GameObject:
   m_ObjectHideFlags: 0
@@ -1243,6 +1261,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557880
 GameObject:
   m_ObjectHideFlags: 0
@@ -1313,6 +1332,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557890
 GameObject:
   m_ObjectHideFlags: 0
@@ -1383,6 +1403,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557900
 GameObject:
   m_ObjectHideFlags: 0
@@ -1453,6 +1474,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557910
 GameObject:
   m_ObjectHideFlags: 0
@@ -1524,6 +1546,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!114 &111557915
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1539,6 +1562,9 @@ MonoBehaviour:
   _playerTag: Player
   _event: {fileID: 11400000, guid: 88757027336331f4e8800461ccdc539a, type: 2}
   _label: "\u6249\u3092\u8ABF\u3079\u308B"
+  _showPin: 1
+  _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111558000
 GameObject:
   m_ObjectHideFlags: 0
@@ -1609,6 +1635,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111558020
 GameObject:
   m_ObjectHideFlags: 0
@@ -1679,6 +1706,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111558030
 GameObject:
   m_ObjectHideFlags: 0
@@ -1749,6 +1777,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111558040
 GameObject:
   m_ObjectHideFlags: 0
@@ -1819,6 +1848,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111559001
 GameObject:
   m_ObjectHideFlags: 0
@@ -1934,6 +1964,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 0
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &793821106
 GameObject:
   m_ObjectHideFlags: 0

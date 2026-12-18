@@ -161,6 +161,29 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void Interactor_OnceEventThatKeepsProgress_ShowsPin()
+        {
+            Object.DestroyImmediate(_event);
+            _event = EventDefinition.Create(
+                "tutorial",
+                null,
+                System.Array.Empty<EventStep>(),
+                0,
+                EventRepeat.Once,
+                advancesProgress: false,
+                activation: EventActivation.Interact
+            );
+            AddInteractor();
+
+            _interactor.RefreshPin();
+
+            Assert.IsTrue(
+                _interactor.PinVisible,
+                "進行度を進めなくても、1回だけの話は先へ進めるのでピンを出す"
+            );
+        }
+
+        [Test]
         public void Interactor_ConditionsNotMet_DoesNotShowPin()
         {
             Object.DestroyImmediate(_event);

@@ -20,19 +20,25 @@ namespace CreativeAI.UI
         private readonly Func<string, Sprite> _findBackground;
         private readonly DialogueEndingCaption _endingCaption;
         private readonly Func<bool> _returnToTitle;
+        private readonly DialogueRewardView _rewards;
+        private readonly Func<string, Sprite> _findItemIcon;
 
         /// <param name="portraits">portrait.* の対象</param>
         /// <param name="setWindowHidden">window.hide で呼ぶ</param>
         /// <param name="findBackground">background.image のキーから背景画像を引く。無ければ null。</param>
         /// <param name="endingCaption">ending.caption の表示先</param>
         /// <param name="returnToTitle">game.title で呼ぶ。タイトルへ戻る処理を始められたら true を返す</param>
+        /// <param name="rewards">item.show / item.hide の表示先</param>
+        /// <param name="findItemIcon">item.show のキーからアイテムの画像を引く。無ければ null。</param>
         public DialogueStageCommands(
             DialogueBackdrop backdrop,
             DialoguePortraitView portraits = null,
             Action<bool> setWindowHidden = null,
             Func<string, Sprite> findBackground = null,
             DialogueEndingCaption endingCaption = null,
-            Func<bool> returnToTitle = null
+            Func<bool> returnToTitle = null,
+            DialogueRewardView rewards = null,
+            Func<string, Sprite> findItemIcon = null
         )
         {
             _backdrop = backdrop;
@@ -41,6 +47,8 @@ namespace CreativeAI.UI
             _findBackground = findBackground;
             _endingCaption = endingCaption;
             _returnToTitle = returnToTitle;
+            _rewards = rewards;
+            _findItemIcon = findItemIcon;
         }
 
         /// <summary>コマンドの実行コルーチンを返す。知らないコマンドなら null。</summary>
@@ -95,6 +103,10 @@ namespace CreativeAI.UI
                         Arg(args, 0),
                         ParseSeconds(Arg(args, 1), DefaultPictureFadeSeconds)
                     );
+                case "item.show":
+                    return ShowItem(Arg(args, 0));
+                case "item.hide":
+                    return HideItem();
                 case "ending.caption":
                     return ShowEndingCaption(argument);
                 case "game.title":
@@ -102,6 +114,28 @@ namespace CreativeAI.UI
                 default:
                     return null;
             }
+        }
+
+        // 話に出てくるアイテムを、入手演出なし(効果音も、送り入力待ちもなし)で出す。item.hide まで出したままにする。
+        private IEnumerator ShowItem(string key)
+        {
+            if (_rewards == null)
+                yield break;
+            var sprite = string.IsNullOrEmpty(key) ? null : _findItemIcon?.Invoke(key);
+            if (sprite == null)
+                Debug.LogWarning(
+                    $"[ConversationPanel] アイテム '{key}' の画像が見つかりません(ItemData の icon を確認してください)。"
+                );
+            _rewards.ShowPinnedItem(sprite);
+            yield return _rewards.AnimateItemIn(playSound: false);
+        }
+
+        private IEnumerator HideItem()
+        {
+            if (_rewards == null)
+                yield break;
+            yield return _rewards.AnimateItemOut();
+            _rewards.HideItem();
         }
 
         private IEnumerator ShowPicture(string key, float seconds)

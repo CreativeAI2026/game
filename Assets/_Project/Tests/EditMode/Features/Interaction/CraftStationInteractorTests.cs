@@ -6,6 +6,7 @@ namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
     /// 合成装置の「合成する」が、範囲内で移動中のときだけ出て、押すと合成画面が開くことの検証。
+    /// あわせて、チュートリアルのあと未合成の間だけピンで案内することも見る。
     /// </summary>
     public class CraftStationInteractorTests
     {
@@ -32,11 +33,64 @@ namespace CreativeAI.Tests.EditMode
         public void TearDown()
         {
             InteractPromptService.ResetState();
+            foreach (var pin in Object.FindObjectsByType<MapPin>())
+                Object.DestroyImmediate(pin.gameObject);
             _residents.Clear();
             Object.DestroyImmediate(_go);
         }
 
         private void PlayerEnters() => TestReflection.SetField(_interactor, "_playerInside", true);
+
+        private EventDefinition NewGuideEvent()
+        {
+            var ev = EventDefinition.Create(
+                "tutorial",
+                null,
+                System.Array.Empty<EventStep>(),
+                0,
+                EventRepeat.Once,
+                advancesProgress: false,
+                activation: EventActivation.Interact
+            );
+            TestReflection.SetField(_interactor, "_guideAfterEvent", ev);
+            return ev;
+        }
+
+        [Test]
+        public void Guide_NotSet_ShowsNoPin()
+        {
+            _residents.Session();
+
+            _interactor.RefreshPin();
+
+            Assert.IsFalse(_interactor.PinVisible);
+        }
+
+        [Test]
+        public void Guide_EventNotSeenYet_ShowsNoPin()
+        {
+            _residents.Session();
+            NewGuideEvent();
+
+            _interactor.RefreshPin();
+
+            Assert.IsFalse(_interactor.PinVisible);
+        }
+
+        [Test]
+        public void Guide_AfterTheEvent_ShowsPinUntilCrafted()
+        {
+            var progress = _residents.Session().Progress;
+            var ev = NewGuideEvent();
+            progress.SetFlag(ProgressFlags.Seen(ev.Id), ProgressFlags.SeenValue);
+
+            _interactor.RefreshPin();
+            Assert.IsTrue(_interactor.PinVisible, "見終えたあと、まだ合成していない間はピンを出す");
+
+            progress.SetFlag(ProgressFlags.Crafted, "1");
+            _interactor.RefreshPin();
+            Assert.IsFalse(_interactor.PinVisible, "合成したらピンを消す");
+        }
 
         [Test]
         public void TryInteract_PlayerOutside_DoesNothing()

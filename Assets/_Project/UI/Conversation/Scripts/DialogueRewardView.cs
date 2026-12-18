@@ -51,6 +51,7 @@ namespace CreativeAI.UI
         [SerializeField]
         private Color _weaponBackdropColor = new(0.88f, 0.9f, 0.93f, 0.95f); // 武器背後の枠のふちの色
 
+        private bool _itemPinned; // 話題のアイテムとして出している間(台詞を送っても消さない)
         private GameObject _weaponRig;
         private RenderTexture _renderTexture;
 
@@ -81,6 +82,16 @@ namespace CreativeAI.UI
             _itemImage.gameObject.SetActive(true);
             _itemMask.Place(_position, backdropSize);
             _itemMask.SetOpen(0f);
+        }
+
+        /// <summary>
+        /// 話に出てくるアイテムを、<see cref="HideItem"/> か会話の終わりまで出したままにする絵として出す(登場前の状態)。
+        /// 台詞を送っても消えない(<see cref="HideUnpinned"/> で残る)。
+        /// </summary>
+        public void ShowPinnedItem(Sprite icon)
+        {
+            ShowItem(icon);
+            _itemPinned = true;
         }
 
         /// <summary>武器モデルを撮って登場前の状態で出す。出せなければ false。</summary>
@@ -177,10 +188,11 @@ namespace CreativeAI.UI
             return true;
         }
 
-        /// <summary>アイテム画像の登場演出。</summary>
-        public IEnumerator AnimateItemIn()
+        /// <summary>アイテム画像の登場演出。入手のときは効果音を鳴らし、話に出てくるだけのとき(item.show)は鳴らさない。</summary>
+        public IEnumerator AnimateItemIn(bool playSound = true)
         {
-            GameSounds.Play(s => s.ItemGet, this);
+            if (playSound)
+                GameSounds.Play(s => s.ItemGet, this);
             return AnimateIn(_itemMask);
         }
 
@@ -197,6 +209,14 @@ namespace CreativeAI.UI
         /// <summary>武器の退場演出。</summary>
         public IEnumerator AnimateWeaponOut() => AnimateOut(_weaponMask);
 
+        /// <summary>台詞を送るたびの片付け。入手表示は消すが、出したままにしている話題のアイテム(<see cref="ShowPinnedItem"/>)は残す。</summary>
+        public void HideUnpinned()
+        {
+            HideWeapon();
+            if (!_itemPinned)
+                HideItem();
+        }
+
         /// <summary>出ている入手表示をすべて片付ける。</summary>
         public void HideAll()
         {
@@ -207,6 +227,7 @@ namespace CreativeAI.UI
         /// <summary>アイテム画像を片付ける。</summary>
         public void HideItem()
         {
+            _itemPinned = false;
             SetActive(_itemImage, false);
             SetActive(_itemBackdrop, false);
         }

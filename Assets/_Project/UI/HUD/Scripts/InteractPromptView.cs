@@ -12,13 +12,19 @@ namespace CreativeAI.UI
         [SerializeField]
         private TextMeshProUGUI _label;
 
+        // 話を先へ進める操作の文字色(金色)。ミニマップのピン・方向矢印の黄色と揃える。
+        private static readonly Color HighlightColor = new(1f, 0.8f, 0.15f, 1f);
+
         private CanvasGroup _group;
         private GameModeManager _gameMode;
         private string _current;
+        private Color _normalColor;
 
         private void Awake()
         {
             _group = ResidentUIVisibility.GetOrAddGroup(gameObject);
+            if (_label != null)
+                _normalColor = _label.color;
         }
 
         private void OnEnable()
@@ -54,6 +60,8 @@ namespace CreativeAI.UI
                 _group.SetShown(!blocked);
             if (!blocked && _label != null && _label.text != _current)
                 _label.text = _current;
+            if (!blocked && _label != null)
+                _label.color = InteractPromptService.Highlighted ? HighlightColor : _normalColor;
         }
     }
 }
