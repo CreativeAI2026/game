@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 
 namespace CreativeAI.Gameplay
@@ -11,7 +13,8 @@ namespace CreativeAI.Gameplay
     /// </summary>
     public static class SaveService
     {
-        public static void Save()
+        /// <summary>セーブする。書き込めたら true。中断した・書き込みに失敗したら false。</summary>
+        public static bool Save()
         {
             // セーブ可能なのは「フィールド移動中」だけ(戦闘モード中・会話イベント再生中は不可)。
             // 会話・戦闘中はメニュー自体が開かない(UIRoot)が、別経路からの呼び出しに備えた多重防御。
@@ -20,7 +23,7 @@ namespace CreativeAI.Gameplay
                 Debug.LogWarning(
                     $"[SaveService] セーブを中断しました({blockedReason})。フィールド移動中のみセーブ可能です。"
                 );
-                return;
+                return false;
             }
 
             var session = SessionState.Current;
@@ -59,8 +62,17 @@ namespace CreativeAI.Gameplay
 
             CapturePlayer(data, PlayerRegistry.Current);
 
-            SaveFile.Write(JsonUtility.ToJson(data, true));
+            try
+            {
+                SaveFile.Write(JsonUtility.ToJson(data, true));
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                Debug.LogError($"[SaveService] 保存に失敗しました: {e.Message}");
+                return false;
+            }
             Debug.Log($"[SaveService] 保存しました: {SaveFile.FilePath}");
+            return true;
         }
 
         /// <summary>
