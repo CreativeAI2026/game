@@ -15,7 +15,10 @@ namespace CreativeAI.Gameplay
         public static readonly int Drill = Animator.StringToHash("Drill");
         public static readonly int Ring = Animator.StringToHash("Ring");
 
-        /// <summary>的当ての間、わっか投げの触手を掲げた所で止めた構えを取るか(Bool)。</summary>
+        /// <summary>
+        /// 的当て・バリアの間、わっか投げの触手を掲げた所で止めた構えを取るか(Bool)。
+        /// バリアは的当ての構えのクリップを流用するため、同じ引数を立てる。
+        /// </summary>
         public static readonly int TargetPose = Animator.StringToHash("TargetPose");
 
         /// <summary>

@@ -89,6 +89,28 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private SoundCue _starDropExplosionSound;
 
+        [Header("バリア")]
+        [Tooltip("バリアを張る音")]
+        [SerializeField]
+        private SoundCue _barrierRaiseSound;
+
+        [Tooltip("バリアにダメージが入る音")]
+        [SerializeField]
+        private SoundCue _barrierDamageSound;
+
+        [Header("バリア")]
+        [Tooltip("バリアが割れる音")]
+        [SerializeField]
+        private SoundCue _barrierBreakSound;
+
+        [Tooltip("ポータルから弾を撃ち出す音")]
+        [SerializeField]
+        private SoundCue _ballFireSound;
+
+        [Tooltip("弾がプレイヤーに当たる音")]
+        [SerializeField]
+        private SoundCue _ballHitSound;
+
         // 制限時間の間だけ鳴らすカウントダウン
         private LoopingSound _countdownLoop;
 
@@ -137,6 +159,16 @@ namespace CreativeAI.Gameplay
 
         public void PlayStarDropExplosion(Vector3 position) =>
             PlayAt(_starDropExplosionSound, position);
+
+        public void PlayBarrierRaise(Vector3 position) => PlayAt(_barrierRaiseSound, position);
+
+        public void PlayBarrierBreak(Vector3 position) => PlayAt(_barrierBreakSound, position);
+
+        public void PlayBarrierDamage(Vector3 position) => PlayAt(_barrierDamageSound, position);
+
+        public void PlayBallFire(Vector3 position) => PlayAt(_ballFireSound, position);
+
+        public void PlayBallHit(Vector3 position) => PlayAt(_ballHitSound, position);
 
         private void PlayAt(SoundCue cue, Vector3 position) =>
             GameAudio.PlaySe(cue, position, this);
