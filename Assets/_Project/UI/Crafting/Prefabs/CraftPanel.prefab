@@ -699,7 +699,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3bda362a337147c48db0206d8849160d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.CraftingUI.CraftPanel
-  _closeButton: {fileID: 2704648680242365906}
   _craftFlowDurationSeconds: 1
   _inventory: {fileID: 5682205800677061742}
   _materialSlots:

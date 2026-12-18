@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
-using UnityEngine.Serialization;
 
 namespace CreativeAI.Gameplay
 {
@@ -26,7 +25,7 @@ namespace CreativeAI.Gameplay
         private float _openAngle = DefaultOpenAngle;
 
         [Tooltip("ON で蝶番を +X 側(制御パネルと反対側)に付ける。")]
-        [SerializeField, FormerlySerializedAs("_slideToPositiveX")]
+        [SerializeField]
         private bool _hingeAtPositiveX = true;
 
         [Tooltip("ON で +Z 側(廊下側)へ開く。OFF なら -Z 側(室内側)へ押し開ける。")]
