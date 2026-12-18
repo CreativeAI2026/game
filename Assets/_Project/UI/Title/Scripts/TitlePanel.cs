@@ -1,14 +1,14 @@
+using CreativeAI.Gameplay;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-namespace CreativeAI.Gameplay
+namespace CreativeAI.UI
 {
     /// <summary>
     /// タイトルの「はじめから / 続きから」。上下キー・十字キー・スティックで選び、決定キー・決定ボタンで押す。
     /// 選んでいる項目は色と大きさで分かるようにする(文字だけのボタンなので、Button の色替えでは見えない)。
     /// 続きから は、セーブが無ければ暗くして選べない。押されたら <see cref="GameStarter"/> でセッションを作ってフィールドへ入る。
-    /// 常駐(UI 一式を含む)を作る側なので、UI ではなく GameFlow に置く。
     /// </summary>
     public sealed class TitlePanel : MonoBehaviour
     {
@@ -47,12 +47,6 @@ namespace CreativeAI.Gameplay
 
         private void Awake()
         {
-            // 暗転つきのシーン切り替えと UI 入力は、タイトルを開いた時点から要る
-            var config = ResidentBootstrapConfig.Load();
-            GameSession.EnsurePersistentSystems(
-                config != null ? config.PersistentSystemsPrefab : null
-            );
-
             if (_tapToStartButton == null)
             {
                 Debug.LogError("[TitlePanel] _tapToStartButton is not assigned.");

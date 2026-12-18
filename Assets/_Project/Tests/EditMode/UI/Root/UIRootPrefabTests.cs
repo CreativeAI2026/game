@@ -11,7 +11,7 @@ namespace CreativeAI.Tests.EditMode
     /// 直下は Canvas の入れ物で、中身は機能ごとの Prefab(Canvas を持たない)を入れる。
     /// 常駐UI(アイコンバー・即時食材バー・扉プロンプト・会話UI等)は表示/非表示を各自の CanvasGroup で切り替えるので、
     /// GameObject がオフで保存されると実行時に二度と出ない。
-    /// 開閉を UIManager が SetActive で行うパネル(キャラ/インベ/セーブ/調合/マップ)だけはオフで保存されていてよい。
+    /// 開閉を UIRoot が SetActive で行うパネル(キャラ/インベ/セーブ/調合/マップ)だけはオフで保存されていてよい。
     /// </summary>
     public class UIRootPrefabTests
     {
@@ -31,13 +31,13 @@ namespace CreativeAI.Tests.EditMode
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
             Assert.IsNotNull(prefab, PrefabPath);
-            var router = prefab.GetComponent<UIManager>();
-            Assert.IsNotNull(router, "UIRoot に UIManager がありません。");
+            var uiRoot = prefab.GetComponent<UIRoot>();
+            Assert.IsNotNull(uiRoot, "UIRoot Prefab に UIRoot コンポーネントがありません。");
 
             var panels = new HashSet<GameObject>();
             foreach (var field in RouterPanelFields)
             {
-                var panel = TestReflection.GetField<GameObject>(router, field);
+                var panel = TestReflection.GetField<GameObject>(uiRoot, field);
                 if (panel != null)
                     panels.Add(panel);
             }

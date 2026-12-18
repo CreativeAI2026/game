@@ -13,9 +13,9 @@ namespace CreativeAI.Tests.EditMode
         [TestCase(CraftMaterialCheck.Command)]
         [TestCase(FieldEventEnemy.AppearCommand)]
         [TestCase(FieldEventEnemy.VanishCommand)]
-        [TestCase(EventCharacterPresence.HideCommand)]
-        [TestCase(EventCharacterPresence.ShowCommand)]
-        [TestCase(EventCharacterPresence.MoveToCommand)]
+        [TestCase(EventCharacterCommands.HideCommand)]
+        [TestCase(EventCharacterCommands.ShowCommand)]
+        [TestCase(EventCharacterCommands.MoveToCommand)]
         [TestCase(EventShotCamera.FixCommand)]
         [TestCase(EventShotCamera.ReleaseCommand)]
         public void Handles_WorldCommands_IsTrue(string command)
@@ -25,7 +25,7 @@ namespace CreativeAI.Tests.EditMode
 
         [TestCase(EventShotCamera.ReleaseCommand, false)]
         [TestCase(EventShotCamera.FixCommand, true)]
-        [TestCase(EventCharacterPresence.HideCommand, true)]
+        [TestCase(EventCharacterCommands.HideCommand, true)]
         [TestCase(SwingDoor.CloseCommand, true)]
         public void RequiresArg_OnlyTheArglessCommandsDoNot(string command, bool expected)
         {

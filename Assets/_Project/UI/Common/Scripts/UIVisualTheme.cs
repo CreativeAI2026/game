@@ -19,5 +19,8 @@ namespace CreativeAI.UI
 
         /// <summary>選んでいるタブ(選んでいないタブより少し明るい)。</summary>
         public static readonly Color SelectedTab = new Color32(42, 64, 82, 255);
+
+        /// <summary>目的地と、話を先へ進める操作の黄色(ピンの矢印・金色の操作プロンプト)。</summary>
+        public static readonly Color Guide = new(1f, 0.8f, 0.15f, 1f);
     }
 }

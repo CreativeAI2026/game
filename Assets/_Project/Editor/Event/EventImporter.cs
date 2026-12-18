@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using CreativeAI.Gameplay;
+using CreativeAI.UI;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -43,33 +44,6 @@ namespace CreativeAI.EditorTools
         };
 
         /// <summary>
-        /// command ステップで書ける演出コマンド名。会話UIの演出コマンド(DialogueStageCommands)に無い名前は何も起きないので取り込み時に弾く。
-        /// </summary>
-        public static readonly IReadOnlyCollection<string> CommandNames = new HashSet<string>(
-            StringComparer.Ordinal
-        )
-        {
-            "window.hide",
-            "portrait.left.hide",
-            "portrait.right.hide",
-            "portrait.left.obscure",
-            "portrait.right.obscure",
-            "portrait.left.reveal",
-            "portrait.right.reveal",
-            "background.black",
-            "background.black.fill",
-            "background.black.clear",
-            "background.image",
-            "item.show",
-            "item.hide",
-            "ending.caption",
-            "game.title",
-            "wait",
-            EventPlayerMovement.MoveCommand,
-            EventPlayerMovement.WalkCommand,
-        };
-
-        /// <summary>
         /// choice の選択肢数の下限・上限。
         /// 上限3は選択肢UIの都合: 3択ぶんの高さを基準に中央寄せするので4つ以上は会話ウィンドウに被る。
         /// </summary>
@@ -82,21 +56,18 @@ namespace CreativeAI.EditorTools
         /// </summary>
         private static readonly Regex IdPattern = new("^[a-z0-9_]+$");
 
-        /// <summary>wait の秒数の上限。会話UIは範囲外を黙って 0〜10 秒に丸めるので、書き間違いに気づけるよう取り込み時に弾く。</summary>
-        public const float MaxWaitSeconds = 10f;
-
-        /// <summary>arg が無いと何も起きないコマンド(キーを引く系)。書き忘れを取り込み時に弾く。</summary>
-        private static readonly HashSet<string> ArgRequiredCommands = new(StringComparer.Ordinal)
-        {
-            "background.image",
-            "item.show",
-            "ending.caption",
-            EventPlayerMovement.MoveCommand,
-            EventPlayerMovement.WalkCommand,
-        };
-
+        // command 名は、それを実行する側(会話UIの演出・ゲーム側・プレイヤー移動・イベントの進み方)の一覧を見る。
         private static bool IsKnownCommand(string command) =>
-            CommandNames.Contains(command) || EventWorldCommands.Handles(command);
+            DialogueStageCommands.Names.Contains(command)
+            || EventWorldCommands.Handles(command)
+            || EventPlayerMovement.Handles(command)
+            || EventFlowCommands.Handles(command);
+
+        // arg が無いと何も起きない command。書き忘れを取り込み時に弾く(プレイヤー移動は行き先の ID が要る)。
+        private static bool RequiresArg(string command) =>
+            DialogueStageCommands.RequiresArg(command)
+            || EventWorldCommands.RequiresArg(command)
+            || EventPlayerMovement.Handles(command);
 
         /// <summary>
         /// itemKey を弾くための有効キー集合。null なら「未提供」= 警告どまり。
@@ -924,18 +895,13 @@ namespace CreativeAI.EditorTools
                         return null;
                     }
                     var arg = (step["arg"] as JValue)?.Value?.ToString();
-                    if (
-                        (
-                            ArgRequiredCommands.Contains(command)
-                            || EventWorldCommands.RequiresArg(command)
-                        ) && string.IsNullOrWhiteSpace(arg)
-                    )
+                    if (RequiresArg(command) && string.IsNullOrWhiteSpace(arg))
                     {
                         report.Error(id, $"{location} command '{command}' は arg が必須。");
                         return null;
                     }
                     // wait だけは秒数が要る(欠けると何も待たずに素通りする)。
-                    if (command == "wait")
+                    if (command == EventFlowCommands.WaitCommand)
                     {
                         if (
                             !float.TryParse(
@@ -952,11 +918,11 @@ namespace CreativeAI.EditorTools
                             );
                             return null;
                         }
-                        if (seconds < 0f || seconds > MaxWaitSeconds)
+                        if (seconds < 0f || seconds > EventFlowCommands.MaxWaitSeconds)
                         {
                             report.Error(
                                 id,
-                                $"{location} command 'wait' の秒数 {arg} は 0〜{MaxWaitSeconds} の範囲にしてください。"
+                                $"{location} command 'wait' の秒数 {arg} は 0〜{EventFlowCommands.MaxWaitSeconds} の範囲にしてください。"
                             );
                             return null;
                         }

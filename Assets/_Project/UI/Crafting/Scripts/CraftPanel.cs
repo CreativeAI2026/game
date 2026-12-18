@@ -16,9 +16,6 @@ namespace CreativeAI.UI
         public const int MaterialSlotCount = 2;
 
         [SerializeField]
-        private Button _closeButton;
-
-        [SerializeField]
         [Min(0f)]
         private float _craftFlowDurationSeconds = 1f;
 
@@ -79,7 +76,7 @@ namespace CreativeAI.UI
         private CanvasGroup _resultCanvasGroup;
 
         [SerializeField]
-        private CloseOnSelfClick _resultCloseOnClick;
+        private SelfClickNotifier _resultCloseOnClick;
 
         [SerializeField]
         private Image _resultItemImage;
@@ -123,7 +120,6 @@ namespace CreativeAI.UI
             );
             _warning = new CraftWarningToast(this, _warningText, _warningCanvasGroup);
 
-            _closeButton.onClick.AddListener(HideResult);
             _resultCloseOnClick.Clicked += HideResult;
             _craftButton.onClick.AddListener(StartCraft);
             _quickButton.Button.onClick.AddListener(() =>

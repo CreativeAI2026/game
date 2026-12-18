@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    /// <summary>会話UIの実体。<see cref="UIManager"/> が子から見つけて EventPlayer に渡す。</summary>
+    /// <summary>会話UIの実体。<see cref="UIRoot"/> が子から見つけて EventPlayer に渡す。</summary>
     public sealed class ConversationPanel : MonoBehaviour, IDialogueView
     {
         /// <summary>正体を隠している間の名前の色。会話画面とログで共通にする。</summary>
@@ -122,7 +122,6 @@ namespace CreativeAI.UI
                 SetWindowHidden,
                 FindBackground,
                 _endingCaption,
-                GameStarter.ReturnToTitle,
                 _rewards,
                 FindItemIcon
             );

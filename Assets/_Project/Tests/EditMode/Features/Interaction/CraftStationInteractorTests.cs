@@ -21,8 +21,8 @@ namespace CreativeAI.Tests.EditMode
             _go = new GameObject("CraftStation", typeof(BoxCollider));
             _interactor = _go.AddComponent<CraftStationInteractor>();
 
-            // 合成画面だけを持つ UIManager を立てる
-            var ui = _residents.Add<UIManager>();
+            // 合成画面だけを持つ UIRoot を立てる
+            var ui = _residents.Add<UIRoot>();
             _craftPanel = new GameObject("CraftPanel");
             _craftPanel.transform.SetParent(ui.transform);
             TestReflection.SetField(ui, "_craftUI", _craftPanel);

@@ -491,17 +491,17 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
-        public void UIManager_FindsConversationPanelAsDialogueView()
+        public void UIRoot_FindsConversationPanelAsDialogueView()
         {
-            // EventPlayer は UIManager.DialogueView 経由で会話UIを見つける。
+            // EventPlayer は UIRoot.DialogueView 経由で会話UIを見つける。
             var root = new GameObject("UIRoot");
             try
             {
-                var ui = root.AddComponent<UIManager>();
+                var ui = root.AddComponent<UIRoot>();
                 var go = new GameObject("ConversationView2", typeof(RectTransform));
                 go.transform.SetParent(root.transform);
                 var view = go.AddComponent<ConversationPanel>();
-                TestReflection.SetStaticProperty<UIManager>("Instance", null); // 他のテストの残りに捨てられないように
+                TestReflection.SetStaticProperty<UIRoot>("Instance", null); // 他のテストの残りに捨てられないように
                 TestReflection.Invoke(ui, "Awake");
 
                 Assert.AreSame(view, ui.DialogueView);

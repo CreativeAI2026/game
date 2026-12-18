@@ -5,7 +5,7 @@ namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// 会話UIを介さず、ゲーム側の状態を直接動かす command(扉を閉じる・素材を調べるなど、すぐ終わるもの)の一覧。
-    /// 歩かせる命令のように着くまで待つものは <see cref="EventPlayerMovement"/>、画面演出は会話UIが受け持つ。
+    /// 歩かせる命令のように着くまで待つものは <see cref="EventPlayerMovement"/>、待つ・タイトルへ戻るは <see cref="EventFlowCommands"/>、画面演出は会話UIが受け持つ。
     /// 足すときは、ここに command 名と処理を1行足すだけでよい(EventPlayer と取り込みは一覧を見る)。
     /// 足した command は、<see cref="NoArgCommands"/> のものを除いて arg が必須。
     /// </summary>
@@ -20,18 +20,13 @@ namespace CreativeAI.Gameplay
                 CraftMaterialCheck.Run(arg, SessionState.Current?.Inventory, progress),
             [FieldEventEnemy.AppearCommand] = (arg, _) => FieldEventEnemy.AppearByName(arg),
             [FieldEventEnemy.VanishCommand] = (arg, _) => FieldEventEnemy.VanishByName(arg),
-            [EventCharacterPresence.HideCommand] = (arg, _) =>
-                EventCharacterPresence.HideByName(arg),
-            [EventCharacterPresence.ShowCommand] = (arg, _) =>
-                EventCharacterPresence.ShowByName(arg),
-            [EventCharacterPresence.MoveToCommand] = (arg, _) =>
-                EventCharacterPresence.MoveToByArg(arg),
-            [EventCharacterPresence.AppearAtCommand] = (arg, _) =>
-                EventCharacterPresence.AppearAtByArg(arg),
-            [EventCharacterPresence.RiseFromCommand] = (arg, _) =>
-                EventCharacterPresence.RiseFromByArg(arg),
-            [EventCharacterPresence.AppearBesideCommand] = (arg, _) =>
-                EventCharacterPresence.AppearBesideByName(arg),
+            [EventCharacterCommands.HideCommand] = (arg, _) => EventCharacterCommands.Hide(arg),
+            [EventCharacterCommands.ShowCommand] = (arg, _) => EventCharacterCommands.Show(arg),
+            [EventCharacterCommands.MoveToCommand] = (arg, _) => EventCharacterCommands.MoveTo(arg),
+            [EventCharacterCommands.RiseFromCommand] = (arg, _) =>
+                EventCharacterCommands.RiseFrom(arg),
+            [EventCharacterCommands.AppearBesideCommand] = (arg, _) =>
+                EventCharacterCommands.AppearBeside(arg),
             [EventPlayerStance.GuardCommand] = (_, _) => EventPlayerStance.Guard(),
             [EventPlayerStance.GuardEndCommand] = (_, _) => EventPlayerStance.GuardEnd(),
             [EventShotCamera.FixCommand] = (arg, _) => EventShotCamera.FixByName(arg),

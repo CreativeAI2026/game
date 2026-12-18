@@ -25,7 +25,7 @@ namespace CreativeAI.Tests.PlayMode
         [UnityTearDown]
         public IEnumerator TearDownRoutine()
         {
-            DestroyResident<UIManager>();
+            DestroyResident<UIRoot>();
             Object.Destroy(_sceneLoaderGo);
             yield return null; // Destroy の反映を待つ(次のテストへ持ち越さない)
         }
@@ -66,7 +66,7 @@ namespace CreativeAI.Tests.PlayMode
             Assert.IsTrue(GameStarter.BeginSession(out var config));
             var cameraRig = GameSession.EnsureCameraRig(config.CameraRigPrefab);
             var player = GameSession.EnsurePlayerRig(config.PlayerRigPrefab);
-            var ui = UIManager.Instance;
+            var ui = UIRoot.Instance;
             yield return null;
 
             GameStarter.ReturnToTitle();
@@ -87,7 +87,7 @@ namespace CreativeAI.Tests.PlayMode
         public IEnumerator BeginSession_AfterReturningToTitle_StartsAFreshPlayWithAFreshUi()
         {
             Assert.IsTrue(GameStarter.BeginSession(out _));
-            var previousUi = UIManager.Instance;
+            var previousUi = UIRoot.Instance;
             SessionState.Current.Progress.AdvanceTo(5);
             SessionState.Current.Progress.SetFlag("hero_choice", "same");
 
@@ -99,7 +99,7 @@ namespace CreativeAI.Tests.PlayMode
 
             Assert.AreEqual(0, SessionState.Current.Progress.Progress, "進行度は 0 から");
             Assert.AreEqual(string.Empty, SessionState.Current.Progress.GetFlag("hero_choice"));
-            Assert.IsNotNull(UIManager.Instance, "UI は作り直す");
+            Assert.IsNotNull(UIRoot.Instance, "UI は作り直す");
         }
 
         [UnityTest]
@@ -131,12 +131,12 @@ namespace CreativeAI.Tests.PlayMode
             GameSession.EnsureResidents(config.UiRootPrefab);
             yield return null;
             var session = SessionState.Current;
-            var ui = UIManager.Instance;
+            var ui = UIRoot.Instance;
 
             yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("Title");
 
             Assert.AreSame(session, SessionState.Current, "プレイの状態はシーンをまたいで生き残る");
-            Assert.AreSame(ui, UIManager.Instance, "UI もまたぐ");
+            Assert.AreSame(ui, UIRoot.Instance, "UI もまたぐ");
         }
     }
 }

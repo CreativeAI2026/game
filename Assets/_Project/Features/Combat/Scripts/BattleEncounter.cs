@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Assertions;
-using UnityEngine.Serialization;
 
 namespace CreativeAI.Gameplay
 {
@@ -34,7 +33,7 @@ namespace CreativeAI.Gameplay
         [Tooltip(
             "会話イベントの battle ステップ(events.json の arena)が呼ぶ名前。空なら箱に入ると始まる。名前を付けるとイベントからだけ始まり、入っても始まらない"
         )]
-        [SerializeField, FormerlySerializedAs("_arenaId")]
+        [SerializeField]
         private string _encounterId = "";
 
         [Tooltip(

@@ -1,25 +1,72 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
 namespace CreativeAI.UI
 {
-    /// <summary>command ステップ(演出コマンド)を実行する。背景画像が未登録なら警告だけ出して続行する。</summary>
+    /// <summary>
+    /// command ステップのうち、会話UIの演出コマンド(立ち絵・背景・ウィンドウ・話に出るアイテム・エンディングの題名)を実行する。
+    /// 書けるコマンド名は <see cref="Names"/> の1か所にまとめ、取り込みもこれを見る。背景画像が未登録なら警告だけ出して続行する。
+    /// </summary>
     internal sealed class DialogueStageCommands
     {
         public const float DefaultFadeSeconds = 1f;
         public const float DefaultPictureFadeSeconds = 0.5f;
 
         private const float PortraitFadeSeconds = 0.5f;
-        private const float MaxWaitSeconds = 10f;
+
+        // コマンド名 → 実行(引数は、カンマで分けた引数と元の文字列)。
+        private static readonly Dictionary<
+            string,
+            Func<DialogueStageCommands, string[], string, IEnumerator>
+        > Handlers = new(StringComparer.Ordinal)
+        {
+            ["window.hide"] = (c, _, _) => Run(() => c._setWindowHidden(true)),
+            ["portrait.left.hide"] = (c, _, _) =>
+                Run(() => c._portraits.SetVisible(DialoguePortraitSide.Left, false)),
+            ["portrait.right.hide"] = (c, _, _) =>
+                Run(() => c._portraits.SetVisible(DialoguePortraitSide.Right, false)),
+            ["portrait.left.obscure"] = (c, _, _) =>
+                c._portraits.SetObscured(DialoguePortraitSide.Left, true, PortraitFadeSeconds),
+            ["portrait.right.obscure"] = (c, _, _) =>
+                c._portraits.SetObscured(DialoguePortraitSide.Right, true, PortraitFadeSeconds),
+            ["portrait.left.reveal"] = (c, _, _) =>
+                c._portraits.SetObscured(DialoguePortraitSide.Left, false, PortraitFadeSeconds),
+            ["portrait.right.reveal"] = (c, _, _) =>
+                c._portraits.SetObscured(DialoguePortraitSide.Right, false, PortraitFadeSeconds),
+            ["background.black"] = (c, _, _) => Run(() => c._backdrop.SetColor(Color.black)),
+            ["background.black.fill"] = (c, args, _) =>
+                c._backdrop.FadeTo(Color.black, ParseSeconds(Arg(args, 0), DefaultFadeSeconds)),
+            ["background.black.clear"] = (c, args, _) =>
+                c._backdrop.FadeToClear(ParseSeconds(Arg(args, 0), DefaultFadeSeconds)),
+            ["background.image"] = (c, args, _) =>
+                c.ShowPicture(Arg(args, 0), ParseSeconds(Arg(args, 1), DefaultPictureFadeSeconds)),
+            ["item.show"] = (c, args, _) => c.ShowItem(Arg(args, 0)),
+            ["item.hide"] = (c, _, _) => c.HideItem(),
+            ["ending.caption"] = (c, _, argument) => c.ShowEndingCaption(argument),
+        };
+
+        // arg が無いと何も起きないコマンド(キーを引く系)。取り込みで書き忘れを弾く。
+        private static readonly HashSet<string> ArgRequired = new(StringComparer.Ordinal)
+        {
+            "background.image",
+            "item.show",
+            "ending.caption",
+        };
+
+        /// <summary>演出コマンドの名前の一覧。</summary>
+        public static IReadOnlyCollection<string> Names => Handlers.Keys;
+
+        /// <summary>command が演出コマンドで、arg が必須か。</summary>
+        public static bool RequiresArg(string command) => ArgRequired.Contains(command);
 
         private readonly DialogueBackdrop _backdrop;
         private readonly DialoguePortraitView _portraits;
         private readonly Action<bool> _setWindowHidden;
         private readonly Func<string, Sprite> _findBackground;
         private readonly DialogueEndingCaption _endingCaption;
-        private readonly Func<bool> _returnToTitle;
         private readonly DialogueRewardView _rewards;
         private readonly Func<string, Sprite> _findItemIcon;
 
@@ -27,7 +74,6 @@ namespace CreativeAI.UI
         /// <param name="setWindowHidden">window.hide で呼ぶ</param>
         /// <param name="findBackground">background.image のキーから背景画像を引く。無ければ null。</param>
         /// <param name="endingCaption">ending.caption の表示先</param>
-        /// <param name="returnToTitle">game.title で呼ぶ。タイトルへ戻る処理を始められたら true を返す</param>
         /// <param name="rewards">item.show / item.hide の表示先</param>
         /// <param name="findItemIcon">item.show のキーからアイテムの画像を引く。無ければ null。</param>
         public DialogueStageCommands(
@@ -36,7 +82,6 @@ namespace CreativeAI.UI
             Action<bool> setWindowHidden = null,
             Func<string, Sprite> findBackground = null,
             DialogueEndingCaption endingCaption = null,
-            Func<bool> returnToTitle = null,
             DialogueRewardView rewards = null,
             Func<string, Sprite> findItemIcon = null
         )
@@ -46,7 +91,6 @@ namespace CreativeAI.UI
             _setWindowHidden = setWindowHidden;
             _findBackground = findBackground;
             _endingCaption = endingCaption;
-            _returnToTitle = returnToTitle;
             _rewards = rewards;
             _findItemIcon = findItemIcon;
         }
@@ -54,66 +98,10 @@ namespace CreativeAI.UI
         /// <summary>コマンドの実行コルーチンを返す。知らないコマンドなら null。</summary>
         public IEnumerator Create(string command, string argument)
         {
-            string[] args = SplitArguments(argument);
-            switch (command?.Trim().ToLowerInvariant())
-            {
-                case "window.hide":
-                    return Run(() => _setWindowHidden(true));
-                case "wait":
-                    return Wait(ParseNumber(Arg(args, 0), 0f));
-                case "portrait.left.hide":
-                    return Run(() => _portraits.SetVisible(DialoguePortraitSide.Left, false));
-                case "portrait.right.hide":
-                    return Run(() => _portraits.SetVisible(DialoguePortraitSide.Right, false));
-                case "portrait.left.obscure":
-                    return _portraits.SetObscured(
-                        DialoguePortraitSide.Left,
-                        true,
-                        PortraitFadeSeconds
-                    );
-                case "portrait.right.obscure":
-                    return _portraits.SetObscured(
-                        DialoguePortraitSide.Right,
-                        true,
-                        PortraitFadeSeconds
-                    );
-                case "portrait.left.reveal":
-                    return _portraits.SetObscured(
-                        DialoguePortraitSide.Left,
-                        false,
-                        PortraitFadeSeconds
-                    );
-                case "portrait.right.reveal":
-                    return _portraits.SetObscured(
-                        DialoguePortraitSide.Right,
-                        false,
-                        PortraitFadeSeconds
-                    );
-                case "background.black":
-                    return Run(() => _backdrop.SetColor(Color.black));
-                case "background.black.fill":
-                    return _backdrop.FadeTo(
-                        Color.black,
-                        ParseSeconds(Arg(args, 0), DefaultFadeSeconds)
-                    );
-                case "background.black.clear":
-                    return _backdrop.FadeToClear(ParseSeconds(Arg(args, 0), DefaultFadeSeconds));
-                case "background.image":
-                    return ShowPicture(
-                        Arg(args, 0),
-                        ParseSeconds(Arg(args, 1), DefaultPictureFadeSeconds)
-                    );
-                case "item.show":
-                    return ShowItem(Arg(args, 0));
-                case "item.hide":
-                    return HideItem();
-                case "ending.caption":
-                    return ShowEndingCaption(argument);
-                case "game.title":
-                    return ReturnToTitle();
-                default:
-                    return null;
-            }
+            string name = command?.Trim().ToLowerInvariant();
+            if (name == null || !Handlers.TryGetValue(name, out var handler))
+                return null;
+            return handler(this, SplitArguments(argument), argument);
         }
 
         // 話に出てくるアイテムを、入手演出なし(効果音も、送り入力待ちもなし)で出す。item.hide まで出したままにする。
@@ -166,25 +154,10 @@ namespace CreativeAI.UI
                 yield return _endingCaption.Show(text, seconds);
         }
 
-        // タイトルへ戻る処理が始まったら、シーンごと消えるまで待つ(続きの台詞や進行度の更新を流さない)。
-        private IEnumerator ReturnToTitle()
-        {
-            if (_returnToTitle != null && _returnToTitle())
-                while (true)
-                    yield return null;
-
-            Debug.LogWarning("[ConversationPanel] タイトルへ戻れなかったため、そのまま続けます。");
-        }
-
         private static IEnumerator Run(Action action)
         {
             action();
             yield break;
-        }
-
-        private static IEnumerator Wait(float seconds)
-        {
-            yield return new WaitForSecondsRealtime(Mathf.Clamp(seconds, 0f, MaxWaitSeconds));
         }
 
         private static string[] SplitArguments(string argument)

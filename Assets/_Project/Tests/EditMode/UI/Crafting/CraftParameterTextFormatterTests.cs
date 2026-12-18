@@ -114,7 +114,6 @@ namespace CreativeAI.Tests.EditMode
             foreach (
                 string name in new[]
                 {
-                    "_closeButton",
                     "_inventory",
                     "_craftButton",
                     "_craftedItemSlot",

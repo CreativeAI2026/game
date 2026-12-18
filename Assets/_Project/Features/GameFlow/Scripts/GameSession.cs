@@ -32,7 +32,7 @@ namespace CreativeAI.Gameplay
         /// <summary>
         /// 常駐を生成順どおりに作る。既に在るものはそのまま使う。
         /// 順番: プレイの状態(<see cref="SessionState"/>) → UI
-        /// (UI はプレイの状態を購読し、会話UIは UIManager が子から見つけるため)。
+        /// (UI はプレイの状態を購読し、会話UIは UIRoot が子から見つけるため)。
         /// カメラリグ・プレイヤーリグはタイトルのカメラと重ならないようフィールドに入ってから
         /// <see cref="EnsureCameraRig"/> → <see cref="EnsurePlayerRig"/> の順で別に呼ぶ。
         /// </summary>
@@ -40,7 +40,7 @@ namespace CreativeAI.Gameplay
         {
             if (SessionState.Current == null)
                 SessionState.Begin();
-            UIManager.EnsureResident(uiRootPrefab);
+            UIRoot.EnsureResident(uiRootPrefab);
         }
 
         /// <summary>

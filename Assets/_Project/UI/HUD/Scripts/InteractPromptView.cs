@@ -12,12 +12,8 @@ namespace CreativeAI.UI
         [SerializeField]
         private TextMeshProUGUI _label;
 
-        // 話を先へ進める操作の文字色(金色)。ミニマップのピン・方向矢印の黄色と揃える。
-        private static readonly Color HighlightColor = new(1f, 0.8f, 0.15f, 1f);
-
         private CanvasGroup _group;
         private GameModeManager _gameMode;
-        private string _current;
         private Color _normalColor;
 
         private void Awake()
@@ -29,8 +25,7 @@ namespace CreativeAI.UI
 
         private void OnEnable()
         {
-            _current = InteractPromptService.Label;
-            InteractPromptService.LabelChanged += OnLabelChanged;
+            InteractPromptService.Changed += Apply;
             _gameMode = SessionState.Current?.GameMode;
             if (_gameMode != null)
                 _gameMode.Changed += OnModeChanged;
@@ -39,29 +34,26 @@ namespace CreativeAI.UI
 
         private void OnDisable()
         {
-            InteractPromptService.LabelChanged -= OnLabelChanged;
+            InteractPromptService.Changed -= Apply;
             if (_gameMode != null)
                 _gameMode.Changed -= OnModeChanged;
-        }
-
-        private void OnLabelChanged(string label)
-        {
-            _current = label;
-            Apply();
         }
 
         private void OnModeChanged() => Apply();
 
         private void Apply()
         {
-            bool blocked = string.IsNullOrEmpty(_current) || !GameModeManager.PlayerCanAct;
+            string label = InteractPromptService.Label;
+            bool blocked = string.IsNullOrEmpty(label) || !GameModeManager.PlayerCanAct;
 
             if (_group != null)
                 _group.SetShown(!blocked);
-            if (!blocked && _label != null && _label.text != _current)
-                _label.text = _current;
+            if (!blocked && _label != null && _label.text != label)
+                _label.text = label;
             if (!blocked && _label != null)
-                _label.color = InteractPromptService.Highlighted ? HighlightColor : _normalColor;
+                _label.color = InteractPromptService.Highlighted
+                    ? UIVisualTheme.Guide
+                    : _normalColor;
         }
     }
 }

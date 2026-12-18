@@ -100,9 +100,23 @@ namespace CreativeAI.Tests.EditMode
         [TestCase("camera.pan")]
         [TestCase("portrait.center.hide")]
         [TestCase("")]
+        [TestCase("wait")]
+        [TestCase("game.title")]
         public void Create_ReturnsNull_ForUnknownCommands(string command)
         {
             Assert.IsNull(_stage.Create(command, "x"));
+        }
+
+        [Test]
+        public void Names_DoNotOverlapCommandsHandledOnTheGameSide()
+        {
+            // EventPlayer はゲーム側の一覧を先に見るので、重なった名前は会話UIまで届かない。
+            foreach (string name in DialogueStageCommands.Names)
+            {
+                Assert.IsFalse(CreativeAI.Gameplay.EventWorldCommands.Handles(name), name);
+                Assert.IsFalse(CreativeAI.Gameplay.EventPlayerMovement.Handles(name), name);
+                Assert.IsFalse(CreativeAI.Gameplay.EventFlowCommands.Handles(name), name);
+            }
         }
 
         [Test]
@@ -121,7 +135,6 @@ namespace CreativeAI.Tests.EditMode
         [TestCase("background.black.clear")]
         [TestCase("background.image")]
         [TestCase("ending.caption")]
-        [TestCase("game.title")]
         [TestCase("item.show")]
         [TestCase("item.hide")]
         public void Create_ReturnsRoutine_ForStageCommands(string command)
@@ -192,37 +205,6 @@ namespace CreativeAI.Tests.EditMode
             Assert.IsNotNull(label);
             Assert.AreEqual("END1「A, B」", label.GetComponent<TMPro.TMP_Text>().text);
             Assert.IsFalse(label.gameObject.activeSelf);
-        }
-
-        [Test]
-        public void GameTitle_WhenTheReturnStarts_KeepsWaitingInsteadOfFinishing()
-        {
-            int calls = 0;
-            var stage = new DialogueStageCommands(
-                _backdrop,
-                returnToTitle: () =>
-                {
-                    calls++;
-                    return true;
-                }
-            );
-            IEnumerator routine = stage.Create("game.title", null);
-
-            Assert.IsTrue(routine.MoveNext());
-            Assert.IsTrue(routine.MoveNext());
-
-            Assert.AreEqual(1, calls);
-        }
-
-        [Test]
-        public void GameTitle_WhenTheReturnCannotStart_WarnsAndFinishes()
-        {
-            var stage = new DialogueStageCommands(_backdrop, returnToTitle: () => false);
-            LogAssert.Expect(LogType.Warning, new Regex("タイトルへ戻れなかった"));
-
-            IEnumerator routine = stage.Create("game.title", null);
-
-            Assert.IsFalse(routine.MoveNext());
         }
     }
 }

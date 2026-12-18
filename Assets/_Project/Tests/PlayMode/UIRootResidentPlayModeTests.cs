@@ -15,7 +15,7 @@ namespace CreativeAI.Tests.PlayMode
     /// </summary>
     public class UIRootResidentPlayModeTests
     {
-        private UIManager _root;
+        private UIRoot _root;
 
         [UnitySetUp]
         public IEnumerator SetUp()
@@ -28,8 +28,8 @@ namespace CreativeAI.Tests.PlayMode
             );
 
             GameSession.EnsureResidents(config.UiRootPrefab);
-            _root = UIManager.Instance;
-            Assert.IsNotNull(_root, "UIManager(UIRoot Prefab) が生成されていません。");
+            _root = UIRoot.Instance;
+            Assert.IsNotNull(_root, "UIRoot Prefab が生成されていません。");
             yield return null; // Update での表示判定を1回回す
         }
 
@@ -115,9 +115,9 @@ namespace CreativeAI.Tests.PlayMode
         public IEnumerator SwitchingPanels_KeepsMenuOpen()
         {
             // 登録順で前のパネル(キャラ)から後ろ(インベ)へ切り替える。パネルの OnDisable が走るのは Play 中だけ
-            _root.Open(UIManager.UIId.Character);
+            _root.Open(UIRoot.UIId.Character);
             yield return null;
-            _root.Open(UIManager.UIId.Inventory);
+            _root.Open(UIRoot.UIId.Inventory);
             yield return null;
 
             Assert.IsTrue(
@@ -138,7 +138,7 @@ namespace CreativeAI.Tests.PlayMode
             var prompt = Find<InteractPromptView>();
             var quickFood = Find<QuickFoodBarView>();
             var iconBar = Find<HudIconBarView>();
-            var router = _root;
+            var uiRoot = _root;
             InteractPromptService.Show(this, "[E] 扉を開ける");
             yield return null;
 
@@ -146,10 +146,10 @@ namespace CreativeAI.Tests.PlayMode
             Assert.IsTrue(IsShown(quickFood), "パネルを開く前に即時食材バーが表示されていません。");
             Assert.IsTrue(IsShown(iconBar), "パネルを開く前にアイコンバーが表示されていません。");
 
-            router.Open(UIManager.UIId.Inventory);
+            uiRoot.Open(UIRoot.UIId.Inventory);
             yield return null;
 
-            Assert.IsTrue(router.IsAnyPanelOpen);
+            Assert.IsTrue(uiRoot.IsAnyPanelOpen);
             Assert.IsFalse(IsShown(prompt), "パネル表示中にプロンプトが残っています。");
             Assert.IsFalse(IsShown(quickFood), "パネル表示中に即時食材バーが残っています。");
             Assert.IsTrue(
@@ -157,7 +157,7 @@ namespace CreativeAI.Tests.PlayMode
                 "パネル表示中はアイコンバーから閉じられるよう表示したままにします。"
             );
 
-            router.CloseAll();
+            uiRoot.CloseAll();
             yield return null;
 
             Assert.IsTrue(IsShown(prompt), "パネルを閉じてもプロンプトが戻りません。");

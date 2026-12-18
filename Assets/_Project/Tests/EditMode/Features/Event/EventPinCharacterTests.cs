@@ -200,21 +200,5 @@ namespace CreativeAI.Tests.EditMode
 
             Assert.IsFalse(_interactor.PinVisible);
         }
-
-        [Test]
-        public void Interactor_YieldsToASiblingTriggerThatShowsAPin()
-        {
-            var trigger = _interactorGo.AddComponent<EventTrigger>();
-            TestReflection.SetField(trigger, "_showPin", true);
-            AddInteractor();
-            TestReflection.Invoke(_interactor, "Awake");
-
-            _interactor.RefreshPin();
-
-            Assert.IsFalse(
-                _interactor.PinVisible,
-                "同じ場所の EventTrigger が出すので二重に出さない"
-            );
-        }
     }
 }

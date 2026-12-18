@@ -7,7 +7,6 @@ namespace CreativeAI.Gameplay
     /// 近接判定とプロンプトは <see cref="ProximityInteractor"/> が受け持ち、発火条件は <see cref="EventTrigger"/> と同じ
     /// <see cref="EventAvailability"/> で見る。1回きりのイベントは、見終えるとプロンプトごと出なくなる。
     /// 再生は持っている <see cref="EventPlayer"/> を自身のコルーチンとして回し、無効になったら打ち切る。
-    /// 戦闘(battle)は名前でボスシーンの BattleEncounter を呼ぶので、このクラスに敵の配線は要らない。
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class EventInteractor : ProximityInteractor
@@ -47,11 +46,6 @@ namespace CreativeAI.Gameplay
 
         protected override bool HighlightsPrompt => AdvancesStory;
 
-        // 同じ場所の EventTrigger がピンを出す設定なら、そちらに任せる(二重に出さない)。
-        private EventTrigger _pinTrigger;
-
-        private void Awake() => TryGetComponent(out _pinTrigger);
-
         // 進行度やフラグが変わる通知が無い条件もあるので、毎フレーム見直す(生成は出るときの1回だけ)。
         private void LateUpdate() => RefreshPin();
 
@@ -60,15 +54,7 @@ namespace CreativeAI.Gameplay
         /// (進行度を進めるもの、または進行度を進めなくても1回だけのもの)に限って出す。何度でも調べられるものには出さない。
         /// </summary>
         public void RefreshPin() =>
-            _pin.Refresh(
-                _showPin
-                    && HasTarget
-                    && AdvancesStory
-                    && (_pinTrigger == null || !_pinTrigger.ShowsPin),
-                this,
-                _pinPoint,
-                _pinCharacter
-            );
+            _pin.Refresh(_showPin && HasTarget && AdvancesStory, this, _pinPoint, _pinCharacter);
 
         protected override string ActionLabel => _label;
 

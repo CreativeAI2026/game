@@ -24,6 +24,7 @@ namespace CreativeAI.DevTools
         }
 
         private static readonly WaitForSecondsRealtime LoopInterval = new(0.4f);
+        private static readonly WaitForSecondsRealtime SceneTransitionPause = new(0.45f);
         private static readonly Speaker Protagonist = new("aoi_normal");
         private static readonly Speaker Robot = new("haribote_normal");
         private static readonly Speaker FragileGirlWorried = new("sumire_wry_smile");
@@ -34,7 +35,7 @@ namespace CreativeAI.DevTools
         private static readonly Speaker Gramophone = new("tikuonki_normal");
 
         [SerializeField]
-        private ConversationPanel _view; // 未割当なら常駐 UIManager の会話UIを使う
+        private ConversationPanel _view; // 未割当なら常駐 UIRoot の会話UIを使う
 
         [SerializeField]
         private bool _loop = true; // プレビューを繰り返す
@@ -93,7 +94,7 @@ namespace CreativeAI.DevTools
         {
             IDialogueView view =
                 _view != null ? _view
-                : UIManager.Instance != null ? UIManager.Instance.DialogueView
+                : UIRoot.Instance != null ? UIRoot.Instance.DialogueView
                 : null;
             if (view == null)
             {
@@ -337,7 +338,7 @@ namespace CreativeAI.DevTools
 
         private static IEnumerator PlayShortSceneTransition(ConversationPanel view)
         {
-            yield return view.RunCommand("wait", "0.45");
+            yield return SceneTransitionPause;
             yield return Narration(view, "少女と蓄音機が、ホーム脇の倉庫から旅支度を運んできた。");
         }
 

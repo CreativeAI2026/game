@@ -758,7 +758,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8c7628c53a7c281448180411218dff75, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.BossHPBar
+  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.BossHpView
   _nameRowCanvasGroup: {fileID: 5464469452549642652}
   _nameMaskLayout: {fileID: 8759222102028061713}
   _nameText: {fileID: 3904061078425831060}

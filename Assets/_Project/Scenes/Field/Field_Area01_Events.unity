@@ -756,7 +756,6 @@ GameObject:
   m_Component:
   - component: {fileID: 111557811}
   - component: {fileID: 111557813}
-  - component: {fileID: 111557814}
   - component: {fileID: 111557815}
   m_Layer: 0
   m_Name: Event_11_AgainStrangeHead
@@ -801,23 +800,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 10, y: 8, z: 6}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &111557814
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 111557810}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a56586cdac5543269b931c89ed799761, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CreativeAI.Core::CreativeAI.Core.EventTrigger
-  _event: {fileID: 11400000, guid: a245fd8feaf71c1d5447fbb70596f7ef, type: 2}
-  _playerTag: Player
-  _showPin: 1
-  _pinPoint: {fileID: 0}
-  _pinCharacter: {fileID: 0}
 --- !u!114 &111557815
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1485,7 +1467,6 @@ GameObject:
   m_Component:
   - component: {fileID: 111557911}
   - component: {fileID: 111557913}
-  - component: {fileID: 111557914}
   - component: {fileID: 111557915}
   m_Layer: 0
   m_Name: Event_21_End
@@ -1530,23 +1511,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 6, y: 8, z: 10}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &111557914
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 111557910}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a56586cdac5543269b931c89ed799761, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CreativeAI.Core::CreativeAI.Core.EventTrigger
-  _event: {fileID: 11400000, guid: 88757027336331f4e8800461ccdc539a, type: 2}
-  _playerTag: Player
-  _showPin: 1
-  _pinPoint: {fileID: 0}
-  _pinCharacter: {fileID: 0}
 --- !u!114 &111557915
 MonoBehaviour:
   m_ObjectHideFlags: 0

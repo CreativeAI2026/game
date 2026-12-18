@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace CreativeAI.Gameplay
 {
@@ -52,7 +51,7 @@ namespace CreativeAI.Gameplay
         /// 全条件を満たす(AND)と発火可。条件が空なら常に満たす。
         /// <see cref="EventRepeat.Once"/> のイベントは、見終えた印(<see cref="ProgressFlags.Seen"/>)があると満たさない。
         /// <paramref name="hasItem"/> は hasItem 条件用(itemKey→大事なもの所持か)。未指定なら
-        /// hasItem 条件は不成立扱い(progress/flag のみのイベントは従来どおり)。
+        /// hasItem 条件は不成立扱い(progress/flag だけのイベントは所持品が無くても判定できる)。
         /// </summary>
         public bool ConditionsMet(
             int progress,
@@ -113,7 +112,7 @@ namespace CreativeAI.Gameplay
     /// <summary>イベントを何がきっかけに発火するか。</summary>
     public enum EventActivation
     {
-        /// <summary>トリガーに入ったら自動で(従来どおり)。</summary>
+        /// <summary>トリガーに入ったら自動で。</summary>
         Auto,
 
         /// <summary>近づいてキー([E])を押したら。</summary>
@@ -123,7 +122,7 @@ namespace CreativeAI.Gameplay
     /// <summary>イベントが何回発火するか。</summary>
     public enum EventRepeat
     {
-        /// <summary>進行度で1回きり(従来どおり。終了で進行度が進み、条件を外れる)。</summary>
+        /// <summary>進行度で1回きり(終了で進行度が進み、条件を外れる)。</summary>
         Progress,
 
         /// <summary>1回だけ。見終えた印をセーブされるフラグに残し、二度と発火しない。進行度は任意。</summary>
@@ -250,7 +249,6 @@ namespace CreativeAI.Gameplay
         private string _weaponKey; // giveWeapon(剣/弓/鎌/ハンマー = sword/bow/scythe/hammer)
 
         [SerializeField]
-        [FormerlySerializedAs("_arenaId")]
         private string _encounterId; // battle: 呼ぶ BattleEncounter の名前(events.json の arena)
 
         [SerializeField]
