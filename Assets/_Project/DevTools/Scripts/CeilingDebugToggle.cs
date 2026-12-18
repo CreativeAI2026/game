@@ -14,7 +14,9 @@ namespace CreativeAI.DevTools
         // MapLayoutBuilder が天井(屋根を含む)のグループにつける名前
         private const string CeilingName = "Ceiling";
 
-        [Tooltip("天井の表示を切り替えるキー。F1〜F6 は他のデバッグ機能が使っている")]
+        [Tooltip(
+            "天井の表示を切り替えるキー。他のデバッグ機能のキー(F1・F2・F3・F9・F10)と重ねない"
+        )]
         [SerializeField]
         private Key _toggleKey = Key.F7;
 

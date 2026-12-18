@@ -699,7 +699,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3bda362a337147c48db0206d8849160d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.CraftingUI.CraftPanel
-  _closeButton: {fileID: 2704648680242365906}
   _craftFlowDurationSeconds: 1
   _inventory: {fileID: 5682205800677061742}
   _materialSlots:
@@ -1722,7 +1721,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cfa7afeed0127c444abf422b3bf98117, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.Common.CloseOnSelfClick
+  m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.Common.SelfClickNotifier
 --- !u!225 &3904025704835203233
 CanvasGroup:
   m_ObjectHideFlags: 0

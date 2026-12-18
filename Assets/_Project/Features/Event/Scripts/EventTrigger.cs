@@ -20,7 +20,7 @@ namespace CreativeAI.Gameplay
         private string _playerTag = "Player";
 
         [Tooltip(
-            "オンにすると、発火できる間だけマップピン(横に回って浮く2D画像)を出し、発火したら消す。"
+            "オンにすると、発火できる間だけマップピン(カメラの方を向いて浮くしずく形の画像)を出し、発火したら消す。"
         )]
         [SerializeField]
         private bool _showPin;
@@ -59,12 +59,7 @@ namespace CreativeAI.Gameplay
                     $"[EventTrigger] '{name}': Collider の Is Trigger がオフです。オンにしないと発火しません。",
                     this
                 );
-            // interact のイベントでも、同じ場所の EventInteractor が発火するならピン出し用に置いてよい。
-            if (
-                _event != null
-                && _event.Activation != EventActivation.Auto
-                && !TryGetComponent(out EventInteractor _)
-            )
+            if (_event != null && _event.Activation != EventActivation.Auto)
                 Debug.LogWarning(
                     $"[EventTrigger] '{name}': イベント '{_event.Id}' は activation が interact です。"
                         + " 入っても発火しません。EventInteractor に付け替えてください。",
@@ -155,9 +150,6 @@ namespace CreativeAI.Gameplay
             if (gone)
                 _playerInside = null;
         }
-
-        /// <summary>ピンを出す設定か(いま出ているかではなく、設定)。</summary>
-        public bool ShowsPin => _showPin;
 
         /// <summary>ピンが出ているか。</summary>
         public bool PinVisible => _pin.Visible;

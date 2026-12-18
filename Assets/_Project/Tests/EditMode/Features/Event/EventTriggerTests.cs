@@ -55,7 +55,7 @@ namespace CreativeAI.Tests.EditMode
         private ProgressManager _pm;
         private GameModeManager _gmm;
         private InventoryManager _inventory;
-        private UIManager _ui;
+        private UIRoot _ui;
         private EventTrigger _trigger;
         private Collider _playerCollider;
         private RecordingView _player;
@@ -66,7 +66,7 @@ namespace CreativeAI.Tests.EditMode
             _pm = _residents.Session().Progress;
             _gmm = _residents.Session().GameMode;
             _inventory = _residents.Session().Inventory;
-            _ui = _residents.AddUIManager();
+            _ui = _residents.AddUIRoot();
 
             _player = new RecordingView();
             TestReflection.SetField(_ui, "_dialogueView", _player);

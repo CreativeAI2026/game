@@ -10,9 +10,6 @@ namespace CreativeAI.Gameplay
     /// </summary>
     public static class CharacterRise
     {
-        /// <summary>顔を消すブレンドシェイプの名前(HRBT のモデルに入っている)。</summary>
-        public const string FaceOffShape = "電源OFF";
-
         /// <summary>顔が点滅して点くまでの、浮き始める前の秒数。</summary>
         public const float LiftDelay = 0.6f;
 
@@ -64,6 +61,8 @@ namespace CreativeAI.Gameplay
             Quaternion endRotation
         )
         {
+            // 顔のブレンドシェイプは毎フレーム探さず、最初に1回だけ集める。
+            var face = BlendShapeSwitch.FindShapes(model, BlendShapeSwitch.PowerOffShape);
             try
             {
                 var elapsed = 0f;
@@ -82,7 +81,7 @@ namespace CreativeAI.Gameplay
                         out var rotation
                     );
                     mover.SetPositionAndRotation(position, rotation);
-                    BlendShapeSwitch.SetWeight(model, FaceOffShape, FaceOffWeight(elapsed));
+                    BlendShapeSwitch.SetWeight(face, FaceOffWeight(elapsed));
                     elapsed += Time.deltaTime;
                     yield return null;
                 }
@@ -91,7 +90,7 @@ namespace CreativeAI.Gameplay
             }
             finally
             {
-                BlendShapeSwitch.SetWeight(model, FaceOffShape, 0f);
+                BlendShapeSwitch.SetWeight(face, 0f);
             }
         }
     }

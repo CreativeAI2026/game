@@ -28,12 +28,12 @@ namespace CreativeAI.Tests
         }
 
         /// <summary>
-        /// パネルを1つ(セーブ)だけ持つ <see cref="CreativeAI.Gameplay.UIManager"/> を立てる。
+        /// パネルを1つ(セーブ)だけ持つ <see cref="CreativeAI.Gameplay.UIRoot"/> を立てる。
         /// 会話UI を差し込むときは <c>_dialogueView</c> を書き換える。
         /// </summary>
-        public CreativeAI.Gameplay.UIManager AddUIManager()
+        public CreativeAI.Gameplay.UIRoot AddUIRoot()
         {
-            var ui = Add<CreativeAI.Gameplay.UIManager>();
+            var ui = Add<CreativeAI.Gameplay.UIRoot>();
             var panel = new UnityEngine.GameObject("TestPanel");
             panel.transform.SetParent(ui.transform);
             TestReflection.SetField(ui, "_saveUI", panel);

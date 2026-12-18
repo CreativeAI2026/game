@@ -1,8 +1,9 @@
+using CreativeAI.Gameplay;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-namespace CreativeAI.Gameplay
+namespace CreativeAI.UI
 {
     /// <summary>
     /// ゲームオーバー画面の「続ける / 終わる」。左右キー・十字キー・スティックで選び、決定キー・決定ボタンで押す。

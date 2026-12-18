@@ -16,7 +16,7 @@ namespace CreativeAI.UI
     /// </summary>
     [RequireComponent(typeof(RectTransform))]
     [RequireComponent(typeof(CanvasGroup))]
-    public sealed class BossHPBar : MonoBehaviour
+    public sealed class BossHpView : MonoBehaviour
     {
         private enum DisplayState
         {

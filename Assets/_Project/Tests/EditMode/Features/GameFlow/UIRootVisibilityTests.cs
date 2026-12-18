@@ -5,12 +5,12 @@ using UnityEngine;
 namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
-    /// UIManager の表示切り替え(タイトルの暗転が降りる前に HUD が見えないようにする隠し・戻し)の検証。
+    /// UIRoot の表示切り替え(タイトルの暗転が降りる前に HUD が見えないようにする隠し・戻し)の検証。
     /// </summary>
-    public sealed class UIManagerVisibilityTests
+    public sealed class UIRootVisibilityTests
     {
         private GameObject _go;
-        private UIManager _root;
+        private UIRoot _root;
         private Canvas _hud;
         private Canvas _alreadyOff;
 
@@ -18,7 +18,7 @@ namespace CreativeAI.Tests.EditMode
         public void SetUp()
         {
             _go = new GameObject("UIRoot");
-            _root = _go.AddComponent<UIManager>();
+            _root = _go.AddComponent<UIRoot>();
 
             _hud = new GameObject("Hud").AddComponent<Canvas>();
             _hud.transform.SetParent(_go.transform);

@@ -1,7 +1,6 @@
 using System;
 using UnityEngine;
 using UnityEngine.Assertions;
-using UnityEngine.Serialization;
 
 namespace CreativeAI.Gameplay
 {
@@ -27,7 +26,6 @@ namespace CreativeAI.Gameplay
         [Tooltip(
             "つがえた矢が通る点（弓Prefab内の空GO。弓の中央の矢を乗せる位置に置く）。矢は弦からこの点へ向く。矢の上方向はこの点の上(緑の軸)"
         )]
-        [FormerlySerializedAs("_arrowNockPoint")]
         [SerializeField]
         private Transform _arrowRestPoint;
 

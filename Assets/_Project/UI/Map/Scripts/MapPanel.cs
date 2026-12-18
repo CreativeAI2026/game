@@ -150,7 +150,7 @@ namespace CreativeAI.UI
             PlayerRegistry.Changed -= Bind;
         }
 
-        // UIManager はパネルのオン・オフの通知を受けるので、ここで閉じてよい
+        // UIRoot はパネルのオン・オフの通知を受けるので、ここで閉じてよい
         private void Close() => gameObject.SetActive(false);
 
         private void Bind(PlayerController player) =>

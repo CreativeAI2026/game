@@ -93,11 +93,11 @@ namespace CreativeAI.Tests.EditMode
             StartUnrelatedEvent();
             Assert.IsTrue(VisibleAt(10));
 
-            EventWorldCommands.Run(EventCharacterPresence.HideCommand, _root.name, _progress);
+            EventWorldCommands.Run(EventCharacterCommands.HideCommand, _root.name, _progress);
             Assert.IsFalse(_model.activeSelf, "command を実行した時点で消える");
             Assert.IsFalse(VisibleAt(10), "次のフレームでも消えたまま");
 
-            EventWorldCommands.Run(EventCharacterPresence.ShowCommand, _root.name, _progress);
+            EventWorldCommands.Run(EventCharacterCommands.ShowCommand, _root.name, _progress);
             Assert.IsTrue(_model.activeSelf, "command を実行した時点で出る");
             Assert.IsTrue(VisibleAt(10));
         }
@@ -108,7 +108,7 @@ namespace CreativeAI.Tests.EditMode
             TestReflection.Invoke(_presence, "Awake");
             var player = StartUnrelatedEvent();
 
-            EventWorldCommands.Run(EventCharacterPresence.HideCommand, _root.name, _progress);
+            EventWorldCommands.Run(EventCharacterCommands.HideCommand, _root.name, _progress);
             Assert.IsFalse(VisibleAt(10));
 
             player.Abort();
@@ -158,8 +158,8 @@ namespace CreativeAI.Tests.EditMode
             );
 
             EventWorldCommands.Run(
-                EventCharacterPresence.MoveToCommand,
-                _root.name + EventCharacterPresence.MoveToSeparator + "p1",
+                EventCharacterCommands.MoveToCommand,
+                _root.name + EventCharacterCommands.Separator + "p1",
                 _progress
             );
             var moved = _root.transform;
@@ -177,8 +177,8 @@ namespace CreativeAI.Tests.EditMode
 
             LogAssert.Expect(LogType.Warning, new Regex("SpawnPoint"));
             EventWorldCommands.Run(
-                EventCharacterPresence.MoveToCommand,
-                _root.name + EventCharacterPresence.MoveToSeparator + "nowhere",
+                EventCharacterCommands.MoveToCommand,
+                _root.name + EventCharacterCommands.Separator + "nowhere",
                 _progress
             );
 
@@ -289,7 +289,7 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void BesidePose_PlacesDiagonallyAheadAndAboveThePlayerAndFacesThePlayer()
         {
-            EventCharacterPresence.BesidePose(
+            EventCharacterCommands.BesidePose(
                 new Vector3(2f, 0f, 3f),
                 Quaternion.Euler(0f, 90f, 0f),
                 out var position,
@@ -298,9 +298,9 @@ namespace CreativeAI.Tests.EditMode
 
             // 右(+x)を向いたプレイヤーから見て、右は -z、前は +x。
             var expected = new Vector3(
-                2f + EventCharacterPresence.BesideForward,
-                EventCharacterPresence.BesideHeight,
-                3f - EventCharacterPresence.BesideRight
+                2f + EventCharacterCommands.BesideOffset.z,
+                EventCharacterCommands.BesideOffset.y,
+                3f - EventCharacterCommands.BesideOffset.x
             );
             Assert.AreEqual(0f, Vector3.Distance(expected, position), 0.001f);
             // 向きは水平のまま(高さは見ない)。
@@ -344,7 +344,7 @@ namespace CreativeAI.Tests.EditMode
             Assert.IsFalse(VisibleAt(8), "進行度では出ない");
 
             EventWorldCommands.Run(
-                EventCharacterPresence.AppearBesideCommand,
+                EventCharacterCommands.AppearBesideCommand,
                 _root.name,
                 _progress
             );
@@ -366,7 +366,7 @@ namespace CreativeAI.Tests.EditMode
 
             LogAssert.Expect(LogType.Warning, new Regex("プレイヤー"));
             EventWorldCommands.Run(
-                EventCharacterPresence.AppearBesideCommand,
+                EventCharacterCommands.AppearBesideCommand,
                 _root.name,
                 _progress
             );
@@ -381,12 +381,12 @@ namespace CreativeAI.Tests.EditMode
             var player = TestPlayer.Create();
             StartUnrelatedEvent();
             EventWorldCommands.Run(
-                EventCharacterPresence.AppearBesideCommand,
+                EventCharacterCommands.AppearBesideCommand,
                 _root.name,
                 _progress
             );
 
-            EventWorldCommands.Run(EventCharacterPresence.HideCommand, _root.name, _progress);
+            EventWorldCommands.Run(EventCharacterCommands.HideCommand, _root.name, _progress);
             var hidden = !_model.activeSelf;
             TestPlayer.Destroy(player);
 

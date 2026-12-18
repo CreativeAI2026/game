@@ -10,7 +10,7 @@ namespace CreativeAI.Gameplay
     /// 発火できる間は、キーで開閉の代わりにそのイベントを再生する。途中でやめたり間違えたりして打ち切られたら、進行度が進まないので何度でも調べられる。
     /// 解錠イベントがまだ起こせない間は、調べるだけのイベント(<see cref="DoorEvents.LockedEvent"/>)があればそれを再生する。
     /// ブロックイベント(<see cref="DoorEvents.BlockEvent"/>)は鍵とは別に、閉まっている扉を開けようとしたとき、条件を満たす間だけ扉を開けずに再生する(例: 合成してからでないと出られない)。
-    /// イベントの無い扉は従来どおり。
+    /// イベントの無い扉は、そのまま開け閉めする。
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class DoorInteractor : ProximityInteractor

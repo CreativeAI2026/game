@@ -1310,7 +1310,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0789d0e4be01844a5bb31933898619a0, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.UIManager
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.UIRoot
   _characterUI: {fileID: 680322778902755776}
   _inventoryUI: {fileID: 7726986854183088737}
   _saveUI: {fileID: 6783805655835196211}

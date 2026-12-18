@@ -25,7 +25,7 @@ namespace CreativeAI.Tests.PlayMode
 
         private GameObject _player;
         private WeaponManager _manager;
-        private UIManager _router;
+        private UIRoot _uiRoot;
         private CharacterPreviewView _controller;
         private ModelPreview _character;
         private ModelPreview _weapon;
@@ -54,11 +54,11 @@ namespace CreativeAI.Tests.PlayMode
             );
             _player = PlayerRegistry.Current.gameObject;
             _manager = SessionState.Current.Weapons;
-            _router = UIManager.Instance;
-            Assert.NotNull(_router);
-            _router.Open(UIManager.UIId.Character);
+            _uiRoot = UIRoot.Instance;
+            Assert.NotNull(_uiRoot);
+            _uiRoot.Open(UIRoot.UIId.Character);
             yield return null;
-            _controller = UIManager.Instance.GetComponentInChildren<CharacterPreviewView>(true);
+            _controller = UIRoot.Instance.GetComponentInChildren<CharacterPreviewView>(true);
             Assert.NotNull(_controller, "CharacterPanel Prefab にプレビューの参照が入っている");
             var previews = _controller.GetComponentsInChildren<ModelPreview>(true);
             _character = previews.Single(p => p.name == "Character3DPreview");
@@ -80,8 +80,8 @@ namespace CreativeAI.Tests.PlayMode
         [UnityTearDown]
         public IEnumerator TearDown()
         {
-            if (_router != null)
-                _router.CloseAll();
+            if (_uiRoot != null)
+                _uiRoot.CloseAll();
             if (_player != null)
                 foreach (var root in _player.scene.GetRootGameObjects())
                     Object.Destroy(root);
@@ -106,7 +106,7 @@ namespace CreativeAI.Tests.PlayMode
             {
                 Assert.False(stage.enabled, "プレビュー用カメラは要求したときだけ描画する");
                 Assert.AreEqual(
-                    UIManager.Instance.gameObject.scene,
+                    UIRoot.Instance.gameObject.scene,
                     stage.gameObject.scene,
                     "プレビュー用の資源は常駐 UI と一緒にシーン遷移をまたぐ"
                 );
@@ -509,7 +509,7 @@ namespace CreativeAI.Tests.PlayMode
             Assert.True(_controller.PreviewIsAttacking);
             var oldTexture = _character.Texture;
 
-            _router.CloseAll();
+            _uiRoot.CloseAll();
             Assert.IsNull(_character.Texture);
             Assert.False(_controller.PreviewIsAttacking, "閉じると再生中の攻撃も破棄する");
             Assert.True(
@@ -519,7 +519,7 @@ namespace CreativeAI.Tests.PlayMode
             Assert.False(oldTexture.IsCreated());
 
             yield return null;
-            _router.Open(UIManager.UIId.Character);
+            _uiRoot.Open(UIRoot.UIId.Character);
             yield return PlayModeWait.Until(
                 () => _character.Texture != null && _character.MeshCount > 0,
                 "開き直したプレビュー"
