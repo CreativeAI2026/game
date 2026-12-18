@@ -172,6 +172,8 @@ MonoBehaviour:
   _closeButton: {fileID: 0}
   _yesButton: {fileID: 3650340955445674106}
   _noButton: {fileID: 2036241402758992446}
+  _messageText: {fileID: 4151355005237307726}
+  _resultSeconds: 1.2
 --- !u!1 &4150100679229216672
 GameObject:
   m_ObjectHideFlags: 0

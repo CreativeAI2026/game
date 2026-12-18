@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using CreativeAI.Gameplay;
 using CreativeAI.UI;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -102,6 +103,59 @@ namespace CreativeAI.Tests.EditMode
 
             Assert.IsFalse(LoadService.HasSave(), "戦闘中はセーブファイルを作らない");
             Assert.IsFalse(_root.activeSelf);
+        }
+
+        [Test]
+        public void Yes_WithMessageText_ShowsSavedAndHidesButtonsWhileOpen()
+        {
+            var message = AttachMessageText();
+
+            _yes.onClick.Invoke();
+
+            Assert.AreEqual("セーブしました", message.text);
+            Assert.IsTrue(LoadService.HasSave());
+            Assert.IsTrue(_root.activeSelf, "結果を見せるあいだは開いたまま");
+            Assert.IsFalse(_yes.gameObject.activeSelf);
+            Assert.IsFalse(_no.gameObject.activeSelf);
+        }
+
+        [Test]
+        public void Yes_WithMessageText_WhenBlocked_ShowsFailure()
+        {
+            var message = AttachMessageText();
+            _residents.Session().GameMode.TryStartBattle();
+            LogAssert.Expect(LogType.Warning, new Regex("戦闘モード中"));
+
+            _yes.onClick.Invoke();
+
+            Assert.AreEqual("セーブできませんでした", message.text);
+            Assert.IsFalse(LoadService.HasSave());
+        }
+
+        [Test]
+        public void Reopened_AfterResult_RestoresPromptAndButtons()
+        {
+            var message = AttachMessageText();
+            _yes.onClick.Invoke();
+
+            _root.SetActive(false);
+            _root.SetActive(true);
+
+            Assert.AreEqual("セーブしますか?", message.text);
+            Assert.IsTrue(_yes.gameObject.activeSelf);
+            Assert.IsTrue(_no.gameObject.activeSelf);
+        }
+
+        // 確認の文言を持つメッセージ欄を付け、Awake で控えるはずの文言も入れておく
+        private TMP_Text AttachMessageText()
+        {
+            var message = new GameObject("Message").AddComponent<TextMeshProUGUI>();
+            message.transform.SetParent(_root.transform);
+            message.text = "セーブしますか?";
+            var panel = _root.GetComponent<SaveDialogPanel>();
+            TestReflection.SetField(panel, "_messageText", message);
+            TestReflection.SetField(panel, "_promptText", message.text);
+            return message;
         }
 
         [Test]
