@@ -140,6 +140,8 @@ namespace CreativeAI.Tests.EditMode
 
             _root.SetActive(false);
             _root.SetActive(true);
+            // EditMode では OnEnable が走らないので、開き直しの処理を手動で呼ぶ。
+            TestReflection.Invoke(_root.GetComponent<SaveDialogPanel>(), "OnEnable");
 
             Assert.AreEqual("セーブしますか?", message.text);
             Assert.IsTrue(_yes.gameObject.activeSelf);
