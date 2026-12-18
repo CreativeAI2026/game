@@ -29,6 +29,14 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void 壁に挟まれた通路の突き当たりの柵は床を壁の角まで残す()
+        {
+            var map = new[] { "#    ", "#--##", "#..##", "#..##" };
+
+            Assert.That(FloorAfterNarrowing(map), Is.EqualTo(map));
+        }
+
+        [Test]
         public void 階段の上り口で途切れた通路の柵も床を張らず壁の開口と同じ幅になる()
         {
             var withStairs = FloorAfterNarrowing(
@@ -87,6 +95,42 @@ namespace CreativeAI.Tests.EditMode
                 floor,
                 Is.EqualTo(
                     new[] { " .   ", " .   ", " .   ", " .   ", " .   ", " ... ", " ... ", "     " }
+                )
+            );
+        }
+
+        [Test]
+        public void 縦穴の柵と横の通路の柵を継ぐ1マスの柵にも床を張らない()
+        {
+            var floor = FloorAfterNarrowing(
+                "#####..#",
+                "    -..-",
+                "  ---..-",
+                "  -  ..-",
+                "  -  ..-",
+                "  ---..-",
+                "    -..-",
+                "#----..-",
+                "#......-",
+                "#####..#"
+            );
+
+            Assert.That(
+                floor,
+                Is.EqualTo(
+                    new[]
+                    {
+                        "#####..#",
+                        "     .. ",
+                        "     .. ",
+                        "     .. ",
+                        "     .. ",
+                        "     .. ",
+                        "     .. ",
+                        "#    .. ",
+                        "#...... ",
+                        "#####..#",
+                    }
                 )
             );
         }

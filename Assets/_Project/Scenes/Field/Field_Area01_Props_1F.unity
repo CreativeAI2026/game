@@ -117344,7 +117344,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9199423517121148587, guid: 843e4e31475f447eb216e17934d964e1, type: 3}
       propertyPath: m_Name
-      value: Elevator
+      value: Elevator_1Fto5F
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -117397,8 +117397,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.29999495, y: 56.1, z: 8}
-  m_Center: {x: -4.2000017, y: 36.05, z: 8.35}
+  m_Size: {x: 0.29999495, y: 64.1, z: 8}
+  m_Center: {x: -4.2000017, y: 40.05, z: 8.35}
 --- !u!65 &1429705285
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -117418,8 +117418,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 8.699997, y: 64.1, z: 0.30000114}
-  m_Center: {x: -0.0000009536743, y: 32.05, z: 12.2}
+  m_Size: {x: 8.699997, y: 72.1, z: 0.30000114}
+  m_Center: {x: -0.0000009536743, y: 36.05, z: 12.2}
 --- !u!114 &1429705286
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -117456,8 +117456,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 8.700011, y: 64.1, z: 8.7}
-  m_Center: {x: -0.0000076293945, y: 32.05, z: 0.0000009536743}
+  m_Size: {x: 8.700011, y: 72.1, z: 8.7}
+  m_Center: {x: -0.0000076293945, y: 36.05, z: 0.0000009536743}
 --- !u!1001 &1429887740
 PrefabInstance:
   m_ObjectHideFlags: 0

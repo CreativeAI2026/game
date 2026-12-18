@@ -7,7 +7,6 @@ namespace CreativeAI.VisualTeam
     /// </summary>
     public class SceneRecorder : MonoBehaviour
     {
-        [SerializeField]
         private Camera source;
 
         [SerializeField]
@@ -25,6 +24,11 @@ namespace CreativeAI.VisualTeam
         private bool log;
 
         private readonly Plane[] planes = new Plane[6];
+
+        void Start()
+        {
+            this.source = Camera.main;
+        }
 
         void Update()
         {
