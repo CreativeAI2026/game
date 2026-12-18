@@ -1,4 +1,4 @@
-using CreativeAI.Gameplay;
+using CreativeAI.UI;
 using NUnit.Framework;
 
 namespace CreativeAI.Tests.EditMode
