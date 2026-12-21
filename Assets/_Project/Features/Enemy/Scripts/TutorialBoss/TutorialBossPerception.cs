@@ -344,7 +344,7 @@ namespace CreativeAI.Gameplay
             }
             else
             {
-                // コライダーが取れない場合は、足元からスケール1換算で1m上（従来の胸元相当）のみを使う
+                // コライダーが取れない場合は、足元からスケール1換算で1m上（胸元相当）のみを使う
                 Transform playerTransform = _boss.Player.transform;
                 _samplePoints[0] =
                     playerTransform.position + Vector3.up * playerTransform.lossyScale.y;

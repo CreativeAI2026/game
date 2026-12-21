@@ -6,7 +6,7 @@ using UnityEngine.Assertions;
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// プレイヤーの移動・ジャンプ・接地判定と、行動制限・状態フラグの保持を担当する。
+    /// プレイヤーの移動・接地判定と、行動制限・状態フラグの保持を担当する。
     /// エイム中は体の向きをカメラに固定し、8方向ストレイフ移動に切り替える。
     /// カメラの回転は <see cref="PlayerCameraController"/>、エイム時の背骨の曲げは <see cref="PlayerAimSpineBend"/> が担う。
     /// </summary>

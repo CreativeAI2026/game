@@ -9,8 +9,7 @@ namespace CreativeAI.Gameplay
     /// 直近の一定時間に被弾した回数を数える（2回目からスコアが上がる）。
     /// 被弾そのものは PanicDetector が <see cref="RecordHit"/> で記録する。
     ///
-    /// 以前は「前の被弾から3秒以内なら連鎖」と数え、2回で満点になっていた。
-    /// 2回の被弾は焦っていなくても起きるため、直近の時間幅での回数にして満点を3回にしている。
+    /// 2回の被弾は焦っていなくても起きるため、直近の時間幅での回数で数え、満点を3回にしている。
     /// </summary>
     [Serializable]
     public class HitChainSignal : PanicSignal

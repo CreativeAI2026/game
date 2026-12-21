@@ -1,4 +1,3 @@
-// EmotionEstimator.cs
 using System;
 using Unity.InferenceEngine;
 using UnityEngine;
