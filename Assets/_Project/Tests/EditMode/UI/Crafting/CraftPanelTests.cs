@@ -11,13 +11,16 @@ using UnityEngine.UI;
 namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
-    /// 調合の実行フロー(ローディング → 結果表示 → クローズ)と多重実行の拒否の検証。
+    /// 調合画面(CraftPanel)の実行の流れと多重実行の拒否、Prefab の参照の検証。
+    /// 流れはローディング → 結果表示 → クローズ。
     /// </summary>
-    public class CraftFlowTests
+    public class CraftPanelTests
     {
         private GameObject _root;
         private GameObject _loadingRoot;
         private CraftPanel _controller;
+        private readonly TestResidents _residents = new();
+        private readonly List<Object> _assets = new();
 
         // 本番と同じ Prefab を読み、EditMode では走らない Awake を通す
         [SetUp]
@@ -44,6 +47,10 @@ namespace CreativeAI.Tests.EditMode
         {
             CancelCraft();
             PrefabUtility.UnloadPrefabContents(_root);
+            _residents.Clear();
+            foreach (var asset in _assets)
+                Object.DestroyImmediate(asset);
+            _assets.Clear();
         }
 
         [Test]
@@ -134,15 +141,40 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
-        public void CraftRoutine_WhileCrafting_RejectsSecondCraft()
+        public void StartCraft_WhileCrafting_RejectsSecondCraft()
         {
-            IEnumerator first = CraftRoutine(() => new ItemStack(null));
-            IEnumerator second = CraftRoutine(() => new ItemStack(null));
+            // 作れる素材2つを置いた状態で、調合ボタンを2回押す
+            var inventory = _residents.Session().Inventory;
+            var first = MakeFood();
+            var second = MakeFood();
+            var result = MakeFood();
+            result.material1 = first;
+            result.material2 = second;
+            ItemCatalog.InjectForTests(new[] { first, second, result });
+            TestReflection.SetField(_controller, "_crafting", new CraftingService(inventory));
+            var materials = TestReflection.GetField<ItemStack[]>(_controller, "_materials");
+            materials[0] = inventory.AddItem(first);
+            materials[1] = inventory.AddItem(second);
 
-            Assert.IsTrue(first.MoveNext());
-            Assert.IsFalse(second.MoveNext());
+            TestReflection.Invoke(_controller, "StartCraft");
+            var running = TestReflection.GetField<Coroutine>(_controller, "_craftRoutine");
+            TestReflection.Invoke(_controller, "StartCraft");
 
-            CancelCraft();
+            Assert.IsNotNull(running, "前提: 1回目で調合が始まる");
+            Assert.IsTrue(_controller.IsCrafting);
+            Assert.AreSame(
+                running,
+                TestReflection.GetField<Coroutine>(_controller, "_craftRoutine"),
+                "調合中に押しても2つ目を始めない"
+            );
+        }
+
+        private FoodData MakeFood()
+        {
+            var food = ScriptableObject.CreateInstance<FoodData>();
+            food.category = ItemCategory.Food;
+            _assets.Add(food);
+            return food;
         }
 
         [Test]
@@ -194,6 +226,47 @@ namespace CreativeAI.Tests.EditMode
             Assert.AreEqual("ItemParameters", parameters.gameObject.name);
             Assert.IsTrue(parameters.transform.IsChildOf(resultRoot));
             Assert.IsFalse(parameters.raycastTarget);
+        }
+
+        [Test]
+        public void AuthoredPrefab_HasAllPresentationAndFlowReferences()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/_Project/UI/Crafting/Prefabs/CraftPanel.prefab"
+            );
+            var layout = new SerializedObject(prefab.GetComponent<CraftPanel>());
+            foreach (
+                string name in new[]
+                {
+                    "_quickButton",
+                    "_equipmentButton",
+                    "_quickCount",
+                    "_equipmentCount",
+                    "_equipmentParameters",
+                    "_quickParameters",
+                    "_healValue",
+                    "_predictionIcon",
+                    "_predictionName",
+                }
+            )
+                Assert.IsNotNull(layout.FindProperty(name).objectReferenceValue, name);
+            var values = layout.FindProperty("_equipmentValues");
+            Assert.AreEqual(5, values.arraySize);
+            for (int i = 0; i < values.arraySize; i++)
+                Assert.IsNotNull(values.GetArrayElementAtIndex(i).objectReferenceValue);
+            var controller = new SerializedObject(prefab.GetComponent<CraftPanel>());
+            foreach (
+                string name in new[]
+                {
+                    "_inventory",
+                    "_craftButton",
+                    "_craftedItemSlot",
+                    "_resultItemImage",
+                    "_resultItemName",
+                    "_resultItemParameters",
+                }
+            )
+                Assert.IsNotNull(controller.FindProperty(name).objectReferenceValue, name);
         }
     }
 }

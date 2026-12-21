@@ -6,8 +6,7 @@ namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// コードから読み書きするフラグのキー(events.json の flag 条件と同じ文字列)。
-    /// ここに足したら、documents リポジトリの ScenarioReference.md の「コードが立てるフラグ」の表にも足す
-    /// (シナリオを書く人は、その表でしかこのキーを知れない)。
+    /// ここに足したら、シナリオを書く人にもキーを伝える(シナリオ側からはこのコードが見えない)。
     /// </summary>
     public static class ProgressFlags
     {

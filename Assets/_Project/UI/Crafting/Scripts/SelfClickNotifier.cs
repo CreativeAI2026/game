@@ -5,14 +5,14 @@ using UnityEngine.EventSystems;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// 自分自身(子ではなくこの GameObject)を左クリックされたら、<see cref="Clicked"/> を出す。
+    /// この GameObject 自身(子ではなく)が左クリックされたら <see cref="Clicked"/> を出す。
     /// </summary>
     public sealed class SelfClickNotifier : MonoBehaviour, IPointerClickHandler
     {
-        /// <summary>この GameObject 自身が左クリックされたときに呼ばれる。</summary>
+        /// <summary>クリックされた。</summary>
         public event Action Clicked;
 
-        /// <summary>押したところと離したところが、どちらもこの GameObject 自身なら <see cref="Clicked"/> を出す。</summary>
+        /// <summary>押した所と離した所がどちらも自分自身のときだけ通す。</summary>
         public void OnPointerClick(PointerEventData eventData)
         {
             if (

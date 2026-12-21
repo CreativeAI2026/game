@@ -182,7 +182,7 @@ namespace CreativeAI.Tests.PlayMode
 
             IEnumerator ShowFirstReward()
             {
-                yield return _view.ShowWeaponGet(acquiredMessage: "A new weapon was acquired.");
+                yield return _view.ShowWeaponGet(null, "A new weapon was acquired.");
                 finished = true;
             }
         }

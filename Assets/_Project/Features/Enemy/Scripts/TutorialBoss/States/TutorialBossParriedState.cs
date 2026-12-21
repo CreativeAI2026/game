@@ -17,7 +17,7 @@ namespace CreativeAI.Gameplay
         private const float ParriedStateTimeout = 3f;
 
         // 後退距離(ボスのローカル単位)。元クリップの腰はボスのローカルで約1.36後退する。
-        // 見た目の大きさに比例させるため、ワールド距離はボスのスケールを掛けて求める(現在のスケール2.5で約3.4m)
+        // 見た目の大きさに比例させるため、ワールド距離はボスのスケールを掛けて求める
         private const float RecoilLocalDistance = 1.36f;
 
         // 後退する区間(Parriedステートの正規化時間)。元クリップの腰は先頭から約8割の時点でほぼ止まる

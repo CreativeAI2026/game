@@ -332,7 +332,7 @@ namespace CreativeAI.Tests.EditMode
             var (_, nameless) = SetWindowSprites();
             SetPortraitCatalog(entries: new[] { ("aoi_normal", MakeSprite()) });
             Drive(_view.ShowLine("主人公", "aoi_normal", "台詞"));
-            Drive(_view.ShowItemGet((Sprite)null, "入手した"));
+            Drive(_view.ShowItemGet(null, "入手した"));
             Assert.AreSame(nameless, WindowImage.sprite);
         }
 
@@ -501,7 +501,6 @@ namespace CreativeAI.Tests.EditMode
                 var go = new GameObject("ConversationView2", typeof(RectTransform));
                 go.transform.SetParent(root.transform);
                 var view = go.AddComponent<ConversationPanel>();
-                TestReflection.SetStaticProperty<UIRoot>("Instance", null); // 他のテストの残りに捨てられないように
                 TestReflection.Invoke(ui, "Awake");
 
                 Assert.AreSame(view, ui.DialogueView);

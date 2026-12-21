@@ -396,6 +396,7 @@ namespace CreativeAI.Tests.EditMode
             var report = EventImporter.Parse(json);
 
             Assert.IsTrue(report.HasErrors);
+            Assert.IsTrue(report.Diagnostics.Any(d => d.Message.Contains("は arg が必須")));
         }
 
         [Test]
@@ -427,6 +428,7 @@ namespace CreativeAI.Tests.EditMode
             var report = EventImporter.Parse(json);
 
             Assert.IsTrue(report.HasErrors);
+            Assert.IsTrue(report.Diagnostics.Any(d => d.Message.Contains("は arg が必須")));
         }
 
         [Test]
@@ -459,6 +461,11 @@ namespace CreativeAI.Tests.EditMode
             var report = EventImporter.Parse(json);
 
             Assert.IsTrue(report.HasErrors);
+            Assert.IsTrue(
+                report.Diagnostics.Any(d =>
+                    d.Message.Contains("progress 条件(value で指定したもの)が必須")
+                )
+            );
         }
 
         [Test]
@@ -514,14 +521,25 @@ namespace CreativeAI.Tests.EditMode
             var report = EventImporter.Parse(json);
 
             Assert.IsTrue(report.HasErrors);
+            Assert.IsTrue(
+                report.Diagnostics.Any(d =>
+                    d.Message.Contains("progress 条件(value で指定したもの)が必須")
+                )
+            );
         }
 
-        [TestCase(@"{ ""type"": ""progress"" }")]
-        [TestCase(@"{ ""type"": ""progress"", ""value"": 3, ""min"": 3 }")]
-        [TestCase(@"{ ""type"": ""progress"", ""max"": 3, ""value"": 3 }")]
-        [TestCase(@"{ ""type"": ""progress"", ""min"": ""3"" }")]
-        [TestCase(@"{ ""type"": ""progress"", ""min"": 6, ""max"": 3 }")]
-        public void Parse_ProgressNeedsValueOrValidMinMax(string condition)
+        [TestCase(@"{ ""type"": ""progress"" }", "どちらかを指定してください")]
+        [TestCase(
+            @"{ ""type"": ""progress"", ""value"": 3, ""min"": 3 }",
+            "どちらかを指定してください"
+        )]
+        [TestCase(
+            @"{ ""type"": ""progress"", ""max"": 3, ""value"": 3 }",
+            "どちらかを指定してください"
+        )]
+        [TestCase(@"{ ""type"": ""progress"", ""min"": ""3"" }", "は整数にしてください")]
+        [TestCase(@"{ ""type"": ""progress"", ""min"": 6, ""max"": 3 }", "以下にしてください")]
+        public void Parse_ProgressNeedsValueOrValidMinMax(string condition, string expected)
         {
             var json =
                 @"{ ""events"": [ { ""id"": ""x"", ""repeat"": ""always"", ""conditions"": [ "
@@ -533,6 +551,10 @@ namespace CreativeAI.Tests.EditMode
             var report = EventImporter.Parse(json);
 
             Assert.IsTrue(report.HasErrors);
+            Assert.IsTrue(
+                report.Diagnostics.Any(d => d.Message.Contains(expected)),
+                string.Join("\n", report.Diagnostics)
+            );
         }
 
         [Test]
@@ -840,6 +862,7 @@ namespace CreativeAI.Tests.EditMode
             var report = EventImporter.Parse(json);
 
             Assert.IsTrue(report.HasErrors);
+            Assert.IsTrue(report.Diagnostics.Any(d => d.Message.Contains("は未対応です")));
         }
 
         [Test]
@@ -879,6 +902,7 @@ namespace CreativeAI.Tests.EditMode
             var report = EventImporter.Parse(json);
 
             Assert.IsTrue(report.HasErrors);
+            Assert.IsTrue(report.Diagnostics.Any(d => d.Message.Contains("は arg が必須")));
         }
 
         [Test]
@@ -895,6 +919,7 @@ namespace CreativeAI.Tests.EditMode
             var report = EventImporter.Parse(json);
 
             Assert.IsTrue(report.HasErrors);
+            Assert.IsTrue(report.Diagnostics.Any(d => d.Message.Contains("は arg が必須")));
         }
 
         [Test]
@@ -948,6 +973,9 @@ namespace CreativeAI.Tests.EditMode
             var report = EventImporter.Parse(json);
 
             Assert.IsTrue(report.HasErrors);
+            Assert.IsTrue(
+                report.Diagnostics.Any(d => d.Message.Contains("は arg に秒数(数値)が必須"))
+            );
         }
 
         [TestCase("Boss")]
@@ -1009,6 +1037,7 @@ namespace CreativeAI.Tests.EditMode
             var report = EventImporter.Parse(json);
 
             Assert.IsTrue(report.HasErrors);
+            Assert.IsTrue(report.Diagnostics.Any(d => d.Message.Contains("の範囲にしてください")));
         }
 
         [TestCase("0")]
@@ -1321,6 +1350,7 @@ namespace CreativeAI.Tests.EditMode
             var report = EventImporter.Parse(json);
 
             Assert.IsTrue(report.HasErrors);
+            Assert.IsTrue(report.Diagnostics.Any(d => d.Message.Contains("choice の options は")));
             Assert.AreEqual(0, report.Events.Count);
         }
 

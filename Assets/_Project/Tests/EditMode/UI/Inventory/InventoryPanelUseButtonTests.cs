@@ -7,10 +7,10 @@ using UnityEngine;
 namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
-    /// インベントリ画面の「使う」ボタンの検証。
+    /// 持ち物画面(InventoryPanel)の「使う」ボタンの検証。
     /// 食材はその場で回復して1つ消費する。
     /// </summary>
-    public class InventoryScreenUseButtonTests
+    public class InventoryPanelUseButtonTests
     {
         private readonly TestResidents _residents = new();
 

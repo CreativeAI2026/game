@@ -19,7 +19,7 @@ namespace CreativeAI.Tests.EditMode
         {
             _gameObject = new GameObject("SlotFrame", typeof(RectTransform), typeof(Image));
             _view = _gameObject.AddComponent<SlotFrameView>();
-            _sprites = new Sprite[7];
+            _sprites = new Sprite[6];
             for (int i = 0; i < _sprites.Length; i++)
             {
                 var texture = new Texture2D(1, 1) { name = $"Texture{i}" };
@@ -33,7 +33,6 @@ namespace CreativeAI.Tests.EditMode
             TestReflection.SetField(_view, "_itemWithCountSprite", _sprites[3]);
             TestReflection.SetField(_view, "_itemSetSelectedSprite", _sprites[4]);
             TestReflection.SetField(_view, "_itemWithCountSelectedSprite", _sprites[5]);
-            TestReflection.SetField(_view, "_customSelectedSprite", _sprites[6]);
         }
 
         [TearDown]
@@ -119,16 +118,6 @@ namespace CreativeAI.Tests.EditMode
             _view.SetSelected(true);
 
             Assert.AreSame(_sprites[4], _view.ResolveSprite());
-        }
-
-        [Test]
-        public void CustomRole_SwitchesBetweenAssignedPair()
-        {
-            _view.SetRole(SlotFrameRole.Custom);
-            Assert.AreSame(_sprites[0], _view.ResolveSprite());
-
-            _view.SetSelected(true);
-            Assert.AreSame(_sprites[6], _view.ResolveSprite());
         }
     }
 }

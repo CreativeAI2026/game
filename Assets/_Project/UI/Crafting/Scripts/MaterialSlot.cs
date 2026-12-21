@@ -8,11 +8,12 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
+    /// <summary>
+    /// 調合画面の素材枠。入れ替え・選択のアニメーションと、クリック / ダブルクリックの通知を受け持つ。
+    /// </summary>
     [RequireComponent(typeof(Button), typeof(Image))]
     public sealed class MaterialSlot : BaseItemSlot, IPointerClickHandler
     {
-        private const float EmptyIconAlpha = 0f;
-
         [SerializeField]
         private RectTransform _visualRootRect;
 
@@ -20,30 +21,30 @@ namespace CreativeAI.UI
         [Tooltip("空のときに出すもの")]
         private GameObject _emptyObject;
 
-        [SerializeField]
-        private GameObject _materialHint;
-
         private Coroutine _materialAnimationRoutine;
         private bool _isSelected;
 
+        /// <summary>クリックされた。</summary>
         public event Action<MaterialSlot> Clicked;
+
+        /// <summary>ダブルクリックされた。</summary>
         public event Action<MaterialSlot> DoubleClicked;
 
         protected override void Awake()
         {
-            if (IconView != null)
-                IconView.SetEmptyAlpha(EmptyIconAlpha);
             base.Awake();
             Clear();
             SetSelected(false);
         }
 
+        /// <summary>素材を入れ、入ったときのアニメーションを流す。</summary>
         public void SetMaterialAnimated(ItemStack stack)
         {
             SetItem(stack?.Data, stack == null ? 0 : 1);
             PlayMaterialChangedAnimation();
         }
 
+        /// <summary>選択中にするかを切り替える。</summary>
         public void SetSelected(bool selected)
         {
             _isSelected = selected;
@@ -53,6 +54,7 @@ namespace CreativeAI.UI
                 Deselect();
         }
 
+        /// <summary>中身と選択の見た目を、今の状態に合わせ直す。</summary>
         public void NormalizeVisualState()
         {
             Refresh();
@@ -73,13 +75,9 @@ namespace CreativeAI.UI
 
         protected override void Refresh()
         {
-            if (IconView != null)
-                IconView.SetEmptyAlpha(EmptyIconAlpha);
             base.Refresh();
             if (_emptyObject != null)
                 _emptyObject.SetActive(_item == null);
-            if (_materialHint != null)
-                _materialHint.SetActive(_item == null);
         }
 
         public override void Clear()
@@ -87,10 +85,9 @@ namespace CreativeAI.UI
             base.Clear();
             if (_emptyObject != null)
                 _emptyObject.SetActive(true);
-            if (_materialHint != null)
-                _materialHint.SetActive(true);
         }
 
+        /// <summary>空にするアニメーションを流し、終わったら空にして onCleared を呼ぶ。</summary>
         public void ClearMaterialAnimated(Action onCleared = null)
         {
             StopMaterialAnimation();

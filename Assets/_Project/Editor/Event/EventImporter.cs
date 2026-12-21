@@ -308,7 +308,7 @@ namespace CreativeAI.EditorTools
             else
             {
                 ok &= AppendSteps(stepArray, steps, id, report, catalog, false);
-                // 分岐内の戦闘は禁止し、共通ステップだけで従来の配置制約を確認する。
+                // 分岐内の戦闘は禁止し、共通ステップだけで戦闘の配置制約を確認する。
                 ok &= ValidateBattlePlacement(
                     stepArray
                         .Select(token =>

@@ -49,7 +49,7 @@ namespace CreativeAI.UI
         [Tooltip("画面が出てから、文字とボタンが見えるようになるまでの秒数(0 なら最初から見せる)")]
         private float _fadeInSeconds = 1f;
 
-        // 左から順。TitleMenuSelection.Move に渡すため、どれも選べる項目として並べる。
+        // 左から順。MenuSelection.Move に渡すため、どれも選べる項目として並べる。
         private Button[] _items;
         private bool[] _available;
         private Canvas _canvas;
@@ -107,11 +107,11 @@ namespace CreativeAI.UI
 
             int step = ReadMoveStep();
             if (step != 0)
-                Select(TitleMenuSelection.Move(_available, _selected, step));
+                Select(MenuSelection.Move(_available, _selected, step));
 
             SelectByMouse();
 
-            if (TitlePanel.WasSubmitPressed())
+            if (MenuSelection.WasSubmitPressed())
                 _items[_selected].onClick.Invoke();
         }
 

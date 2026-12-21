@@ -112,7 +112,7 @@ namespace CreativeAI.UI
             var sprite = string.IsNullOrEmpty(key) ? null : _findItemIcon?.Invoke(key);
             if (sprite == null)
                 Debug.LogWarning(
-                    $"[ConversationPanel] アイテム '{key}' の画像が見つかりません(ItemData の icon を確認してください)。"
+                    $"[DialogueStageCommands] アイテム '{key}' の画像が見つかりません(ItemData の icon を確認してください)。"
                 );
             _rewards.ShowPinnedItem(sprite);
             yield return _rewards.AnimateItemIn(playSound: false);
@@ -132,7 +132,7 @@ namespace CreativeAI.UI
             if (sprite == null)
             {
                 Debug.LogWarning(
-                    $"[ConversationPanel] 背景画像 '{key}' が登録されていません"
+                    $"[DialogueStageCommands] 背景画像 '{key}' が登録されていません"
                         + "(ConversationPanel の Backgrounds にキーと画像を登録してください)。"
                 );
                 yield break;

@@ -37,13 +37,11 @@ namespace CreativeAI.UI
         {
             base.Awake();
             _controller = GetComponentInParent<ItemListView>();
-            RefreshSelectionVisuals();
         }
 
         private void OnEnable()
         {
             ItemSlotDragContext.Ended += OnDragEnded;
-            RefreshSelectionVisuals();
         }
 
         private void OnDisable()
@@ -52,6 +50,7 @@ namespace CreativeAI.UI
             ItemSlotDragContext.Ended -= OnDragEnded;
         }
 
+        /// <summary>所持品1つ分を入れ、装備中の印を更新する。null で空にする。</summary>
         public void SetItem(ItemStack stack)
         {
             _itemStack = stack;
@@ -60,32 +59,26 @@ namespace CreativeAI.UI
             SetEquipped(stack != null && equipment != null && equipment.Contains(stack));
         }
 
+        /// <summary>入っている所持品。空なら null。</summary>
         public ItemStack Stack => _itemStack;
 
+        /// <summary>枠の外をクリックしたときに、選択中の拡大の固定を外すかを切り替える。</summary>
         public void SetReleaseSelectionOnOutsideClick(bool release)
         {
             if (Hover != null)
                 Hover.SetReleaseLockOnOutsideClick(release);
         }
 
+        /// <summary>クリックを一覧に伝えて選ぶ。左のダブルクリックは別の通知として伝える。</summary>
         public void OnPointerClick(PointerEventData eventData)
         {
-            if (_controller != null)
+            if (eventData.button == PointerEventData.InputButton.Left && eventData.clickCount >= 2)
             {
-                if (
-                    eventData.button == PointerEventData.InputButton.Left
-                    && eventData.clickCount >= 2
-                )
-                {
-                    _controller.SelectSlotByDoubleClick(this);
-                    return;
-                }
-
-                _controller.SelectSlotByClick(this);
+                _controller.SelectSlotByDoubleClick(this);
                 return;
             }
 
-            Select();
+            _controller.SelectSlotByClick(this);
         }
 
         public void OnBeginDrag(PointerEventData eventData)
@@ -143,18 +136,13 @@ namespace CreativeAI.UI
             _dragging = false;
         }
 
-        protected override void RefreshSelectionVisuals()
-        {
-            if (FrameView != null)
-                FrameView.SetSelected(_isSlotSelected);
-        }
-
         private void SetEquipped(bool isEquipped)
         {
             _isEquipped = isEquipped;
             ApplyMarkers();
         }
 
+        /// <summary>調合の素材に割り当てた印を出すかどうかを決める。</summary>
         public void SetCraftAssigned(bool isAssigned)
         {
             _isCraftAssigned = isAssigned;

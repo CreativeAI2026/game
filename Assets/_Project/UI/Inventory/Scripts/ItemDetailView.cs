@@ -36,8 +36,6 @@ namespace CreativeAI.UI
         private float _characterInterval = 1f / 60f;
 
         private ItemStack _displayedStack;
-        private FontStyles _defaultNameFontStyle;
-        private bool _hasDefaultNameFontStyle;
         private TextTypewriter _typewriter;
 
         private TextTypewriter Typewriter => _typewriter ??= new TextTypewriter(this);
@@ -50,20 +48,15 @@ namespace CreativeAI.UI
             KillTweens();
             _displayedStack = null;
 
-            if (_icon != null)
-            {
-                _icon.sprite = null;
-                _icon.color = Color.clear;
-                _icon.rectTransform.localRotation = Quaternion.identity;
-            }
+            _icon.sprite = null;
+            _icon.color = Color.clear;
+            _icon.rectTransform.localRotation = Quaternion.identity;
 
-            ApplyNameUnderline(false);
             SetTextImmediately(_name, string.Empty);
             SetTextImmediately(_category, string.Empty);
             SetTextImmediately(_stats, string.Empty);
             SetTextImmediately(_description, string.Empty);
-            if (_parameters != null)
-                _parameters.SetItem(null);
+            _parameters.SetItem(null);
         }
 
         /// <summary>
@@ -76,8 +69,6 @@ namespace CreativeAI.UI
                 Clear();
                 return;
             }
-
-            ApplyNameUnderline(true);
 
             if (stack == _displayedStack)
             {
@@ -94,9 +85,6 @@ namespace CreativeAI.UI
 
         private void RefreshIcon(ItemData item)
         {
-            if (_icon == null)
-                return;
-
             bool hasIcon = item.icon != null;
             _icon.sprite = hasIcon ? item.icon : null;
             _icon.color = hasIcon ? Color.white : Color.clear;
@@ -114,17 +102,13 @@ namespace CreativeAI.UI
             SetTextImmediately(_category, $"[{item.category.ToDisplayName()}]");
             TypeText(_stats, ItemStatTextFormatter.BuildStatsText(stack));
             TypeText(_description, item.description);
-            if (_parameters != null && _description != null)
-                _description.gameObject.SetActive(!string.IsNullOrWhiteSpace(item.description));
-            if (_parameters != null)
-                _parameters.SetItem(stack);
+            _description.gameObject.SetActive(!string.IsNullOrWhiteSpace(item.description));
+            _parameters.SetItem(stack);
             RebuildLayout();
-            if (_parameters != null)
-            {
-                var scroll = _parameters.GetComponentInParent<ScrollRect>();
-                if (scroll != null)
-                    scroll.verticalNormalizedPosition = 1;
-            }
+
+            var scroll = _parameters.GetComponentInParent<ScrollRect>();
+            if (scroll != null)
+                scroll.verticalNormalizedPosition = 1;
         }
 
         private void RebuildLayout()
@@ -142,35 +126,11 @@ namespace CreativeAI.UI
         private void KillTweens()
         {
             DOTween.Kill(this);
-            if (_icon != null)
-                _icon.rectTransform.DOKill();
-        }
-
-        private void CaptureDefaultNameFontStyle()
-        {
-            if (_hasDefaultNameFontStyle || _name == null)
-                return;
-
-            _defaultNameFontStyle = _name.fontStyle;
-            _hasDefaultNameFontStyle = true;
-        }
-
-        private void ApplyNameUnderline(bool hasItem)
-        {
-            if (_name == null)
-                return;
-
-            CaptureDefaultNameFontStyle();
-            _name.fontStyle = hasItem
-                ? _defaultNameFontStyle
-                : _defaultNameFontStyle & ~FontStyles.Underline;
+            _icon.rectTransform.DOKill();
         }
 
         private static void SetTextImmediately(TMP_Text target, string text)
         {
-            if (target == null)
-                return;
-
             target.text = text;
             target.maxVisibleCharacters = int.MaxValue;
         }
@@ -180,7 +140,7 @@ namespace CreativeAI.UI
 
         private void PlayIconSpin(float startYaw)
         {
-            if (_icon == null || _icon.sprite == null)
+            if (_icon.sprite == null)
                 return;
 
             var iconRect = _icon.rectTransform;

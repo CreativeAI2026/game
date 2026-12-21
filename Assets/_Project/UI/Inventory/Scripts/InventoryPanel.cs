@@ -147,9 +147,7 @@ namespace CreativeAI.UI
                     foreach (var stack in items)
                         if (stack?.Data != null && stack.Data.category == category)
                             count++;
-                foreach (var label in button.GetComponentsInChildren<TMP_Text>(true))
-                    if (label.name == "Count")
-                        label.SetText("{0}", count);
+                button.SetCount(count);
             }
         }
 

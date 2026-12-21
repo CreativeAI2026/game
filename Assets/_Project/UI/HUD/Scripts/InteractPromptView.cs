@@ -28,7 +28,7 @@ namespace CreativeAI.UI
             InteractPromptService.Changed += Apply;
             _gameMode = SessionState.Current?.GameMode;
             if (_gameMode != null)
-                _gameMode.Changed += OnModeChanged;
+                _gameMode.Changed += Apply;
             Apply();
         }
 
@@ -36,18 +36,15 @@ namespace CreativeAI.UI
         {
             InteractPromptService.Changed -= Apply;
             if (_gameMode != null)
-                _gameMode.Changed -= OnModeChanged;
+                _gameMode.Changed -= Apply;
         }
-
-        private void OnModeChanged() => Apply();
 
         private void Apply()
         {
             string label = InteractPromptService.Label;
             bool blocked = string.IsNullOrEmpty(label) || !GameModeManager.PlayerCanAct;
 
-            if (_group != null)
-                _group.SetShown(!blocked);
+            _group.SetShown(!blocked);
             if (!blocked && _label != null && _label.text != label)
                 _label.text = label;
             if (!blocked && _label != null)

@@ -9,7 +9,8 @@ using UnityEngine.TestTools;
 namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
-    /// セーブ(SaveService)とロード(LoadService)の往復(プレイの状態から取り込み→書き→読み→戻す)と、セーブ可否のゲートの検証。
+    /// セーブとロードの往復で、プレイの状態が元どおりに戻るかとセーブ可否の検証。
+    /// 往復は SaveService で取り込んで書き、LoadService で読んで戻す。
     /// 保存先は一時フォルダに差し替え、開発者の手元のセーブには触れない。
     /// </summary>
     public class SaveLoadTests

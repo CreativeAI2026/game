@@ -73,6 +73,7 @@ namespace CreativeAI.Tests.EditMode
 
             _triggerGo = new GameObject("Trigger", typeof(BoxCollider));
             _trigger = _triggerGo.AddComponent<EventTrigger>();
+            TestReflection.Invoke(_trigger, "Awake"); // EditMode では Awake が走らない
 
             _playerGo = new GameObject("Player", typeof(BoxCollider)) { tag = "Player" };
             _playerCollider = _playerGo.GetComponent<Collider>();

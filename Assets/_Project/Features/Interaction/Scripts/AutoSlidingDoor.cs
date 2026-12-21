@@ -38,6 +38,7 @@ namespace CreativeAI.Gameplay
         private readonly List<(Transform part, Vector3 closed, float direction)> _leaves = new();
         private Vector3 _center;
         private float _opened;
+        private bool _collected;
 
         private void Awake() => Collect();
 
@@ -51,8 +52,9 @@ namespace CreativeAI.Gameplay
         /// <summary>プレイヤーの位置に応じて、扉板を <paramref name="deltaTime"/> 秒ぶん動かす。</summary>
         public void Tick(Vector3 playerPosition, float deltaTime)
         {
+            Collect();
             if (_leaves.Count == 0)
-                Collect();
+                return;
 
             var offset = playerPosition - _center;
             var near =
@@ -67,11 +69,12 @@ namespace CreativeAI.Gameplay
                 part.localPosition = closed + Vector3.right * (direction * _opened);
         }
 
-        // 閉じた位置を覚える。開いた状態で呼ぶと位置がずれるので、部品を集めるのは一度だけ。
+        // 閉じた位置を覚える。開いた状態で呼ぶと位置がずれるので、部品を集めるのは一度だけ(見つからなくても探し直さない)。
         private void Collect()
         {
-            if (_leaves.Count > 0)
+            if (_collected)
                 return;
+            _collected = true;
 
             foreach (Transform part in transform)
             {

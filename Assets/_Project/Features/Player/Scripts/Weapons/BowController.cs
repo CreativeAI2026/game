@@ -67,7 +67,6 @@ namespace CreativeAI.Gameplay
         /// <summary>矢をつがえ終わり、発射できる状態か。</summary>
         public bool IsArrowNocked { get; private set; }
 
-        /// <summary>構えている(引いている)最中か。</summary>
         /// <summary>
         /// 矢が発射された瞬間に発火する静的イベント。
         /// BowZoomController などが購読して発射演出を行う。

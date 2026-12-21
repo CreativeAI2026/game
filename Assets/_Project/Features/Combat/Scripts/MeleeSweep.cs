@@ -79,7 +79,7 @@ namespace CreativeAI.Gameplay
                 for (int i = 0; i < hitCount; i++)
                 {
                     RaycastHit hit = _castHits[i];
-                    // SphereCastAll は始点でコライダーと既に重なっている場合
+                    // SphereCast は始点でコライダーと既に重なっている場合
                     // hit.point に Vector3.zero を返す仕様上の問題があるため、
                     // その場合はClosestPointで代替する
                     Vector3 resolvedPoint =

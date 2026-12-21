@@ -5,7 +5,8 @@ using UnityEngine;
 namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
-    /// TutorialBoss の防御が正面からの攻撃だけを受け止めるか（TutorialBossGuard.IsInGuardArc）の検証。
+    /// チュートリアルボスの防御が、正面からの攻撃だけを受け止めるかの検証。
+    /// 判定は TutorialBossGuard.IsInGuardArc。
     /// </summary>
     public class TutorialBossGuardArcTests
     {

@@ -7,7 +7,7 @@ using UnityEngine;
 namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
-    /// インベントリのキーボード操作による決定(選択スロットの確定)の検証。
+    /// 持ち物一覧(ItemListView)のキーボード操作による決定(選択スロットの確定)の検証。
     /// </summary>
     public class ItemListViewKeyboardSubmitTests
     {

@@ -97,7 +97,10 @@ namespace CreativeAI.Tests.EditMode
         public void IsLocked_NoProgressManager_IsTrue()
         {
             SetEvents();
-            _residents.Clear();
+            // 進行度が足りていても、プレイの状態が無ければ鍵がかかったままにする
+            _progress.AdvanceTo(6);
+            Assert.IsFalse(_interactor.IsLocked, "前提: プレイ中なら開いている");
+            SessionState.End();
 
             Assert.IsTrue(_interactor.IsLocked);
         }

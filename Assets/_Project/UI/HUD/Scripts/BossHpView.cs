@@ -257,16 +257,13 @@ namespace CreativeAI.UI
             _state = DisplayState.OpeningFrame;
             Sequence sequence = DOTween.Sequence().SetTarget(this);
 
-            // 1. 画面上部中央で閉じた状態の Deco_L / R をフェードイン
             sequence.Append(
                 _nameRowCanvasGroup.DOFade(1f, _decoFadeInDuration).SetEase(Ease.OutQuad)
             );
 
-            // 2. 少し待機
             if (_decoSpreadDelay > 0f)
                 sequence.AppendInterval(_decoSpreadDelay);
 
-            // 3. Deco_L / R を左右へ広げながら文字の切り抜き範囲を広げ、同時に HP バー下地を中央から左右へ展開
             sequence.Append(
                 DOTween
                     .To(

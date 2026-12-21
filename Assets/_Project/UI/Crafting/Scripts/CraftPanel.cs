@@ -549,9 +549,6 @@ namespace CreativeAI.UI
         // ローディング → 調合 → 結果パネル → 閉じるまでを1本で進める。craft は作られた1個分を返し、失敗なら null。
         private IEnumerator CraftRoutine(Func<ItemStack> craft)
         {
-            if (_isCrafting)
-                yield break;
-
             SetCrafting(true);
             _result.HideImmediately();
             _result.ShowLoading();

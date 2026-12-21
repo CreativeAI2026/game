@@ -57,20 +57,10 @@ namespace CreativeAI.UI
         // 使い切って空いた枠は QuickFoodSlots.Changed 経由で反映される
         private void OnSlotClicked(QuickFoodSlot slot)
         {
-            int index = _slots.IndexOf(slot);
-            var stack = QuickFoodStackAt(index);
+            var stack = slot.Stack;
             var player = PlayerRegistry.Current;
             if (stack != null && player != null && player.TryGetComponent(out PlayerStatus status))
                 FoodUse.TryEat(status, stack);
-        }
-
-        private static ItemStack QuickFoodStackAt(int index)
-        {
-            if (index < 0)
-                return null;
-            var quickFood = SessionState.Current?.Inventory.QuickFood;
-            var data = quickFood != null ? quickFood.GetSlots() : null;
-            return data != null && index < data.Count ? data[index] : null;
         }
 
         private void RefreshSlots()

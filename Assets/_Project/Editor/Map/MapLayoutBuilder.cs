@@ -76,7 +76,6 @@ namespace CreativeAI.EditorTools
                 16f,
                 Kit.Lab,
                 perimeter: false,
-                // 研究棟ごと東へ 28 マス(+112u)寄せて、Area01 3F とつなぐ橋を 28 マス短縮した(-222 → -110)。
                 rulerAnchor: new Vector2(-110f, 226f),
                 ceilingFloors: new[] { "2F", "3F" }
             ),
@@ -96,8 +95,7 @@ namespace CreativeAI.EditorTools
 
         // 外周に置く開かない自動ドア。`X` と同じく外周壁を開け、連続する `Y` ごとに1枚の自動ドアで塞ぐ。
         // モデルの実寸(枠・袖のガラス込みの幅と高さ)。横は連なりの長さに合わせ、縦は開口の高さに合わせて置く。
-        // glb は元の 3.6 × 2.6 から扉・袖だけを縦に伸ばして(上の無目と検知センサー・扉のステッカーの大きさはそのまま)
-        // 3.6 × 3.7 にしてある。2マス(8u)の扉が 1階(8u)ほぼいっぱいの高さになる縦横比で、縦の倍率はほぼ横と同じに収まる
+        // 3.6 × 3.7 は、2マス(8u)の扉が 1階(8u)ほぼいっぱいの高さになる縦横比で、縦の倍率がほぼ横と同じに収まる
         const char AutoDoor = 'Y';
         const string AutoDoorAsset = "Structure/AutomaticDoor.glb";
         const float AutoDoorWidth = 3.6f;
@@ -285,7 +283,7 @@ namespace CreativeAI.EditorTools
             // 折り返し階段(`=` を挟んだ下半分・上半分の組)を丸ごと置き換える1体のモデル。null なら半分ずつ Stairs を置く
             public FoldingStairsModel? FoldingStairs;
 
-            // 透明なガラス `$`。旧階高ぴったり(9.6u)で作ってある。格子は縦2・横2
+            // 透明なガラス `$`。高さ 9.6u で作ってある。格子は縦2・横2
             static readonly (char, string[], float) GlassPanel = (
                 Glass,
                 new[] { "Structure/GlassWall_Wide.glb" },
@@ -768,7 +766,7 @@ namespace CreativeAI.EditorTools
                         else
                         {
                             // 直前に読んだ階の図(maps.Count - 1)に紐付ける。
-                            // すでに埋まっている場合(末尾にまとめて書いた旧形式)は空いている最小の階へ入れる。
+                            // すでに埋まっている場合(末尾にまとめて書いた図)は空いている最小の階へ入れる。
                             var idx = maps.Count - 1;
                             if (idx < 0 || colors.ContainsKey(idx))
                             {
@@ -2466,7 +2464,7 @@ namespace CreativeAI.EditorTools
 
         /// <summary>
         /// 自動ドア(<paramref name="door"/>、外周の座標)の連なりの両端の先に、同じ階の床から始まる外周のガラスがあれば
-        /// その高さの範囲を返す(扉をそのガラス面に組み込む)。無ければ null(従来どおり外周壁に開口を開ける)。
+        /// その高さの範囲を返す(扉をそのガラス面に組み込む)。無ければ null(外周壁に開口を開ける)。
         /// </summary>
         static PerimeterGlass? GlassBesideDoor(
             RectInt door,

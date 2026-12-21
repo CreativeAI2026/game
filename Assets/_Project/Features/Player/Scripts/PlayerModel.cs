@@ -1,10 +1,6 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Assertions;
-#if UNITY_EDITOR
-using UnityEditor;
-#endif
 
 namespace CreativeAI.Gameplay
 {
@@ -155,87 +151,5 @@ namespace CreativeAI.Gameplay
                     "既定の親ボーンが未定義です"
                 ),
             };
-
-#if UNITY_EDITOR
-        /// <summary>
-        /// 未登録のソケットを既定の親(武器リグのボーン。無ければ手のボーン)の直下に位置・回転ゼロで作って登録する。
-        /// 親の直下に同名({id}Socket)のオブジェクトが既にあれば、作らずにそれを位置・回転ごと登録する。
-        /// 登録済みのものは触らない。
-        /// </summary>
-        [ContextMenu("不足しているソケットを自動生成")]
-        private void CreateMissingSockets()
-        {
-            Animator animator = GetComponent<Animator>();
-            if (animator.avatar == null || !animator.avatar.isHuman)
-            {
-                Debug.LogError(
-                    $"{name}: Humanoid の Avatar を Animator に設定してから実行してください"
-                );
-                return;
-            }
-
-            Undo.RecordObject(this, "Create Player Sockets");
-            var entries = new List<SocketEntry>(_sockets);
-            foreach (PlayerSocketId id in Enum.GetValues(typeof(PlayerSocketId)))
-            {
-                if (entries.Exists(e => e.id == id && e.socket != null))
-                    continue;
-
-                Transform bone = FindDescendant(transform, DefaultRigBoneNameOf(id));
-                if (bone == null)
-                {
-                    bone = animator.GetBoneTransform(DefaultBoneOf(id));
-                    if (bone == null)
-                    {
-                        Debug.LogError(
-                            $"{name}: {DefaultBoneOf(id)} ボーンが見つからないため {id} を作れませんでした"
-                        );
-                        continue;
-                    }
-                    Debug.LogWarning(
-                        $"{name}: 武器リグのボーン {DefaultRigBoneNameOf(id)} が無いため、{id} を {bone.name} の下に作ります。"
-                            + "武器はアニメーションで振られません",
-                        bone
-                    );
-                }
-
-                string socketName = $"{id}Socket";
-                Transform socket = bone.Find(socketName);
-                if (socket != null)
-                {
-                    DevLog.Log($"{name}: 既存の {socketName} を {id} として登録しました", socket);
-                }
-                else
-                {
-                    var go = new GameObject(socketName);
-                    Undo.RegisterCreatedObjectUndo(go, "Create Player Sockets");
-                    go.transform.SetParent(bone, false);
-                    socket = go.transform;
-                    DevLog.Log(
-                        $"{name}: ソケット {socketName} を {bone.name} の下に作成しました",
-                        socket
-                    );
-                }
-
-                entries.RemoveAll(e => e.id == id);
-                entries.Add(new SocketEntry { id = id, socket = socket });
-            }
-            _sockets = entries.ToArray();
-            EditorUtility.SetDirty(this);
-        }
-
-        private static Transform FindDescendant(Transform parent, string childName)
-        {
-            foreach (Transform child in parent)
-            {
-                if (child.name == childName)
-                    return child;
-                Transform found = FindDescendant(child, childName);
-                if (found != null)
-                    return found;
-            }
-            return null;
-        }
-#endif
     }
 }

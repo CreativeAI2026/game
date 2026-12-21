@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Threading;
 using CreativeAI.Gameplay;
 using Cysharp.Threading.Tasks;
@@ -10,7 +9,7 @@ using UnityEngine.UI;
 namespace CreativeAI.UI
 {
     /// <summary>被弾時の赤ビネット演出。連続で被弾したら最初からやり直す。</summary>
-    public class DamageVignetteView : MonoBehaviour
+    public sealed class DamageVignetteView : MonoBehaviour
     {
         [Tooltip("全画面を覆う赤いビネット用の Image コンポーネント")]
         [SerializeField]
@@ -33,7 +32,7 @@ namespace CreativeAI.UI
         [Range(0f, 1f)]
         private float _maxAlpha = 0.7f;
 
-        CancellationTokenSource _cts;
+        private CancellationTokenSource _cts;
         private PlayerStatus _status;
 
         private void Awake()

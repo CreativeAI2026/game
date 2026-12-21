@@ -651,6 +651,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.SceneLoader
   _minDisplaySeconds: 0.6
   _fadeSeconds: 0.3
+  _additiveLoadShare: 0.8
 --- !u!4 &1935485352
 Transform:
   m_ObjectHideFlags: 0

@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using CreativeAI.UI;
 using NUnit.Framework;
 using UnityEngine;
@@ -77,15 +78,8 @@ namespace CreativeAI.Tests.EditMode
         public void Continue_WithoutSceneLoader_KeepsTheButtonsPressable()
         {
             // 読み込めなかったときに画面が固まらないよう、押せる状態のままにする。
-            LogAssert.ignoreFailingMessages = true;
-            try
-            {
-                _continue.onClick.Invoke();
-            }
-            finally
-            {
-                LogAssert.ignoreFailingMessages = false;
-            }
+            LogAssert.Expect(LogType.Error, new Regex(@"\[GameStarter\] SceneLoader がありません"));
+            _continue.onClick.Invoke();
 
             Assert.IsTrue(_continue.interactable);
             Assert.IsTrue(_quit.interactable);
@@ -95,15 +89,8 @@ namespace CreativeAI.Tests.EditMode
         public void Quit_WithoutSceneLoader_KeepsTheButtonsPressable()
         {
             // タイトルへ戻れなかったのに押せなくすると、画面が固まる。
-            LogAssert.ignoreFailingMessages = true;
-            try
-            {
-                _quit.onClick.Invoke();
-            }
-            finally
-            {
-                LogAssert.ignoreFailingMessages = false;
-            }
+            LogAssert.Expect(LogType.Error, new Regex(@"\[GameStarter\] SceneLoader が無いため"));
+            _quit.onClick.Invoke();
 
             Assert.IsTrue(_continue.interactable);
             Assert.IsTrue(_quit.interactable);

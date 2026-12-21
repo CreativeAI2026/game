@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using CreativeAI.Gameplay;
 using CreativeAI.UI;
@@ -112,7 +111,7 @@ namespace CreativeAI.Tests.PlayMode
                 );
             }
             Assert.IsNull(_weapon.Texture);
-            AssertVisible(_character, "preview-character-unarmed");
+            AssertVisible(_character);
             yield break;
         }
 
@@ -128,7 +127,7 @@ namespace CreativeAI.Tests.PlayMode
             );
             ClickAttack();
             Assert.False(_controller.PreviewIsAttacking, "素手は左クリックで攻撃しない");
-            AssertVisible(_character, "preview-unarmed-idle");
+            AssertVisible(_character);
 
             // 武器を持ってから手放しても、素手の待機モーションに戻る
             _manager.GiveWeapon("sword");
@@ -152,8 +151,8 @@ namespace CreativeAI.Tests.PlayMode
             Assert.True(_selector.gameObject.activeSelf);
             Assert.AreEqual(Sword, _selector.SelectedWeapon.key);
             Assert.Greater(_weapon.MeshCount, 0);
-            AssertVisible(_character, "preview-character-equipped");
-            AssertVisible(_weapon, "preview-weapon-sword");
+            AssertVisible(_character);
+            AssertVisible(_weapon);
 
             var hits = new List<RaycastResult>();
             EventSystem.current.RaycastAll(
@@ -260,7 +259,7 @@ namespace CreativeAI.Tests.PlayMode
                     () => AnyBoneMoved(bones, attackStart, 5f),
                     "攻撃でボーンが目に見えて動く"
                 );
-                AssertVisible(_character, "preview-attack-" + id);
+                AssertVisible(_character);
                 Assert.AreEqual(beforePosition, _player.transform.position);
                 Assert.AreEqual(beforeRotation, _player.transform.rotation);
 
@@ -274,8 +273,8 @@ namespace CreativeAI.Tests.PlayMode
                 _character.OnPointerDown(right);
                 _character.OnPointerClick(right);
                 Assert.False(_controller.PreviewIsAttacking, "右クリックでは攻撃しない");
-                AssertVisible(_character, "preview-character-weapon-" + id);
-                AssertVisible(_weapon, "preview-weapon-" + id);
+                AssertVisible(_character);
+                AssertVisible(_weapon);
             }
         }
 
@@ -342,7 +341,7 @@ namespace CreativeAI.Tests.PlayMode
                 Assert.AreEqual(31, renderer.gameObject.layer, "プレビュー専用レイヤーに置く");
                 Assert.True(renderer.forceRenderingOff, "撮る瞬間のほかは他のカメラに映さない");
             }
-            AssertVisible(_character, "preview-live-idle");
+            AssertVisible(_character);
         }
 
         [UnityTest]
@@ -421,7 +420,7 @@ namespace CreativeAI.Tests.PlayMode
                     && _controller.PreviewAttackClip.name == "Armature_Bow_Fire",
                 "引き絞ったあとに発射する"
             );
-            AssertVisible(_character, "preview-bow-fire");
+            AssertVisible(_character);
             yield return PlayModeWait.Until(
                 () => !_controller.PreviewIsAttacking,
                 "発射が終わって待機に戻る"
@@ -525,7 +524,7 @@ namespace CreativeAI.Tests.PlayMode
                 "開き直したプレビュー"
             );
             yield return PlayModeWait.Frames();
-            AssertVisible(_character, "preview-reopened");
+            AssertVisible(_character);
         }
 
         [UnityTest]
@@ -613,7 +612,7 @@ namespace CreativeAI.Tests.PlayMode
         private static bool AnyBoneMoved(Transform[] bones, Quaternion[] from, float degrees) =>
             bones.Where((bone, i) => Quaternion.Angle(bone.localRotation, from[i]) > degrees).Any();
 
-        private static void AssertVisible(ModelPreview preview, string fileName)
+        private static void AssertVisible(ModelPreview preview)
         {
             Assert.NotNull(preview.Texture);
             var old = RenderTexture.active;
@@ -633,11 +632,6 @@ namespace CreativeAI.Tests.PlayMode
                     pixels.Count(p => p.a > 20),
                     100,
                     "プレビューに描画された形が映っている"
-                );
-                Directory.CreateDirectory("Temp/ModelPreviewEvidence");
-                File.WriteAllBytes(
-                    "Temp/ModelPreviewEvidence/" + fileName + ".png",
-                    image.EncodeToPNG()
                 );
             }
             finally

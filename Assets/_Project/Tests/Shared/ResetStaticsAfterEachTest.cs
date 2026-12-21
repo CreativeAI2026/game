@@ -36,6 +36,8 @@ namespace CreativeAI.Tests
             ItemCatalog.InjectForTests(null);
             WeaponCatalog.InjectForTests(null);
             SessionState.End();
+            // EditMode では OnDestroy が走らないので、消した UIRoot が Instance に残る
+            TestReflection.SetStaticProperty<UIRoot>("Instance", null);
         }
     }
 }

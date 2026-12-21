@@ -92,7 +92,7 @@ namespace CreativeAI.UI
 
         private void StartBounce()
         {
-            if (!_bounceEnabled || _targetRect == null || _bounceHeight <= 0f)
+            if (!_bounceEnabled || _bounceHeight <= 0f)
                 return;
 
             StopBounce();
@@ -123,7 +123,7 @@ namespace CreativeAI.UI
             _bounceTween?.Kill();
             _bounceTween = null;
 
-            if (!wasBouncing || _targetRect == null)
+            if (!wasBouncing)
                 return;
 
             if (!RebuildOwningGridLayout())
@@ -132,8 +132,7 @@ namespace CreativeAI.UI
 
         private bool RebuildOwningGridLayout()
         {
-            var grid =
-                _targetRect != null ? _targetRect.GetComponentInParent<GridLayoutGroup>() : null;
+            var grid = _targetRect.GetComponentInParent<GridLayoutGroup>();
             if (grid == null || grid.transform is not RectTransform gridRect)
                 return false;
 
@@ -208,9 +207,6 @@ namespace CreativeAI.UI
             LockSelection();
         }
 
-        /// <summary>固定を外して元の大きさへ戻す。</summary>
-        public void ReleaseLock() => ReleaseLockedState();
-
         private void OnDisable()
         {
             if (_lockedInstances.TryGetValue(_group, out var current) && current == this)
@@ -236,7 +232,8 @@ namespace CreativeAI.UI
             StartBounce();
         }
 
-        private void ReleaseLockedState()
+        /// <summary>固定を外して元の大きさへ戻す。</summary>
+        public void ReleaseLockedState()
         {
             if (_lockedInstances.TryGetValue(_group, out var current) && current == this)
                 _lockedInstances.Remove(_group);

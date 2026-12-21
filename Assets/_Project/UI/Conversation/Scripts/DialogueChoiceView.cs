@@ -135,7 +135,7 @@ namespace CreativeAI.UI
                 _spawnedHeights.Add(buttonHeight);
             }
 
-            UpdateLayout(_spawned.Count);
+            UpdateLayout();
             LayoutRebuilder.ForceRebuildLayoutImmediate(_container);
             return _spawned.Count;
         }
@@ -195,9 +195,10 @@ namespace CreativeAI.UI
             }
         }
 
-        private void UpdateLayout(int count)
+        private void UpdateLayout()
         {
-            if (_container == null || count <= 0)
+            int count = _spawned.Count;
+            if (count <= 0)
                 return;
             float height = 0f;
             for (int i = 0; i < _spawnedHeights.Count; i++)

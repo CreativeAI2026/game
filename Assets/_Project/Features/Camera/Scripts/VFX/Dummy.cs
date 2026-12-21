@@ -1,4 +1,3 @@
-// PerlinMover.cs
 using UnityEngine;
 
 /// <summary>

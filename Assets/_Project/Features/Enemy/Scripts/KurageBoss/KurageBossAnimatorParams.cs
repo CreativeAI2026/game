@@ -15,7 +15,7 @@ namespace CreativeAI.Gameplay
         public static readonly int Drill = Animator.StringToHash("Drill");
         public static readonly int Ring = Animator.StringToHash("Ring");
 
-        /// <summary>怯み・死亡はクリップが後から来る。ステートとパラメータだけ先に用意してある。</summary>
+        /// <summary>怯み・死亡。死亡はまだクリップが無く、ステートとパラメータだけ用意してある。</summary>
         public static readonly int Flinch = Animator.StringToHash("Flinch");
         public static readonly int Die = Animator.StringToHash("Die");
     }
