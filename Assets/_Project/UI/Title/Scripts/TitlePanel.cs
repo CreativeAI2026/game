@@ -87,11 +87,11 @@ namespace CreativeAI.UI
 
             int step = ReadMoveStep();
             if (step != 0)
-                Select(TitleMenuSelection.Move(_available, _selected, step));
+                Select(MenuSelection.Move(_available, _selected, step));
 
             SelectByMouse();
 
-            if (WasSubmitPressed() && _available[_selected])
+            if (MenuSelection.WasSubmitPressed() && _available[_selected])
                 _items[_selected].onClick.Invoke();
         }
 
@@ -165,25 +165,6 @@ namespace CreativeAI.UI
             return Mathf.Clamp(step, -1, 1);
         }
 
-        /// <summary>この瞬間に決定キー・決定ボタンが押されたか。ゲームオーバー画面の選択でも使う。</summary>
-        internal static bool WasSubmitPressed()
-        {
-            var keyboard = Keyboard.current;
-            if (
-                keyboard != null
-                && (
-                    keyboard.enterKey.wasPressedThisFrame
-                    || keyboard.numpadEnterKey.wasPressedThisFrame
-                    || keyboard.spaceKey.wasPressedThisFrame
-                )
-            )
-                return true;
-
-            // パッドは Switch Pro の配置なので、決定は右のボタン(A)
-            var gamepad = Gamepad.current;
-            return gamepad != null && gamepad.buttonEast.wasPressedThisFrame;
-        }
-
         /// <summary>選択中は色と大きさを変え、押せない項目は暗くする。</summary>
         private void Refresh()
         {
@@ -235,7 +216,7 @@ namespace CreativeAI.UI
                 _continueButton.interactable = false;
                 _available[1] = false;
             }
-            Select(TitleMenuSelection.Move(_available, _selected, 1));
+            Select(MenuSelection.Move(_available, _selected, 1));
             Refresh();
         }
 
