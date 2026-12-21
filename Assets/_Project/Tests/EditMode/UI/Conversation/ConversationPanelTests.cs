@@ -501,7 +501,6 @@ namespace CreativeAI.Tests.EditMode
                 var go = new GameObject("ConversationView2", typeof(RectTransform));
                 go.transform.SetParent(root.transform);
                 var view = go.AddComponent<ConversationPanel>();
-                TestReflection.SetStaticProperty<UIRoot>("Instance", null); // 他のテストの残りに捨てられないように
                 TestReflection.Invoke(ui, "Awake");
 
                 Assert.AreSame(view, ui.DialogueView);

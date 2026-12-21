@@ -103,7 +103,11 @@ namespace CreativeAI.Tests.EditMode
 
             foreach (var path in paths.Select(p => p.Replace('\\', '/')))
             {
-                var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+                // 作業中に開いているシーンは閉じない(保存していない変更を捨ててしまうため)
+                bool wasOpen = EditorSceneManager.GetSceneByPath(path).isLoaded;
+                var scene = wasOpen
+                    ? EditorSceneManager.GetSceneByPath(path)
+                    : EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
                 try
                 {
                     var all = scene
@@ -125,7 +129,8 @@ namespace CreativeAI.Tests.EditMode
                 }
                 finally
                 {
-                    EditorSceneManager.CloseScene(scene, true);
+                    if (!wasOpen)
+                        EditorSceneManager.CloseScene(scene, true);
                 }
             }
         }

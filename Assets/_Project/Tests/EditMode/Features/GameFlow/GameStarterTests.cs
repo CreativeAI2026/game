@@ -7,11 +7,11 @@ using UnityEngine.TestTools;
 namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
-    /// タイトルの「はじめる / 続きから」で常駐一式を正しい順に生成するかの検証。
+    /// タイトルの「はじめる / 続きから」で常駐一式を正しい順に生成するか(GameStarter)の検証。
     /// 生成順はプレイの状態(SessionState) → UI(UIRoot) → プレイヤー。
     /// シーンロードは SceneLoadPlayModeTests、二重生成しないことは SessionResidencyPlayModeTests 側。
     /// </summary>
-    public class TitleFlowTests
+    public class GameStarterTests
     {
         private readonly TestResidents _residents = new();
 
@@ -76,34 +76,6 @@ namespace CreativeAI.Tests.EditMode
 
             Assert.IsNull(SessionState.Current, "遷移できないならプレイの状態も作らない");
             Assert.AreEqual(0, CountOf<UIRoot>(), "UI も作らない");
-        }
-
-        // --- プレイヤーリグ ---
-
-        [Test]
-        public void EnsurePlayer_DoesNotSpawnASecondPlayer()
-        {
-            var prefab = new GameObject("PlayerRig") { tag = "Player" };
-            try
-            {
-                var first = GameSession.EnsurePlayerRig(prefab);
-                var second = GameSession.EnsurePlayerRig(prefab);
-
-                Assert.IsNotNull(first);
-                Assert.AreSame(
-                    first,
-                    second,
-                    "既に Player タグが居れば作らない(連打・タイトル復帰)"
-                );
-            }
-            finally
-            {
-                foreach (
-                    var go in Object.FindObjectsByType<GameObject>(FindObjectsInactive.Exclude)
-                )
-                    if (go != null && go.CompareTag("Player"))
-                        Object.DestroyImmediate(go);
-            }
         }
     }
 }

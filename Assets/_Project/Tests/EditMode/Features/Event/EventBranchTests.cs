@@ -277,7 +277,8 @@ namespace CreativeAI.Tests.EditMode
             var go = new GameObject("会話プレビューテスト");
             try
             {
-                var progress = new ProgressManager();
+                // 本番の状態はプレイの状態(SessionState)。プレビューはここへ書き込まない
+                var progress = CreativeAI.Gameplay.SessionState.Begin().Progress;
                 progress.SetFlag("answer", "本番の値");
                 var originalView = new View();
                 var player = new EventPlayer(progress, view: originalView, items: new Items());
@@ -305,10 +306,10 @@ namespace CreativeAI.Tests.EditMode
             var ev = Import(
                 @"{""kind"":""choice"",""flag"":""answer"",""options"":[{""text"":""はい"",""value"":""yes""},{""text"":""いいえ"",""value"":""no""}]},{""kind"":""branch"",""flag"":""answer"",""cases"":{""yes"":[{""kind"":""line"",""text"":""選択""}]}}"
             );
-            var go = new GameObject("注入状態のテスト");
             try
             {
-                var production = new ProgressManager();
+                // 渡した進行度だけに書き、本番の状態(SessionState)には書き込まない
+                var production = CreativeAI.Gameplay.SessionState.Begin().Progress;
                 production.SetFlag("answer", "本番の値");
                 var state = new ProgressManager();
                 var view = new View();
@@ -323,7 +324,6 @@ namespace CreativeAI.Tests.EditMode
             finally
             {
                 UnityEngine.Object.DestroyImmediate(ev);
-                UnityEngine.Object.DestroyImmediate(go);
             }
         }
 
@@ -336,8 +336,10 @@ namespace CreativeAI.Tests.EditMode
             var go = new GameObject("戦闘プレビューのテスト");
             try
             {
-                var progress = new ProgressManager();
-                var mode = new GameModeManager();
+                // 本番の状態はプレイの状態(SessionState)。プレビューの戦闘はここのモードを動かさない
+                var session = CreativeAI.Gameplay.SessionState.Begin();
+                var progress = session.Progress;
+                var mode = session.GameMode;
                 mode.TryStartBattle();
                 int modeChanges = 0;
                 mode.Changed += () => modeChanges++;

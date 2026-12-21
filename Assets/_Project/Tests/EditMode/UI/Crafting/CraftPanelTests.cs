@@ -11,9 +11,10 @@ using UnityEngine.UI;
 namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
-    /// 調合の実行フロー(ローディング → 結果表示 → クローズ)と多重実行の拒否の検証。
+    /// 調合画面(CraftPanel)の実行の流れと多重実行の拒否、Prefab の参照の検証。
+    /// 流れはローディング → 結果表示 → クローズ。
     /// </summary>
-    public class CraftFlowTests
+    public class CraftPanelTests
     {
         private GameObject _root;
         private GameObject _loadingRoot;
@@ -225,6 +226,47 @@ namespace CreativeAI.Tests.EditMode
             Assert.AreEqual("ItemParameters", parameters.gameObject.name);
             Assert.IsTrue(parameters.transform.IsChildOf(resultRoot));
             Assert.IsFalse(parameters.raycastTarget);
+        }
+
+        [Test]
+        public void AuthoredPrefab_HasAllPresentationAndFlowReferences()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/_Project/UI/Crafting/Prefabs/CraftPanel.prefab"
+            );
+            var layout = new SerializedObject(prefab.GetComponent<CraftPanel>());
+            foreach (
+                string name in new[]
+                {
+                    "_quickButton",
+                    "_equipmentButton",
+                    "_quickCount",
+                    "_equipmentCount",
+                    "_equipmentParameters",
+                    "_quickParameters",
+                    "_healValue",
+                    "_predictionIcon",
+                    "_predictionName",
+                }
+            )
+                Assert.IsNotNull(layout.FindProperty(name).objectReferenceValue, name);
+            var values = layout.FindProperty("_equipmentValues");
+            Assert.AreEqual(5, values.arraySize);
+            for (int i = 0; i < values.arraySize; i++)
+                Assert.IsNotNull(values.GetArrayElementAtIndex(i).objectReferenceValue);
+            var controller = new SerializedObject(prefab.GetComponent<CraftPanel>());
+            foreach (
+                string name in new[]
+                {
+                    "_inventory",
+                    "_craftButton",
+                    "_craftedItemSlot",
+                    "_resultItemImage",
+                    "_resultItemName",
+                    "_resultItemParameters",
+                }
+            )
+                Assert.IsNotNull(controller.FindProperty(name).objectReferenceValue, name);
         }
     }
 }

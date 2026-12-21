@@ -5,7 +5,8 @@ using NUnit.Framework;
 namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
-    /// 行動の制限・怯み中・掴まれ中を owner ごとに出し入れし、他の owner の分を消さないことの検証(制限は新たに掛かった分だけ通知する)。
+    /// 行動の制限・怯み・掴まれを owner ごとに出し入れし、他の owner の分を消さないかの検証。
+    /// 制限は新たに掛かった分だけ通知する。
     /// </summary>
     public class PlayerConditionsTests
     {
