@@ -219,6 +219,29 @@ MonoBehaviour:
     _weaponKey: 
     _encounterId: 
     _message: 
+    _command: character.moveTo
+    _arg: Haribote:7_talk_haribote
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
     _command: camera.fix
     _arg: 7_shot
     _cases: []
@@ -762,12 +785,12 @@ MonoBehaviour:
     _arg: 
     _cases:
     - _value: know
-      _target: 32
+      _target: 33
     - _value: notknow
-      _target: 35
+      _target: 36
     _thenTarget: 0
     _elseTarget: 0
-    _joinTarget: 44
+    _joinTarget: 45
     _accept: []
     _consume: 0
     _prompt: 
@@ -836,7 +859,7 @@ MonoBehaviour:
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
-    _joinTarget: 44
+    _joinTarget: 45
     _accept: []
     _consume: 0
     _prompt: 
@@ -1047,7 +1070,7 @@ MonoBehaviour:
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
-    _joinTarget: 44
+    _joinTarget: 45
     _accept: []
     _consume: 0
     _prompt: 
@@ -1119,12 +1142,12 @@ MonoBehaviour:
     _arg: 
     _cases:
     - _value: same
-      _target: 47
+      _target: 48
     - _value: notsame
-      _target: 120
+      _target: 121
     _thenTarget: 0
     _elseTarget: 0
-    _joinTarget: 174
+    _joinTarget: 175
     _accept: []
     _consume: 0
     _prompt: 
@@ -2813,7 +2836,7 @@ MonoBehaviour:
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
-    _joinTarget: 174
+    _joinTarget: 175
     _accept: []
     _consume: 0
     _prompt: 
@@ -4074,7 +4097,7 @@ MonoBehaviour:
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
-    _joinTarget: 174
+    _joinTarget: 175
     _accept: []
     _consume: 0
     _prompt: 
