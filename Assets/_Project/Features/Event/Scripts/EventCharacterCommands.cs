@@ -34,6 +34,15 @@ namespace CreativeAI.Gameplay
         /// </summary>
         public const string RiseFromCommand = "character.riseFrom";
 
+        /// <summary>
+        /// 人物のモデルの Animator に、状態を再生させる command 名。
+        /// arg は「人物の名前」「<see cref="Separator"/>」「Animator の状態名」を続けたもの。終わったら、その Animator の待機へ戻る。
+        /// </summary>
+        public const string PlayCommand = "character.play";
+
+        /// <summary>状態を切り替えるときの、前の動きからなじませる秒数。</summary>
+        private const float PlayBlendSeconds = 0.15f;
+
         /// <summary>arg の中で、名前や SpawnPoint の ID を分ける文字。</summary>
         public const char Separator = ':';
 
@@ -113,6 +122,26 @@ namespace CreativeAI.Gameplay
                     point.transform.rotation
                 )
             );
+        }
+
+        /// <summary><see cref="PlayCommand"/> の arg で指した人物のモデルに、指した状態を再生させる。</summary>
+        public static void Play(string arg)
+        {
+            if (!TrySplit(arg, PlayCommand, $"名前{Separator}Animator の状態名", 2, out var parts))
+                return;
+            var found = EventCharacterPresence.Find(parts[0]);
+            if (found == null || found.ModelRoot == null)
+                return;
+            var animator = found.ModelRoot.GetComponentInChildren<Animator>();
+            var state = Animator.StringToHash(parts[1]);
+            if (animator == null || !animator.HasState(0, state))
+            {
+                Debug.LogWarning(
+                    $"[EventCharacterCommands] '{parts[0]}' の Animator に状態 '{parts[1]}' が見つからないため、再生しません。"
+                );
+                return;
+            }
+            animator.CrossFadeInFixedTime(state, PlayBlendSeconds);
         }
 
         /// <summary>名前で指した人物を、プレイヤーの斜め横へ、プレイヤーのほうを向けて出す。</summary>
