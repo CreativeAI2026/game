@@ -320,7 +320,7 @@ namespace CreativeAI.DevTools
                 FragileGirlSurprised,
                 "待ってください。朝に拾ったりんごがあるんです。少し傷がありますけど、食べられますから。"
             );
-            yield return conversationView.ShowItemGet((Sprite)null, "傷のあるりんごを手に入れた。");
+            yield return conversationView.ShowItemGet(null, "傷のあるりんごを手に入れた。");
             yield return Line(view, Protagonist, "助かるよ。道中で食べさせてもらう。");
 
             yield return Line(

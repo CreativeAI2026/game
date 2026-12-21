@@ -55,6 +55,10 @@ namespace CreativeAI.UI
         private GameObject _weaponRig;
         private RenderTexture _renderTexture;
 
+        // 枠の中身を中央から切り抜くマスク。最初に表示するときに作って使い回す
+        private RevealMask _itemMask;
+        private RevealMask _weaponMask;
+
         private void OnDisable() => HideAll();
 
         /// <summary>アイテム画像を登場前の状態で出す。<paramref name="icon"/> が null なら既定の画像を使う。</summary>
@@ -246,10 +250,6 @@ namespace CreativeAI.UI
             Destroy(_renderTexture);
             _renderTexture = null;
         }
-
-        // 枠の中身を中央から切り抜くマスク。最初に表示するときに作って使い回す
-        private RevealMask _itemMask;
-        private RevealMask _weaponMask;
 
         private static void SetActive(Graphic graphic, bool active)
         {

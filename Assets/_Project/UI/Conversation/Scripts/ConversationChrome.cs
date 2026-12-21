@@ -96,12 +96,6 @@ namespace CreativeAI.UI
             if (enabled && !_autoIndicator.gameObject.activeSelf)
                 _autoWaveStartTime = Time.unscaledTime;
             _autoIndicator.text = _autoLabel;
-            if (enabled)
-            {
-                Color color = _autoIndicator.color;
-                color.a = 1f;
-                _autoIndicator.color = color;
-            }
             _autoIndicator.gameObject.SetActive(enabled);
         }
 

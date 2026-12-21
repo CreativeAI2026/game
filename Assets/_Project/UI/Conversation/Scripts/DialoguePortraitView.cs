@@ -210,11 +210,7 @@ namespace CreativeAI.UI
             float inactiveScaleStart =
                 inactive != null ? Mathf.Abs(inactive.rectTransform.localScale.x) : _inactiveScale;
             float duration = isNew ? _fadeDuration : _focusDuration;
-            for (
-                float elapsed = 0f;
-                elapsed < duration;
-                elapsed += Mathf.Max(Time.unscaledDeltaTime, 1f / 60f)
-            )
+            for (float elapsed = 0f; elapsed < duration; elapsed += FrameDelta())
             {
                 float t = Mathf.SmoothStep(0f, 1f, elapsed / Mathf.Max(0.01f, duration));
                 active.color = Color.Lerp(activeStart, activeTarget, t);
@@ -287,11 +283,7 @@ namespace CreativeAI.UI
             Color start = portrait.color;
             Color target = TargetColor(side, side == _activeSide);
             duration = Mathf.Max(0.01f, duration);
-            for (
-                float elapsed = 0f;
-                elapsed < duration;
-                elapsed += Mathf.Max(Time.unscaledDeltaTime, 1f / 60f)
-            )
+            for (float elapsed = 0f; elapsed < duration; elapsed += FrameDelta())
             {
                 float t = Mathf.SmoothStep(0f, 1f, elapsed / duration);
                 portrait.color = Color.Lerp(start, target, t);

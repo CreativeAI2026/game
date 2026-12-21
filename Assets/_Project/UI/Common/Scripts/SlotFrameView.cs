@@ -4,13 +4,17 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
+    /// <summary>枠の役割。役割ごとに枠の画像が変わる。</summary>
     public enum SlotFrameRole
     {
         Item,
         ItemSet,
     }
 
-    public class SlotFrameView : MonoBehaviour
+    /// <summary>
+    /// アイテム枠の枠画像を、役割・選択・個数表示の有無に合わせて切り替える。
+    /// </summary>
+    public sealed class SlotFrameView : MonoBehaviour
     {
         [Header("References")]
         [SerializeField]
@@ -42,29 +46,36 @@ namespace CreativeAI.UI
         private bool _selected;
         private bool _hasVisibleCount;
 
+        /// <summary>個数を表示しているか。</summary>
         public bool HasVisibleCount => _hasVisibleCount;
+
+        /// <summary>いま枠に出している画像。</summary>
         public Sprite CurrentSprite => _frame != null ? _frame.sprite : null;
 
         private void OnEnable() => ApplyVisual();
 
+        /// <summary>選択中の見た目にするかを切り替える。</summary>
         public void SetSelected(bool selected)
         {
             _selected = selected;
             ApplyVisual();
         }
 
+        /// <summary>中身に合わせて、個数ありの枠にするかを決める。</summary>
         public void SetContent(ItemData item, int count)
         {
             _hasVisibleCount = SlotCountBadgeView.ShouldShowCount(item, count);
             ApplyVisual();
         }
 
+        /// <summary>枠の役割を変える。</summary>
         public void SetRole(SlotFrameRole role)
         {
             _role = role;
             ApplyVisual();
         }
 
+        /// <summary>今の役割・状態で出すべき枠の画像。</summary>
         public Sprite ResolveSprite()
         {
             if (_role == SlotFrameRole.ItemSet)

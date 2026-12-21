@@ -141,6 +141,7 @@ MonoBehaviour:
   _underline: {fileID: 3386290612605758498}
   _inks:
   - {fileID: 800000000000001017}
+  _countLabel: {fileID: 800000000000001021}
   _underlineShowDuration: 0.2
   _underlineHideDuration: 0.12
 --- !u!114 &800000000000001023

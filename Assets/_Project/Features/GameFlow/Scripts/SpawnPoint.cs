@@ -46,8 +46,7 @@ namespace CreativeAI.Gameplay
         }
 
         /// <summary>
-        /// 指定 ID の位置・向きへ置く。見つからなければ原点に置いて警告し false を返す。
-        /// CharacterController は自前で位置を保持するので、当てが効かないよう一旦切ってから動かす。
+        /// 指定 ID の位置・向きへ置く(<see cref="PlaceAt"/> を通す)。見つからなければ原点に置いて警告し false を返す。
         /// </summary>
         public static bool Place(GameObject target, string id)
         {

@@ -332,7 +332,7 @@ namespace CreativeAI.Tests.EditMode
             var (_, nameless) = SetWindowSprites();
             SetPortraitCatalog(entries: new[] { ("aoi_normal", MakeSprite()) });
             Drive(_view.ShowLine("主人公", "aoi_normal", "台詞"));
-            Drive(_view.ShowItemGet((Sprite)null, "入手した"));
+            Drive(_view.ShowItemGet(null, "入手した"));
             Assert.AreSame(nameless, WindowImage.sprite);
         }
 

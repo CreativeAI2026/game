@@ -50,11 +50,10 @@ namespace CreativeAI.UI
 
         private void OnDropRejected(LoadoutAssignmentSlotView target, ItemSlotDragPayload payload)
         {
-            string message =
-                Contains(_slots.QuickSlots, target)
-                    ? "クイックアイテムには回復アイテムのみ登録できます"
-                : Contains(_slots.EquipmentSlots, target) ? "装備スロットには装備品のみ登録できます"
-                : "このスロットには登録できません";
+            // 登録しているのはクイック枠と装備枠だけなので、クイック枠でなければ装備枠
+            string message = Contains(_slots.QuickSlots, target)
+                ? "クイックアイテムには回復アイテムのみ登録できます"
+                : "装備スロットには装備品のみ登録できます";
 
             _errorFeedback.Show(message, target.transform as RectTransform);
         }

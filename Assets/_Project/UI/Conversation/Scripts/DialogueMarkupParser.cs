@@ -7,15 +7,9 @@ namespace CreativeAI.UI
 {
     public static class DialogueMarkupParser
     {
-        // 同じ本文を表示・履歴・送り待ちで続けて解析するので、直前の結果だけ使い回す(結果は読み取り専用)。
-        private static string _lastSource;
-        private static ParsedDialogueText _lastParsed;
-
         public static ParsedDialogueText Parse(string source)
         {
             source ??= string.Empty;
-            if (source == _lastSource)
-                return _lastParsed;
             var output = new StringBuilder(source.Length);
             var waits = new Dictionary<int, float>();
             var shakeRanges = new List<(int Start, int End)>();
@@ -118,16 +112,13 @@ namespace CreativeAI.UI
 
             while (shakeStarts.Count > 0)
                 shakeRanges.Add((shakeStarts.Pop(), visibleIndex));
-            var parsedText = new ParsedDialogueText(
+            return new ParsedDialogueText(
                 output.ToString(),
                 waits,
                 shakeRanges,
                 speeds,
                 autoAdvanceSeconds
             );
-            _lastSource = source;
-            _lastParsed = parsedText;
-            return parsedText;
         }
 
         private static bool TryReadTag(string source, int index, out string tag, out int next)
@@ -156,14 +147,14 @@ namespace CreativeAI.UI
             string text,
             Dictionary<int, float> waits,
             List<(int Start, int End)> shakeRanges,
-            Dictionary<int, float> speeds = null,
-            float autoAdvanceSeconds = -1f
+            Dictionary<int, float> speeds,
+            float autoAdvanceSeconds
         )
         {
             Text = text;
             _waits = waits;
             _shakeRanges = shakeRanges;
-            _speeds = speeds ?? new Dictionary<int, float>();
+            _speeds = speeds;
             AutoAdvanceSeconds = autoAdvanceSeconds;
         }
 

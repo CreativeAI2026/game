@@ -12,7 +12,7 @@ namespace CreativeAI.Tests.EditMode
         private static ParsedDialogueText Create(
             Dictionary<int, float> waits = null,
             List<(int Start, int End)> shakes = null
-        ) => new("text", waits ?? new(), shakes ?? new());
+        ) => new("text", waits ?? new(), shakes ?? new(), new(), -1f);
 
         [Test]
         public void GetWaitAfter_ReturnsWaitRegisteredAfterThatCharacter()

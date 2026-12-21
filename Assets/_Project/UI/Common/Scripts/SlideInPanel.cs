@@ -3,8 +3,12 @@ using UnityEngine;
 
 namespace CreativeAI.UI
 {
-    public class SlideInPanel : MonoBehaviour
+    /// <summary>
+    /// 表示されるたびに、画面の外から元の位置へ滑り込ませる。
+    /// </summary>
+    public sealed class SlideInPanel : MonoBehaviour
     {
+        /// <summary>どちら側の外から滑り込むか。</summary>
         public enum SlideDirection
         {
             Left,

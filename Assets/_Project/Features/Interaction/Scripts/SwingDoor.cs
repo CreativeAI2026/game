@@ -13,6 +13,7 @@ namespace CreativeAI.Gameplay
     [DisallowMultipleComponent]
     public sealed class SwingDoor : MonoBehaviour
     {
+        /// <summary>扉板を子から探すときの名前(glb のノード名)。</summary>
         public const string DefaultLeafName = "Leaf";
 
         [Tooltip("動く扉板。未設定なら子から \"Leaf\" を名前で探す。")]
@@ -240,12 +241,16 @@ namespace CreativeAI.Gameplay
             _enemyBlock.enabled = block;
         }
 
+        /// <summary>開いていれば閉じ、閉じていれば開ける。</summary>
         public void Toggle() => SetOpen(!IsOpen);
 
+        /// <summary>開ける。</summary>
         public void Open() => SetOpen(true);
 
+        /// <summary>閉じる。</summary>
         public void Close() => SetOpen(false);
 
+        /// <summary>開ける/閉じる指示を出す。扉板は <see cref="Step"/> で少しずつ動く。扉板が見つからない扉では何もしない。</summary>
         public void SetOpen(bool open)
         {
             if (!_ready)

@@ -35,7 +35,6 @@ namespace CreativeAI.UI
         private Graphic[] _contentGraphics;
         private Color[] _contentBaseColors;
         private bool _idleDimmed;
-        private bool _colorsCached;
         private bool _available = true;
         private Button _button;
 
@@ -167,8 +166,6 @@ namespace CreativeAI.UI
             _baseScale = transform.localScale;
             if (_keycap != null)
                 _keycapBasePosition = _keycap.anchoredPosition;
-            if (_colorsCached)
-                return;
             var graphics = GetComponentsInChildren<Graphic>(true);
             var content = new System.Collections.Generic.List<Graphic>();
             foreach (var graphic in graphics)
@@ -178,7 +175,6 @@ namespace CreativeAI.UI
             _contentBaseColors = new Color[_contentGraphics.Length];
             for (int i = 0; i < _contentGraphics.Length; i++)
                 _contentBaseColors[i] = _contentGraphics[i].color;
-            _colorsCached = true;
         }
 
         private void UpdateContentColors()

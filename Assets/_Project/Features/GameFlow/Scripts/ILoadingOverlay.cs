@@ -8,8 +8,13 @@ namespace CreativeAI.Gameplay
     /// </summary>
     public interface ILoadingOverlay
     {
+        /// <summary>duration 秒かけて表示を出す。出し終えたら終わる。</summary>
         IEnumerator ShowCoroutine(float duration);
+
+        /// <summary>duration 秒かけて表示を消す。消し終えたら終わる。</summary>
         IEnumerator HideCoroutine(float duration);
+
+        /// <summary>読み込みの進み具合(0〜1)を表示に反映する。</summary>
         void SetProgress(float progress01);
     }
 }

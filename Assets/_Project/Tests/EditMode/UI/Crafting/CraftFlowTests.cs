@@ -18,6 +18,8 @@ namespace CreativeAI.Tests.EditMode
         private GameObject _root;
         private GameObject _loadingRoot;
         private CraftPanel _controller;
+        private readonly TestResidents _residents = new();
+        private readonly List<Object> _assets = new();
 
         // 本番と同じ Prefab を読み、EditMode では走らない Awake を通す
         [SetUp]
@@ -44,6 +46,10 @@ namespace CreativeAI.Tests.EditMode
         {
             CancelCraft();
             PrefabUtility.UnloadPrefabContents(_root);
+            _residents.Clear();
+            foreach (var asset in _assets)
+                Object.DestroyImmediate(asset);
+            _assets.Clear();
         }
 
         [Test]
@@ -134,15 +140,40 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
-        public void CraftRoutine_WhileCrafting_RejectsSecondCraft()
+        public void StartCraft_WhileCrafting_RejectsSecondCraft()
         {
-            IEnumerator first = CraftRoutine(() => new ItemStack(null));
-            IEnumerator second = CraftRoutine(() => new ItemStack(null));
+            // 作れる素材2つを置いた状態で、調合ボタンを2回押す
+            var inventory = _residents.Session().Inventory;
+            var first = MakeFood();
+            var second = MakeFood();
+            var result = MakeFood();
+            result.material1 = first;
+            result.material2 = second;
+            ItemCatalog.InjectForTests(new[] { first, second, result });
+            TestReflection.SetField(_controller, "_crafting", new CraftingService(inventory));
+            var materials = TestReflection.GetField<ItemStack[]>(_controller, "_materials");
+            materials[0] = inventory.AddItem(first);
+            materials[1] = inventory.AddItem(second);
 
-            Assert.IsTrue(first.MoveNext());
-            Assert.IsFalse(second.MoveNext());
+            TestReflection.Invoke(_controller, "StartCraft");
+            var running = TestReflection.GetField<Coroutine>(_controller, "_craftRoutine");
+            TestReflection.Invoke(_controller, "StartCraft");
 
-            CancelCraft();
+            Assert.IsNotNull(running, "前提: 1回目で調合が始まる");
+            Assert.IsTrue(_controller.IsCrafting);
+            Assert.AreSame(
+                running,
+                TestReflection.GetField<Coroutine>(_controller, "_craftRoutine"),
+                "調合中に押しても2つ目を始めない"
+            );
+        }
+
+        private FoodData MakeFood()
+        {
+            var food = ScriptableObject.CreateInstance<FoodData>();
+            food.category = ItemCategory.Food;
+            _assets.Add(food);
+            return food;
         }
 
         [Test]

@@ -169,9 +169,7 @@ namespace CreativeAI.UI
             }
             else if (showsEquipment)
             {
-                var bonus = new EquipmentBonus();
-                if (stack.IsInstance)
-                    bonus.Add(stack.RolledStats);
+                EquipmentBonus bonus = ItemStatTextFormatter.BonusOf(stack);
 
                 SetEquipmentValue(_attackValue, bonus.attackPct);
                 SetEquipmentValue(_defenseValue, bonus.defensePct);
@@ -219,7 +217,6 @@ namespace CreativeAI.UI
         private void SetAction(ButtonAction action, ItemData item)
         {
             CurrentAction = action;
-            _actionButton.interactable = action != ButtonAction.None;
             _actionButton.gameObject.SetActive(action != ButtonAction.None);
             _actionLabel.text = action switch
             {

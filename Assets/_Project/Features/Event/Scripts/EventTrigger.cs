@@ -38,6 +38,7 @@ namespace CreativeAI.Gameplay
         private EventCharacterPresence _pinCharacter;
 
         private readonly EventPinHolder _pin = new();
+        private Collider _collider;
         private Collider _playerInside; // トリガー内に居るプレイヤー(居なければ null)
         private bool _recheckPending; // 次フレームで条件を見直す
         private ProgressManager _progress;
@@ -50,6 +51,8 @@ namespace CreativeAI.Gameplay
             if (TryGetComponent(out Collider col))
                 col.isTrigger = true;
         }
+
+        private void Awake() => _collider = GetComponent<Collider>();
 
         private void OnValidate()
         {
@@ -83,7 +86,7 @@ namespace CreativeAI.Gameplay
             // 再生中のまま消える(セーブ再開でシーンを読み直す等)と、続きを流さず進行度も進めずに打ち切る。
             StopAllCoroutines();
             _player.Abort();
-            HidePin();
+            _pin.Hide();
             if (_gameMode != null)
                 _gameMode.Changed -= OnModeChanged;
             _gameMode = null;
@@ -146,7 +149,7 @@ namespace CreativeAI.Gameplay
             var gone =
                 !_playerInside.enabled
                 || !_playerInside.gameObject.activeInHierarchy
-                || !GetComponent<Collider>().bounds.Intersects(_playerInside.bounds);
+                || !_collider.bounds.Intersects(_playerInside.bounds);
             if (gone)
                 _playerInside = null;
         }
@@ -160,13 +163,9 @@ namespace CreativeAI.Gameplay
         /// </summary>
         public void RefreshPin()
         {
-            var shouldShow = _showPin && _event != null && ConditionsMet();
+            var shouldShow = _showPin && EventAvailability.IsMet(_event);
             _pin.Refresh(shouldShow, this, _pinPoint, _pinCharacter);
         }
-
-        private void HidePin() => _pin.Hide();
-
-        private bool ConditionsMet() => EventAvailability.IsMet(_event);
 
         private void TryFire()
         {
@@ -178,19 +177,10 @@ namespace CreativeAI.Gameplay
             if (EventPlayer.Playing != null || !GameModeManager.PlayerCanAct)
                 return;
 
-            var progress = SessionState.Current?.Progress;
-            if (progress == null)
-            {
-                Debug.LogWarning(
-                    $"[EventTrigger] '{name}': プレイの状態(SessionState)が無いため条件評価不可 (event={_event.Id})."
-                );
-                return;
-            }
-
-            if (!ConditionsMet())
+            if (!EventAvailability.IsMet(_event))
                 return;
 
-            HidePin();
+            _pin.Hide();
             StartCoroutine(_player.Play(_event));
         }
     }

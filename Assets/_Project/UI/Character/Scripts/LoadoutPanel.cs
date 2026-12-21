@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using CreativeAI.Gameplay;
 using TMPro;
 using UnityEngine;
@@ -73,14 +72,10 @@ namespace CreativeAI.UI
         private Filter _filter;
         private ItemStack _selectedStack;
         private Coroutine _refreshRoutine;
-        private InventoryManager _subscribedInventoryManager;
-        private QuickFoodSlots _subscribedQuickFood;
-        private EquipmentSlots _subscribedEquipment;
+        private InventoryManager _boundInventory; // 変化を購読している持ち物(クイック枠・装備枠もこれの一部)
 
         private InventoryManager ActiveInventoryManager =>
-            _subscribedInventoryManager != null
-                ? _subscribedInventoryManager
-                : SessionState.Current?.Inventory;
+            _boundInventory ?? SessionState.Current?.Inventory;
 
         private void Awake()
         {
@@ -202,57 +197,29 @@ namespace CreativeAI.UI
 
         private void OnItemDragEnded() => RefreshSlotAvailability(_selectedStack?.Data);
 
+        // 開いた時点でプレイが始まっていないこともあるので、次のフレームにも呼んで付け直す
         private void BindDataEvents()
         {
-            InventoryManager manager = SessionState.Current?.Inventory;
-            if (_subscribedInventoryManager != manager)
-            {
-                UnbindInventoryEvents();
-                _subscribedInventoryManager = manager;
-                if (_subscribedInventoryManager != null)
-                    _subscribedInventoryManager.Changed += OnInventoryChanged;
-            }
-
-            var quickFood = manager?.QuickFood;
-            if (_subscribedQuickFood != quickFood)
-            {
-                if (_subscribedQuickFood != null)
-                    _subscribedQuickFood.Changed -= OnQuickFoodChanged;
-                _subscribedQuickFood = quickFood;
-                if (_subscribedQuickFood != null)
-                    _subscribedQuickFood.Changed += OnQuickFoodChanged;
-            }
-
-            var equipment = manager?.Equipment;
-            if (_subscribedEquipment != equipment)
-            {
-                if (_subscribedEquipment != null)
-                    _subscribedEquipment.Changed -= OnEquipmentChanged;
-                _subscribedEquipment = equipment;
-                if (_subscribedEquipment != null)
-                    _subscribedEquipment.Changed += OnEquipmentChanged;
-            }
+            var inventory = SessionState.Current?.Inventory;
+            if (inventory == _boundInventory)
+                return;
+            UnbindDataEvents();
+            if (inventory == null)
+                return;
+            _boundInventory = inventory;
+            inventory.Changed += OnInventoryChanged;
+            inventory.QuickFood.Changed += OnQuickFoodChanged;
+            inventory.Equipment.Changed += OnEquipmentChanged;
         }
 
         private void UnbindDataEvents()
         {
-            UnbindInventoryEvents();
-            if (_subscribedQuickFood != null)
-                _subscribedQuickFood.Changed -= OnQuickFoodChanged;
-            _subscribedQuickFood = null;
-
-            if (_subscribedEquipment != null)
-                _subscribedEquipment.Changed -= OnEquipmentChanged;
-            _subscribedEquipment = null;
-        }
-
-        private void UnbindInventoryEvents()
-        {
-            if (_subscribedInventoryManager == null)
+            if (_boundInventory == null)
                 return;
-
-            _subscribedInventoryManager.Changed -= OnInventoryChanged;
-            _subscribedInventoryManager = null;
+            _boundInventory.Changed -= OnInventoryChanged;
+            _boundInventory.QuickFood.Changed -= OnQuickFoodChanged;
+            _boundInventory.Equipment.Changed -= OnEquipmentChanged;
+            _boundInventory = null;
         }
 
         private IEnumerator RefreshNextFrame()
@@ -400,22 +367,10 @@ namespace CreativeAI.UI
         {
             InventoryManager inventoryManager = ActiveInventoryManager;
             return inventoryManager != null
-                ? inventoryManager.GetAllItems().Where(IsVisibleInCurrentFilter).ToList()
+                ? inventoryManager.GetItemsByCategory(
+                    _filter == Filter.Quick ? ItemCategory.Food : ItemCategory.Equipment
+                )
                 : null;
-        }
-
-        private bool IsVisibleInCurrentFilter(ItemStack stack)
-        {
-            ItemData data = stack?.Data;
-            if (data == null)
-                return false;
-
-            return _filter switch
-            {
-                Filter.Quick => data.category == ItemCategory.Food,
-                Filter.Equipment => data.category == ItemCategory.Equipment,
-                _ => false,
-            };
         }
 
         private void OnInventorySlotClicked(ItemStack stack)

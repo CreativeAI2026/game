@@ -27,7 +27,7 @@ namespace CreativeAI.UI
         /// <summary>本文を1文字ずつ出す。送り入力・SKIP で残りを一気に出す。</summary>
         internal IEnumerator Play(
             TMP_Text body,
-            string source,
+            ParsedDialogueText parsed,
             AudioClip typingSound,
             Func<bool> skipRequested,
             Func<bool> paused,
@@ -37,7 +37,6 @@ namespace CreativeAI.UI
             if (body == null)
                 yield break;
 
-            var parsed = DialogueMarkupParser.Parse(source);
             body.text = parsed.Text;
             body.ForceMeshUpdate();
             int total = body.textInfo.characterCount;

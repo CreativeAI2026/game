@@ -91,7 +91,7 @@ namespace CreativeAI.UI
                 FrameView.SetSelected(false);
             RefreshSelectionVisuals();
             if (Hover != null && Hover.IsLocked())
-                Hover.ReleaseLock();
+                Hover.ReleaseLockedState();
         }
 
         protected virtual void RefreshSelectionVisuals() { }

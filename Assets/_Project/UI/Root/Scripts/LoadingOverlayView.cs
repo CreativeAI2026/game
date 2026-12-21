@@ -5,8 +5,9 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
+    /// <summary>シーン遷移中の暗転と読み込みの進み具合を表示する。</summary>
     [RequireComponent(typeof(CanvasGroup))]
-    public class LoadingOverlayView : MonoBehaviour, ILoadingOverlay
+    public sealed class LoadingOverlayView : MonoBehaviour, ILoadingOverlay
     {
         [SerializeField]
         private CanvasGroup _canvasGroup;

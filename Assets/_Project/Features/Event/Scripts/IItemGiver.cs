@@ -5,6 +5,7 @@ namespace CreativeAI.Gameplay
     /// </summary>
     public interface IItemGiver
     {
+        /// <summary>itemKey のアイテムを1個渡す(giveItem ステップ)。</summary>
         void Give(string itemKey);
 
         /// <summary>

@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    // 描画データだけを写す。Animator・コライダー・スクリプトは複製しない。
+    /// <summary>描画データだけを写す。Animator・コライダー・スクリプトは複製しない。</summary>
     [RequireComponent(typeof(RawImage))]
     public sealed class ModelPreview
         : MonoBehaviour,

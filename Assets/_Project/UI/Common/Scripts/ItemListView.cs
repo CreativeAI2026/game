@@ -219,11 +219,11 @@ namespace CreativeAI.UI
             );
         }
 
-        private ItemSlot CreateSlot(ItemStack stack, int index)
+        private void CreateSlot(ItemStack stack, int index)
         {
             var slot = SlotPool.Get();
             if (slot == null)
-                return null;
+                return;
 
             slot.gameObject.SetActive(true);
             slot.transform.SetAsLastSibling();
@@ -238,8 +238,6 @@ namespace CreativeAI.UI
                 .SetEase(Ease.OutBack)
                 .SetDelay(0.05f * index)
                 .SetUpdate(true);
-
-            return slot;
         }
 
         private void RestoreSelectionAfterRefresh()
@@ -370,21 +368,19 @@ namespace CreativeAI.UI
         /// <summary>クリックでスロットを選び、キー操作の対象をこの一覧にする。</summary>
         public void SelectSlotByClick(ItemSlot slot)
         {
-            if (
-                !_interactionEnabled
-                || slot == null
-                || !_visibleSlots.Contains(slot)
-                || !slot.gameObject.activeSelf
-            )
-                return;
-
-            SlotKeyboardFocus.Claim(this);
-            SelectSlot(slot);
-            OnSlotClicked?.Invoke(slot.Stack);
+            if (TrySelectSlotByPointer(slot))
+                OnSlotClicked?.Invoke(slot.Stack);
         }
 
         /// <summary>ダブルクリックでスロットを選ぶ。</summary>
         public void SelectSlotByDoubleClick(ItemSlot slot)
+        {
+            if (TrySelectSlotByPointer(slot))
+                OnSlotDoubleClicked?.Invoke(slot.Stack);
+        }
+
+        // 操作を受け付けていて、見えているスロットなら選び、キー操作の対象をこの一覧にする
+        private bool TrySelectSlotByPointer(ItemSlot slot)
         {
             if (
                 !_interactionEnabled
@@ -392,11 +388,11 @@ namespace CreativeAI.UI
                 || !_visibleSlots.Contains(slot)
                 || !slot.gameObject.activeSelf
             )
-                return;
+                return false;
 
             SlotKeyboardFocus.Claim(this);
             SelectSlot(slot);
-            OnSlotDoubleClicked?.Invoke(slot.Stack);
+            return true;
         }
 
         /// <summary>アイテムを選んだ状態にする(見えているスロットがあればそれも選ぶ)。</summary>
@@ -582,15 +578,9 @@ namespace CreativeAI.UI
         {
             slotCount = _visibleSlots.Count;
             currentIndex = _visibleSlots.IndexOf(_currentSelectedSlot);
-            if (
-                _currentSelectedSlot == null
-                || currentIndex < 0
-                || slotCount <= 0
-                || !_currentSelectedSlot.gameObject.activeSelf
-            )
-                return false;
-
-            return true;
+            return _currentSelectedSlot != null
+                && currentIndex >= 0
+                && _currentSelectedSlot.gameObject.activeSelf;
         }
 
         private int GetColumnCount()
@@ -613,10 +603,7 @@ namespace CreativeAI.UI
             while (bottomIndex + columns < slotCount)
                 bottomIndex += columns;
 
-            if (bottomIndex != column || slotCount <= columns)
-                return bottomIndex;
-
-            return slotCount - 1;
+            return bottomIndex != column ? bottomIndex : slotCount - 1;
         }
 
         private void SelectSlotAt(int index)

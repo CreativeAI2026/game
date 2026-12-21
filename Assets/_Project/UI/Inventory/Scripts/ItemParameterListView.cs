@@ -5,8 +5,12 @@ using UnityEngine;
 
 namespace CreativeAI.UI
 {
+    /// <summary>
+    /// 所持品の詳細欄で、装備の能力上昇と食材の回復量を1行ずつ並べる。どちらでもない所持品では自分ごと隠れる。
+    /// </summary>
     public sealed class ItemParameterListView : MonoBehaviour
     {
+        /// <summary>パラメータ1行分の表示先。</summary>
         [Serializable]
         public sealed class Row
         {
@@ -21,6 +25,7 @@ namespace CreativeAI.UI
         [SerializeField]
         private Row _recoveryRow;
 
+        /// <summary>所持品の能力上昇・回復量を行に出す。null なら全行を隠す。</summary>
         public void SetItem(ItemStack stack)
         {
             bool equipment =

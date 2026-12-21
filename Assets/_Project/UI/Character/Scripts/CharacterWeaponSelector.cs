@@ -7,6 +7,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
+    /// <summary>武器ボタンとその武器の組。</summary>
     [Serializable]
     public sealed class CharacterWeaponSelection
     {
@@ -16,14 +17,11 @@ namespace CreativeAI.UI
         [SerializeField]
         private WeaponData _data;
 
+        /// <summary>武器のボタン。</summary>
         public TabButton Button => _button;
-        public WeaponData Data => _data;
 
-        public CharacterWeaponSelection(TabButton button, WeaponData data)
-        {
-            _button = button;
-            _data = data;
-        }
+        /// <summary>ボタンで選ぶ武器。</summary>
+        public WeaponData Data => _data;
     }
 
     /// <summary>
@@ -70,14 +68,16 @@ namespace CreativeAI.UI
         // 選んでいない武器のアイコンの色(選んでいる武器は白)。名前の色は TabButton が変える。
         private static readonly Color DimmedIcon = new(.62f, .65f, .7f, 1);
 
+        /// <summary>選んでいる武器が変わった。未所持ばかりなら null。</summary>
         public event Action<WeaponData> SelectionChanged;
 
         /// <summary>画面で選んでいる武器。未所持ばかりなら null。</summary>
         public WeaponData SelectedWeapon { get; private set; }
 
         private WeaponManager _ownership;
-        private bool _initialized;
         private TextTypewriter _typewriter;
+
+        private TextTypewriter Typewriter => _typewriter ??= new TextTypewriter(this);
 
         /// <summary>所持を反映する。未所持の武器のボタンは隠し、選んでいる武器が未所持なら選び直す。</summary>
         public void SetOwnedWeapons(WeaponManager manager)
@@ -105,14 +105,15 @@ namespace CreativeAI.UI
 
         private void Awake()
         {
-            _typewriter = new TextTypewriter(this);
-            Initialize();
+            foreach (CharacterWeaponSelection weapon in _weapons)
+            {
+                if (weapon?.Button != null)
+                    weapon.Button.Clicked += OnButtonClicked;
+            }
         }
 
         private void OnEnable()
         {
-            _typewriter ??= new TextTypewriter(this);
-            Initialize();
             Select(DefaultWeapon());
         }
 
@@ -161,20 +162,6 @@ namespace CreativeAI.UI
             ApplySelection();
         }
 
-        private void Initialize()
-        {
-            if (_initialized)
-                return;
-
-            foreach (CharacterWeaponSelection weapon in _weapons)
-            {
-                if (weapon?.Button != null)
-                    weapon.Button.Clicked += OnButtonClicked;
-            }
-
-            _initialized = true;
-        }
-
         private void OnButtonClicked(TabButton button) =>
             Select(_weapons.Find(weapon => weapon?.Button == button)?.Data);
 
@@ -218,8 +205,7 @@ namespace CreativeAI.UI
 
         private void PlayText(TMP_Text text, string value, int sectionIndex)
         {
-            _typewriter ??= new TextTypewriter(this);
-            _typewriter.Play(
+            Typewriter.Play(
                 text,
                 value,
                 _textStartDelay + _sectionDelay * sectionIndex,

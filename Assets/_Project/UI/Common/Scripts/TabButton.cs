@@ -1,5 +1,6 @@
 using System;
 using DG.Tweening;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -20,6 +21,10 @@ namespace CreativeAI.UI
         [SerializeField]
         [Tooltip("選んでいるかで色を変える文字とアイコン")]
         private Graphic[] _inks = Array.Empty<Graphic>();
+
+        [SerializeField]
+        [Tooltip("タブの中身の数を出す文字(出さないタブは空のまま)")]
+        private TMP_Text _countLabel;
 
         [Header("下線のアニメーション")]
         [SerializeField, Min(0f)]
@@ -70,6 +75,13 @@ namespace CreativeAI.UI
                 if (ink != null)
                     ink.color = selected ? UIVisualTheme.Ink : UIVisualTheme.Muted;
             AnimateUnderline(selected, animate);
+        }
+
+        /// <summary>タブの中身の数を出す。数の文字が無いタブでは何もしない。</summary>
+        public void SetCount(int count)
+        {
+            if (_countLabel != null)
+                _countLabel.SetText("{0}", count);
         }
 
         private void NotifyClicked() => Clicked?.Invoke(this);

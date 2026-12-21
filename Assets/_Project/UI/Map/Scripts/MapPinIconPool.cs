@@ -17,7 +17,7 @@ namespace CreativeAI.UI
             bool IsShownLevel(int levelIndex);
         }
 
-        // ピンは置いた後に動かないので、階は担当のピンが替わったときだけ調べ直す
+        // 階を調べるのは重いので、担当のピンかその位置が替わったときだけ調べ直す
         private struct Slot
         {
             public MinimapIconGraphic Icon;
@@ -48,13 +48,14 @@ namespace CreativeAI.UI
                 return;
 
             var shown = 0;
+            // 会話・メニュー中でピンの 3D 表示が隠れていても、マップには出す
             // IReadOnlyList の foreach は毎フレーム数え上げ用のオブジェクトを作るので、添字で回す
             var active = MapPin.Active;
             for (var i = 0; i < active.Count; i++)
             {
                 var pin = active[i];
                 if (pin == null)
-                    continue; // 会話・メニュー中でピンの 3D 表示が隠れていても、マップには出す
+                    continue;
 
                 var slot = GetSlot(shown);
                 var anchor = pin.Anchor;

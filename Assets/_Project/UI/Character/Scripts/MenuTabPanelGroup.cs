@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace CreativeAI.UI
 {
+    /// <summary>メニュータブと、そのタブで出すパネルの組。</summary>
     [Serializable]
     public sealed class MenuTabPanelBinding
     {
@@ -13,14 +14,11 @@ namespace CreativeAI.UI
         [SerializeField]
         private GameObject _panel;
 
+        /// <summary>タブのボタン。</summary>
         public TabButton Button => _button;
-        public GameObject Panel => _panel;
 
-        public MenuTabPanelBinding(TabButton button, GameObject panel)
-        {
-            _button = button;
-            _panel = panel;
-        }
+        /// <summary>タブを選んだときに出すパネル。</summary>
+        public GameObject Panel => _panel;
     }
 
     /// <summary>
@@ -38,18 +36,20 @@ namespace CreativeAI.UI
         [SerializeField]
         private bool _resetOnEnable = true;
 
-        private bool _initialized;
-
+        /// <summary>選んでいるタブの番号。未選択なら -1。</summary>
         public int CurrentIndex { get; private set; } = -1;
 
         private void Awake()
         {
-            Initialize();
+            foreach (MenuTabPanelBinding tab in _tabs)
+            {
+                if (tab?.Button != null)
+                    tab.Button.Clicked += OnButtonClicked;
+            }
         }
 
         private void OnEnable()
         {
-            Initialize();
             if (_tabs.Count == 0)
                 return;
 
@@ -79,6 +79,7 @@ namespace CreativeAI.UI
                 Select((CurrentIndex + 1) % _tabs.Count);
         }
 
+        /// <summary>index 番のタブを選び、そのパネルだけを出す。範囲外なら何もしない。</summary>
         public void Select(int index)
         {
             if (!IsValidIndex(index))
@@ -86,20 +87,6 @@ namespace CreativeAI.UI
 
             CurrentIndex = index;
             ApplySelection();
-        }
-
-        private void Initialize()
-        {
-            if (_initialized || _tabs.Count == 0)
-                return;
-
-            foreach (MenuTabPanelBinding tab in _tabs)
-            {
-                if (tab?.Button != null)
-                    tab.Button.Clicked += OnButtonClicked;
-            }
-
-            _initialized = true;
         }
 
         private void OnButtonClicked(TabButton button)
