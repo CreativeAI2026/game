@@ -11,17 +11,12 @@ namespace CreativeAI.UI
     [RequireComponent(typeof(Button), typeof(Image))]
     public sealed class MaterialSlot : BaseItemSlot, IPointerClickHandler
     {
-        private const float EmptyIconAlpha = 0f;
-
         [SerializeField]
         private RectTransform _visualRootRect;
 
         [SerializeField]
         [Tooltip("空のときに出すもの")]
         private GameObject _emptyObject;
-
-        [SerializeField]
-        private GameObject _materialHint;
 
         private Coroutine _materialAnimationRoutine;
         private bool _isSelected;
@@ -31,8 +26,6 @@ namespace CreativeAI.UI
 
         protected override void Awake()
         {
-            if (IconView != null)
-                IconView.SetEmptyAlpha(EmptyIconAlpha);
             base.Awake();
             Clear();
             SetSelected(false);
@@ -73,13 +66,9 @@ namespace CreativeAI.UI
 
         protected override void Refresh()
         {
-            if (IconView != null)
-                IconView.SetEmptyAlpha(EmptyIconAlpha);
             base.Refresh();
             if (_emptyObject != null)
                 _emptyObject.SetActive(_item == null);
-            if (_materialHint != null)
-                _materialHint.SetActive(_item == null);
         }
 
         public override void Clear()
@@ -87,8 +76,6 @@ namespace CreativeAI.UI
             base.Clear();
             if (_emptyObject != null)
                 _emptyObject.SetActive(true);
-            if (_materialHint != null)
-                _materialHint.SetActive(true);
         }
 
         public void ClearMaterialAnimated(Action onCleared = null)

@@ -113,10 +113,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 21300000, guid: dd6097617ebaade439cb900fefdb6f65, type: 3}
     - target: {fileID: 5940462487717734784, guid: d7323666996b6284eb6795e2847b1f44, type: 3}
-      propertyPath: _customSelectedSprite
-      value: 
-      objectReference: {fileID: 21300000, guid: d3a358727a466c44bb2c6f6accaca079, type: 3}
-    - target: {fileID: 5940462487717734784, guid: d7323666996b6284eb6795e2847b1f44, type: 3}
       propertyPath: _itemSetSelectedSprite
       value: 
       objectReference: {fileID: 21300000, guid: d3a358727a466c44bb2c6f6accaca079, type: 3}

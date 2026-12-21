@@ -14,15 +14,14 @@ namespace CreativeAI.Gameplay
     public sealed class SwingDoor : MonoBehaviour
     {
         public const string DefaultLeafName = "Leaf";
-        private const float DefaultOpenAngle = 90f;
 
         [Tooltip("動く扉板。未設定なら子から \"Leaf\" を名前で探す。")]
         [SerializeField]
         private Transform _leaf;
 
-        [Tooltip("開き切ったときの角度(度)。0 なら 90°。")]
-        [SerializeField, Range(0f, 180f)]
-        private float _openAngle = DefaultOpenAngle;
+        [Tooltip("開き切ったときの角度(度)。")]
+        [SerializeField, Range(1f, 180f)]
+        private float _openAngle = 90f;
 
         [Tooltip("ON で蝶番を +X 側(制御パネルと反対側)に付ける。")]
         [SerializeField]
@@ -150,11 +149,9 @@ namespace CreativeAI.Gameplay
                 _doorwaySize = max - min;
             }
 
-            // 後から足した項目は既存シーンだと 0 で読まれるので既定値へ戻す
-            float angle = _openAngle > 0f ? _openAngle : DefaultOpenAngle;
             // Y 軸まわりの正の回転は +X を -Z へ向ける。蝶番から見た扉板の向き(±X)を、開く側(±Z)へ回す。
             float sign = (_hingeAtPositiveX ? -1f : 1f) * (_openTowardPositiveZ ? -1f : 1f);
-            _signedAngle = sign * angle;
+            _signedAngle = sign * _openAngle;
             _ready = true;
             // 閉じて止まっている間は Update を回さない(開け閉めの指示で動かし始める)
             enabled = false;

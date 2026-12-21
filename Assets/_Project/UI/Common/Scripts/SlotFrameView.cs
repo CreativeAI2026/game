@@ -8,7 +8,6 @@ namespace CreativeAI.UI
     {
         Item,
         ItemSet,
-        Custom,
     }
 
     public class SlotFrameView : MonoBehaviour
@@ -35,9 +34,6 @@ namespace CreativeAI.UI
 
         [SerializeField]
         private Sprite _itemWithCountSelectedSprite;
-
-        [SerializeField]
-        private Sprite _customSelectedSprite;
 
         [Header("Slot Type")]
         [SerializeField]
@@ -71,10 +67,6 @@ namespace CreativeAI.UI
 
         public Sprite ResolveSprite()
         {
-            if (_role == SlotFrameRole.Custom)
-                return _selected && _customSelectedSprite != null
-                    ? _customSelectedSprite
-                    : _normalSprite;
             if (_role == SlotFrameRole.ItemSet)
                 return _selected && _itemSetSelectedSprite != null
                     ? _itemSetSelectedSprite

@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    /// <summary>スロットのアイテムアイコン。枠(_fitRect)に合わせて大きさと位置をそろえ、空のときは薄くするか隠す。</summary>
+    /// <summary>スロットのアイテムアイコン。枠(_fitRect)に合わせて大きさと位置をそろえ、空のときは隠す。</summary>
     public sealed class SlotIconView : MonoBehaviour
     {
         [SerializeField]
@@ -16,9 +16,6 @@ namespace CreativeAI.UI
 
         [SerializeField, Range(0.1f, 1f)]
         private float _fillRatio = 0.9f;
-
-        [SerializeField, Range(0f, 1f)]
-        private float _emptyAlpha;
 
         private Color _baseColor = Color.white;
         private bool _hasCachedBaseColor;
@@ -44,14 +41,6 @@ namespace CreativeAI.UI
 
         /// <summary>空にする。</summary>
         public void Clear() => SetIcon((Sprite)null);
-
-        /// <summary>空のときの不透明度を変える。</summary>
-        public void SetEmptyAlpha(float alpha)
-        {
-            _emptyAlpha = Mathf.Clamp01(alpha);
-            CacheBaseColor();
-            ApplyVisibility(_image.sprite != null);
-        }
 
         /// <summary>アイコンにかかっている演出を止める。</summary>
         public void KillTween()
@@ -147,9 +136,8 @@ namespace CreativeAI.UI
 
         private void ApplyVisibility(bool hasIcon)
         {
-            bool visible = hasIcon || _emptyAlpha > 0f;
-            _image.gameObject.SetActive(visible);
-            SetAlpha(hasIcon ? 1f : _emptyAlpha);
+            _image.gameObject.SetActive(hasIcon);
+            SetAlpha(hasIcon ? 1f : 0f);
         }
 
         private void SetAlpha(float alpha)

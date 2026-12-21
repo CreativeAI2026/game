@@ -5834,10 +5834,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 21300000, guid: 249608d43c135ac4b8f69d7dbebbfb98, type: 3}
     - target: {fileID: 5940462487717734784, guid: d7323666996b6284eb6795e2847b1f44, type: 3}
-      propertyPath: _customSelectedSprite
-      value: 
-      objectReference: {fileID: 21300000, guid: c48d0a885b575124c829beef89e67ac6, type: 3}
-    - target: {fileID: 5940462487717734784, guid: d7323666996b6284eb6795e2847b1f44, type: 3}
       propertyPath: _itemSetSelectedSprite
       value: 
       objectReference: {fileID: 21300000, guid: c48d0a885b575124c829beef89e67ac6, type: 3}
@@ -5920,7 +5916,6 @@ MonoBehaviour:
   _hover: {fileID: 2971249392244505589}
   _visualRootRect: {fileID: 2691859527467573708}
   _emptyObject: {fileID: 1956238812671659819}
-  _materialHint: {fileID: 0}
 --- !u!114 &8139443579854401269 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5940462487717734784, guid: d7323666996b6284eb6795e2847b1f44, type: 3}
@@ -7114,10 +7109,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 21300000, guid: 249608d43c135ac4b8f69d7dbebbfb98, type: 3}
     - target: {fileID: 5940462487717734784, guid: d7323666996b6284eb6795e2847b1f44, type: 3}
-      propertyPath: _customSelectedSprite
-      value: 
-      objectReference: {fileID: 21300000, guid: c48d0a885b575124c829beef89e67ac6, type: 3}
-    - target: {fileID: 5940462487717734784, guid: d7323666996b6284eb6795e2847b1f44, type: 3}
       propertyPath: _itemSetSelectedSprite
       value: 
       objectReference: {fileID: 21300000, guid: c48d0a885b575124c829beef89e67ac6, type: 3}
@@ -7731,10 +7722,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 21300000, guid: 249608d43c135ac4b8f69d7dbebbfb98, type: 3}
     - target: {fileID: 5940462487717734784, guid: d7323666996b6284eb6795e2847b1f44, type: 3}
-      propertyPath: _customSelectedSprite
-      value: 
-      objectReference: {fileID: 21300000, guid: c48d0a885b575124c829beef89e67ac6, type: 3}
-    - target: {fileID: 5940462487717734784, guid: d7323666996b6284eb6795e2847b1f44, type: 3}
       propertyPath: _itemSetSelectedSprite
       value: 
       objectReference: {fileID: 21300000, guid: c48d0a885b575124c829beef89e67ac6, type: 3}
@@ -7807,7 +7794,6 @@ MonoBehaviour:
   _hover: {fileID: 8882401164449877078}
   _visualRootRect: {fileID: 8585049059648968303}
   _emptyObject: {fileID: 3299361550560264610}
-  _materialHint: {fileID: 0}
 --- !u!224 &8585049059648968303 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 567093039207048889, guid: d7323666996b6284eb6795e2847b1f44, type: 3}

@@ -36,8 +36,6 @@ namespace CreativeAI.UI
         private float _characterInterval = 1f / 60f;
 
         private ItemStack _displayedStack;
-        private FontStyles _defaultNameFontStyle;
-        private bool _hasDefaultNameFontStyle;
         private TextTypewriter _typewriter;
 
         private TextTypewriter Typewriter => _typewriter ??= new TextTypewriter(this);
@@ -57,7 +55,6 @@ namespace CreativeAI.UI
                 _icon.rectTransform.localRotation = Quaternion.identity;
             }
 
-            ApplyNameUnderline(false);
             SetTextImmediately(_name, string.Empty);
             SetTextImmediately(_category, string.Empty);
             SetTextImmediately(_stats, string.Empty);
@@ -76,8 +73,6 @@ namespace CreativeAI.UI
                 Clear();
                 return;
             }
-
-            ApplyNameUnderline(true);
 
             if (stack == _displayedStack)
             {
@@ -144,26 +139,6 @@ namespace CreativeAI.UI
             DOTween.Kill(this);
             if (_icon != null)
                 _icon.rectTransform.DOKill();
-        }
-
-        private void CaptureDefaultNameFontStyle()
-        {
-            if (_hasDefaultNameFontStyle || _name == null)
-                return;
-
-            _defaultNameFontStyle = _name.fontStyle;
-            _hasDefaultNameFontStyle = true;
-        }
-
-        private void ApplyNameUnderline(bool hasItem)
-        {
-            if (_name == null)
-                return;
-
-            CaptureDefaultNameFontStyle();
-            _name.fontStyle = hasItem
-                ? _defaultNameFontStyle
-                : _defaultNameFontStyle & ~FontStyles.Underline;
         }
 
         private static void SetTextImmediately(TMP_Text target, string text)
