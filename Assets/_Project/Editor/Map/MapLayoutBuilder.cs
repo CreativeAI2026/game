@@ -20,6 +20,7 @@ namespace CreativeAI.EditorTools
         public const char Void = ' '; // 床が無いマス
         public const float Cell = 4f; // 1マスの一辺(u)
         const char Landing = '='; // 折り返し階段の踊り場。上の階との中間の高さの台
+        const char Slope = 'S'; // 講堂の坂。床は張らず、本文の「講堂（…）」の段々床で上の階へ繋ぐ
 
         const float FloorSlabThickness = 0.4f;
         const float FloorPatternSize = 6f; // 床の柄(絨毯のテクスチャ)1 枚が覆う実寸(u)。1 タイル 1u で 1 マスに 4×4 枚
@@ -876,6 +877,11 @@ namespace CreativeAI.EditorTools
                     );
                 }
                 var grid = ToGrid(maps[f], $"{b.Name} {b.Floors[f].Name}");
+                ClearSlopeCells(
+                    grid,
+                    f < auditoriums.Count ? auditoriums[f] : new List<AuditoriumDef>(),
+                    $"{b.Name} {b.Floors[f].Name}"
+                );
                 grids.Add(grid);
                 floorColors.Add(colors.TryGetValue(f, out var fc) ? ToGrid(fc, null) : null);
                 Debug.Log(
@@ -1147,6 +1153,82 @@ namespace CreativeAI.EditorTools
                 }
             }
             return result;
+        }
+
+        /// <summary>
+        /// 図の `S`(講堂の坂)のマスを床の無いマスにする。坂そのものは本文の「講堂（…）は ↑ へ 20 段」で作るので、
+        /// 平らな床を重ねない。`S` の範囲が本文の講堂の範囲と食い違うときは警告する。
+        /// 講堂の脇(上る向きと直交する側)が一列まるごとガラス・格子のときは、段をその列まで広げる。
+        /// ガラスはマスの端に立つので、広げないとガラスと段の間に床の無い 1 マスぶんの隙間が残り、下の階まで抜ける。
+        /// </summary>
+        static void ClearSlopeCells(char[,] grid, List<AuditoriumDef> auditoriums, string where)
+        {
+            var rows = grid.GetLength(0);
+            var cols = grid.GetLength(1);
+            var slopes = new List<Vector2Int>();
+            for (var r = 0; r < rows; r++)
+            for (var c = 0; c < cols; c++)
+                if (grid[r, c] == Slope)
+                {
+                    slopes.Add(new Vector2Int(c, r));
+                    grid[r, c] = Void;
+                }
+
+            bool Inside(AuditoriumDef a, int c, int r) =>
+                c >= a.ColMin && c <= a.ColMax && r >= a.RowMin && r <= a.RowMax;
+
+            var outside = slopes.Count(p => !auditoriums.Any(a => Inside(a, p.x, p.y)));
+            if (outside > 0)
+                Debug.LogWarning(
+                    $"[MapLayoutBuilder] {where}: 坂 `S` のうち {outside} マスが本文の講堂の範囲の外です。"
+                        + "坂は本文の範囲で作るので、図と本文を揃えてください。"
+                );
+            if (slopes.Count > 0)
+                foreach (var a in auditoriums)
+                {
+                    var area = (a.ColMax - a.ColMin + 1) * (a.RowMax - a.RowMin + 1);
+                    var covered = slopes.Count(p => Inside(a, p.x, p.y));
+                    if (covered != area)
+                        Debug.LogWarning(
+                            $"[MapLayoutBuilder] {where}: 講堂（col {a.ColMin}〜{a.ColMax} / row {a.RowMin}〜{a.RowMax}）"
+                                + $"の {area - covered} マスが図で `S` になっていません。"
+                        );
+                }
+
+            bool AllPanels(int r0, int r1, int c0, int c1)
+            {
+                if (r0 < 0 || c0 < 0 || r1 >= rows || c1 >= cols)
+                    return false;
+                for (var r = r0; r <= r1; r++)
+                for (var c = c0; c <= c1; c++)
+                    if (!IsPanel(grid[r, c]))
+                        return false;
+                return true;
+            }
+
+            for (var i = 0; i < auditoriums.Count; i++)
+            {
+                var a = auditoriums[i];
+                int c0 = a.ColMin,
+                    c1 = a.ColMax,
+                    r0 = a.RowMin,
+                    r1 = a.RowMax;
+                if (a.Up is StairDir.North or StairDir.South)
+                {
+                    if (AllPanels(r0, r1, c0 - 1, c0 - 1))
+                        c0--;
+                    if (AllPanels(r0, r1, c1 + 1, c1 + 1))
+                        c1++;
+                }
+                else
+                {
+                    if (AllPanels(r0 - 1, r0 - 1, c0, c1))
+                        r0--;
+                    if (AllPanels(r1 + 1, r1 + 1, c0, c1))
+                        r1++;
+                }
+                auditoriums[i] = new AuditoriumDef(c0, c1, r0, r1, a.Up, a.Steps, a.FloorColor);
+            }
         }
 
         /// <summary>行番号 → 文字列 の表を、足りない所を「床なし」で埋めた矩形にする。</summary>
@@ -1717,6 +1799,7 @@ namespace CreativeAI.EditorTools
                             cols,
                             glassLayout,
                             fenceLayouts[f],
+                            map.FaceSides[f],
                             i,
                             wallMat,
                             OpeningWallHeightAt,
@@ -1756,14 +1839,7 @@ namespace CreativeAI.EditorTools
                         doorGlassMat,
                         glass,
                         PanelAlong(grid, rows, cols, r, c, eastWest),
-                        BetweenSolidWalls(grid, rows, cols, r, c, eastWest)
-                            ? SolidWallDoorOffset(
-                                map.FaceSides[f]
-                                    .TryGetValue((eastWest, eastWest ? r : c), out var side)
-                                    ? side > 0
-                                    : facesPositive
-                            )
-                            : WallOffsetAt(glassLayout, rows, cols, r, c, eastWest),
+                        DoorOffset(grid, rows, cols, glassLayout, map.FaceSides[f], r, c, eastWest),
                         OpeningWallHeightAt(r, c),
                         TiersAt(r, c)
                     );
@@ -3127,8 +3203,9 @@ namespace CreativeAI.EditorTools
         }
 
         /// <summary>
-        /// 講堂の段々床(棚田状)と当たりを作る。各段は上面に床材、蹴上げと裏面に壁材を貼り、
-        /// 下階(3F 図書館など)から見上げたときに隙間が出ないよう FloorSlabThickness ぶん下へ重ねる。
+        /// 講堂の段々床(棚田状)と当たりを作る。各段は上面に床材、蹴上げと裏面に壁材を貼る。
+        /// 各段の箱はこの階の床板の下面(-FloorSlabThickness)まで伸ばし、底の平らな1つの塊に見せる
+        /// (段の厚みだけだと、横や下の階から見たとき段の裏がのこぎり状に宙に浮いて見えるため)。
         /// 段の上は平らな当たりのまま残し、各段の手前にだけ短いスロープ当たりを置いて
         /// StepOffset(0.25u) を超える蹴上げでも滑らかに昇降できるようにする。
         /// </summary>
@@ -3178,7 +3255,6 @@ namespace CreativeAI.EditorTools
 
             var tread = run / def.Steps;
             var stepRise = rise / def.Steps;
-            var stepHeight = stepRise + FloorSlabThickness;
             // CharacterController の SlopeLimit(45°)・NavMesh 上限より十分緩い約 35° の短いスロープ
             var rampRun = Mathf.Min(tread * 0.4f, stepRise * 1.4f);
             var rampLen = Mathf.Sqrt(rampRun * rampRun + stepRise * stepRise);
@@ -3187,6 +3263,7 @@ namespace CreativeAI.EditorTools
             for (var k = 0; k < def.Steps; k++)
             {
                 var topY = (k + 1) * stepRise;
+                var stepHeight = topY + FloorSlabThickness;
                 CreateAuditoriumStep(
                     root.transform,
                     $"Step_{k:00}",
@@ -3653,7 +3730,7 @@ namespace CreativeAI.EditorTools
         /// ガラス・柵の寄せ量を、列番号をキーに階をまたいで揃える(真上から見て同じ線に乗せる)。
         /// 横の列は <paramref name="alignRows"/> のときだけ揃える(Area01 は階ごとに Z 原点が 10マスずれ、
         /// 同じ世界行でも別の壁のことが多い。上下の階が真上に重なる建物なら行番号がそのまま世界の行)。
-        /// 扉は <see cref="WallOffsetAt"/> で壁の面に追従する。同じ列で逆向きの寄せが要求されたら揃えずに警告する。
+        /// 扉は <see cref="DoorOffset"/> で壁の面に追従する。同じ列で逆向きの寄せが要求されたら揃えずに警告する。
         /// </summary>
         static void AlignAcrossFloors(LineLayout[] layouts, string what, bool alignRows)
         {
@@ -3991,14 +4068,48 @@ namespace CreativeAI.EditorTools
                 }
             }
 
+            // 通路の縁の柵の端のマスが、床を張る柵(広い床の縁の柵)の列と直角に接し、その列が通路の続く側の縁へ
+            // 寄っているときは、端のマスを広い床の縁の柵の続きとして床を残す。床を消すと、角のマスだけ床が抜けて
+            // 柵が広い床の側へ折れ込み、広い床から穴へ落ちられる(5F の広間から東の建物へ渡る通路の入口など)
+            var keepFloor = new HashSet<Vector2Int>();
+            foreach (var i in narrow)
+            {
+                var run = layout.Runs[i];
+                if (run.Length < 2)
+                    continue;
+                var horizontal = layout.Horizontals[i];
+                var dr = horizontal ? 0 : 1;
+                var dc = horizontal ? 1 : 0;
+                foreach (var k in new[] { 0, run.Length - 1 })
+                {
+                    var r = run.Row + dr * k;
+                    var c = run.Col + dc * k;
+                    var inward = k == 0 ? 1 : -1; // 端から列の内側(通路が続く側)への向き
+                    var wide = WideCornerRun(layout, grid, narrow, r, c, horizontal);
+                    if (wide < 0)
+                        continue;
+                    var offset = layout.Offsets[wide];
+                    if (Mathf.Abs(offset) < 0.01f || (int)Mathf.Sign(offset) != inward)
+                        continue;
+                    keepFloor.Add(new Vector2Int(c, r));
+                    Debug.Log(
+                        $"[MapLayoutBuilder] {where}: row {r} col {c} の柵は、広い床の縁の柵の続きとして床を残します。"
+                    );
+                }
+            }
+
             // 判定は元の床で済ませてから、まとめて床を消す
             foreach (var i in narrow)
             {
                 var run = layout.Runs[i];
                 var horizontal = layout.Horizontals[i];
                 for (var k = 0; k < run.Length; k++)
-                    hasFloor[run.Row + (horizontal ? 0 : k), run.Col + (horizontal ? k : 0)] =
-                        false;
+                {
+                    var r = run.Row + (horizontal ? 0 : k);
+                    var c = run.Col + (horizontal ? k : 0);
+                    if (!keepFloor.Contains(new Vector2Int(c, r)))
+                        hasFloor[r, c] = false;
+                }
                 Debug.Log(
                     $"[MapLayoutBuilder] {where}: row {run.Row} col {run.Col} からの柵({run.Length} マス)を通路の縁に揃えました。"
                 );
@@ -4007,8 +4118,26 @@ namespace CreativeAI.EditorTools
         }
 
         /// <summary>
+        /// 通路の縁の柵のマスと直角に接する、床を張る柵(<paramref name="narrow"/> に入っていない列)の列の番号(無ければ -1)。
+        /// </summary>
+        static int WideCornerRun(
+            LineLayout layout,
+            char[,] grid,
+            HashSet<int> narrow,
+            int row,
+            int col,
+            bool horizontal
+        )
+        {
+            var rows = grid.GetLength(0);
+            var cols = grid.GetLength(1);
+            var other = PerpendicularRun(layout, grid, rows, cols, row, col, horizontal);
+            return other >= 0 && !narrow.Contains(other) ? other : -1;
+        }
+
+        /// <summary>
         /// 床を張らない柵のマス(<see cref="NarrowToWalkway"/>)の柵。マスの四辺のうち、歩ける床に接する辺に1本ずつ立てる
-        /// (曲がり角は2辺に立つので、継ぎ足しは要らない)。
+        /// (曲がり角は2辺に立つので、継ぎ足しは要らない)。床を残した角のマスは、接する広い床の縁の柵の続きを1本立てる。
         /// </summary>
         static void CreateFenceAlongFloor(
             Transform parent,
@@ -4027,6 +4156,35 @@ namespace CreativeAI.EditorTools
             {
                 var row = run.Row + (layout.Horizontals[runIndex] ? 0 : i);
                 var col = run.Col + (layout.Horizontals[runIndex] ? i : 0);
+                if (hasFloor[row, col])
+                {
+                    // 床を残した角のマス(NarrowToWalkway の keepFloor)。接する広い床の縁の柵と同じ線に立てる
+                    var wide = PerpendicularRun(
+                        layout,
+                        grid,
+                        rows,
+                        cols,
+                        row,
+                        col,
+                        layout.Horizontals[runIndex]
+                    );
+                    if (wide < 0)
+                        continue;
+                    var wideHorizontal = layout.Horizontals[wide];
+                    var offset = layout.Offsets[wide];
+                    CreateHandrail(
+                        parent,
+                        prefab,
+                        scale,
+                        $"Handrail_{row}_{col}",
+                        wideHorizontal
+                            ? new Vector3(Cell * col, 0f, Cell * row + offset)
+                            : new Vector3(Cell * col + offset, 0f, Cell * row),
+                        wideHorizontal,
+                        Cell
+                    );
+                    continue;
+                }
                 foreach (var (dr, dc) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
                 {
                     var r = row + dr;
@@ -4052,7 +4210,7 @@ namespace CreativeAI.EditorTools
         /// <summary>
         /// 両側に床があって中心に立つガラスを、廊下側(歩ける床が広い側)の `#` の面へ寄せる。
         /// 中心のままだと 4u 厚の `#` に対して薄い板が 2u 引っ込み、壁の面がそろわない。
-        /// 階をまたいだ揃えの後に行う(揃えは縁への寄せだけを対象にしたいので)。扉は <see cref="WallOffsetAt"/> で追従する。
+        /// 階をまたいだ揃えの後に行う(揃えは縁への寄せだけを対象にしたいので)。扉は <see cref="DoorOffset"/> で追従する。
         /// </summary>
         static void FlushToCorridor(LineLayout layout, char[,] grid, bool[,] hasFloor)
         {
@@ -4099,6 +4257,7 @@ namespace CreativeAI.EditorTools
             int cols,
             LineLayout layout,
             LineLayout fences,
+            Dictionary<(bool Horizontal, int Line), int> faceSides,
             int runIndex,
             Material wallMat,
             System.Func<int, int, float> heightAt,
@@ -4226,7 +4385,16 @@ namespace CreativeAI.EditorTools
                                 horizontal,
                                 mid,
                                 span,
-                                WallOffsetAt(layout, rows, cols, nr, nc, doorHorizontal),
+                                DoorOffset(
+                                    grid,
+                                    rows,
+                                    cols,
+                                    layout,
+                                    faceSides,
+                                    nr,
+                                    nc,
+                                    doorHorizontal
+                                ),
                                 wallHeight,
                                 tiersAt(row, col)
                             );
@@ -4292,13 +4460,14 @@ namespace CreativeAI.EditorTools
         /// 扉のマスが乗る壁(ガラス/柵の列)の寄せ量。扉も壁と同じ面へずらさないと 2u 食い違って隙間が空く。
         /// 壁の向きに沿った隣のマスから列の寄せ量をもらう。
         /// </summary>
-        static float WallOffsetAt(
+        static bool TryWallOffsetAt(
             LineLayout layout,
             int rows,
             int cols,
             int row,
             int col,
-            bool horizontal
+            bool horizontal,
+            out float offset
         )
         {
             foreach (var side in new[] { -1, 1 })
@@ -4310,9 +4479,48 @@ namespace CreativeAI.EditorTools
                 var idx = layout.RunOfCell[r, c];
                 if (idx < 0 || layout.Horizontals[idx] != horizontal)
                     continue;
-                return layout.Offsets[idx];
+                offset = layout.Offsets[idx];
+                return true;
             }
-            return 0f;
+            offset = 0f;
+            return false;
+        }
+
+        /// <summary>
+        /// 扉の板を置く位置(マス中心から壁と直交する向きへの寄せ量)。
+        /// `#` に挟まれた扉は本文の面揃えか廊下側の面、ガラスの列に乗る扉はその列と同じ面に置く。
+        /// どちらでもなく片側だけ `#` の扉(直角に折れたガラスの角と `#` の間など)は、
+        /// 本文の面揃えがあればその面、無ければ `#` に挟まれた扉と同じく廊下側の面に揃える
+        /// (中心のままだと隣の `#` の面より 2u 引っ込んで見える)。
+        /// </summary>
+        static float DoorOffset(
+            char[,] grid,
+            int rows,
+            int cols,
+            LineLayout glassLayout,
+            Dictionary<(bool Horizontal, int Line), int> faceSides,
+            int row,
+            int col,
+            bool horizontal
+        )
+        {
+            var hasFace = faceSides.TryGetValue((horizontal, horizontal ? row : col), out var face);
+            if (BetweenSolidWalls(grid, rows, cols, row, col, horizontal))
+                return SolidWallDoorOffset(
+                    hasFace ? face > 0 : FacesPositive(grid, rows, cols, row, col, horizontal)
+                );
+            if (TryWallOffsetAt(glassLayout, rows, cols, row, col, horizontal, out var offset))
+                return offset;
+            if (hasFace)
+                return SolidWallDoorOffset(face > 0);
+            bool IsWallAt(int r, int c) =>
+                r >= 0 && c >= 0 && r < rows && c < cols && grid[r, c] == '#';
+            var nextToWall = horizontal
+                ? IsWallAt(row, col - 1) || IsWallAt(row, col + 1)
+                : IsWallAt(row - 1, col) || IsWallAt(row + 1, col);
+            return nextToWall
+                ? SolidWallDoorOffset(FacesPositive(grid, rows, cols, row, col, horizontal))
+                : 0f;
         }
 
         /// <summary>
