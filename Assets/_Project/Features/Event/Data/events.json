@@ -396,7 +396,6 @@
         {"kind":"command","command":"character.play","arg":"Gramophone_7:Gramophone_Bow"},
         {"kind":"line","text":"異形は手に持った古い受話器を軽く持ち上げると、まるで客人を歓迎するかのように、優雅な仕草で一礼してみせた。"},
         {"kind":"line","portrait":"aoi_question","text":"「……あー、いや、言葉通じるのかよ。つーか、アンタ人間…… じゃねぇよな？なんなんすか、その格好。」"},
-        {"kind":"command","command":"character.play","arg":"Gramophone_7:Gramophone_Talk1"},
         {"kind":"line","portrait":"tikuonki_normal","text":"「フフ、少々人目を引く身なりであることは自覚しておりますがね。こうして貴方と穏やかにお話ができる程度には、理性も礼節も持ち合わせておりますよ。」"},
         {"kind":"command","command":"character.play","arg":"Gramophone_7:Gramophone_Talk2"},
         {"kind":"line","portrait":"tikuonki_normal","text":"「それにしても… 厳重に閉ざされていたはずの奥の研究棟から、まさか貴方がそのように歩いて出てこられるとは。」"},
