@@ -531,6 +531,29 @@ MonoBehaviour:
     _endOnWrong: 0
     _usedText: 
     _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: character.play
+    _arg: Gramophone_7:Gramophone_Talk1
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
   - _kind: 0
     _speaker: 
     _portrait: tikuonki_normal
@@ -946,12 +969,12 @@ MonoBehaviour:
     _arg: 
     _cases:
     - _value: know
-      _target: 40
+      _target: 41
     - _value: notknow
-      _target: 43
+      _target: 44
     _thenTarget: 0
     _elseTarget: 0
-    _joinTarget: 52
+    _joinTarget: 53
     _accept: []
     _consume: 0
     _prompt: 
@@ -1020,7 +1043,7 @@ MonoBehaviour:
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
-    _joinTarget: 52
+    _joinTarget: 53
     _accept: []
     _consume: 0
     _prompt: 
@@ -1231,7 +1254,7 @@ MonoBehaviour:
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
-    _joinTarget: 52
+    _joinTarget: 53
     _accept: []
     _consume: 0
     _prompt: 
@@ -1303,12 +1326,12 @@ MonoBehaviour:
     _arg: 
     _cases:
     - _value: same
-      _target: 55
+      _target: 56
     - _value: notsame
-      _target: 128
+      _target: 129
     _thenTarget: 0
     _elseTarget: 0
-    _joinTarget: 182
+    _joinTarget: 183
     _accept: []
     _consume: 0
     _prompt: 
@@ -2997,7 +3020,7 @@ MonoBehaviour:
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
-    _joinTarget: 182
+    _joinTarget: 183
     _accept: []
     _consume: 0
     _prompt: 
@@ -4258,7 +4281,7 @@ MonoBehaviour:
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
-    _joinTarget: 182
+    _joinTarget: 183
     _accept: []
     _consume: 0
     _prompt: 
