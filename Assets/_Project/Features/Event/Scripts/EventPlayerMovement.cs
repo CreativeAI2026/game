@@ -21,6 +21,12 @@ namespace CreativeAI.Gameplay
         /// </summary>
         public const string WalkCommand = "player.walkTo";
 
+        /// <summary>
+        /// プレイヤーを <see cref="SpawnPoint"/>(arg が ID)まで走らせる command 名。着くまで次のステップへ進まない。
+        /// <see cref="WalkCommand"/> の走る版で、急いで駆けつける場面に使う。
+        /// </summary>
+        public const string RunCommand = "player.runTo";
+
         /// <summary>歩きが終わらないとき(壁に引っかかる等)に、想定の歩行時間へ掛ける余裕の倍率。</summary>
         private const float WalkTimeoutScale = 2f;
 
@@ -32,15 +38,15 @@ namespace CreativeAI.Gameplay
 
         /// <summary>command がプレイヤーを動かすものか。</summary>
         public static bool Handles(string command) =>
-            command == MoveCommand || command == WalkCommand;
+            command == MoveCommand || command == WalkCommand || command == RunCommand;
 
         /// <summary>command を実行する。歩かせるときは着くまで待つ。</summary>
         public IEnumerator Run(string command, string spawnPointId)
         {
             if (command == MoveCommand)
                 Move(spawnPointId);
-            else if (command == WalkCommand)
-                yield return Walk(spawnPointId);
+            else if (command == WalkCommand || command == RunCommand)
+                yield return Walk(command, spawnPointId);
         }
 
         /// <summary>歩かせている最中なら止める。イベントを打ち切っても、あとで勝手に歩き出さないようにする。</summary>
@@ -64,19 +70,22 @@ namespace CreativeAI.Gameplay
 
         // 歩いて着くまで待つ。
         // 時間内に着かない(壁に引っかかる等)ときは、止まって瞬間移動で置き、操作が戻れなくなるのを防ぐ。
-        private IEnumerator Walk(string spawnPointId)
+        private IEnumerator Walk(string command, string spawnPointId)
         {
-            if (!TryFindPlayerAndPoint(WalkCommand, spawnPointId, out var player, out var point))
+            var run = command == RunCommand;
+            if (!TryFindPlayerAndPoint(command, spawnPointId, out var player, out var point))
                 yield break;
             var target = point.transform.position;
             var flat = target - player.transform.position;
             flat.y = 0f;
             var timeout =
-                flat.magnitude / Mathf.Max(player.WalkSpeed, 0.01f) * WalkTimeoutScale
+                flat.magnitude
+                    / Mathf.Max(run ? player.RunSpeed : player.WalkSpeed, 0.01f)
+                    * WalkTimeoutScale
                 + WalkTimeoutPadding;
 
             _walking = player;
-            player.WalkTo(target);
+            player.WalkTo(target, run);
             var elapsed = 0f;
             while (player.IsWalking && elapsed < timeout)
             {
@@ -87,7 +96,7 @@ namespace CreativeAI.Gameplay
             if (player.IsWalking)
             {
                 Debug.LogWarning(
-                    $"[EventPlayerMovement] {WalkCommand} が {timeout:F1} 秒で着かなかったため、'{spawnPointId}' へ直接置きました。"
+                    $"[EventPlayerMovement] {command} が {timeout:F1} 秒で着かなかったため、'{spawnPointId}' へ直接置きました。"
                 );
                 Stop();
                 SpawnPoint.Place(player.gameObject, spawnPointId);

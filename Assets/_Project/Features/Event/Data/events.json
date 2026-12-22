@@ -627,21 +627,23 @@
 
     {
      "id": "9_battle_jellyfish",
-      "activation": "interact",
       "conditions": [
         { "type": "progress", "value": 9 },
         { "type": "flag", "key": "hero_choice", "value": "same" }
       ],
       "steps": [
         {"kind":"command","command":"background.black.fill","arg":"0.5"},
-        {"kind":"command","command":"player.moveTo","arg":"9_talk_aoi"},
+        {"kind":"command","command":"character.hide","arg":"Haribote"},
         {"kind":"command","command":"character.moveTo","arg":"Sumire_9:9_talk_sumire"},
-        {"kind":"command","command":"character.moveTo","arg":"Haribote:9_talk_haribote"},
+        {"kind":"command","command":"camera.fix","arg":"9_movie_shot"},
         {"kind":"command","command":"background.black.clear","arg":"0.5"},
         {"kind":"line","speaker":"？？？","portrait":"sumire_fear","text":"「はぁ……はぁ……。誰か……いないの……？」"},
+        {"kind":"command","command":"player.runTo","arg":"9_talk_aoi"},
+        {"kind":"command","command":"character.play","arg":"Sumire_9:ParentNode|倒れる"},
+        {"kind":"command","command":"wait","arg":"2.5"},
+        {"kind":"command","command":"character.appearAt","arg":"Haribote:9_talk_haribote"},
         {"kind":"line","portrait":"aoi_surprised","text":"「無事か！？」"},
         {"kind":"line","portrait":"haribote_normal","text":"「うーん。 無事とは言い難いね。」"},
-        {"kind":"command","command":"character.play","arg":"Sumire_9:ParentNode|怯える"},
         {"kind":"line","speaker":"？？？","portrait":"sumire_fear","text":"「あなたは……？ 助けに来てくれたんですか……？」"},
         {"kind":"command","command":"background.black.fill","arg":"0.5"},
         {"kind":"command","command":"player.moveTo","arg":"9_ready_aoi"},
@@ -654,7 +656,7 @@
         {"kind":"line","portrait":"aoi_anger","text":"「こいつは、俺が相手する！」"},
         {"kind":"command","command":"background.black.fill","arg":"0.5"},
         {"kind":"command","command":"character.moveTo","arg":"Sumire_9:9_battle_sumire"},
-        {"kind":"command","command":"character.play","arg":"Sumire_9:ParentNode|怯える"},
+        {"kind":"command","command":"character.play","arg":"Sumire_9:ParentNode|怯えるループ"},
         {"kind":"command","command":"character.hide","arg":"KurageBossDecoy_9"},
         {"kind":"command","command":"player.moveTo","arg":"9_battle_aoi"},
         {"kind":"command","command":"character.appearAt","arg":"Haribote:9_battle_haribote"},

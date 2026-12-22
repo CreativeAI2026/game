@@ -17,6 +17,7 @@ namespace CreativeAI.Tests.EditMode
         [TestCase("game.title", true)]
         [TestCase("window.hide", false)]
         [TestCase("player.walkTo", false)]
+        [TestCase("player.runTo", false)]
         public void Handles_OnlyWaitAndGameTitle(string command, bool expected)
         {
             Assert.AreEqual(expected, EventFlowCommands.Handles(command));

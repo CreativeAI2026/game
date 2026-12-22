@@ -1003,6 +1003,7 @@ Transform:
   - {fileID: 7710274}
   - {fileID: 7710131}
   - {fileID: 7710277}
+  - {fileID: 7710280}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7710001
@@ -2656,7 +2657,7 @@ SphereCollider:
   m_Enabled: 1
   serializedVersion: 3
   m_Radius: 2.5
-  m_Center: {x: -1, y: 0.25, z: -0.2}
+  m_Center: {x: 0, y: 1, z: 0}
 --- !u!1 &856937060
 GameObject:
   m_ObjectHideFlags: 0
@@ -2860,26 +2861,6 @@ PrefabInstance:
       propertyPath: m_Controller
       value: 
       objectReference: {fileID: 9100000, guid: 6f3a1c7d2b9e4a58b0d1e7c4f25a9b36, type: 2}
-    - target: {fileID: 7317911535902060827, guid: dec0ea99d16bbf347ae4730134b8ef72, type: 3}
-      propertyPath: m_Direction
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7317911535902060827, guid: dec0ea99d16bbf347ae4730134b8ef72, type: 3}
-      propertyPath: m_Height
-      value: 1.9
-      objectReference: {fileID: 0}
-    - target: {fileID: 7317911535902060827, guid: dec0ea99d16bbf347ae4730134b8ef72, type: 3}
-      propertyPath: m_Center.x
-      value: -1
-      objectReference: {fileID: 0}
-    - target: {fileID: 7317911535902060827, guid: dec0ea99d16bbf347ae4730134b8ef72, type: 3}
-      propertyPath: m_Center.y
-      value: 0.25
-      objectReference: {fileID: 0}
-    - target: {fileID: 7317911535902060827, guid: dec0ea99d16bbf347ae4730134b8ef72, type: 3}
-      propertyPath: m_Center.z
-      value: -0.2
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3100,17 +3081,16 @@ MonoBehaviour:
   m_GameObject: {fileID: 1122490726}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 03578ee935ef4daf8bdea6c88714af77, type: 3}
+  m_Script: {fileID: 11500000, guid: a56586cdac5543269b931c89ed799761, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventInteractor
-  _playerTag: Player
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventTrigger
   _event: {fileID: 11400000, guid: 3e721015d4280d163b54794a536d3550, type: 2}
-  _label: "\u8A71\u3059"
-  _showPin: 1
+  _playerTag: Player
+  _showPin: 0
   _pinPoint: {fileID: 0}
-  _pinCharacter: {fileID: 456518847}
---- !u!135 &1122490729
-SphereCollider:
+  _pinCharacter: {fileID: 0}
+--- !u!65 &1122490729
+BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -3128,8 +3108,8 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 2.5
-  m_Center: {x: -1, y: 0.25, z: -0.2}
+  m_Size: {x: 14, y: 6, z: 14}
+  m_Center: {x: 0, y: 1, z: 0}
 --- !u!1001 &1158574747
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6182,6 +6162,53 @@ Transform:
   m_Children: []
   m_Father: {fileID: 7700002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7710278
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7710280}
+  - component: {fileID: 7710279}
+  m_Layer: 0
+  m_Name: 9_movie_shot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &7710279
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7710278}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8e1e5789eda27b22a846d13955f24f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventShotPoint
+  _id: 9_movie_shot
+  _fieldOfView: 45
+  _hideObjectNames: []
+--- !u!4 &7710280
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7710278}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.994522, z: -0.104528, w: 0}
+  m_LocalPosition: {x: -156.5, y: -9.5, z: 68.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7700002}
+  m_LocalEulerAnglesHint: {x: 12, y: 180, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -67,8 +67,8 @@ MonoBehaviour:
     _weaponKey: 
     _encounterId: 
     _message: 
-    _command: player.moveTo
-    _arg: 9_talk_aoi
+    _command: character.hide
+    _arg: Haribote
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
@@ -113,8 +113,8 @@ MonoBehaviour:
     _weaponKey: 
     _encounterId: 
     _message: 
-    _command: character.moveTo
-    _arg: Haribote:9_talk_haribote
+    _command: camera.fix
+    _arg: 9_movie_shot
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
@@ -171,6 +171,98 @@ MonoBehaviour:
     _endOnWrong: 0
     _usedText: 
     _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: player.runTo
+    _arg: 9_talk_aoi
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: character.play
+    _arg: "Sumire_9:ParentNode|\u5012\u308C\u308B"
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: wait
+    _arg: 2.5
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: character.appearAt
+    _arg: Haribote:9_talk_haribote
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
   - _kind: 0
     _speaker: 
     _portrait: aoi_surprised
@@ -207,29 +299,6 @@ MonoBehaviour:
     _message: 
     _command: 
     _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 5
-    _speaker: 
-    _portrait: 
-    _text: 
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _encounterId: 
-    _message: 
-    _command: character.play
-    _arg: "Sumire_9:ParentNode|\u602F\u3048\u308B"
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
@@ -528,7 +597,7 @@ MonoBehaviour:
     _encounterId: 
     _message: 
     _command: character.play
-    _arg: "Sumire_9:ParentNode|\u602F\u3048\u308B"
+    _arg: "Sumire_9:ParentNode|\u602F\u3048\u308B\u30EB\u30FC\u30D7"
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
@@ -1904,4 +1973,4 @@ MonoBehaviour:
   _nextProgress: 10
   _repeat: 0
   _keepsProgress: 0
-  _activation: 1
+  _activation: 0
