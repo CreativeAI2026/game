@@ -1455,7 +1455,7 @@ Transform:
   m_GameObject: {fileID: 7710101}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
-  m_LocalPosition: {x: -221, y: -28.8, z: 202.32}
+  m_LocalPosition: {x: -221, y: -28.8, z: 202.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1500,7 +1500,7 @@ Transform:
   m_GameObject: {fileID: 7710104}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -221, y: -28.8, z: 198.92}
+  m_LocalPosition: {x: -221, y: -28.8, z: 199.52}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1611,51 +1611,6 @@ MonoBehaviour:
   _id: 7_shot
   _fieldOfView: 45
   _hideObjectNames: []
---- !u!1 &7710150
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 7710152}
-  - component: {fileID: 7710151}
-  m_Layer: 0
-  m_Name: 7_talk_haribote
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &7710151
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7710150}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 88416b95fcef6481bafd60db67693fda, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.SpawnPoint
-  _id: 7_talk_haribote
---- !u!4 &7710152
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7710150}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
-  m_LocalPosition: {x: -220.6, y: -26, z: 204.1}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 7710006}
-  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
 --- !u!1 &7710113
 GameObject:
   m_ObjectHideFlags: 0
@@ -1847,6 +1802,84 @@ MonoBehaviour:
   _id: 9_after_shot
   _fieldOfView: 45
   _hideObjectNames: []
+--- !u!1 &7710150
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7710152}
+  - component: {fileID: 7710151}
+  m_Layer: 0
+  m_Name: 7_talk_haribote
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &7710151
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7710150}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88416b95fcef6481bafd60db67693fda, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.SpawnPoint
+  _id: 7_talk_haribote
+--- !u!4 &7710152
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7710150}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalPosition: {x: -220.6, y: -26, z: 203.3}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7710006}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
+--- !u!1 &7710199
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7710200}
+  m_Layer: 0
+  m_Name: Common
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7710200
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7710199}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 359418291}
+  - {fileID: 1969233684}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7710201
 GameObject:
   m_ObjectHideFlags: 0
@@ -2059,6 +2092,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventCharacterPresence
   _characterId: Gramophone
   _model: {fileID: 1902216449}
+  _solid: {fileID: 0}
   _fromProgress: 13
   _requiredFlagKey: hero_choice
   _requiredFlagValue: notsame
@@ -2067,6 +2101,7 @@ MonoBehaviour:
   _hideOnEvents:
   - {fileID: 11400000, guid: 6ea76d4ebe237a410b70efcea9541eb8, type: 2}
   _hideOnlyAfterEnd: 0
+  _hideDuringBattle: 0
 --- !u!1 &96715969
 GameObject:
   m_ObjectHideFlags: 0
@@ -2114,6 +2149,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventCharacterPresence
   _characterId: Gramophone
   _model: {fileID: 1478851247}
+  _solid: {fileID: 0}
   _fromProgress: 15
   _requiredFlagKey: hero_choice
   _requiredFlagValue: same
@@ -2122,6 +2158,7 @@ MonoBehaviour:
   _hideOnEvents:
   - {fileID: 11400000, guid: e821ef674774400cd99b8409fec611b5, type: 2}
   _hideOnlyAfterEnd: 1
+  _hideDuringBattle: 0
 --- !u!1 &140680907
 GameObject:
   m_ObjectHideFlags: 0
@@ -2169,6 +2206,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventCharacterPresence
   _characterId: Sumire
   _model: {fileID: 1196038757}
+  _solid: {fileID: 0}
   _fromProgress: 10
   _requiredFlagKey: hero_choice
   _requiredFlagValue: notsame
@@ -2177,6 +2215,7 @@ MonoBehaviour:
   _hideOnEvents:
   - {fileID: 11400000, guid: 35538c9c7e5c0054db6ba844a8e63dd9, type: 2}
   _hideOnlyAfterEnd: 1
+  _hideDuringBattle: 0
 --- !u!1001 &344103564
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2276,6 +2315,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventCharacterPresence
   _characterId: Haribote
   _model: {fileID: 1676161059}
+  _solid: {fileID: 0}
   _fromProgress: 5
   _requiredFlagKey: 
   _requiredFlagValue: 
@@ -2300,6 +2340,22 @@ Transform:
   - {fileID: 1676161060}
   m_Father: {fileID: 7710200}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &359418292
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 359418289}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e4b7c2a95d1f4380b6a2d9f0c3e17b84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.CompanionFollower
+  _offset: {x: 0.9, y: 2.8, z: -1.8}
+  _smoothTime: 0.35
+  _turnSpeed: 6
+  _snapDistance: 12
 --- !u!1 &446748799
 GameObject:
   m_ObjectHideFlags: 0
@@ -2435,6 +2491,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventCharacterPresence
   _characterId: Sumire
   _model: {fileID: 922521485}
+  _solid: {fileID: 0}
   _fromProgress: 9
   _requiredFlagKey: 
   _requiredFlagValue: 
@@ -2444,6 +2501,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3e721015d4280d163b54794a536d3550, type: 2}
   - {fileID: 11400000, guid: 427d9f56640088149bf53d95eb743ecb, type: 2}
   _hideOnlyAfterEnd: 1
+  _hideDuringBattle: 0
 --- !u!4 &456518848
 Transform:
   m_ObjectHideFlags: 0
@@ -2509,6 +2567,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventCharacterPresence
   _characterId: TutorialBossDecoy
   _model: {fileID: 1158574749}
+  _solid: {fileID: 0}
   _fromProgress: 18
   _requiredFlagKey: hero_choice
   _requiredFlagValue: same
@@ -2517,6 +2576,7 @@ MonoBehaviour:
   _hideOnEvents:
   - {fileID: 11400000, guid: e869565c81e719844b1d1145fd9911c4, type: 2}
   _hideOnlyAfterEnd: 0
+  _hideDuringBattle: 0
 --- !u!1 &841771920
 GameObject:
   m_ObjectHideFlags: 0
@@ -2850,6 +2910,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventCharacterPresence
   _characterId: Sumire
   _model: {fileID: 1662247263}
+  _solid: {fileID: 0}
   _fromProgress: 10
   _requiredFlagKey: hero_choice
   _requiredFlagValue: same
@@ -2858,6 +2919,7 @@ MonoBehaviour:
   _hideOnEvents:
   - {fileID: 11400000, guid: a245fd8feaf71c1d5447fbb70596f7ef, type: 2}
   _hideOnlyAfterEnd: 0
+  _hideDuringBattle: 0
 --- !u!1 &1071665160
 GameObject:
   m_ObjectHideFlags: 0
@@ -3358,6 +3420,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventCharacterPresence
   _characterId: KurageBossDecoy
   _model: {fileID: 1665928219}
+  _solid: {fileID: 0}
   _fromProgress: 9
   _requiredFlagKey: 
   _requiredFlagValue: 
@@ -3367,6 +3430,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3e721015d4280d163b54794a536d3550, type: 2}
   - {fileID: 11400000, guid: 427d9f56640088149bf53d95eb743ecb, type: 2}
   _hideOnlyAfterEnd: 1
+  _hideDuringBattle: 0
 --- !u!4 &1251805349
 Transform:
   m_ObjectHideFlags: 0
@@ -3679,6 +3743,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventCharacterPresence
   _characterId: TutorialBossDecoy
   _model: {fileID: 1196276452}
+  _solid: {fileID: 0}
   _fromProgress: 12
   _requiredFlagKey: hero_choice
   _requiredFlagValue: same
@@ -3687,6 +3752,7 @@ MonoBehaviour:
   _hideOnEvents:
   - {fileID: 11400000, guid: b4f3edc1b55e88c35ccb427a31e54479, type: 2}
   _hideOnlyAfterEnd: 0
+  _hideDuringBattle: 0
 --- !u!1 &1383069670
 GameObject:
   m_ObjectHideFlags: 0
@@ -3939,6 +4005,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventCharacterPresence
   _characterId: Gramophone
   _model: {fileID: 874046515}
+  _solid: {fileID: 0}
   _fromProgress: 10
   _requiredFlagKey: hero_choice
   _requiredFlagValue: notsame
@@ -3947,6 +4014,7 @@ MonoBehaviour:
   _hideOnEvents:
   - {fileID: 11400000, guid: 3d66c41a627b44a4d90242b4da75a844, type: 2}
   _hideOnlyAfterEnd: 0
+  _hideDuringBattle: 0
 --- !u!1 &1478167265
 GameObject:
   m_ObjectHideFlags: 0
@@ -3994,6 +4062,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventCharacterPresence
   _characterId: KurageBossDecoy
   _model: {fileID: 1982589136}
+  _solid: {fileID: 0}
   _fromProgress: 19
   _requiredFlagKey: hero_choice
   _requiredFlagValue: same
@@ -4002,6 +4071,7 @@ MonoBehaviour:
   _hideOnEvents:
   - {fileID: 11400000, guid: 948f541ecc70145429a154eab715462b, type: 2}
   _hideOnlyAfterEnd: 0
+  _hideDuringBattle: 0
 --- !u!1001 &1478851245
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4592,6 +4662,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventCharacterPresence
   _characterId: Sumire
   _model: {fileID: 1281163193}
+  _solid: {fileID: 0}
   _fromProgress: 11
   _requiredFlagKey: hero_choice
   _requiredFlagValue: notsame
@@ -4600,6 +4671,7 @@ MonoBehaviour:
   _hideOnEvents:
   - {fileID: 11400000, guid: 409d39749a20b9347aa53c79a78ed03c, type: 2}
   _hideOnlyAfterEnd: 0
+  _hideDuringBattle: 0
 --- !u!1001 &1662247261
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5106,6 +5178,7 @@ MonoBehaviour:
   _hideOnEvents:
   - {fileID: 11400000, guid: 9c4e7a21d5b84f60a3e1b7d08f2c6a45, type: 2}
   _hideOnlyAfterEnd: 1
+  _hideDuringBattle: 0
 --- !u!114 &1716990134
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5173,6 +5246,65 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.6, y: 1.6, z: 1.6}
   m_Center: {x: 0, y: 0.8, z: 0}
+--- !u!1001 &1716990140
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1716990131}
+    m_Modifications:
+    - target: {fileID: 5482369966280749363, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7372159169498890322, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+      propertyPath: m_Name
+      value: Haribote
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+--- !u!1 &1716990141 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7372159169498890322, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+  m_PrefabInstance: {fileID: 1716990140}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1716990142 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
+  m_PrefabInstance: {fileID: 1716990140}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1716990160
 GameObject:
   m_ObjectHideFlags: 0
@@ -5245,65 +5377,6 @@ MonoBehaviour:
   _showPin: 0
   _pinPoint: {fileID: 0}
   _pinCharacter: {fileID: 0}
---- !u!1001 &1716990140
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 1716990131}
-    m_Modifications:
-    - target: {fileID: 5482369966280749363, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
-      propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7372159169498890322, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
-      propertyPath: m_Name
-      value: Haribote
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
---- !u!1 &1716990141 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 7372159169498890322, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
-  m_PrefabInstance: {fileID: 1716990140}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &1716990142 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 5930480239707473209, guid: 2472d426472c3ab44a456719b9ec20c1, type: 3}
-  m_PrefabInstance: {fileID: 1716990140}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1882218530
 GameObject:
   m_ObjectHideFlags: 0
@@ -5353,6 +5426,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventCharacterPresence
   _characterId: Gramophone
   _model: {fileID: 2086990758}
+  _solid: {fileID: 0}
   _fromProgress: 7
   _requiredFlagKey: 
   _requiredFlagValue: 
@@ -5362,6 +5436,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: eae9bf72b0102825467c965202cea66f, type: 2}
   - {fileID: 11400000, guid: da3ebbd9b771f4142b9c83667d86ab71, type: 2}
   _hideOnlyAfterEnd: 0
+  _hideDuringBattle: 0
 --- !u!1001 &1902216447
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5703,6 +5778,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventCharacterPresence
   _characterId: Gramophone
   _model: {fileID: 344103566}
+  _solid: {fileID: 0}
   _fromProgress: 16
   _requiredFlagKey: hero_choice
   _requiredFlagValue: same
@@ -5711,55 +5787,7 @@ MonoBehaviour:
   _hideOnEvents:
   - {fileID: 11400000, guid: 7a84fb24728c4c342afca84d6f33b190, type: 2}
   _hideOnlyAfterEnd: 0
---- !u!114 &359418292
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 359418289}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e4b7c2a95d1f4380b6a2d9f0c3e17b84, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.CompanionFollower
-  _offset: {x: 0.9, y: 2.8, z: -1.8}
-  _smoothTime: 0.35
-  _turnSpeed: 6
-  _snapDistance: 12
---- !u!1 &7710199
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 7710200}
-  m_Layer: 0
-  m_Name: Common
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &7710200
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7710199}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 359418291}
-  - {fileID: 1969233684}
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  _hideDuringBattle: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
