@@ -385,6 +385,7 @@
         {"kind":"command","command":"character.moveTo","arg":"Gramophone_7:7_talk_gramophone"},
         {"kind":"command","command":"character.moveTo","arg":"Haribote:7_talk_haribote"},
         {"kind":"command","command":"camera.fix","arg":"7_shot"},
+        {"kind":"command","command":"player.guard"},
         {"kind":"command","command":"background.black.clear","arg":"0.5"},
         {"kind":"command","command":"character.play","arg":"Gramophone_7:Gramophone_Talk1"},
         {"kind":"line","portrait":"tikuonki_normal","text":"「――おや。そのように険しいお顔で物騒なものを構えられると、いささか困ってしまいますね。」"},
