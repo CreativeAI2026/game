@@ -70,8 +70,11 @@ namespace CreativeAI.Gameplay
         // character.hide で消している間、消したイベントの ID。消していなければ null。
         private string _hiddenByEventId;
 
-        // character.appearBeside / riseFrom で出している間、出したイベントの ID。出していなければ null。
+        // character.appearBeside / appearAt / riseFrom で出している間、出したイベントの ID。出していなければ null。
         private string _appearedByEventId;
+
+        // 出したイベントの間は、戦闘中も隠さない(戦いを物陰から見ている人物を置くとき)。
+        private bool _stayInBattle;
 
         private Vector3 _basePosition; // 移る前の位置
         private Quaternion _baseRotation; // 移る前の向き
@@ -163,11 +166,14 @@ namespace CreativeAI.Gameplay
             Refresh();
         }
 
-        /// <summary>進行度に関係なく、いま再生中のイベントの間だけ出す。</summary>
-        internal void Appear()
+        /// <summary>
+        /// 進行度に関係なく、いま再生中のイベントの間だけ出す。<paramref name="stayInBattle"/> が true なら、戦闘中も隠さない。
+        /// </summary>
+        internal void Appear(bool stayInBattle = false)
         {
             _hiddenByEventId = null;
             _appearedByEventId = EventPlayer.PlayingEventId;
+            _stayInBattle = stayInBattle;
             Refresh();
         }
 
@@ -186,11 +192,18 @@ namespace CreativeAI.Gameplay
 
             // 出したイベントが終わったら、自動で消す。
             if (_appearedByEventId != null && EventPlayer.PlayingEventId != _appearedByEventId)
+            {
                 _appearedByEventId = null;
+                _stayInBattle = false;
+            }
 
             var visible =
                 _hiddenByEventId == null
-                && !(_hideDuringBattle && GameModeManager.Current == GameMode.Battle)
+                && !(
+                    _hideDuringBattle
+                    && !_stayInBattle
+                    && GameModeManager.Current == GameMode.Battle
+                )
                 && (
                     _appearedByEventId != null || IsVisibleAt(progress, EventPlayer.PlayingEventId)
                 );

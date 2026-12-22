@@ -26,6 +26,8 @@ namespace CreativeAI.Gameplay
             [EventCharacterCommands.RiseFromCommand] = (arg, _) =>
                 EventCharacterCommands.RiseFrom(arg),
             [EventCharacterCommands.PlayCommand] = (arg, _) => EventCharacterCommands.Play(arg),
+            [EventCharacterCommands.AppearAtCommand] = (arg, _) =>
+                EventCharacterCommands.AppearAt(arg),
             [EventCharacterCommands.AppearBesideCommand] = (arg, _) =>
                 EventCharacterCommands.AppearBeside(arg),
             [EventPlayerStance.GuardCommand] = (_, _) => EventPlayerStance.Guard(),

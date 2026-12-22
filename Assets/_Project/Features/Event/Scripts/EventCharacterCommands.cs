@@ -28,6 +28,12 @@ namespace CreativeAI.Gameplay
         public const string AppearBesideCommand = "character.appearBeside";
 
         /// <summary>
+        /// 進行度に関係なく、いま再生中のイベントの間だけ人物を <see cref="SpawnPoint"/> の位置・向きに出す command 名。戦闘中も隠さない(物陰から戦いを見ている人物に使う)。
+        /// arg は「人物の名前」「<see cref="Separator"/>」「SpawnPoint の ID」を続けたもの。イベントが終われば自動で消える。
+        /// </summary>
+        public const string AppearAtCommand = "character.appearAt";
+
+        /// <summary>
         /// 止まっていた人物(置き物)から、起動して浮き上がりながら目印へ移る command 名。
         /// arg は「出す人物の名前」「<see cref="Separator"/>」「元の置き物の名前」「<see cref="Separator"/>」「SpawnPoint の ID」を続けたもの。
         /// 元の置き物は消え、動きの終わりを待たずに次のステップへ進む。
@@ -142,6 +148,29 @@ namespace CreativeAI.Gameplay
                 return;
             }
             animator.CrossFadeInFixedTime(state, PlayBlendSeconds);
+        }
+
+        /// <summary><see cref="AppearAtCommand"/> の arg で指した人物を、その目印へ移し、戦闘中も隠さずに出す。</summary>
+        public static void AppearAt(string arg)
+        {
+            if (
+                !TrySplit(
+                    arg,
+                    AppearAtCommand,
+                    $"名前{Separator}SpawnPoint の ID",
+                    2,
+                    out var parts
+                )
+            )
+                return;
+            var found = EventCharacterPresence.Find(parts[0]);
+            if (found == null || !TryFindPoint(parts[1], parts[0], out var point))
+                return;
+            found.transform.SetPositionAndRotation(
+                point.transform.position,
+                point.transform.rotation
+            );
+            found.Appear(stayInBattle: true);
         }
 
         /// <summary>名前で指した人物を、プレイヤーの斜め横へ、プレイヤーのほうを向けて出す。</summary>
