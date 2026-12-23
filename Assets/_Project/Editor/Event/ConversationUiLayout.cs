@@ -9,7 +9,7 @@ namespace CreativeAI.EditorTools
     /// <summary>
     /// 会話の UI(立ち絵・ウィンドウ)が画面のどこを覆うかを、UIRoot のプレハブとゲームの立ち絵の置き方から求める(エディタのプレビュー用)。
     /// 範囲は画像の描かれる部分(スプライトのメッシュの範囲)を囲む四角で、画面の 0〜1(下が 0)で表す。
-    /// 立ち絵は話している側の大きさ(少し大きい)で測る。
+    /// 立ち絵は、話している側(大きい)と聞いている側(端へ寄る)の両方を測り、合わせた範囲にする。
     /// </summary>
     public sealed class ConversationUiLayout
     {
@@ -71,10 +71,9 @@ namespace CreativeAI.EditorTools
                         layout.Add(view, canvasRect, expression.PortraitKey);
                 }
                 // 登録の無い顔の名前は、既定の立ち絵・既定の側に出る。
-                var unknown = view.PlaceAsSpeaker(UnknownKey);
                 layout._fallback = (
                     view.SideOf(UnknownKey) == DialoguePortraitSide.Left,
-                    unknown != null ? Measure(unknown, canvasRect) : default
+                    MeasureBothPoses(view, canvasRect, UnknownKey) ?? default
                 );
                 return layout;
             }
@@ -88,12 +87,29 @@ namespace CreativeAI.EditorTools
         {
             if (string.IsNullOrEmpty(key) || _portraits.ContainsKey(key))
                 return;
-            var image = view.PlaceAsSpeaker(key);
-            if (image != null)
-                _portraits[key] = (
-                    view.SideOf(key) == DialoguePortraitSide.Left,
-                    Measure(image, canvas)
-                );
+            if (MeasureBothPoses(view, canvas, key) is { } rect)
+                _portraits[key] = (view.SideOf(key) == DialoguePortraitSide.Left, rect);
+        }
+
+        // 話している側と聞いている側の範囲を合わせた四角。立ち絵が無ければ null。
+        private static ScreenRect? MeasureBothPoses(
+            DialoguePortraitView view,
+            RectTransform canvas,
+            string key
+        )
+        {
+            var speaking = view.PlaceForPreview(key, true);
+            if (speaking == null)
+                return null;
+            var a = Measure(speaking, canvas);
+            var b = Measure(view.PlaceForPreview(key, false), canvas);
+            return new ScreenRect(
+                Mathf.Min(a.XMin, b.XMin),
+                Mathf.Max(a.XMax, b.XMax),
+                Mathf.Min(a.YMin, b.YMin),
+                Mathf.Max(a.YMax, b.YMax),
+                0f
+            );
         }
 
         /// <summary>顔の名前の立ち絵が左に出るか。</summary>

@@ -389,14 +389,16 @@ namespace CreativeAI.Gameplay
         public const float WalkArriveDistance = 0.2f;
 
         // 目標へ向かう入力を作る。着いていたら歩く指示を終えて、入力なし(止まる)を返す。
+        // 走ると 1 フレームで着いたとみなす距離より進むことがあるので、その分は着いたとみなす(行き過ぎて回らない)。
         private Vector2 WalkInput()
         {
+            float arriveDistance = Mathf.Max(WalkArriveDistance, _speed * Time.deltaTime);
             if (
                 !TryGetWalkInput(
                     transform.position,
                     _walkTarget.Value,
                     _mainCamera.transform.eulerAngles.y,
-                    WalkArriveDistance,
+                    arriveDistance,
                     out Vector2 input
                 )
             )

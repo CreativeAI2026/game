@@ -250,10 +250,10 @@ namespace CreativeAI.UI
         }
 
         /// <summary>
-        /// 立ち絵を、話している側としてすぐに置き(演出・ふよふよなし)、その立ち絵の Image を返す。
-        /// 立ち絵が画面のどこを覆うかを調べる、エディタのプレビュー用。画像が無ければ null。
+        /// 立ち絵を、話している側(<paramref name="speaking"/>)か聞いている側(端へ寄せて小さく)としてすぐに置き(演出・ふよふよなし)、
+        /// その立ち絵の Image を返す。立ち絵が画面のどこを覆うかを調べる、エディタのプレビュー用。画像が無ければ null。
         /// </summary>
-        internal Image PlaceAsSpeaker(string portraitKey)
+        internal Image PlaceForPreview(string portraitKey, bool speaking)
         {
             var resolved = Resolve(portraitKey);
             if (_left == null || resolved.Sprite == null)
@@ -263,8 +263,8 @@ namespace CreativeAI.UI
             image.sprite = resolved.Sprite;
             SetOffset(resolved.Side, resolved.Offset);
             SetFloat(resolved.Side, 0f, 1f);
-            SetShift(image, resolved.Side, 0f);
-            SetScale(image, resolved.Side, _activeScale);
+            SetShift(image, resolved.Side, speaking ? 0f : 1f);
+            SetScale(image, resolved.Side, speaking ? _activeScale : _inactiveScale);
             return image;
         }
 

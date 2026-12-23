@@ -197,6 +197,32 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void FixCommand_CutDuringASlowMove_StopsTheMoveAndStaysOnTheNewShot()
+        {
+            var otherGo = new GameObject("Marker2");
+            try
+            {
+                var other = otherGo.AddComponent<EventShotPoint>();
+                TestReflection.SetField(other, "_id", "shot2");
+                otherGo.transform.position = new Vector3(-5f, 0f, 0f);
+                TestReflection.Invoke(other, "Awake");
+                StartEvent();
+                EventWorldCommands.Run(EventShotCamera.FixCommand, "shot1:2", _progress);
+                TestReflection.Invoke(_shot, "AdvanceMove", 0.5f);
+
+                EventWorldCommands.Run(EventShotCamera.FixCommand, "shot2", _progress);
+                TestReflection.Invoke(_shot, "AdvanceMove", 0.5f);
+
+                Assert.AreEqual(new Vector3(-5f, 0f, 0f), _cameraGo.transform.position);
+                TestReflection.Invoke(other, "OnDestroy");
+            }
+            finally
+            {
+                Object.DestroyImmediate(otherGo);
+            }
+        }
+
+        [Test]
         public void FixCommand_WithUnknownMarker_WarnsAndKeepsTheCamera()
         {
             StartEvent();

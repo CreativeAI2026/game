@@ -55,6 +55,12 @@ namespace CreativeAI.EditorTools
                 if (this == null || EditorApplication.isPlayingOrWillChangePlaymode)
                     return;
                 _places = EventStartPlaces.Collect();
+                // 調べ終える前に選んだイベントは開始位置が決まっていないので、ここで決めて保存し直す。
+                if (_selected >= 0)
+                {
+                    ApplySpawn();
+                    Save();
+                }
                 Repaint();
             };
         }

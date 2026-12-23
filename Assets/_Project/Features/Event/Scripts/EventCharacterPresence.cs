@@ -196,11 +196,12 @@ namespace CreativeAI.Gameplay
             if (_hiddenByEventId != null && EventPlayer.PlayingEventId != _hiddenByEventId)
                 _hiddenByEventId = null;
 
-            // 出したイベントが終わったら、自動で消す。
+            // 出したイベントが終わったら、自動で消し、イベントで動かした位置も元の場所へ戻す。
             if (_appearedByEventId != null && EventPlayer.PlayingEventId != _appearedByEventId)
             {
                 _appearedByEventId = null;
                 _stayInBattle = false;
+                ReturnHome();
             }
 
             var visible =
@@ -255,7 +256,13 @@ namespace CreativeAI.Gameplay
                 return;
 
             _isMoved = shouldBeMoved;
-            if (shouldBeMoved)
+            ReturnHome();
+        }
+
+        // いまの進行度での居場所(移った先か、元の場所)へ置く。
+        private void ReturnHome()
+        {
+            if (_isMoved)
                 transform.SetPositionAndRotation(_movedPoint.position, _movedPoint.rotation);
             else
                 transform.SetPositionAndRotation(_basePosition, _baseRotation);

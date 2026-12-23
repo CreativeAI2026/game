@@ -130,7 +130,11 @@ namespace CreativeAI.Gameplay
             if (moveSeconds > 0f)
                 BeginMove(moveSeconds);
             else
+            {
+                // ゆっくり動いている途中でも、切り替えなら動きを止めてすぐ合わせる。
+                _moveSeconds = 0f;
                 ApplyPose(_toPosition, _toRotation, _toFieldOfView);
+            }
             HideObjects(point);
             _firedByEventId = EventPlayer.PlayingEventId;
             _camera.Priority = _activePriority;
