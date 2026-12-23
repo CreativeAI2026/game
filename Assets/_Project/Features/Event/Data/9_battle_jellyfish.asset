@@ -114,7 +114,7 @@ MonoBehaviour:
     _encounterId: 
     _message: 
     _command: player.moveTo
-    _arg: 9_run_aoi
+    _arg: 9_talk_aoi_start
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
@@ -137,7 +137,7 @@ MonoBehaviour:
     _encounterId: 
     _message: 
     _command: camera.fix
-    _arg: 9_movie_shot
+    _arg: 9_talk_shot
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
