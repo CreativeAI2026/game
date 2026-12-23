@@ -1229,12 +1229,76 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1882218531}
-  - {fileID: 7710102}
-  - {fileID: 7710105}
-  - {fileID: 7710108}
-  - {fileID: 7710152}
-  - {fileID: 7710111}
+  - {fileID: 7710295}
+  - {fileID: 7710297}
   m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7710294
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7710295}
+  m_Layer: 0
+  m_Name: Talk
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7710295
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7710294}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7710111}
+  - {fileID: 7710102}
+  - {fileID: 7710152}
+  - {fileID: 7710105}
+  m_Father: {fileID: 7710006}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7710296
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7710297}
+  m_Layer: 0
+  m_Name: After
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7710297
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7710296}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7710108}
+  m_Father: {fileID: 7710006}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7710007
 GameObject:
@@ -1299,10 +1363,74 @@ Transform:
   m_Children:
   - {fileID: 140680908}
   - {fileID: 1416498152}
-  - {fileID: 1322792765}
-  - {fileID: 1252779240}
-  - {fileID: 1349304226}
+  - {fileID: 7710299}
+  - {fileID: 7710301}
   m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7710298
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7710299}
+  m_Layer: 0
+  m_Name: Talk
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7710299
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7710298}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1349304226}
+  - {fileID: 1322792765}
+  m_Father: {fileID: 7710010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7710300
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7710301}
+  m_Layer: 0
+  m_Name: After
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7710301
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7710300}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1252779240}
+  m_Father: {fileID: 7710010}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7710011
 GameObject:
@@ -1433,9 +1561,41 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 93293211}
-  - {fileID: 7710202}
-  - {fileID: 7710205}
+  - {fileID: 7710303}
   m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7710302
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7710303}
+  m_Layer: 0
+  m_Name: Talk
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7710303
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7710302}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7710205}
+  - {fileID: 7710202}
+  m_Father: {fileID: 7710018}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7710019
 GameObject:
@@ -1597,7 +1757,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7710006}
+  m_Father: {fileID: 7710295}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &7710103
 MonoBehaviour:
@@ -1642,7 +1802,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7710006}
+  m_Father: {fileID: 7710295}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &7710106
 MonoBehaviour:
@@ -1668,7 +1828,7 @@ GameObject:
   - component: {fileID: 7710108}
   - component: {fileID: 7710109}
   m_Layer: 0
-  m_Name: 7_home_gramophone
+  m_Name: 7_after_gramophone
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1687,7 +1847,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7710006}
+  m_Father: {fileID: 7710297}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &7710109
 MonoBehaviour:
@@ -1701,7 +1861,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 88416b95fcef6481bafd60db67693fda, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.SpawnPoint
-  _id: 7_home_gramophone
+  _id: 7_after_gramophone
 --- !u!1 &7710110
 GameObject:
   m_ObjectHideFlags: 0
@@ -1713,7 +1873,7 @@ GameObject:
   - component: {fileID: 7710111}
   - component: {fileID: 7710112}
   m_Layer: 0
-  m_Name: 7_shot
+  m_Name: 7_talk_shot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1732,7 +1892,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7710006}
+  m_Father: {fileID: 7710295}
   m_LocalEulerAnglesHint: {x: 30, y: -90, z: 0}
 --- !u!114 &7710112
 MonoBehaviour:
@@ -1746,7 +1906,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8e1e5789eda27b22a846d13955f24f6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventShotPoint
-  _id: 7_shot
+  _id: 7_talk_shot
   _fieldOfView: 45
   _hideObjectNames: []
 --- !u!1 &7710113
@@ -1983,7 +2143,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7710006}
+  m_Father: {fileID: 7710295}
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
 --- !u!1 &7710199
 GameObject:
@@ -2048,7 +2208,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7710018}
+  m_Father: {fileID: 7710303}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &7710203
 MonoBehaviour:
@@ -2074,7 +2234,7 @@ GameObject:
   - component: {fileID: 7710205}
   - component: {fileID: 7710206}
   m_Layer: 0
-  m_Name: 13nt_shot
+  m_Name: 13nt_talk_shot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2093,7 +2253,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7710018}
+  m_Father: {fileID: 7710303}
   m_LocalEulerAnglesHint: {x: 30, y: 180, z: 0}
 --- !u!114 &7710206
 MonoBehaviour:
@@ -2107,7 +2267,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8e1e5789eda27b22a846d13955f24f6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventShotPoint
-  _id: 13nt_shot
+  _id: 13nt_talk_shot
   _fieldOfView: 45
   _hideObjectNames: []
 --- !u!1 &7710207
@@ -2212,8 +2372,8 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 7710208}
   - {fileID: 1902216448}
+  - {fileID: 7710208}
   m_Father: {fileID: 7710018}
   m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!114 &93293212
@@ -3546,7 +3706,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7710010}
+  m_Father: {fileID: 7710301}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1252779241
 MonoBehaviour:
@@ -3703,7 +3863,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7710010}
+  m_Father: {fileID: 7710299}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1322792766
 MonoBehaviour:
@@ -3729,7 +3889,7 @@ GameObject:
   - component: {fileID: 1349304226}
   - component: {fileID: 1349304227}
   m_Layer: 0
-  m_Name: 10nt_shot
+  m_Name: 10nt_talk_shot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3748,7 +3908,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7710010}
+  m_Father: {fileID: 7710299}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1349304227
 MonoBehaviour:
@@ -3762,7 +3922,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8e1e5789eda27b22a846d13955f24f6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventShotPoint
-  _id: 10nt_shot
+  _id: 10nt_talk_shot
   _fieldOfView: 45
   _hideObjectNames: []
 --- !u!1 &1369983020
@@ -5002,7 +5162,7 @@ GameObject:
   - component: {fileID: 1716990110}
   - component: {fileID: 1716990109}
   m_Layer: 0
-  m_Name: 4c_haribote
+  m_Name: 4c_talk_haribote
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5020,7 +5180,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 88416b95fcef6481bafd60db67693fda, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.SpawnPoint
-  _id: 4c_haribote
+  _id: 4c_talk_haribote
 --- !u!4 &1716990110
 Transform:
   m_ObjectHideFlags: 0
@@ -5034,7 +5194,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1716990121}
+  m_Father: {fileID: 7710293}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1716990111
 GameObject:
@@ -5047,7 +5207,7 @@ GameObject:
   - component: {fileID: 1716990113}
   - component: {fileID: 1716990112}
   m_Layer: 0
-  m_Name: 4c_aoi
+  m_Name: 4c_talk_aoi
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5065,7 +5225,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 88416b95fcef6481bafd60db67693fda, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.SpawnPoint
-  _id: 4c_aoi
+  _id: 4c_talk_aoi
 --- !u!4 &1716990113
 Transform:
   m_ObjectHideFlags: 0
@@ -5079,7 +5239,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1716990121}
+  m_Father: {fileID: 7710293}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1716990114
 GameObject:
@@ -5092,7 +5252,7 @@ GameObject:
   - component: {fileID: 1716990115}
   - component: {fileID: 1716990116}
   m_Layer: 0
-  m_Name: 4c_shot
+  m_Name: 4c_talk_shot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5111,7 +5271,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1716990121}
+  m_Father: {fileID: 7710293}
   m_LocalEulerAnglesHint: {x: 12.5, y: -10.335, z: 0}
 --- !u!114 &1716990116
 MonoBehaviour:
@@ -5125,7 +5285,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8e1e5789eda27b22a846d13955f24f6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventShotPoint
-  _id: 4c_shot
+  _id: 4c_talk_shot
   _fieldOfView: 60
   _hideObjectNames:
   - caster_02
@@ -5159,10 +5319,42 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1716990131}
-  - {fileID: 1716990110}
-  - {fileID: 1716990113}
-  - {fileID: 1716990115}
+  - {fileID: 7710293}
   m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7710292
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7710293}
+  m_Layer: 0
+  m_Name: Talk
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7710293
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7710292}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1716990115}
+  - {fileID: 1716990113}
+  - {fileID: 1716990110}
+  m_Father: {fileID: 1716990121}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1716990130
 GameObject:

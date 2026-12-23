@@ -68,7 +68,7 @@ MonoBehaviour:
     _encounterId: 
     _message: 
     _command: player.moveTo
-    _arg: 4c_aoi
+    _arg: 4c_talk_aoi
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
@@ -91,7 +91,7 @@ MonoBehaviour:
     _encounterId: 
     _message: 
     _command: camera.fix
-    _arg: 4c_shot
+    _arg: 4c_talk_shot
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
@@ -253,7 +253,7 @@ MonoBehaviour:
     _encounterId: 
     _message: 
     _command: character.riseFrom
-    _arg: Haribote:Haribote_Dormant:4c_haribote
+    _arg: Haribote:Haribote_Dormant:4c_talk_haribote
     _cases: []
     _thenTarget: 0
     _elseTarget: 0

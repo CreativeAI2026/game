@@ -266,7 +266,7 @@ MonoBehaviour:
     _encounterId: 
     _message: 
     _command: camera.fix
-    _arg: 7_shot
+    _arg: 7_talk_shot
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
@@ -4323,7 +4323,7 @@ MonoBehaviour:
     _encounterId: 
     _message: 
     _command: character.moveTo
-    _arg: Gramophone_7:7_home_gramophone
+    _arg: Gramophone_7:7_after_gramophone
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
