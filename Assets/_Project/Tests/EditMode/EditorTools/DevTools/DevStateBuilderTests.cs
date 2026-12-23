@@ -70,18 +70,18 @@ namespace CreativeAI.Tests.EditMode
                 }
             );
 
-            var state = DevStateBuilder.ForEvent(target, new[] { target }, false);
+            var state = DevStateBuilder.ForEvent(target, new[] { target });
 
+            Assert.AreEqual("target", state.eventId);
             Assert.AreEqual(8, state.progress);
             Assert.AreEqual(1, state.flags.Length);
             Assert.AreEqual("girl_choice", state.flags[0].key);
             Assert.AreEqual("together", state.flags[0].value);
             CollectionAssert.AreEqual(new[] { "card_key" }, state.importantItems);
-            Assert.IsTrue(state.HasHp);
         }
 
         [Test]
-        public void ForEvent_WithEarlierRewards_GivesOnlyWhatEarlierEventsHand_OutWithoutDuplicates()
+        public void ForEvent_GivesOnlyWhatEarlierEventsHandOut_WithoutDuplicates()
         {
             var first = Make(
                 "first",
@@ -106,11 +106,7 @@ namespace CreativeAI.Tests.EditMode
                 EventStep.GiveItem("hat")
             );
 
-            var state = DevStateBuilder.ForEvent(
-                target,
-                new[] { later, target, second, first },
-                true
-            );
+            var state = DevStateBuilder.ForEvent(target, new[] { later, target, second, first });
 
             CollectionAssert.AreEqual(new[] { "scythe" }, state.weapons);
             CollectionAssert.AreEqual(new[] { "apple", "note" }, state.importantItems);
@@ -140,8 +136,7 @@ namespace CreativeAI.Tests.EditMode
 
             var state = DevStateBuilder.ForEvent(
                 target,
-                new[] { after, target, advancing, seenBefore },
-                false
+                new[] { after, target, advancing, seenBefore }
             );
 
             Assert.AreEqual(1, state.flags.Length);
@@ -150,59 +145,49 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
-        public void ForEvent_WithoutEarlierRewards_LeavesItemsAndWeaponsEmpty()
+        public void ForEvent_SkipsRewardsOfEarlierEventsOnTheOtherRoute()
         {
-            var first = Make(
-                "first",
-                new[] { EventCondition.Progress(1) },
-                EventStep.GiveWeapon("scythe")
+            // 対象は hero_choice = same のルート。別の値を求めるもの・same でないことを求めるものは別ルート。
+            var otherValue = Make(
+                "other_value",
+                new[]
+                {
+                    EventCondition.Progress(1),
+                    EventCondition.Flag("hero_choice", "different"),
+                },
+                EventStep.GiveItem("other_key")
             );
-            var target = Make("target", new[] { EventCondition.Progress(2) });
-
-            var state = DevStateBuilder.ForEvent(target, new[] { first, target }, false);
-
-            Assert.IsEmpty(state.weapons);
-            Assert.IsEmpty(state.importantItems);
-        }
-
-        [Test]
-        public void ForEvent_KeepsTheSpawnSettingFromBasis()
-        {
-            var target = Make("target", new[] { EventCondition.Progress(2) });
-            var basis = new DevState
-            {
-                useSpawn = true,
-                spawnPosition = new Vector3(-592f, -60.8f, -30.5f),
-                spawnYaw = 45f,
-            };
-
-            var state = DevStateBuilder.ForEvent(target, new[] { target }, false, basis);
-            var fresh = DevStateBuilder.ForEvent(target, new[] { target }, false);
-
-            Assert.IsTrue(state.useSpawn);
-            Assert.AreEqual(basis.spawnPosition, state.spawnPosition);
-            Assert.AreEqual(45f, state.spawnYaw);
-            Assert.IsFalse(fresh.useSpawn);
-        }
-
-        [Test]
-        public void ForEvent_KeepsHpAndSelectedWeaponFromBasis_OnlyWhileTheWeaponIsStillOwned()
-        {
-            var first = Make(
-                "first",
-                new[] { EventCondition.Progress(1) },
-                EventStep.GiveWeapon("scythe")
+            var notSame = Make(
+                "not_same",
+                new[]
+                {
+                    EventCondition.Progress(1),
+                    EventCondition.Flag("hero_choice", "same", not: true),
+                },
+                EventStep.GiveItem("not_same_key")
             );
-            var target = Make("target", new[] { EventCondition.Progress(2) });
-            var basis = new DevState { hp = 250f, selectedWeapon = "scythe" };
+            var sameRoute = Make(
+                "same_route",
+                new[] { EventCondition.Progress(1), EventCondition.Flag("hero_choice", "same") },
+                EventStep.GiveItem("same_key")
+            );
+            var common = Make(
+                "common",
+                new[] { EventCondition.Progress(1) },
+                EventStep.GiveWeapon("sword")
+            );
+            var target = Make(
+                "target",
+                new[] { EventCondition.Progress(2), EventCondition.Flag("hero_choice", "same") }
+            );
 
-            var kept = DevStateBuilder.ForEvent(target, new[] { first, target }, true, basis);
-            basis.selectedWeapon = "bow";
-            var dropped = DevStateBuilder.ForEvent(target, new[] { first, target }, true, basis);
+            var state = DevStateBuilder.ForEvent(
+                target,
+                new[] { otherValue, notSame, sameRoute, common, target }
+            );
 
-            Assert.AreEqual(250f, kept.hp);
-            Assert.AreEqual("scythe", kept.selectedWeapon);
-            Assert.AreEqual(string.Empty, dropped.selectedWeapon);
+            CollectionAssert.AreEqual(new[] { "same_key" }, state.importantItems);
+            CollectionAssert.AreEqual(new[] { "sword" }, state.weapons);
         }
     }
 }
