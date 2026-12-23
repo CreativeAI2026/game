@@ -27,7 +27,7 @@ namespace CreativeAI.Gameplay
         /// <summary>この矢を撃ったプレイヤー(Launch で設定)。</summary>
         public PlayerStatus Owner { get; private set; }
 
-        // ObjectPoolから設定される（ArrowPoolが呼び出す）
+        // 生成元の ObjectPool。発射後や武器の切り替え後も、このプールへ返却する。
         private IObjectPool<ArrowProjectile> _pool;
         private float _lifetimeTimer;
 
@@ -89,7 +89,7 @@ namespace CreativeAI.Gameplay
 
         /// <summary>
         /// ObjectPoolがこの矢をプールに返却する際に使うコールバックを設定する。
-        /// ArrowPool.Get() から呼ばれる。
+        /// 矢を生成した BowController から呼ばれる。
         /// </summary>
         public void SetPool(IObjectPool<ArrowProjectile> pool)
         {
@@ -168,7 +168,7 @@ namespace CreativeAI.Gameplay
         }
 
         /// <summary>
-        /// プールから借りた直後に、手に持てる状態へ戻す(ArrowPool が呼ぶ)。
+        /// プールから借りた直後に、手に持てる状態へ戻す。
         /// 前回飛んだ時の Rigidbody(物理有効・速度あり)とコライダーが残っていると、
         /// 手の子にしても物理で飛んでいったり周囲に当たったりして、手に握られない。
         /// </summary>
@@ -203,7 +203,7 @@ namespace CreativeAI.Gameplay
                 col.enabled = enabled;
         }
 
-        /// <summary>プールへ矢を返却する(矢は必ず ArrowPool から借りる)。</summary>
+        /// <summary>生成元のプールへ矢を返却する。</summary>
         public void ReturnToPool()
         {
             IsFlying = false;
