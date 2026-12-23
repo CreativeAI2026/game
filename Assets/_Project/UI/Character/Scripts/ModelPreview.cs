@@ -110,7 +110,7 @@ namespace CreativeAI.UI
             _camera.clearFlags = CameraClearFlags.SolidColor;
             _camera.backgroundColor = Color.clear;
             _camera.orthographic = true;
-            _camera.nearClipPlane = .01f;
+            _camera.nearClipPlane = 0.01f;
             _camera.farClipPlane = 100;
             var data = _camera.GetUniversalAdditionalCameraData();
             data.renderPostProcessing = false;

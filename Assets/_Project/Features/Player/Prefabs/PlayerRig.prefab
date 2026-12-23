@@ -2540,6 +2540,9 @@ MonoBehaviour:
   _stringNockBone: {fileID: 600216791552752528}
   _arrowRestPoint: {fileID: 881107482570484385}
   _arrowSpeed: 200
+  _arrowPrefab: {fileID: 2859334256637459657, guid: 2c88ff77d91f73a41ac43ebbdf2b54b2, type: 3}
+  _defaultCapacity: 5
+  _maxSize: 20
   _maxRange: 200
   _drawSound: {fileID: 11400000, guid: 47029ce3e178e8d4bad9caa92a04e0dd, type: 2}
   _shootSound: {fileID: 11400000, guid: f11cc511584ec514ab3ce7ddf0503bdd, type: 2}
@@ -6500,53 +6503,6 @@ SkinnedMeshRenderer:
     m_Center: {x: -0.10252384, y: 0.26523188, z: 0.14523548}
     m_Extent: {x: 0.049840994, y: 0.048722535, z: 0.038397163}
   m_DirtyAABB: 0
---- !u!1 &5653439592520645111
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 3985900874461535961}
-  - component: {fileID: 4776930323859129518}
-  m_Layer: 0
-  m_Name: ArrowPool
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &3985900874461535961
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5653439592520645111}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 3894082549405657859}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &4776930323859129518
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5653439592520645111}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fbc1ba787ae25a84d989b056f60fc624, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.ArrowPool
-  _arrowPrefab: {fileID: 2859334256637459657, guid: 2c88ff77d91f73a41ac43ebbdf2b54b2, type: 3}
-  _defaultCapacity: 5
-  _maxSize: 20
 --- !u!1 &5685525961527026075
 GameObject:
   m_ObjectHideFlags: 0
@@ -23914,7 +23870,6 @@ Transform:
   - {fileID: 2766661389953558580}
   - {fileID: 7577421215270764474}
   - {fileID: 7309617434048872567}
-  - {fileID: 3985900874461535961}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!143 &7806826174951427822
