@@ -10,6 +10,7 @@ namespace CreativeAI.Gameplay
     /// 固定中は他のカメラより高い Priority で映すので、プレイヤーがどこから会話に入っても同じ絵になる。
     /// 目印に隠すオブジェクトが指定されていれば、固定している間だけ隠す(戻すと元に戻す)。
     /// 戻し忘れても、固定したイベントが終わったら自動で戻す(打ち切りやセーブ再開でも固定が残らない)。
+    /// 戻すときは、戻った先のカメラを追従の減衰なしで今の位置へ合わせる(暗転明けにカメラが動いて見えないように)。
     /// 切り替えは暗転の裏で行う前提なので、ブレンドは MainCamera Custom Blends で「カット」にしておく。
     ///
     /// セットアップ: シーンに CinemachineCamera を1つ置き、名前を <c>EventShotCamera</c> にしてこれを付ける
@@ -101,6 +102,17 @@ namespace CreativeAI.Gameplay
             _firedByEventId = null;
             _camera.Priority = _idlePriority;
             RestoreHidden();
+            SnapOtherCameras();
+        }
+
+        // 戻った先のカメラ(通常カメラなど)は、固定中は毎フレーム更新されず古い位置のままでいる。
+        // そのままだと追従の減衰で今の位置へゆっくり寄っていき、暗転明けにカメラが動いて見えるので、
+        // 前の状態を捨てさせて、次のフレームで今の位置へ一気に合わせる。
+        private void SnapOtherCameras()
+        {
+            foreach (var other in FindObjectsByType<CinemachineVirtualCameraBase>())
+                if (other != _camera)
+                    other.PreviousStateIsValid = false;
         }
 
         // 名前で見つかった(出ている)ものだけ隠す。固定の1回につき名前で探すだけで、毎フレームは探さない。
