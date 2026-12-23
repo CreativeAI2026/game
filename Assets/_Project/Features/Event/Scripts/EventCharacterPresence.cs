@@ -29,6 +29,12 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private Collider _solid;
 
+        [Tooltip(
+            "オンにすると、進行度では出さず、character.appearAt などで出したイベントの間だけ出す(決まった場所で待たず、一緒に動いている人物用)。下の進行度・フラグ・消すイベントは見ない"
+        )]
+        [SerializeField]
+        private bool _onlyByCommand;
+
         [Tooltip("この進行度になったら出す(直前のイベントの nextProgress)")]
         [SerializeField, Min(0)]
         private int _fromProgress;
@@ -261,7 +267,7 @@ namespace CreativeAI.Gameplay
         /// </summary>
         public bool IsVisibleAt(ProgressManager progress, string playingEventId)
         {
-            if (progress == null || progress.Progress < _fromProgress)
+            if (_onlyByCommand || progress == null || progress.Progress < _fromProgress)
                 return false;
             if (
                 !string.IsNullOrEmpty(_requiredFlagKey)
