@@ -3686,8 +3686,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 909783905}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.12079228, y: 0.19812505, z: -0.0246114, w: 0.97239393}
-  m_LocalPosition: {x: 130.6, y: -24.417051, z: 231}
+  m_LocalRotation: {x: 0.2079117, y: -0, z: -0, w: 0.9781476}
+  m_LocalPosition: {x: 131, y: -19.650745, z: 220.46973}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3706,12 +3706,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventShotPoint
   _id: 13_sumire_rise_shot
-  _fieldOfView: 42.5
+  _fieldOfView: 45
   _hideObjectNames: []
-  _framing: 1
+  _framing: 2
   _subjects:
-  - Player
   - Sumire_Party
+  - Player
+  - Haribote
 --- !u!1001 &922521484
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8458,8 +8459,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1730000129}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.20677274, y: 0.102244295, z: -0.021732697, w: -0.9727892}
-  m_LocalPosition: {x: 132.3989, y: -23.616428, z: 229.31361}
+  m_LocalRotation: {x: 0.2079117, y: -0, z: -0, w: 0.9781476}
+  m_LocalPosition: {x: 131, y: -19.650745, z: 220.46973}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -8478,7 +8479,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventShotPoint
   _id: 13_talk_shot
-  _fieldOfView: 50
+  _fieldOfView: 45
   _hideObjectNames: []
   _framing: 2
   _subjects:
@@ -8678,8 +8679,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1730000143}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.24579574, y: 0.15116756, z: -0.038839098, w: 0.9566736}
-  m_LocalPosition: {x: 130.84415, y: -24.50096, z: 230.50853}
+  m_LocalRotation: {x: 0.2079117, y: -0, z: -0, w: 0.9781476}
+  m_LocalPosition: {x: 131, y: -20.565903, z: 222.5252}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -8698,12 +8699,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventShotPoint
   _id: 13_sumire_shot
-  _fieldOfView: 42.5
+  _fieldOfView: 50
   _hideObjectNames: []
-  _framing: 1
+  _framing: 2
   _subjects:
-  - Player
   - Sumire_Party
+  - Player
+  - Haribote
 --- !u!1 &1730000146
 GameObject:
   m_ObjectHideFlags: 0
@@ -8763,8 +8765,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1730000148}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.14029288, y: 0.10157677, z: -0.014470749, w: 0.9847795}
-  m_LocalPosition: {x: 131.22374, y: -23.998186, z: 231.06555}
+  m_LocalRotation: {x: -0.20082727, y: 0.2531633, z: -0.053811528, w: -0.944818}
+  m_LocalPosition: {x: 134.06471, y: -23.006325, z: 227.07741}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -8783,12 +8785,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventShotPoint
   _id: 13_after_shot
-  _fieldOfView: 42.5
+  _fieldOfView: 45
   _hideObjectNames: []
-  _framing: 1
+  _framing: 2
   _subjects:
-  - Player
   - Haribote
+  - Player
 --- !u!1 &1730000151
 GameObject:
   m_ObjectHideFlags: 0
@@ -8937,8 +8939,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1730000159}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.16157773, y: 0.61556834, z: -0.1308431, w: -0.76016337}
-  m_LocalPosition: {x: 138.75923, y: -21.610315, z: 230.45314}
+  m_LocalRotation: {x: -0.010881255, y: 0.97680706, z: -0.20762677, w: -0.051192276}
+  m_LocalPosition: {x: 131.85979, y: -20.390106, z: 244.33363}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -9067,8 +9069,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1730000167}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.009996804, y: 0.9892676, z: -0.12045258, w: 0.08210297}
-  m_LocalPosition: {x: 128.54276, y: -22.742035, z: 236.83156}
+  m_LocalRotation: {x: 0.053811517, y: 0.944818, z: -0.20082729, w: 0.25316325}
+  m_LocalPosition: {x: 124.57551, y: -21.305264, z: 241.10268}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -9087,12 +9089,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventShotPoint
   _id: 13_gramophone_shot
-  _fieldOfView: 45
+  _fieldOfView: 50
   _hideObjectNames: []
-  _framing: 1
+  _framing: 2
   _subjects:
-  - Player
   - Gramophone_Party
+  - Player
 --- !u!1 &1730000170
 GameObject:
   m_ObjectHideFlags: 0

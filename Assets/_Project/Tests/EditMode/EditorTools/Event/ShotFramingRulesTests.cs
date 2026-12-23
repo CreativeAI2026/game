@@ -160,11 +160,11 @@ namespace CreativeAI.Tests.EditMode
         }
 
         // 画面の真ん中を縦に覆う UI。
-        private static ScreenCover CenterCover(string owner = null) =>
-            new(new ScreenRect(0.4f, 0.6f, 0f, 1f, 0f), "立ち絵", owner);
+        private static ScreenCover CenterCover() =>
+            new(new ScreenRect(0.4f, 0.6f, 0f, 1f, 0f), "立ち絵");
 
         [Test]
-        public void FindIssues_FaceUnderSomeoneElsesPortrait_ReportsHiddenFace()
+        public void FindIssues_FaceUnderPortrait_ReportsHiddenFace()
         {
             var pose = new ShotPose(new Vector3(0f, 2f, -15f), 0f, 0f, 45f);
             var subjects = new List<FramingSubject> { Person("Aoi", 0f, 0f) };
@@ -172,24 +172,55 @@ namespace CreativeAI.Tests.EditMode
             var issues = ShotFramingRules.FindIssues(
                 pose,
                 subjects,
-                covers: new[] { CenterCover("Sumire") }
+                covers: new[] { CenterCover() }
             );
 
             Assert.That(issues, Has.Some.Contains("顔が立ち絵に隠れる"));
         }
 
         [Test]
-        public void FindIssues_FaceUnderOwnPortrait_IsAllowedExceptForTheMain()
+        public void FindIssues_ForegroundBodyUnderPortrait_ReportsHiddenBody()
         {
+            // 肩越しの手前の人でも、体の半分より多くが立ち絵に隠れたら問題にする。
             var pose = new ShotPose(new Vector3(0f, 2f, -15f), 0f, 0f, 45f);
             var subjects = new List<FramingSubject> { Person("Aoi", 0f, 0f) };
-            var covers = new[] { CenterCover("Aoi") };
 
-            Assert.That(ShotFramingRules.FindIssues(pose, subjects, covers: covers), Is.Empty);
-            Assert.That(
-                ShotFramingRules.FindIssues(pose, subjects, covers: covers, main: 0),
-                Has.Some.Contains("顔が立ち絵に隠れる")
+            var issues = ShotFramingRules.FindIssues(
+                pose,
+                subjects,
+                foreground: 0,
+                covers: new[] { new ScreenCover(new ScreenRect(0.3f, 0.7f, 0f, 1f, 0f), "立ち絵") }
             );
+
+            Assert.That(issues, Has.Some.Contains("体の半分より多くが立ち絵に隠れる"));
+        }
+
+        [Test]
+        public void SolveWide_WithPortraitsOnBothSides_KeepsTheMainBetweenThem()
+        {
+            var subjects = new List<FramingSubject>
+            {
+                Person("Gramophone", 0f, 0f, 4.8f, 90f),
+                Person("Aoi", 3.2f, 0.5f, yaw: 270f),
+            };
+            var covers = new[]
+            {
+                new ScreenCover(new ScreenRect(0.04f, 0.36f, 0f, 0.82f, 0f), "左の立ち絵"),
+                new ScreenCover(new ScreenRect(0.7f, 0.96f, 0f, 0.9f, 0f), "右の立ち絵"),
+            };
+
+            var pose = ShotFramingRules.SolveWide(
+                subjects,
+                0,
+                NeverBlocked,
+                AlwaysFree,
+                covers: covers
+            );
+
+            Assert.That(pose, Is.Not.Null);
+            var main = ShotFramingRules.Rect(pose.Value, subjects[0]);
+            Assert.That(main.XMin, Is.GreaterThanOrEqualTo(0.36f));
+            Assert.That(main.XMax, Is.LessThanOrEqualTo(0.7f));
         }
 
         [Test]
@@ -228,16 +259,8 @@ namespace CreativeAI.Tests.EditMode
             };
             var covers = new[]
             {
-                new ScreenCover(
-                    new ScreenRect(-0.05f, 0.28f, -0.1f, 1f, 0f),
-                    "左の立ち絵",
-                    "Haribote"
-                ),
-                new ScreenCover(
-                    new ScreenRect(0.72f, 1.05f, -0.1f, 1f, 0f),
-                    "右の立ち絵",
-                    "Haribote"
-                ),
+                new ScreenCover(new ScreenRect(-0.05f, 0.28f, -0.1f, 1f, 0f), "左の立ち絵"),
+                new ScreenCover(new ScreenRect(0.72f, 1.05f, -0.1f, 1f, 0f), "右の立ち絵"),
             };
 
             var pose = ShotFramingRules.SolveWide(
@@ -250,7 +273,7 @@ namespace CreativeAI.Tests.EditMode
 
             Assert.That(pose, Is.Not.Null);
             Assert.That(
-                ShotFramingRules.FindIssues(pose.Value, subjects, -1, NeverBlocked, covers, 0),
+                ShotFramingRules.FindIssues(pose.Value, subjects, -1, NeverBlocked, covers),
                 Is.Empty
             );
         }

@@ -22,15 +22,6 @@ namespace CreativeAI.EditorTools
         private const int PreviewWidth = 960;
         private const int PreviewHeight = 540;
 
-        // 立ち絵の顔の名前の先頭 → その人物の名前の先頭(立ち絵の本人を、場面の人物から探すため)。
-        private static readonly Dictionary<string, string> PortraitOwners = new()
-        {
-            ["aoi"] = EventStagingSimulator.Player,
-            ["sumire"] = "Sumire",
-            ["haribote"] = "Haribote",
-            ["tikuonki"] = "Gramophone",
-        };
-
         private EventDefinition[] _events = System.Array.Empty<EventDefinition>();
         private int _eventIndex = -1;
         private List<StagedMoment> _moments = new();
@@ -249,9 +240,11 @@ namespace CreativeAI.EditorTools
             if (point == null)
                 return new List<string> { $"カメラの目印 '{moment.ShotId}' がシーンにありません" };
             var pose = PoseOf(point);
-            var (subjects, foreground, main) = SubjectsFor(point, pose);
-            if (subjects.Count == 0)
+            var (named, foreground, _) = SubjectsFor(point, pose);
+            if (named.Count == 0)
                 return new List<string> { "映っている人物がいません" };
+            // 映す人物に入れていなくても、画面に入っている人は UI に隠れないかなども見る。
+            var subjects = named.Concat(InFrame(pose).Where(s => !named.Contains(s))).ToList();
             _stage.AddTempColliders(subjects[0].Feet);
             try
             {
@@ -260,8 +253,7 @@ namespace CreativeAI.EditorTools
                     subjects,
                     foreground,
                     EventStagingScene.IsBlocked,
-                    CoversFor(moment),
-                    main
+                    CoversFor(moment)
                 );
             }
             finally
@@ -288,15 +280,18 @@ namespace CreativeAI.EditorTools
                     _ => (named, -1, -1),
                 };
             }
-            var inFrame = all
-                .Values.Where(s =>
+            return (InFrame(pose), -1, -1);
+        }
+
+        // 画面の中にいる人物(体の真ん中が映っている人)。
+        private List<FramingSubject> InFrame(ShotPose pose) =>
+            _stage
+                .Subjects.Values.Where(s =>
                 {
                     var v = ShotFramingRules.Viewport(pose, s.At(0.5f));
-                    return v.z > 0.5f && v.x >= 0f && v.x <= 1f;
+                    return v.z > 0.5f && v.x >= 0f && v.x <= 1f && v.y >= 0f && v.y <= 1f;
                 })
                 .ToList();
-            return (inFrame, -1, -1);
-        }
 
         // 場面で画面を覆う会話の UI。台詞が無ければ何も出ない。立ち絵は人ごとに1枚(表情違いは同じ範囲)。
         private List<ScreenCover> CoversFor(StagedMoment moment)
@@ -310,19 +305,9 @@ namespace CreativeAI.EditorTools
             {
                 var who = key.Split('_')[0];
                 if (seen.Add(who))
-                    covers.Add(
-                        new ScreenCover(_ui.Portrait(key), $"{who} の立ち絵", OwnerOf(who, moment))
-                    );
+                    covers.Add(new ScreenCover(_ui.Portrait(key), $"{who} の立ち絵"));
             }
             return covers;
-        }
-
-        // 立ち絵の本人を、場面の人物から探す(見つからなければ null で、誰の顔が隠れても問題にする)。
-        private static string OwnerOf(string who, StagedMoment moment)
-        {
-            if (!PortraitOwners.TryGetValue(who, out var prefix))
-                return null;
-            return moment.Actors.Keys.FirstOrDefault(name => name.StartsWith(prefix));
         }
 
         private static ShotPose PoseOf(EventShotPoint point)
@@ -520,7 +505,13 @@ namespace CreativeAI.EditorTools
             }
 
             var (axisFrom, axisTo, side) = PreviousSide(subjects);
-            var covers = CoversFor(_moments[_momentIndex]);
+            // 同じカメラを使う場面の UI をまとめて避ける(台詞が進んで出る立ち絵が変わっても隠れないように)。
+            var covers = _moments
+                .Where(m => m.ShotId == point.Id)
+                .SelectMany(CoversFor)
+                .GroupBy(c => c.Label)
+                .Select(g => g.First())
+                .ToList();
             _stage.AddTempColliders(subjects[0].Feet);
             ShotPose? found;
             try

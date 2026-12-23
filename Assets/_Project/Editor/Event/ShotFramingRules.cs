@@ -116,17 +116,19 @@ namespace CreativeAI.EditorTools
             var h = Mathf.Min(YMax, other.YMax) - Mathf.Max(YMin, other.YMin);
             return w > 0f && h > 0f ? w * h : 0f;
         }
+
+        /// <summary>点(x, y)が四角の中にあるか。</summary>
+        public bool Contains(float x, float y) => x >= XMin && x <= XMax && y >= YMin && y <= YMax;
     }
 
     /// <summary>会話中に画面を覆う UI 1つ(立ち絵1枚・ウィンドウ)。</summary>
     public readonly struct ScreenCover
     {
-        /// <summary>覆う範囲を作る。<paramref name="owner"/> は立ち絵の本人の人物名(ウィンドウなどは null)。</summary>
-        public ScreenCover(ScreenRect rect, string label, string owner = null)
+        /// <summary>覆う範囲を作る。</summary>
+        public ScreenCover(ScreenRect rect, string label)
         {
             Rect = rect;
             Label = label;
-            Owner = owner;
         }
 
         /// <summary>画面の上の範囲(0〜1、奥行きは使わない)。</summary>
@@ -134,9 +136,6 @@ namespace CreativeAI.EditorTools
 
         /// <summary>問題の文に出す名前(「aoi の立ち絵」「ウィンドウ」など)。</summary>
         public string Label { get; }
-
-        /// <summary>立ち絵の本人の人物名。本人が自分の立ち絵の裏に入るのは許す(主役は除く)。</summary>
-        public string Owner { get; }
     }
 
     /// <summary>
@@ -144,8 +143,7 @@ namespace CreativeAI.EditorTools
     /// 型A(肩越し): 手前の人物を画面の x 0.15〜0.25、相手を x 0.6 に置き、少し上から見る。
     /// 型B(引き): 20〜30° 見下ろし、映す人物を全員入れ、横一列にしない(奥行きを 1.5m 以上ずらす)。
     /// 共通: 頭の上 0.3m が画面の上 8% より内側、人物どうしの重なりは小さいほうの 10% まで、カメラは天井の 0.5m 下まで。
-    /// 会話の UI(立ち絵・ウィンドウ)を渡すと、顔がその裏に入らないようにする。主役の顔はどの UI にも隠さない。
-    /// ほかの人は、本人の立ち絵の裏に入るのだけ許す(立ち絵が本人の代わりになる)。肩越しの手前の人は見ない。
+    /// 会話の UI(立ち絵・ウィンドウ)を渡すと、誰の顔もその裏に入らないようにし、体も半分より多くは隠さない(本人の立ち絵でも、肩越しの手前の人でも)。
     /// 地形の遮りとカメラを置けるかは、呼び出し側が関数で渡す(エディタでは当たり判定で調べる)。
     /// </summary>
     public static class ShotFramingRules
@@ -168,8 +166,11 @@ namespace CreativeAI.EditorTools
         /// <summary>引きで、人物の奥行きをこれ以上ずらす(横一列にしない)。</summary>
         public const float MinDepthSpread = 1.5f;
 
-        /// <summary>顔の四角のこの割合より多く UI に覆われたら「顔が隠れる」。</summary>
-        public const float FaceCoverLimit = 0.3f;
+        /// <summary>顔の四角のこの割合より多く UI に覆われたら「顔が隠れる」(縁にかかるのも避ける)。</summary>
+        public const float FaceCoverLimit = 0.1f;
+
+        /// <summary>体の四角のこの割合より多く UI に覆われたら「体が隠れる」(肩越しの手前の人も含む)。</summary>
+        public const float BodyCoverLimit = 0.5f;
 
         /// <summary>人物の顔(上から 2 割・体の幅の半分)の、画面の上の四角。</summary>
         public static ScreenRect FaceRect(ShotPose pose, FramingSubject subject)
@@ -185,11 +186,10 @@ namespace CreativeAI.EditorTools
             );
         }
 
-        // 人物の顔を隠している UI の名前(無ければ null)。主役でなければ、本人の立ち絵は数えない。
+        // 人物の顔を隠している UI の名前(無ければ null)。
         private static string CoveringLabel(
             ShotPose pose,
             FramingSubject subject,
-            bool isMain,
             IReadOnlyList<ScreenCover> covers
         )
         {
@@ -197,13 +197,52 @@ namespace CreativeAI.EditorTools
                 return null;
             var face = FaceRect(pose, subject);
             foreach (var cover in covers)
-            {
-                if (!isMain && cover.Owner == subject.Name)
-                    continue;
                 if (face.OverlapArea(cover.Rect) > FaceCoverLimit * face.Area)
                     return cover.Label;
-            }
             return null;
+        }
+
+        // 人物の体を半分より多く隠している UI の名前(無ければ null)。UI どうしが重なっても二重に数えないよう、点を並べて数える。
+        private static string HidingBodyLabel(
+            ShotPose pose,
+            FramingSubject subject,
+            IReadOnlyList<ScreenCover> covers
+        )
+        {
+            if (covers == null || covers.Count == 0)
+                return null;
+            var body = Rect(pose, subject);
+            // 画面の外の分は見えないので、画面の中だけで数える。
+            var x0 = Mathf.Max(body.XMin, 0f);
+            var x1 = Mathf.Min(body.XMax, 1f);
+            var y0 = Mathf.Max(body.YMin, 0f);
+            var y1 = Mathf.Min(body.YMax, 1f);
+            if (x1 <= x0 || y1 <= y0)
+                return null;
+            const int steps = 12;
+            var hidden = 0;
+            var byCover = new int[covers.Count];
+            for (var ix = 0; ix < steps; ix++)
+            for (var iy = 0; iy < steps; iy++)
+            {
+                var x = Mathf.Lerp(x0, x1, (ix + 0.5f) / steps);
+                var y = Mathf.Lerp(y0, y1, (iy + 0.5f) / steps);
+                var under = -1;
+                for (var c = 0; c < covers.Count && under < 0; c++)
+                    if (covers[c].Rect.Contains(x, y))
+                        under = c;
+                if (under < 0)
+                    continue;
+                hidden++;
+                byCover[under]++;
+            }
+            if (hidden <= BodyCoverLimit * steps * steps)
+                return null;
+            var most = 0;
+            for (var c = 1; c < covers.Count; c++)
+                if (byCover[c] > byCover[most])
+                    most = c;
+            return covers[most].Label;
         }
 
         /// <summary>点が画面のどこに映るか(x, y は 0〜1、z は奥行き m)。</summary>
@@ -235,15 +274,14 @@ namespace CreativeAI.EditorTools
         /// 構図の問題を調べて、見つかったものを文で返す(無ければ空)。
         /// <paramref name="foreground"/> の人物(肩越しの手前)は、頭が切れていても問題にしない。
         /// <paramref name="isBlocked"/> はカメラから点までが遮られているか(null なら調べない)。
-        /// <paramref name="covers"/> は会話の UI(null なら調べない)、<paramref name="main"/> は主役(顔をどの UI にも隠さない人)。
+        /// <paramref name="covers"/> は会話の UI(null なら調べない)。
         /// </summary>
         public static List<string> FindIssues(
             ShotPose pose,
             IReadOnlyList<FramingSubject> subjects,
             int foreground = -1,
             Func<Vector3, Vector3, bool> isBlocked = null,
-            IReadOnlyList<ScreenCover> covers = null,
-            int main = -1
+            IReadOnlyList<ScreenCover> covers = null
         )
         {
             var issues = new List<string>();
@@ -251,6 +289,11 @@ namespace CreativeAI.EditorTools
             for (var i = 0; i < subjects.Count; i++)
             {
                 rects[i] = Rect(pose, subjects[i]);
+                if (rects[i].Depth <= 0.5f && i == foreground)
+                    continue;
+                var body = HidingBodyLabel(pose, subjects[i], covers);
+                if (body != null)
+                    issues.Add($"{subjects[i].Name}: 体の半分より多くが{body}に隠れる");
                 if (i == foreground)
                     continue;
                 var r = rects[i];
@@ -270,7 +313,7 @@ namespace CreativeAI.EditorTools
                     issues.Add($"{subjects[i].Name}: 体が横にはみ出している");
                 if (isBlocked != null && IsHidden(pose, subjects, i, isBlocked))
                     issues.Add($"{subjects[i].Name}: 何かに遮られている");
-                var cover = CoveringLabel(pose, subjects[i], i == main, covers);
+                var cover = CoveringLabel(pose, subjects[i], covers);
                 if (cover != null)
                     issues.Add($"{subjects[i].Name}: 顔が{cover}に隠れる");
             }
@@ -325,7 +368,7 @@ namespace CreativeAI.EditorTools
         /// <summary>
         /// 型B(引き)のカメラを探す。主役(<paramref name="main"/>)を三分割の線の近くに置き、全員を入れる。
         /// <paramref name="side"/> が 0 以外なら、<paramref name="axisFrom"/>→<paramref name="axisTo"/> の線のその側だけから探す(180度ルール)。
-        /// <paramref name="covers"/> を渡すと、誰の顔も会話の UI に隠れない案だけにする(本人の立ち絵は主役以外なら許す)。
+        /// <paramref name="covers"/> を渡すと、誰の顔も会話の UI に隠れない案だけにする。
         /// 見つからなければ null。
         /// </summary>
         public static ShotPose? SolveWide(
@@ -485,6 +528,26 @@ namespace CreativeAI.EditorTools
             return Vector2.Angle(to, front);
         }
 
+        // 縦に長い UI(立ち絵)の間の、空いている横の幅(left〜right)。立ち絵が無ければ 0〜1。
+        private static (float left, float right) FreeBand(IReadOnlyList<ScreenCover> covers)
+        {
+            float left = 0f,
+                right = 1f;
+            if (covers == null)
+                return (left, right);
+            foreach (var cover in covers)
+            {
+                var r = cover.Rect;
+                if (r.YMax - r.YMin < 0.5f)
+                    continue;
+                if (r.XCenter < 0.5f)
+                    left = Mathf.Max(left, r.XMax);
+                else
+                    right = Mathf.Min(right, r.XMin);
+            }
+            return right - left > 0.1f ? (left, right) : (0f, 1f);
+        }
+
         private static float WideCost(
             ShotPose pose,
             IReadOnlyList<FramingSubject> subjects,
@@ -492,6 +555,7 @@ namespace CreativeAI.EditorTools
             IReadOnlyList<ScreenCover> covers
         )
         {
+            var (left, right) = FreeBand(covers);
             var rects = new ScreenRect[subjects.Count];
             float xMin = 1f,
                 xMax = 0f,
@@ -509,7 +573,16 @@ namespace CreativeAI.EditorTools
                     || r.YMin < 0.05f
                 )
                     return float.MaxValue;
-                if (CoveringLabel(pose, subjects[i], i == main, covers) != null)
+                if (
+                    CoveringLabel(pose, subjects[i], covers) != null
+                    || HidingBodyLabel(pose, subjects[i], covers) != null
+                )
+                    return float.MaxValue;
+                // 顔は立ち絵の縁にもかけない。主役は体ごと立ち絵の間に収める。
+                var face = FaceRect(pose, subjects[i]);
+                if (face.XMin < left || face.XMax > right)
+                    return float.MaxValue;
+                if (i == main && (r.XMin < left || r.XMax > right))
                     return float.MaxValue;
                 xMin = Mathf.Min(xMin, r.XMin);
                 xMax = Mathf.Max(xMax, r.XMax);
@@ -527,11 +600,13 @@ namespace CreativeAI.EditorTools
             if (subjects.Count >= 3 && zMax - zMin < MinDepthSpread)
                 return float.MaxValue;
 
-            var mainX = rects[main].XCenter;
+            // 三分割・広がり・真ん中は、立ち絵の間の空いた幅の中で見る(立ち絵が無ければ画面全体)。
+            var width = right - left;
+            var mainX = (rects[main].XCenter - left) / width;
             var cost = Mathf.Min(Mathf.Abs(mainX - 1f / 3f), Mathf.Abs(mainX - 2f / 3f)) * 3f;
-            var span = xMax - xMin;
+            var span = (xMax - xMin) / width;
             cost += Mathf.Max(0f, 0.45f - span) * 4f + Mathf.Max(0f, span - 0.8f) * 4f;
-            cost += Mathf.Abs((xMin + xMax) / 2f - 0.5f) * 1.5f;
+            cost += Mathf.Abs(((xMin + xMax) / 2f - left) / width - 0.5f) * 1.5f;
             cost += (yTop - 0.84f) * (yTop - 0.84f) * 8f;
             var facing = 0f;
             foreach (var s in subjects)
@@ -567,7 +642,11 @@ namespace CreativeAI.EditorTools
                 return float.MaxValue;
             if (t.YMin < -0.25f)
                 return float.MaxValue;
-            if (CoveringLabel(pose, subjects[target], true, covers) != null)
+            if (
+                CoveringLabel(pose, subjects[target], covers) != null
+                || HidingBodyLabel(pose, subjects[target], covers) != null
+                || HidingBodyLabel(pose, subjects[foreground], covers) != null
+            )
                 return float.MaxValue;
             for (var k = 0; k < subjects.Count; k++)
             {
