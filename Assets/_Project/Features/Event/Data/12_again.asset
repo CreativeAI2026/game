@@ -252,7 +252,7 @@ MonoBehaviour:
     _encounterId: 
     _message: 
     _command: character.play
-    _arg: "Sumire_Party:ParentNode|\u602F\u3048\u308B"
+    _arg: "Sumire_Party:ParentNode|\u3046\u305A\u304F\u307E\u308B"
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
@@ -368,6 +368,29 @@ MonoBehaviour:
     _message: 
     _command: character.moveTo
     _arg: Sumire_Party:12_ready_sumire
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: character.play
+    _arg: "Sumire_Party:ParentNode|\u5F85\u6A5F"
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
@@ -965,7 +988,7 @@ MonoBehaviour:
     _encounterId: 
     _message: 
     _command: character.play
-    _arg: "Sumire_Party:ParentNode|\u602F\u3048\u308B"
+    _arg: "Sumire_Party:ParentNode|\u3046\u305A\u304F\u307E\u308B"
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
@@ -1104,6 +1127,29 @@ MonoBehaviour:
     _message: 
     _command: 
     _arg: 
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: character.play
+    _arg: "Sumire_Party:ParentNode|\u7ACB\u3061\u4E0A\u304C\u308B"
     _cases: []
     _thenTarget: 0
     _elseTarget: 0

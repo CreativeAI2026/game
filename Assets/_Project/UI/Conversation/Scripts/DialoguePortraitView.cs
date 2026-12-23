@@ -236,6 +236,28 @@ namespace CreativeAI.UI
             }
         }
 
+        /// <summary>
+        /// 立ち絵を、話している側としてすぐに置き(演出・ふよふよなし)、その立ち絵の Image を返す。
+        /// 立ち絵が画面のどこを覆うかを調べる、エディタのプレビュー用。画像が無ければ null。
+        /// </summary>
+        internal Image PlaceAsSpeaker(string portraitKey)
+        {
+            var resolved = Resolve(portraitKey);
+            if (_left == null || resolved.Sprite == null)
+                return null;
+            EnsureSlots();
+            var image = resolved.Side == DialoguePortraitSide.Left ? _left : _right;
+            image.sprite = resolved.Sprite;
+            SetOffset(resolved.Side, resolved.Offset);
+            SetFloat(resolved.Side, 0f, 1f);
+            ApplySide(image, resolved.Side);
+            SetScale(image, resolved.Side, _activeScale);
+            return image;
+        }
+
+        /// <summary>立ち絵キーが左右どちらに出るか(未登録のキーは既定の側)。</summary>
+        internal DialoguePortraitSide SideOf(string portraitKey) => Resolve(portraitKey).Side;
+
         /// <summary>立ち絵の表示・非表示を切り替える。画像が無い側は出さない。</summary>
         public void SetVisible(DialoguePortraitSide side, bool visible)
         {

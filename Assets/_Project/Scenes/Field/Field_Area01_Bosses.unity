@@ -1621,6 +1621,8 @@ MonoBehaviour:
   _id: 7_talk_shot
   _fieldOfView: 45
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &7710113
 GameObject:
   m_ObjectHideFlags: 0
@@ -1812,6 +1814,8 @@ MonoBehaviour:
   _id: 9_after_shot
   _fieldOfView: 45
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &7710150
 GameObject:
   m_ObjectHideFlags: 0
@@ -1984,6 +1988,8 @@ MonoBehaviour:
   _id: 13nt_talk_shot
   _fieldOfView: 45
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &7710207
 GameObject:
   m_ObjectHideFlags: 0
@@ -2403,6 +2409,8 @@ MonoBehaviour:
   _id: 9_ready_shot
   _fieldOfView: 45
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!4 &7710277
 Transform:
   m_ObjectHideFlags: 0
@@ -2450,6 +2458,8 @@ MonoBehaviour:
   _id: 9_talk_shot
   _fieldOfView: 45
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!4 &7710280
 Transform:
   m_ObjectHideFlags: 0
@@ -3071,6 +3081,8 @@ MonoBehaviour:
   _id: 11_reader_shot
   _fieldOfView: 60
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1001 &344103564
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3649,6 +3661,57 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 240934278440095731, guid: 21539e127b6c38d45a4813c60e767bb5, type: 3}
   m_PrefabInstance: {fileID: 874046513}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &909783905
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 909783906}
+  - component: {fileID: 909783907}
+  m_Layer: 0
+  m_Name: 13_sumire_rise_shot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &909783906
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 909783905}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.12079228, y: 0.19812505, z: -0.0246114, w: 0.97239393}
+  m_LocalPosition: {x: 130.6, y: -24.417051, z: 231}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1730000142}
+  m_LocalEulerAnglesHint: {x: 7.576, y: 45.81435, z: 0}
+--- !u!114 &909783907
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 909783905}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8e1e5789eda27b22a846d13955f24f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventShotPoint
+  _id: 13_sumire_rise_shot
+  _fieldOfView: 42.5
+  _hideObjectNames: []
+  _framing: 1
+  _subjects:
+  - Player
+  - Sumire_Party
 --- !u!1001 &922521484
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4487,6 +4550,8 @@ MonoBehaviour:
   _id: 10nt_talk_shot
   _fieldOfView: 45
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1369983020
 GameObject:
   m_ObjectHideFlags: 0
@@ -5764,6 +5829,8 @@ MonoBehaviour:
   _id: 12_after_sumire_shot
   _fieldOfView: 40
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1707601203
 GameObject:
   m_ObjectHideFlags: 0
@@ -5811,6 +5878,8 @@ MonoBehaviour:
   _id: 12_talk_sumire_shot
   _fieldOfView: 40
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1716990108
 GameObject:
   m_ObjectHideFlags: 0
@@ -5949,6 +6018,8 @@ MonoBehaviour:
   _fieldOfView: 60
   _hideObjectNames:
   - caster_02
+  _framing: 0
+  _subjects: []
 --- !u!1 &1716990120
 GameObject:
   m_ObjectHideFlags: 0
@@ -6599,6 +6670,8 @@ MonoBehaviour:
   _id: 10_talk_shot
   _fieldOfView: 40
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1730000017
 GameObject:
   m_ObjectHideFlags: 0
@@ -6813,6 +6886,8 @@ MonoBehaviour:
   _id: 10_pendant_shot
   _fieldOfView: 35
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1730000031
 GameObject:
   m_ObjectHideFlags: 0
@@ -6930,6 +7005,8 @@ MonoBehaviour:
   _id: 11_talk_shot
   _fieldOfView: 60
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1730000038
 GameObject:
   m_ObjectHideFlags: 0
@@ -7145,6 +7222,8 @@ MonoBehaviour:
   _id: 11_reveal_shot
   _fieldOfView: 60
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1730000052
 GameObject:
   m_ObjectHideFlags: 0
@@ -7273,6 +7352,8 @@ MonoBehaviour:
   _id: 11_gramophone_shot
   _fieldOfView: 50
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1730000060
 GameObject:
   m_ObjectHideFlags: 0
@@ -7536,6 +7617,8 @@ MonoBehaviour:
   _id: 12_talk_shot
   _fieldOfView: 40
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1730000077
 GameObject:
   m_ObjectHideFlags: 0
@@ -7753,6 +7836,8 @@ MonoBehaviour:
   _id: 12_ready_shot
   _fieldOfView: 40
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1730000091
 GameObject:
   m_ObjectHideFlags: 0
@@ -8095,6 +8180,8 @@ MonoBehaviour:
   _id: 12_after_shot
   _fieldOfView: 40
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1730000113
 GameObject:
   m_ObjectHideFlags: 0
@@ -8371,8 +8458,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1730000129}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.060540203, y: 0.12808038, z: -0.007830021, w: -0.98988336}
-  m_LocalPosition: {x: 133.81386, y: -25.67495, z: 229.10797}
+  m_LocalRotation: {x: -0.20677274, y: 0.102244295, z: -0.021732697, w: -0.9727892}
+  m_LocalPosition: {x: 132.3989, y: -23.616428, z: 229.31361}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -8393,6 +8480,11 @@ MonoBehaviour:
   _id: 13_talk_shot
   _fieldOfView: 50
   _hideObjectNames: []
+  _framing: 2
+  _subjects:
+  - Sumire_Party
+  - Player
+  - Haribote
 --- !u!1 &1730000132
 GameObject:
   m_ObjectHideFlags: 0
@@ -8558,6 +8650,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1730000144}
+  - {fileID: 909783906}
   m_Father: {fileID: 1730000126}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1730000143
@@ -8585,8 +8678,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1730000143}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.06085022, y: 0.38839152, z: -0.025720097, w: 0.9191234}
-  m_LocalPosition: {x: 129.08678, y: -24.8, z: 231.40767}
+  m_LocalRotation: {x: 0.24579574, y: 0.15116756, z: -0.038839098, w: 0.9566736}
+  m_LocalPosition: {x: 130.84415, y: -24.50096, z: 230.50853}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -8605,8 +8698,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventShotPoint
   _id: 13_sumire_shot
-  _fieldOfView: 38
+  _fieldOfView: 42.5
   _hideObjectNames: []
+  _framing: 1
+  _subjects:
+  - Player
+  - Sumire_Party
 --- !u!1 &1730000146
 GameObject:
   m_ObjectHideFlags: 0
@@ -8666,8 +8763,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1730000148}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.016309926, y: 0.9780355, z: -0.19010912, w: 0.083899625}
-  m_LocalPosition: {x: 130.72198, y: -23.99254, z: 241.23746}
+  m_LocalRotation: {x: 0.14029288, y: 0.10157677, z: -0.014470749, w: 0.9847795}
+  m_LocalPosition: {x: 131.22374, y: -23.998186, z: 231.06555}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -8686,8 +8783,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventShotPoint
   _id: 13_after_shot
-  _fieldOfView: 50
+  _fieldOfView: 42.5
   _hideObjectNames: []
+  _framing: 1
+  _subjects:
+  - Player
+  - Haribote
 --- !u!1 &1730000151
 GameObject:
   m_ObjectHideFlags: 0
@@ -8836,8 +8937,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1730000159}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.00137, y: 0.99829, z: -0.05232, w: 0.02609}
-  m_LocalPosition: {x: 129.1639, y: -25.47263, z: 240.73622}
+  m_LocalRotation: {x: -0.16157773, y: 0.61556834, z: -0.1308431, w: -0.76016337}
+  m_LocalPosition: {x: 138.75923, y: -21.610315, z: 230.45314}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -8858,6 +8959,10 @@ MonoBehaviour:
   _id: 13_reveal_shot
   _fieldOfView: 45
   _hideObjectNames: []
+  _framing: 2
+  _subjects:
+  - Gramophone_Party
+  - Player
 --- !u!1 &1730000162
 GameObject:
   m_ObjectHideFlags: 0
@@ -8962,8 +9067,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1730000167}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.045780238, y: 0.4841024, z: -0.025370125, w: -0.87344456}
-  m_LocalPosition: {x: 134.72372, y: -25.71494, z: 229.19768}
+  m_LocalRotation: {x: 0.009996804, y: 0.9892676, z: -0.12045258, w: 0.08210297}
+  m_LocalPosition: {x: 128.54276, y: -22.742035, z: 236.83156}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -8982,8 +9087,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventShotPoint
   _id: 13_gramophone_shot
-  _fieldOfView: 50
+  _fieldOfView: 45
   _hideObjectNames: []
+  _framing: 1
+  _subjects:
+  - Player
+  - Gramophone_Party
 --- !u!1 &1730000170
 GameObject:
   m_ObjectHideFlags: 0
@@ -9189,6 +9298,8 @@ MonoBehaviour:
   _id: 14_talk_shot
   _fieldOfView: 55
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1730000183
 GameObject:
   m_ObjectHideFlags: 0
@@ -9405,6 +9516,8 @@ MonoBehaviour:
   _id: 14_pair_shot
   _fieldOfView: 48
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1730000197
 GameObject:
   m_ObjectHideFlags: 0
@@ -9578,6 +9691,8 @@ MonoBehaviour:
   _id: 15_talk_shot
   _fieldOfView: 50
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1730000208
 GameObject:
   m_ObjectHideFlags: 0
@@ -9837,6 +9952,8 @@ MonoBehaviour:
   _id: 15_close_shot
   _fieldOfView: 45
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1730000225
 GameObject:
   m_ObjectHideFlags: 0
@@ -9920,6 +10037,8 @@ MonoBehaviour:
   _id: 16_talk_shot
   _fieldOfView: 55
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1730000230
 GameObject:
   m_ObjectHideFlags: 0
@@ -10182,6 +10301,8 @@ MonoBehaviour:
   _id: 16_wait_shot
   _fieldOfView: 50
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1730000247
 GameObject:
   m_ObjectHideFlags: 0
@@ -10400,6 +10521,8 @@ MonoBehaviour:
   _id: 16_after_shot
   _fieldOfView: 50
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1730000261
 GameObject:
   m_ObjectHideFlags: 0
@@ -10698,6 +10821,8 @@ MonoBehaviour:
   _id: 17_talk_shot
   _fieldOfView: 50
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1730000280
 GameObject:
   m_ObjectHideFlags: 0
@@ -10958,6 +11083,8 @@ MonoBehaviour:
   _id: 17_hrbt_shot
   _fieldOfView: 50
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1730000297
 GameObject:
   m_ObjectHideFlags: 0
@@ -11159,6 +11286,8 @@ MonoBehaviour:
   _id: 17_alarm_shot
   _fieldOfView: 55
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1730000310
 GameObject:
   m_ObjectHideFlags: 0
@@ -11242,6 +11371,8 @@ MonoBehaviour:
   _id: 18_ready_shot
   _fieldOfView: 50
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1730000315
 GameObject:
   m_ObjectHideFlags: 0
@@ -11674,6 +11805,8 @@ MonoBehaviour:
   _id: 19_talk_shot
   _fieldOfView: 50
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1730000343
 GameObject:
   m_ObjectHideFlags: 0
@@ -11933,6 +12066,8 @@ MonoBehaviour:
   _id: 19_up_shot
   _fieldOfView: 45
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1730000360
 GameObject:
   m_ObjectHideFlags: 0
@@ -12185,6 +12320,8 @@ MonoBehaviour:
   _id: 19_after_shot
   _fieldOfView: 50
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1730000376
 GameObject:
   m_ObjectHideFlags: 0
@@ -12484,6 +12621,8 @@ MonoBehaviour:
   _id: 20_talk_shot
   _fieldOfView: 50
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1730000395
 GameObject:
   m_ObjectHideFlags: 0
@@ -12743,6 +12882,8 @@ MonoBehaviour:
   _id: 20_sumire_shot
   _fieldOfView: 40
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1730000412
 GameObject:
   m_ObjectHideFlags: 0
@@ -12822,6 +12963,8 @@ MonoBehaviour:
   _id: 20_resolve_shot
   _fieldOfView: 45
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1730000417
 GameObject:
   m_ObjectHideFlags: 0
@@ -12901,6 +13044,8 @@ MonoBehaviour:
   _id: 20_ready_shot
   _fieldOfView: 45
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1730000422
 GameObject:
   m_ObjectHideFlags: 0
@@ -13185,6 +13330,8 @@ MonoBehaviour:
   _id: 21_door_shot
   _fieldOfView: 50
   _hideObjectNames: []
+  _framing: 0
+  _subjects: []
 --- !u!1 &1730000440
 GameObject:
   m_ObjectHideFlags: 0

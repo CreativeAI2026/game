@@ -551,7 +551,7 @@ MonoBehaviour:
     _encounterId: 
     _message: 
     _command: character.play
-    _arg: "Sumire_Party:ParentNode|\u602F\u3048\u308B"
+    _arg: "Sumire_Party:ParentNode|\u4F1A\u8A71"
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
