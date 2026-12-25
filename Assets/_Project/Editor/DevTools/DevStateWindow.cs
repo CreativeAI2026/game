@@ -116,7 +116,12 @@ namespace CreativeAI.EditorTools
                     new EventDropdown(
                         _dropdownState,
                         Enumerable.Range(0, _events.Count).Select(Label).ToArray(),
-                        Select
+                        // 一覧で選んだ通知は画面を描いている外で来るので、描き直さないと選んだ名前が出ない
+                        index =>
+                        {
+                            Select(index);
+                            Repaint();
+                        }
                     ).Show(rect);
                 using (new EditorGUI.DisabledScope(_selected >= _events.Count - 1))
                 {

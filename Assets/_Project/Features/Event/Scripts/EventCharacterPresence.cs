@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace CreativeAI.Gameplay
@@ -144,6 +145,31 @@ namespace CreativeAI.Gameplay
             _model.SetActive(active);
             if (_solid != null)
                 _solid.enabled = active;
+        }
+
+        /// <summary>
+        /// <paramref name="characterIds"/> のどれかの人物が、<paramref name="position"/> から <paramref name="radius"/> 以内に出ているか。
+        /// 話し相手がその場にいるか(独り言でないか)を見るのに使う。
+        /// </summary>
+        public static bool AnyShownNear(
+            IReadOnlyList<string> characterIds,
+            Vector3 position,
+            float radius
+        )
+        {
+            foreach (var c in Registered)
+            {
+                if (
+                    c == null
+                    || c._model == null
+                    || !c._model.activeInHierarchy
+                    || !characterIds.Contains(c._characterId)
+                )
+                    continue;
+                if ((c.transform.position - position).sqrMagnitude <= radius * radius)
+                    return true;
+            }
+            return false;
         }
 
         /// <summary>名前で指した人物を探す。見つからなければ警告して null。</summary>

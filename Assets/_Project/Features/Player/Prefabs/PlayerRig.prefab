@@ -25004,3 +25004,9 @@ MonoBehaviour:
   _gestureDegrees: 45
   _bodyTiltDegrees: 6
   _bodyBob: 0.05
+  _bodyPortraits: []
+  _gestureWith:
+  - Haribote
+  - Sumire
+  - Gramophone
+  _gestureRadius: 25

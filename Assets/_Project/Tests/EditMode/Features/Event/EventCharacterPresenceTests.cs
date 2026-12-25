@@ -452,5 +452,39 @@ namespace CreativeAI.Tests.EditMode
 
             Assert.IsTrue(hidden);
         }
+
+        [Test]
+        public void AnyShownNear_ShownAndNear_IsTrue()
+        {
+            TestReflection.SetField(_presence, "_characterId", "Haribote");
+            TestReflection.Invoke(_presence, "Awake");
+            _model.SetActive(true);
+
+            Assert.IsTrue(
+                EventCharacterPresence.AnyShownNear(new[] { "Haribote" }, Vector3.right * 3f, 10f)
+            );
+        }
+
+        [Test]
+        public void AnyShownNear_HiddenFarOrOtherCharacter_IsFalse()
+        {
+            TestReflection.SetField(_presence, "_characterId", "Haribote");
+            TestReflection.Invoke(_presence, "Awake");
+
+            _model.SetActive(false);
+            Assert.IsFalse(
+                EventCharacterPresence.AnyShownNear(new[] { "Haribote" }, Vector3.zero, 10f),
+                "隠れている"
+            );
+            _model.SetActive(true);
+            Assert.IsFalse(
+                EventCharacterPresence.AnyShownNear(new[] { "Haribote" }, Vector3.right * 30f, 10f),
+                "遠い"
+            );
+            Assert.IsFalse(
+                EventCharacterPresence.AnyShownNear(new[] { "Sumire" }, Vector3.zero, 10f),
+                "別の人物"
+            );
+        }
     }
 }

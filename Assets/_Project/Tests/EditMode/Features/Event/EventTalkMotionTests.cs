@@ -194,5 +194,20 @@ namespace CreativeAI.Tests.EditMode
             Assert.AreEqual(new Vector3(0f, 1f, 0f), _body.localPosition);
             Assert.AreEqual(Quaternion.identity, _body.localRotation);
         }
+
+        [Test]
+        public void GesturesNow_NoList_Always()
+        {
+            Assert.IsTrue(_motion.GesturesNow());
+        }
+
+        [Test]
+        public void GesturesNow_Alone_IsFalse()
+        {
+            // 一人で話している(独り言)ときは、手振りをしない。
+            TestReflection.SetField(_motion, "_gestureWith", new[] { "NobodyHere" });
+
+            Assert.IsFalse(_motion.GesturesNow());
+        }
     }
 }

@@ -68,6 +68,16 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private string[] _bodyPortraits = System.Array.Empty<string>();
 
+        [Tooltip(
+            "この人物(EventCharacterPresence の人物の名前)が近くに出ているときだけ手振りをする。空ならいつでも。独り言で手を振らないため"
+        )]
+        [SerializeField]
+        private string[] _gestureWith = System.Array.Empty<string>();
+
+        [Tooltip("上の人物を「近くにいる」とみなす距離(m)")]
+        [SerializeField, Min(0f)]
+        private float _gestureRadius = 25f;
+
         private Vector3 _bodyBasePosition;
         private Quaternion _bodyBaseRotation;
         private bool _bodyMoved; // 体を元の姿勢からずらしている
@@ -98,7 +108,7 @@ namespace CreativeAI.Gameplay
                     weight,
                     elapsed,
                     EventSpeech.LineSeed,
-                    !EventPlayerStance.IsHolding(_animator),
+                    !EventPlayerStance.IsHolding(_animator) && GesturesNow(),
                     MovesBodyFor(EventSpeech.LinePortrait)
                 );
             else if (_bodyMoved)
@@ -153,6 +163,11 @@ namespace CreativeAI.Gameplay
             Rotate(_rightUpperArm, root.right, -right * _gestureDegrees * 0.3f * weight);
             Rotate(_leftForearm, root.right, -left * _gestureDegrees * weight);
         }
+
+        /// <summary>いま手振りをするか。手振りの相手を決めていれば、その誰かが近くに出ているときだけ。</summary>
+        public bool GesturesNow() =>
+            _gestureWith.Length == 0
+            || EventCharacterPresence.AnyShownNear(_gestureWith, transform.position, _gestureRadius);
 
         /// <summary>その立ち絵の台詞で体を揺らすか。揺らす立ち絵を並べていなければ、どの台詞でも揺らす。</summary>
         public bool MovesBodyFor(string portrait) =>
