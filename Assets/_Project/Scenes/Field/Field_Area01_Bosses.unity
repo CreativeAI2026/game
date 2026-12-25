@@ -16315,14 +16315,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: SwordPickup
       objectReference: {fileID: 0}
+    - target: {fileID: 8414743283831064043, guid: 4d7107fd1c1c97246ad2996a9de482c4, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8484569440483972983, guid: 4d7107fd1c1c97246ad2996a9de482c4, type: 3}
       propertyPath: _event
       value: 
       objectReference: {fileID: 11400000, guid: 645a5d67e7fd7834f9c8810dbd7dfcb9, type: 2}
+    - target: {fileID: 8484569440483972983, guid: 4d7107fd1c1c97246ad2996a9de482c4, type: 3}
+      propertyPath: _shownWhileAvailable
+      value: 
+      objectReference: {fileID: 1941032317}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: 6361753604820687142, guid: 4d7107fd1c1c97246ad2996a9de482c4, type: 3}
+    - targetCorrespondingSourceObject: {fileID: 4391681033085549611, guid: 4d7107fd1c1c97246ad2996a9de482c4, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1941032316}
     m_AddedComponents: []
@@ -16330,11 +16338,6 @@ PrefabInstance:
 --- !u!4 &1866425827 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4391681033085549611, guid: 4d7107fd1c1c97246ad2996a9de482c4, type: 3}
-  m_PrefabInstance: {fileID: 1866425826}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &1866425828 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 6361753604820687142, guid: 4d7107fd1c1c97246ad2996a9de482c4, type: 3}
   m_PrefabInstance: {fileID: 1866425826}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1880200628
@@ -16670,7 +16673,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 1866425828}
+    m_TransformParent: {fileID: 1866425827}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: d6ba77fb2c21d794da247db9d462665d, type: 3}
       propertyPath: m_LocalScale.x
@@ -16736,6 +16739,11 @@ PrefabInstance:
 --- !u!4 &1941032316 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: d6ba77fb2c21d794da247db9d462665d, type: 3}
+  m_PrefabInstance: {fileID: 1941032315}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1941032317 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: d6ba77fb2c21d794da247db9d462665d, type: 3}
   m_PrefabInstance: {fileID: 1941032315}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1969233681
