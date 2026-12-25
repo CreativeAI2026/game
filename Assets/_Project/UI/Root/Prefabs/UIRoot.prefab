@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 5744148247078211912}
   - component: {fileID: 6355053584699359332}
   - component: {fileID: 7049645156231306824}
+  - component: {fileID: 6400200000000000001}
   m_Layer: 0
   m_Name: PlayerHudUI
   m_TagString: Untagged
@@ -18,6 +19,18 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!225 &6400200000000000001
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 506768548920829359}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!224 &5744148247078211912
 RectTransform:
   m_ObjectHideFlags: 0
@@ -101,6 +114,7 @@ GameObject:
   - component: {fileID: 9056975412097696385}
   - component: {fileID: 9213509439167808752}
   - component: {fileID: 8303700072324987924}
+  - component: {fileID: 6400200000000000002}
   m_Layer: 0
   m_Name: IconBarUI
   m_TagString: Untagged
@@ -108,6 +122,18 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!225 &6400200000000000002
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1486245876807729424}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!224 &7740177021491476678
 RectTransform:
   m_ObjectHideFlags: 0
@@ -203,6 +229,7 @@ GameObject:
   - component: {fileID: 5126144667103065782}
   - component: {fileID: 4130052082429726487}
   - component: {fileID: 8621045506462385714}
+  - component: {fileID: 6400200000000000003}
   m_Layer: 0
   m_Name: WeaponSwitchUI
   m_TagString: Untagged
@@ -210,6 +237,18 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!225 &6400200000000000003
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1796258107037701871}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!224 &5126144667103065782
 RectTransform:
   m_ObjectHideFlags: 0
@@ -682,6 +721,7 @@ GameObject:
   - component: {fileID: 6927413058821740393}
   - component: {fileID: 1458826037719620447}
   - component: {fileID: 7713094285560314829}
+  - component: {fileID: 6400200000000000004}
   m_Layer: 0
   m_Name: MinimapUI
   m_TagString: Untagged
@@ -689,6 +729,18 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!225 &6400200000000000004
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3184529760412875561}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!224 &6927413058821740393
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1316,6 +1368,12 @@ MonoBehaviour:
   _saveUI: {fileID: 6783805655835196211}
   _craftUI: {fileID: 121021682406783814}
   _mapUI: {fileID: 440662357138528044}
+  _hudGroups:
+  - {fileID: 6400200000000000001}
+  - {fileID: 6400200000000000002}
+  - {fileID: 6400200000000000003}
+  - {fileID: 6400200000000000004}
+  - {fileID: 6400200000000000005}
 --- !u!1 &7588460355948566350
 GameObject:
   m_ObjectHideFlags: 0
@@ -1328,6 +1386,7 @@ GameObject:
   - component: {fileID: 7035108019922520741}
   - component: {fileID: 7240553418595849654}
   - component: {fileID: 3468718545546778464}
+  - component: {fileID: 6400200000000000005}
   m_Layer: 0
   m_Name: BossHpUI
   m_TagString: Untagged
@@ -1335,6 +1394,18 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!225 &6400200000000000005
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7588460355948566350}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!224 &8515224348682462194
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2803,7 +2874,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5497089336123841174, guid: e5ed0898325794cdbb218af15b1b4202, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 2
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5497089336123841174, guid: e5ed0898325794cdbb218af15b1b4202, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
