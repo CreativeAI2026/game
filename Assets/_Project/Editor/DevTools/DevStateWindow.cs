@@ -399,11 +399,24 @@ namespace CreativeAI.EditorTools
             {
                 var root = new AdvancedDropdownItem("イベント(文字で絞り込めます)");
                 for (var i = 0; i < _labels.Length; i++)
-                    root.AddChild(new AdvancedDropdownItem(_labels[i]) { id = i });
+                    root.AddChild(new EventItem(_labels[i], i));
                 return root;
             }
 
-            protected override void ItemSelected(AdvancedDropdownItem item) => _picked(item.id);
+            protected override void ItemSelected(AdvancedDropdownItem item)
+            {
+                if (item is EventItem picked)
+                    _picked(picked.Index);
+            }
+
+            // 行の番号を持つ項目。AdvancedDropdownItem の id は名前から作り直されるので、番号は別に持つ。
+            private sealed class EventItem : AdvancedDropdownItem
+            {
+                public readonly int Index;
+
+                public EventItem(string name, int index)
+                    : base(name) => Index = index;
+            }
         }
     }
 }
