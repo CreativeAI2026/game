@@ -6,6 +6,7 @@ namespace CreativeAI.UI
     /// <summary>
     /// 表示されるたびに、画面の外から元の位置へ滑り込ませる。
     /// </summary>
+    [RequireComponent(typeof(RectTransform))]
     public sealed class SlideInPanel : MonoBehaviour
     {
         /// <summary>どちら側の外から滑り込むか。</summary>
@@ -25,48 +26,29 @@ namespace CreativeAI.UI
 
         private RectTransform _rect;
         private Vector2 _shownPos;
-        private Vector2 _hiddenPos;
-        private bool _initialized = false;
+        private bool _sliding;
 
-        private void Awake()
-        {
-            TryGetComponent(out _rect);
-        }
+        private void Awake() => _rect = (RectTransform)transform;
 
-        private void Start()
-        {
-            if (_rect == null)
-                return;
-
-            _shownPos = _rect.anchoredPosition;
-            _hiddenPos = GetHiddenPos();
-            _rect.anchoredPosition = _hiddenPos;
-            _initialized = true;
-
-            PlayShowAnimation();
-        }
-
-        private void OnEnable()
-        {
-            if (!_initialized)
-                return;
-
-            PlayShowAnimation();
-        }
+        // 元の位置は画面サイズで変わるので、開くたびにレイアウトが決まるのを待って(描画の直前)読み直す
+        private void OnEnable() => Canvas.willRenderCanvases += PlayShowAnimation;
 
         private void OnDisable()
         {
-            if (_rect != null)
-                _rect.DOKill();
+            Canvas.willRenderCanvases -= PlayShowAnimation;
+            _rect.DOKill();
+            // 滑り込みの途中で閉じても、次に開くときに途中の位置を元の位置と取り違えない
+            if (_sliding)
+                _rect.anchoredPosition = _shownPos;
+            _sliding = false;
         }
 
         private void PlayShowAnimation()
         {
-            if (_rect == null)
-                return;
-
-            _rect.DOKill();
-            _rect.anchoredPosition = _hiddenPos;
+            Canvas.willRenderCanvases -= PlayShowAnimation;
+            _shownPos = _rect.anchoredPosition;
+            _rect.anchoredPosition = GetHiddenPos();
+            _sliding = true;
             DOTween
                 .To(
                     () => _rect.anchoredPosition,
@@ -76,7 +58,8 @@ namespace CreativeAI.UI
                 )
                 .SetEase(SlideEase)
                 .SetUpdate(true)
-                .SetTarget(_rect); // ターゲットが無いと _rect.DOKill() で止まらない
+                .SetTarget(_rect) // ターゲットが無いと _rect.DOKill() で止まらない
+                .OnComplete(() => _sliding = false);
         }
 
         private Vector2 GetHiddenPos() =>
