@@ -39,9 +39,6 @@ namespace CreativeAI.UI
         public ItemCategory? CurrentCategory =>
             IsValidIndex(_currentIndex) ? _tabs[_currentIndex].category : null;
 
-        /// <summary>番号のタブのボタン。範囲外なら null。</summary>
-        public TabButton GetButton(int index) => IsValidIndex(index) ? _tabs[index].button : null;
-
         /// <summary>番号のタブのカテゴリ。範囲外なら null。</summary>
         public ItemCategory? GetCategory(int index) =>
             IsValidIndex(index) ? _tabs[index].category : null;
