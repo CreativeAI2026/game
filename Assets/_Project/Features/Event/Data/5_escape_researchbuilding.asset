@@ -35,8 +35,77 @@ MonoBehaviour:
     _weaponKey: 
     _encounterId: 
     _message: 
-    _command: character.appearBeside
-    _arg: Haribote
+    _command: player.moveTo
+    _arg: 5_door_aoi
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: character.appearAt
+    _arg: Haribote:5_door_haribote
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: camera.fix
+    _arg: 5_door_shot_start
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: camera.fix
+    _arg: 5_door_shot:1.8
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
@@ -416,6 +485,29 @@ MonoBehaviour:
     _message: 
     _command: character.hide
     _arg: Haribote
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: camera.release
+    _arg: 
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
