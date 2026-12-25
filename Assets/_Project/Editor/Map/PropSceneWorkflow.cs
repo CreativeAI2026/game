@@ -32,6 +32,7 @@ namespace CreativeAI.EditorTools
             "2F",
             "3F",
             "4F",
+            "5F",
             "Lab_1F",
             "Lab_2F",
             "Lab_3F",
@@ -99,6 +100,9 @@ namespace CreativeAI.EditorTools
 
         [MenuItem("Tools/CreativeAI/Map/小物シーン/4F を開く")]
         public static void Open4F() => OpenForWork("4F");
+
+        [MenuItem("Tools/CreativeAI/Map/小物シーン/5F を開く")]
+        public static void Open5F() => OpenForWork("5F");
 
         [MenuItem("Tools/CreativeAI/Map/小物シーン/研究棟/1F を開く")]
         public static void OpenLab1F() => OpenForWork("Lab_1F");
