@@ -39,7 +39,29 @@ namespace CreativeAI.Tests.EditMode
             Object.DestroyImmediate(_go);
         }
 
-        private void PlayerEnters() => TestReflection.SetField(_interactor, "_playerInside", true);
+        private void PlayerEnters() => TestPlayer.Enter(_interactor);
+
+        [Test]
+        public void CanInteract_PlayerTeleportedAway_IsFalse()
+        {
+            var player = TestPlayer.Create();
+            try
+            {
+                TestPlayer.Enter(_interactor, player);
+                Physics.SyncTransforms();
+                Assert.IsTrue(_interactor.CanInteract(), "前提: 範囲の中に居る");
+
+                // 瞬間移動では OnTriggerExit が届かない
+                SpawnPoint.PlaceAt(player, new Vector3(50f, 0f, 0f), Quaternion.identity);
+                Physics.SyncTransforms();
+
+                Assert.IsFalse(_interactor.CanInteract());
+            }
+            finally
+            {
+                TestPlayer.Destroy(player);
+            }
+        }
 
         private EventDefinition NewGuideEvent()
         {

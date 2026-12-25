@@ -91,7 +91,7 @@ namespace CreativeAI.EditorTools
         // 外周に開ける出入口。隣の建物へつながる開口で、外周壁をこの階の床の高さから上だけ抜く。
         const char Exit = 'X';
 
-        // エレベータ。階をまたぐ縦穴で、モデルは小物として手で置く
+        // エレベータ。階をまたぐ縦穴で、モデルは Field_Area01 の Elevators の下に手で置く
         const char Elevator = 'Z';
 
         // 外周に置く開かない自動ドア。`X` と同じく外周壁を開け、連続する `Y` ごとに1枚の自動ドアで塞ぐ。

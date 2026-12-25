@@ -179,24 +179,53 @@ namespace CreativeAI.UI
         /// <summary>1行を立ち絵付きで表示し、タイプライター送出後にプレイヤーの送り入力を待つ。</summary>
         public IEnumerator ShowLine(string speaker, string portrait, string text)
         {
+            var parsed = DialogueMarkupParser.Parse(text);
+            yield return PlayLine(speaker, portrait, parsed, addToHistory: true);
+            yield return WaitForAdvance(
+                parsed.HasAutoAdvance ? parsed.AutoAdvanceSeconds : (float?)null
+            );
+        }
+
+        // 1行を出し、本文を送り終えるまで待つ(送り入力は待たない)
+        private IEnumerator PlayLine(
+            string speaker,
+            string portrait,
+            ParsedDialogueText parsed,
+            bool addToHistory
+        )
+        {
             _rewards.HideUnpinned(); // item.show の話題のアイテムは、台詞を送っても残す
             State = ConversationState.Entering;
             _chrome.PrepareLineText();
             yield return ShowAnimated();
             _choices.SetActive(false);
-            var parsed = DialogueMarkupParser.Parse(text);
-            yield return PrepareLine(speaker, portrait, parsed);
-
+            yield return PrepareLine(speaker, portrait, parsed, addToHistory);
             yield return TypeBody(parsed);
-            yield return WaitForAdvance(
-                parsed.HasAutoAdvance ? parsed.AutoAdvanceSeconds : (float?)null
-            );
         }
 
         /// <summary>選択肢を提示し、選ばれた値を <paramref name="onSelected"/> で返す。</summary>
         public IEnumerator ShowChoice(
             IReadOnlyList<ChoiceOption> options,
             Action<string> onSelected
+        ) => PickChoice(options, onSelected, addToHistory: true);
+
+        /// <summary>質問を出したまま選択肢を提示し、選ばれた値を <paramref name="onSelected"/> で返す。ログには残さない。</summary>
+        public IEnumerator ShowPrompt(
+            string question,
+            IReadOnlyList<ChoiceOption> options,
+            Action<string> onSelected
+        )
+        {
+            var parsed = DialogueMarkupParser.Parse(question);
+            yield return PlayLine(null, null, parsed, addToHistory: false);
+            _skipLineRequested = false; // 文字送りを飛ばした入力を、次の会話へ持ち越さない
+            yield return PickChoice(options, onSelected, addToHistory: false);
+        }
+
+        private IEnumerator PickChoice(
+            IReadOnlyList<ChoiceOption> options,
+            Action<string> onSelected,
+            bool addToHistory
         )
         {
             _rewards.HideAll();
@@ -219,7 +248,7 @@ namespace CreativeAI.UI
             );
             if (hasPicked)
             {
-                if (_historyPanel != null)
+                if (addToHistory && _historyPanel != null)
                     _historyPanel.AddChoiceEntry(options, pickedText);
                 BlockAdvanceInput(0.15f);
             }
@@ -311,8 +340,13 @@ namespace CreativeAI.UI
             yield break;
         }
 
-        // 立ち絵・名前・本文の見た目を1行分そろえ、ログへの記録をする
-        private IEnumerator PrepareLine(string speaker, string portrait, ParsedDialogueText parsed)
+        // 立ち絵・名前・本文の見た目を1行分そろえ、必要ならログへ記録する
+        private IEnumerator PrepareLine(
+            string speaker,
+            string portrait,
+            ParsedDialogueText parsed,
+            bool addToHistory
+        )
         {
             bool narration = string.IsNullOrEmpty(portrait);
             var resolved = _portraits.Resolve(portrait);
@@ -334,7 +368,7 @@ namespace CreativeAI.UI
             _bodyText.alignment = TextAlignmentOptions.MidlineLeft;
             _chrome.PlayLineTextEntrance(showName); // 名前欄の出し入れもここでする
 
-            if (_historyPanel != null)
+            if (addToHistory && _historyPanel != null)
                 _historyPanel.AddEntry(
                     displayName,
                     parsed.Text,

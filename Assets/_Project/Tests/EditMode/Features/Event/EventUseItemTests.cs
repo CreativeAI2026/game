@@ -32,6 +32,15 @@ namespace CreativeAI.Tests.EditMode
                 yield break;
             }
 
+            public IEnumerator ShowPrompt(
+                string question,
+                IReadOnlyList<ChoiceOption> options,
+                Action<string> onSelected
+            )
+            {
+                yield break;
+            }
+
             public IEnumerator ShowItemPicker(string prompt, Action<string> onPicked)
             {
                 Prompts.Add(prompt);

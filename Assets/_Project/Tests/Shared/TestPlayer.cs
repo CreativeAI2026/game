@@ -17,6 +17,17 @@ namespace CreativeAI.Tests
             return go;
         }
 
+        /// <summary>
+        /// プレイヤーが操作の範囲に入った状態にする(EditMode では OnTriggerEnter が届かないため)。
+        /// プレイヤーを省くと、範囲そのものの Collider を代わりに使い、ずっと中に居る扱いにする。
+        /// </summary>
+        public static void Enter(ProximityInteractor interactor, GameObject player = null) =>
+            TestReflection.SetField(
+                interactor,
+                "_playerInside",
+                (player != null ? player : interactor.gameObject).GetComponent<Collider>()
+            );
+
         /// <summary>登録を外して破棄する。</summary>
         public static void Destroy(GameObject player)
         {

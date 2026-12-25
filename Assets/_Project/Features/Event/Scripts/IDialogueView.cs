@@ -18,6 +18,16 @@ namespace CreativeAI.Gameplay
         IEnumerator ShowChoice(IReadOnlyList<ChoiceOption> options, Action<string> onSelected);
 
         /// <summary>
+        /// 質問を出したまま選択肢を提示し、選ばれた値を onSelected で返す(コルーチン)。
+        /// 物語の会話ではない操作の確認(エレベータの行き先など)に使い、会話ログには残さない。
+        /// </summary>
+        IEnumerator ShowPrompt(
+            string question,
+            IReadOnlyList<ChoiceOption> options,
+            Action<string> onSelected
+        );
+
+        /// <summary>
         /// useItem ステップの持ち物ピッカー。持ち物から1つ選ばせ、選んだ itemKey を onPicked で返す(コルーチン)。
         /// やめたときは null、itemKey を持たないアイテムを選んだときは空文字。prompt は案内文(空なら UI の既定文)。
         /// </summary>

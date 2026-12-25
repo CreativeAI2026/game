@@ -54,6 +54,15 @@ namespace CreativeAI.Tests.EditMode
             public readonly List<string> WeaponGets = new();
             public readonly List<string> Commands = new();
 
+            public IEnumerator ShowPrompt(
+                string question,
+                IReadOnlyList<ChoiceOption> options,
+                Action<string> onSelected
+            )
+            {
+                yield break;
+            }
+
             public IEnumerator ShowItemPicker(string prompt, Action<string> onPicked)
             {
                 onPicked?.Invoke(null);

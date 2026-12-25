@@ -197,7 +197,7 @@ namespace CreativeAI.Tests.EditMode
                 activation: EventActivation.Interact
             );
             AddInteractor();
-            TestReflection.SetField(_interactor, "_playerInside", true);
+            TestPlayer.Enter(_interactor);
             _interactor.RefreshPin();
             TestReflection.Invoke(_interactor, "Update");
             Assert.IsTrue(_interactor.PinVisible);
