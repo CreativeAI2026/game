@@ -16,6 +16,7 @@ namespace CreativeAI.Gameplay
         )
         {
             [SwingDoor.CloseCommand] = (arg, _) => SwingDoor.CloseByName(arg),
+            [SwingDoor.OpenCommand] = (arg, _) => SwingDoor.OpenByName(arg),
             [CraftMaterialCheck.Command] = (arg, progress) =>
                 CraftMaterialCheck.Run(arg, SessionState.Current?.Inventory, progress),
             [FieldEventEnemy.AppearCommand] = (arg, _) => FieldEventEnemy.AppearByName(arg),

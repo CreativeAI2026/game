@@ -113,6 +113,36 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void OpenByName_OpensTheClosedDoorWithThatName()
+        {
+            SwingDoor.OpenByName("Door");
+
+            Assert.IsTrue(_door.IsOpen);
+        }
+
+        [Test]
+        public void OpenByName_Path_PicksTheDoorAtThatPathAmongSameNames()
+        {
+            // 同じ名前の扉が別の階にもあるので、階層のパスで指せば、その扉だけを開ける。
+            var floor = new GameObject("Lab");
+            var other = new GameObject("Door", typeof(BoxCollider));
+            other.transform.SetParent(floor.transform);
+            var leaf = new GameObject(SwingDoor.DefaultLeafName);
+            leaf.transform.SetParent(other.transform);
+            var panel = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            panel.transform.SetParent(leaf.transform, false);
+            var otherDoor = other.AddComponent<SwingDoor>();
+            TestReflection.Invoke(otherDoor, "Awake");
+
+            SwingDoor.OpenByName("Lab/Door");
+
+            Assert.IsTrue(otherDoor.IsOpen);
+            Assert.IsFalse(_door.IsOpen, "同じ名前の別の扉まで開いた");
+            TestReflection.Invoke(otherDoor, "OnDestroy");
+            Object.DestroyImmediate(floor);
+        }
+
+        [Test]
         public void CloseByName_AlreadyClosed_StaysClosed()
         {
             SwingDoor.CloseByName("Door");

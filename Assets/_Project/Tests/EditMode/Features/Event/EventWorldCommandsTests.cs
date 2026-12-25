@@ -10,6 +10,7 @@ namespace CreativeAI.Tests.EditMode
     public class EventWorldCommandsTests
     {
         [TestCase(SwingDoor.CloseCommand)]
+        [TestCase(SwingDoor.OpenCommand)]
         [TestCase(CraftMaterialCheck.Command)]
         [TestCase(FieldEventEnemy.AppearCommand)]
         [TestCase(FieldEventEnemy.VanishCommand)]
@@ -32,6 +33,7 @@ namespace CreativeAI.Tests.EditMode
         [TestCase(EventShotCamera.FixCommand, true)]
         [TestCase(EventCharacterCommands.HideCommand, true)]
         [TestCase(SwingDoor.CloseCommand, true)]
+        [TestCase(SwingDoor.OpenCommand, true)]
         [TestCase(EventPlayerStance.ReadyCommand, false)]
         [TestCase(EventPlayerStance.ReadyEndCommand, false)]
         public void RequiresArg_OnlyTheArglessCommandsDoNot(string command, bool expected)

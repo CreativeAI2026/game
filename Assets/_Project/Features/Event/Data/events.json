@@ -447,6 +447,7 @@
         {"kind":"line","portrait":"aoi_confused","text":"「うわ、改めて見ると血が… ちゃんと反応してくれよ…？」"},
         {"kind":"line","text":"『ピピッ……』という電子音と共に、リーダーのランプが赤から緑へと切り替わり、重々しい駆動音を立てて扉のロックが解除された。"},
         {"kind":"line","portrait":"haribote_normal","text":"「カードキーの認証を確認。 セキュリティレベル・一般警備権限での解錠を承認。 扉が開きます。」"},
+        {"kind":"command","command":"door.open","arg":"Map/Lab/2F/Doors/Door_R_48_66"},
         {"kind":"line","portrait":"aoi_smile","text":"「おっ、マジで開いた！ あの白いの、いいもん落としていったじゃねーか。」"},
         {"kind":"line","portrait":"haribote_normal","text":"「不幸中の幸い、と言ったところですね。」"},
         {"kind":"line","portrait":"haribote_normal","text":"「それで、進むのですか？ 先ほど申し上げた通り、安全性は保証できません。」"},

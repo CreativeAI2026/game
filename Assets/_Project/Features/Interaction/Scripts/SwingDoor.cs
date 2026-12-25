@@ -58,6 +58,13 @@ namespace CreativeAI.Gameplay
         /// </summary>
         public const string CloseCommand = "door.close";
 
+        /// <summary>
+        /// 扉(arg)を開ける、イベントの command 名。鍵が開いた瞬間に開けて見せるとき用で、解錠と開く音も鳴らす。
+        /// arg は扉の GameObject 名か、同じ名前の扉が他の階にもあるときは階層のパス(例: Map/Lab/2F/Doors/Door_R_48_66)。
+        /// 開く動きは待たずに次のステップへ進む。すでに開いていれば何もしない。
+        /// </summary>
+        public const string OpenCommand = "door.open";
+
         // シーン上の扉。イベントが名前で指すために、Awake から OnDestroy の間だけ載せる。
         private static readonly List<SwingDoor> Doors = new();
 
@@ -113,16 +120,36 @@ namespace CreativeAI.Gameplay
         /// <summary>名前で指した扉を閉じる。見つからなければ警告するだけで何もしない。</summary>
         public static void CloseByName(string doorName)
         {
-            Doors.RemoveAll(d => d == null); // 破棄済みの扉(OnDestroy が呼ばれなかった場合)を除く
-            var door = Doors.Find(d => d.name == doorName);
-            if (door == null)
-            {
-                Debug.LogWarning(
-                    $"[SwingDoor] {CloseCommand} の扉 '{doorName}' が見つかりません。扉の GameObject 名を確認してください。"
-                );
+            var found = Find(doorName, CloseCommand);
+            if (found != null)
+                found.Close();
+        }
+
+        /// <summary>名前(またはパス)で指した扉を、解錠と開く音つきで開ける。見つからなければ警告するだけ。</summary>
+        public static void OpenByName(string door)
+        {
+            var found = Find(door, OpenCommand);
+            if (found == null || found.IsOpen)
                 return;
-            }
-            door.Close();
+            found.Open();
+            var at = found.transform.position;
+            GameSounds.PlayAt(s => s.DoorUnlock, at, found);
+            GameSounds.PlayAt(s => s.DoorOpen, at, found);
+        }
+
+        // 名前で扉を探す。「/」を含めば階層のパス(DoorInteractor.PathOf)で探す。
+        private static SwingDoor Find(string door, string command)
+        {
+            Doors.RemoveAll(d => d == null); // 破棄済みの扉(OnDestroy が呼ばれなかった場合)を除く
+            var byPath = door != null && door.Contains('/');
+            var found = Doors.Find(d =>
+                byPath ? DoorInteractor.PathOf(d.transform) == door : d.name == door
+            );
+            if (found == null)
+                Debug.LogWarning(
+                    $"[SwingDoor] {command} の扉 '{door}' が見つかりません。扉の GameObject 名(またはパス)を確認してください。"
+                );
+            return found;
         }
 
         private void Awake()
