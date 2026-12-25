@@ -68,13 +68,6 @@ namespace CreativeAI.UI
             ApplyVisual();
         }
 
-        /// <summary>枠の役割を変える。</summary>
-        public void SetRole(SlotFrameRole role)
-        {
-            _role = role;
-            ApplyVisual();
-        }
-
         /// <summary>今の役割・状態で出すべき枠の画像。</summary>
         public Sprite ResolveSprite()
         {

@@ -17,10 +17,6 @@ namespace CreativeAI.UI
         [SerializeField]
         private RectTransform _visualRootRect;
 
-        [SerializeField]
-        [Tooltip("空のときに出すもの")]
-        private GameObject _emptyObject;
-
         private Coroutine _materialAnimationRoutine;
         private bool _isSelected;
 
@@ -71,20 +67,6 @@ namespace CreativeAI.UI
                 DoubleClicked?.Invoke(this);
             else
                 Clicked?.Invoke(this);
-        }
-
-        protected override void Refresh()
-        {
-            base.Refresh();
-            if (_emptyObject != null)
-                _emptyObject.SetActive(_item == null);
-        }
-
-        public override void Clear()
-        {
-            base.Clear();
-            if (_emptyObject != null)
-                _emptyObject.SetActive(true);
         }
 
         /// <summary>空にするアニメーションを流し、終わったら空にして onCleared を呼ぶ。</summary>

@@ -31,12 +31,14 @@ namespace CreativeAI.Tests.EditMode
                 );
                 var result = new ItemStack(data, RolledStat.FromVector(rolled));
                 Assert.AreEqual(
-                    ItemStatTextFormatter.Actual(StatType.AttackPct, result),
+                    ItemStatTextFormatter.SignedPercent(
+                        ItemStatTextFormatter.BonusOf(result).Get(StatType.AttackPct)
+                    ),
                     CraftParameterTextFormatter.Preview(StatType.AttackPct, a, b)
                 );
-                Assert.AreEqual(
-                    "+0%",
-                    CraftParameterTextFormatter.Preview(StatType.MaxHpPct, a, b)
+                Assert.IsNull(
+                    CraftParameterTextFormatter.Preview(StatType.MaxHpPct, a, b),
+                    "付かない能力は出さない"
                 );
             }
             finally

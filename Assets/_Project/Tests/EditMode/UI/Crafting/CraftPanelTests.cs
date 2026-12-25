@@ -68,13 +68,11 @@ namespace CreativeAI.Tests.EditMode
                     controller,
                     "_materialSlots"
                 );
-                var crafted = TestReflection.GetField<SlotIconView>(controller, "_craftedItemSlot");
                 var button = TestReflection.GetField<Button>(controller, "_craftButton");
                 var targets = new Transform[]
                 {
                     materials[0].transform,
                     materials[1].transform,
-                    crafted.transform,
                     button.transform,
                 };
                 warning.gameObject.SetActive(false);
@@ -169,6 +167,84 @@ namespace CreativeAI.Tests.EditMode
             );
         }
 
+        [Test]
+        public void SelectedMaterial_ButtonSaysInsertThenRemove()
+        {
+            var inventory = _residents.Session().Inventory;
+            var stack = inventory.AddItem(MakeFood());
+            var list = TestReflection.GetField<ItemListView>(_controller, "_inventory");
+            var detail = TestReflection.GetField<ItemActionDetailView>(_controller, "_detail");
+            var label = TestReflection.GetField<TMP_Text>(detail, "_actionLabel");
+
+            list.SelectItem(stack);
+            TestReflection.Invoke(_controller, "Refresh");
+            Assert.AreEqual("入れる", label.text);
+
+            TestReflection.GetField<ItemStack[]>(_controller, "_materials")[0] = stack;
+            TestReflection.Invoke(_controller, "Refresh");
+            Assert.AreEqual("外す", label.text);
+        }
+
+        [Test]
+        public void SameItemAnotherStack_ReplacesMaterialInsteadOfRemoving()
+        {
+            var item = MakeEquipment();
+            var first = new ItemStack(item, new List<RolledStat> { new("AttackPct", 1f) });
+            var second = new ItemStack(item, new List<RolledStat> { new("AttackPct", 9f) });
+            var materials = TestReflection.GetField<ItemStack[]>(_controller, "_materials");
+            TestReflection.SetField(_controller, "_selectedMaterialSlotIndex", 0);
+
+            TestReflection.Invoke(_controller, "ToggleMaterial", first);
+            TestReflection.Invoke(_controller, "ToggleMaterial", second);
+            Assert.AreSame(second, materials[0], "マウスでは、選んだ個体に入れ替わる");
+            Assert.IsNull(materials[1]);
+
+            TestReflection.Invoke(_controller, "OnInventorySlotSubmitted", first);
+            Assert.AreSame(first, materials[0], "決定キーでも入れ替わる");
+            Assert.IsNull(materials[1]);
+
+            TestReflection.Invoke(_controller, "OnInventorySlotSubmitted", first);
+            Assert.IsNull(materials[0], "同じ個体なら外れる");
+        }
+
+        [Test]
+        public void Preview_ShowsOnlyStatsThatMayAppear()
+        {
+            var first = MakeEquipment();
+            var second = MakeEquipment();
+            var result = MakeEquipment();
+            result.material1 = first;
+            result.material2 = second;
+            ItemCatalog.InjectForTests(new[] { first, second, result });
+            var hint = TestReflection.GetField<GameObject>(_controller, "_previewHint");
+            var values = TestReflection.GetField<TMP_Text[]>(_controller, "_equipmentValues");
+
+            TestReflection.Invoke(_controller, "Refresh");
+            Assert.IsTrue(hint.activeSelf, "素材がそろうまでは案内を出す");
+
+            var materials = TestReflection.GetField<ItemStack[]>(_controller, "_materials");
+            materials[0] = new ItemStack(first, new List<RolledStat> { new("AttackPct", 10f) });
+            materials[1] = new ItemStack(second, new List<RolledStat> { new("CritRate", 5f) });
+            TestReflection.Invoke(_controller, "Refresh");
+
+            Assert.IsFalse(hint.activeSelf);
+            var stats = ItemStatTextFormatter.EquipmentStats;
+            for (int i = 0; i < values.Length; i++)
+                Assert.AreEqual(
+                    stats[i] is StatType.AttackPct or StatType.CritRate,
+                    values[i].transform.parent.gameObject.activeSelf,
+                    stats[i].ToString()
+                );
+        }
+
+        private ItemData MakeEquipment()
+        {
+            var equipment = ScriptableObject.CreateInstance<ItemData>();
+            equipment.category = ItemCategory.Equipment;
+            _assets.Add(equipment);
+            return equipment;
+        }
+
         private FoodData MakeFood()
         {
             var food = ScriptableObject.CreateInstance<FoodData>();
@@ -240,13 +316,11 @@ namespace CreativeAI.Tests.EditMode
                 {
                     "_quickButton",
                     "_equipmentButton",
-                    "_quickCount",
-                    "_equipmentCount",
                     "_equipmentParameters",
                     "_quickParameters",
+                    "_previewHint",
                     "_healValue",
-                    "_predictionIcon",
-                    "_predictionName",
+                    "_detail",
                 }
             )
                 Assert.IsNotNull(layout.FindProperty(name).objectReferenceValue, name);
@@ -260,7 +334,6 @@ namespace CreativeAI.Tests.EditMode
                 {
                     "_inventory",
                     "_craftButton",
-                    "_craftedItemSlot",
                     "_resultItemImage",
                     "_resultItemName",
                     "_resultItemParameters",

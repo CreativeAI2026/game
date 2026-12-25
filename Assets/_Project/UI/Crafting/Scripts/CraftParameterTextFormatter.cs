@@ -9,12 +9,10 @@ namespace CreativeAI.UI
     {
         /// <summary>
         /// 2つの装備を調合したときに付きうる値の幅。必ず付くなら「+N%」、付くかもしれないなら「0～N%」、
-        /// 付かないなら「+0%」。素材がそろっていなければ「—」。
+        /// 付かないなら null。
         /// </summary>
         public static string Preview(StatType type, ItemStack first, ItemStack second)
         {
-            if (first?.Data == null || second?.Data == null)
-                return "—";
             var a = RolledStat.ToVector(first.RolledStats);
             var b = RolledStat.ToVector(second.RolledStats);
             var p = StatRollParameters.Default;
@@ -27,7 +25,7 @@ namespace CreativeAI.UI
                 .Take(p.MaxStatCount)
                 .ToArray();
             if (!candidates.Contains(type))
-                return "+0%";
+                return null;
             float budget = (float)CraftingService.ComputePowerBudget(a.Power, b.Power, p);
             if (p.Caps.TryGetValue(type, out float cap))
                 budget = Mathf.Min(budget, cap);
