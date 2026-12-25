@@ -70,6 +70,7 @@
               {"kind":"command","command":"camera.fix","arg":"1_face_shot"},
               {"kind":"line","portrait":"aoi_surprised","text":"「うおっ！？  んだアレ…？！」"},
               {"kind":"command","command":"camera.fix","arg":"1_roar_shot"},
+              {"kind":"command","command":"character.play","arg":"TutorialBossDecoy:Roar"},
               {"kind":"line","text":"「……ッ！！  ア……ガアァアアアアアッ！！」"},
               {"kind":"command","command":"camera.fix","arg":"1_face_shot"},
               {"kind":"line","portrait":"aoi_surprised","text":"「っ！？  やっばい！」"},
