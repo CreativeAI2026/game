@@ -20,6 +20,7 @@ namespace CreativeAI.Gameplay
                 CraftMaterialCheck.Run(arg, SessionState.Current?.Inventory, progress),
             [FieldEventEnemy.AppearCommand] = (arg, _) => FieldEventEnemy.AppearByName(arg),
             [FieldEventEnemy.VanishCommand] = (arg, _) => FieldEventEnemy.VanishByName(arg),
+            [BattleEncounter.ClearCommand] = (arg, _) => BattleEncounter.ClearByName(arg),
             [EventCharacterCommands.HideCommand] = (arg, _) => EventCharacterCommands.Hide(arg),
             [EventCharacterCommands.ShowCommand] = (arg, _) => EventCharacterCommands.Show(arg),
             [EventCharacterCommands.MoveToCommand] = (arg, _) => EventCharacterCommands.MoveTo(arg),

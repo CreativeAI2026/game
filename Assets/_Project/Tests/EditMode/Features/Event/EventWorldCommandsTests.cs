@@ -13,6 +13,7 @@ namespace CreativeAI.Tests.EditMode
         [TestCase(CraftMaterialCheck.Command)]
         [TestCase(FieldEventEnemy.AppearCommand)]
         [TestCase(FieldEventEnemy.VanishCommand)]
+        [TestCase(BattleEncounter.ClearCommand)]
         [TestCase(EventCharacterCommands.HideCommand)]
         [TestCase(EventCharacterCommands.ShowCommand)]
         [TestCase(EventCharacterCommands.MoveToCommand)]

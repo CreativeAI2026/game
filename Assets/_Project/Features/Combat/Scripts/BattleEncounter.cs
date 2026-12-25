@@ -19,6 +19,9 @@ namespace CreativeAI.Gameplay
     [RequireComponent(typeof(BoxCollider))]
     public sealed class BattleEncounter : MonoBehaviour
     {
+        /// <summary>戦闘で出した敵を片付ける、イベントの command 名。arg は戦闘の名前(<see cref="_encounterId"/>)。</summary>
+        public const string ClearCommand = "battle.clear";
+
         private static readonly List<BattleEncounter> Registered = new();
         private static readonly Color GizmoColor = new Color(1f, 0.35f, 0.2f, 0.25f);
         private static readonly Color EntryGizmoColor = new Color(1f, 0.35f, 0.2f, 0.9f);
@@ -142,6 +145,27 @@ namespace CreativeAI.Gameplay
             {
                 if (encounter != null)
                     encounter.BattleEnded -= OnEnded;
+            }
+        }
+
+        /// <summary>
+        /// 名前で指した戦闘の敵を隠す。倒れた敵は消えるまで数秒残るので、決着後の場面に映らないようイベントから片付ける。
+        /// 見つからなければ警告するだけ。
+        /// </summary>
+        public static void ClearByName(string encounterId)
+        {
+            var encounter = Find(encounterId);
+            if (encounter == null)
+            {
+                Debug.LogWarning(
+                    $"[BattleEncounter] '{encounterId}' がシーンに無いため、敵を片付けません。"
+                );
+                return;
+            }
+            foreach (var enemy in encounter._enemies)
+            {
+                if (enemy != null)
+                    enemy.SetActive(false);
             }
         }
 
