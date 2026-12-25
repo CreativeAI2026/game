@@ -60,10 +60,14 @@ namespace CreativeAI.Gameplay
         }
 
         // 発火できる間だけ見た目を出す(変わったときだけ切り替える)。
+        // 再生中にアイテムや武器を渡したら、会話の途中でも拾った扱いで消す。
         private void RefreshVisual()
         {
-            if (_shownWhileAvailable != null && _shownWhileAvailable.activeSelf != HasTarget)
-                _shownWhileAvailable.SetActive(HasTarget);
+            if (_shownWhileAvailable == null)
+                return;
+            var shown = HasTarget && !(_player.IsPlaying && _player.HasHandedOver);
+            if (_shownWhileAvailable.activeSelf != shown)
+                _shownWhileAvailable.SetActive(shown);
         }
 
         /// <summary>

@@ -19,6 +19,9 @@ namespace CreativeAI.Gameplay
         /// <summary>いま再生しているイベントの ID。再生していなければ null。</summary>
         public static string PlayingEventId => Playing?._playingId;
 
+        /// <summary>再生中のイベントが、もうアイテムか武器を渡したか(拾う物の見た目を、渡した時点で消すため)。</summary>
+        public bool HasHandedOver { get; private set; }
+
         /// <summary>この EventPlayer がイベントを再生中か。</summary>
         public bool IsPlaying => Playing == this;
 
@@ -187,6 +190,7 @@ namespace CreativeAI.Gameplay
             // ここで会話になっている(操作不能)。途中で打ち切っても finally で必ず会話を終える。
             Playing = this;
             _playingId = ev.Id;
+            HasHandedOver = false;
             try
             {
                 for (int stepIndex = 0; stepIndex < ev.Steps.Count; stepIndex++)
@@ -243,6 +247,7 @@ namespace CreativeAI.Gameplay
                                 );
                             else
                                 Items.Give(step.ItemKey);
+                            HasHandedOver = true;
                             // 入手演出は会話UI側(絵と名前は itemKey から UI が引く)。
                             // 会話UIが無い場面(テスト等)は在庫に入るだけで演出は出ない。
                             yield return view.ShowItemGet(step.ItemKey, step.Message);
@@ -256,6 +261,7 @@ namespace CreativeAI.Gameplay
                                 );
                             else
                                 Weapons.GiveWeapon(step.WeaponKey);
+                            HasHandedOver = true;
                             yield return view.ShowWeaponGet(step.WeaponKey, step.Message);
                             break;
 

@@ -71,5 +71,32 @@ namespace CreativeAI.Tests.EditMode
 
             Assert.IsFalse(_visual.activeSelf, "拾ったあとも見えている");
         }
+
+        [Test]
+        public void Visual_HiddenAsSoonAsTheEventHandsItOver()
+        {
+            // 会話の途中で手に入れたら、イベントの終わりを待たずにキラキラを消す。
+            var give = EventDefinition.Create(
+                "pick_give",
+                new[] { EventCondition.Progress(4) },
+                new[] { EventStep.GiveItem("apple") },
+                0,
+                EventRepeat.Once,
+                advancesProgress: false,
+                activation: EventActivation.Interact
+            );
+            TestReflection.SetField(_interactor, "_event", give);
+            _session.Progress.AdvanceTo(4);
+            TestReflection.Invoke(_interactor, "LateUpdate");
+            Assert.IsTrue(_visual.activeSelf);
+
+            var play = TestReflection.GetField<EventPlayer>(_interactor, "_player").Play(give);
+            play.MoveNext(); // 手に入れる演出で止まる
+            TestReflection.Invoke(_interactor, "LateUpdate");
+
+            Assert.IsFalse(_visual.activeSelf, "手に入れたのにまだ見えている");
+            while (play.MoveNext()) { }
+            Object.DestroyImmediate(give);
+        }
     }
 }
