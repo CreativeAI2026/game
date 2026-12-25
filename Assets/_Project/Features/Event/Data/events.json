@@ -182,16 +182,6 @@
                 {"kind":"line","portrait":"aoi_surprised","text":"「あっ、おい！ …逃げやがった。」"},
                 {"kind":"line","portrait":"aoi_confused","text":"「はぁ…チッ、しぶとい奴だな。」"},
                 {"kind":"line","portrait":"aoi_question","text":"「ん？ なんか落ちてんな。」"},
-                {"kind":"giveItem","itemKey":"card_key","message":"「カードキー」を手に入れた。"},
-                {"kind":"line","portrait":"aoi_surprised","text":"「カードキーじゃん。 あいつが落としたのか？」"},
-                {"kind":"line","portrait":"aoi_smile","text":"「まあいい、なんか使えそうだし。 ラッキーだな。」"},
-                {"kind":"line","portrait":"aoi_normal","text":"「さて、じゃあ早速…っ、痛てて…。」"},
-                {"kind":"line","text":"安堵の影響か、裂かれた腕の傷がズキズキと疼き始めた。 袖が裂け、じわりと血が滲んでいる。"},
-                {"kind":"line","portrait":"aoi_confused","text":"「うえぇ、ガッツリやられてんなぁ… 何か使えそうなものは…。」"},
-                {"kind":"line","portrait":"aoi_question","text":"「確かさっき良さげなもん拾ったよな。 えーっと…。」"},
-                {"kind":"line","text":"ポケットから拾ったアイテムを取り出し、傷口に当てようとするが、アオイの手がピタリと止まる。"},
-                {"kind":"line","portrait":"aoi_confused","text":"「うーん、このままでも一応使えそうだけど… 気休め程度にしかならなそうだな。」"},
-                {"kind":"line","portrait":"aoi_question","text":"「どっかにもっとマシな手当てができる場所とか、いい方法ねーかな……。」"},
                 {"kind":"command","command":"portrait.left.hide"},
                 {"kind":"command","command":"portrait.right.hide"},
                 {"kind":"command","command":"window.hide"},
@@ -203,6 +193,28 @@
       "nextProgress": 4            
     },
 
+    //倒したところのキラキラを E で拾うと続く(カードキーを拾って、腕の傷に気づく)
+    {
+      "id": "3b_pick_card_key",
+      "activation": "interact",
+      "repeat": "once",
+      "conditions": [
+        {"type":"progress","value": 4 }
+      ],
+      "steps": [
+                {"kind":"giveItem","itemKey":"card_key","message":"「カードキー」を手に入れた。"},
+                {"kind":"line","portrait":"aoi_surprised","text":"「カードキーじゃん。 あいつが落としたのか？」"},
+                {"kind":"line","portrait":"aoi_smile","text":"「まあいい、なんか使えそうだし。 ラッキーだな。」"},
+                {"kind":"line","portrait":"aoi_normal","text":"「さて、じゃあ早速…っ、痛てて…。」"},
+                {"kind":"line","text":"安堵の影響か、裂かれた腕の傷がズキズキと疼き始めた。 袖が裂け、じわりと血が滲んでいる。"},
+                {"kind":"line","portrait":"aoi_confused","text":"「うえぇ、ガッツリやられてんなぁ… 何か使えそうなものは…。」"},
+                {"kind":"line","portrait":"aoi_question","text":"「確かさっき良さげなもん拾ったよな。 えーっと…。」"},
+                {"kind":"line","text":"ポケットから拾ったアイテムを取り出し、傷口に当てようとするが、アオイの手がピタリと止まる。"},
+                {"kind":"line","portrait":"aoi_confused","text":"「うーん、このままでも一応使えそうだけど… 気休め程度にしかならなそうだな。」"},
+                {"kind":"line","portrait":"aoi_question","text":"「どっかにもっとマシな手当てができる場所とか、いい方法ねーかな……。」"}
+      ]
+    },
+
     //研究棟にあるアイテム合成場所に行く
 
     {
@@ -211,8 +223,9 @@
       //回復アイテム合成チュートリアル(前半。合成を促すところまで)
       "repeat": "once",
       "conditions":[
-        {"type":"progress","value": 4 }
-        //アイテム合成場所に行ったとき
+        {"type":"progress","value": 4 },
+        {"type":"hasItem","itemKey":"card_key"}
+        //アイテム合成場所に行ったとき(倒したところでカードキーを拾ったあと)
       ],
       "steps":[
 

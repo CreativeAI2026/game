@@ -32,6 +32,12 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private EventCharacterPresence _pinCharacter;
 
+        [Tooltip(
+            "発火できる間だけ出す見た目(任意)。拾えるもののキラキラなど。拾い終えたり、まだ拾えなかったりする間は隠す。"
+        )]
+        [SerializeField]
+        private GameObject _shownWhileAvailable;
+
         private readonly EventPlayer _player = new();
         private readonly EventPinHolder _pin = new();
 
@@ -47,7 +53,18 @@ namespace CreativeAI.Gameplay
         protected override bool HighlightsPrompt => AdvancesStory;
 
         // 進行度やフラグが変わる通知が無い条件もあるので、毎フレーム見直す(生成は出るときの1回だけ)。
-        private void LateUpdate() => RefreshPin();
+        private void LateUpdate()
+        {
+            RefreshPin();
+            RefreshVisual();
+        }
+
+        // 発火できる間だけ見た目を出す(変わったときだけ切り替える)。
+        private void RefreshVisual()
+        {
+            if (_shownWhileAvailable != null && _shownWhileAvailable.activeSelf != HasTarget)
+                _shownWhileAvailable.SetActive(HasTarget);
+        }
 
         /// <summary>
         /// ピンを出す/消す。「ピンあり」で、イベントの発火条件を満たしている間だけ、話を先へ進めるイベント

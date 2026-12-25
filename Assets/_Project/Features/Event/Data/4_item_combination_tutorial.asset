@@ -23,6 +23,15 @@ MonoBehaviour:
     _flagValue: 
     _itemKey: 
     _negate: 0
+  - _type: 2
+    _progressValue: 0
+    _isRange: 0
+    _min: -2147483648
+    _max: 2147483647
+    _flagKey: 
+    _flagValue: 
+    _itemKey: card_key
+    _negate: 0
   _steps:
   - _kind: 5
     _speaker: 
