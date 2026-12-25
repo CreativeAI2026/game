@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5930480239707473209}
+  - component: {fileID: 8945884496061812138}
   m_Layer: 0
   m_Name: Haribote
   m_TagString: Untagged
@@ -141,3 +142,26 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: b26290d5e6c7c9b40ab17175fa7718cd, type: 3}
   m_PrefabInstance: {fileID: 8672933434391122132}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8945884496061812138
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7372159169498890322}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 151445574a534bc791657e6f7ba83d14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventTalkMotion
+  _portraitPrefix: haribote_
+  _animator: {fileID: 0}
+  _head: {fileID: 0}
+  _chest: {fileID: 0}
+  _rightForearm: {fileID: 0}
+  _body: {fileID: 9211772724370782015}
+  _nodDegrees: 5
+  _twistDegrees: 3
+  _gestureDegrees: 30
+  _bodyTiltDegrees: 6
+  _bodyBob: 0.04

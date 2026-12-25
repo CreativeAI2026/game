@@ -66,6 +66,20 @@ namespace CreativeAI.Gameplay
         private ProgressManager Progress => _progress ?? SessionState.Current?.Progress;
         private GameModeManager GameModes => _gameMode ?? SessionState.Current?.GameMode;
 
+        // 台詞を出す。出している間は話している人として載せ、話す動き(EventTalkMotion)を付けさせる。
+        private static IEnumerator ShowLine(IDialogueView view, EventStep step, string text)
+        {
+            EventSpeech.Begin(step.Portrait, text, Time.time);
+            try
+            {
+                yield return view.ShowLine(step.Speaker, step.Portrait, text);
+            }
+            finally
+            {
+                EventSpeech.End(Time.time);
+            }
+        }
+
         // 持ち物から選ばせ、正解なら true で返る。やめた・間違えて終了(EndOnWrong)・UI が無いときは false。
         // 間違いは消費せずセリフを出し、既定では選び直させる。
         private IEnumerator RunUseItem(
@@ -93,7 +107,7 @@ namespace CreativeAI.Gameplay
                 {
                     // やめた: セリフがあれば出してから打ち切る。
                     if (!string.IsNullOrEmpty(step.CancelText))
-                        yield return view.ShowLine(step.Speaker, step.Portrait, step.CancelText);
+                        yield return ShowLine(view, step, step.CancelText);
                     done(false);
                     yield break;
                 }
@@ -102,12 +116,12 @@ namespace CreativeAI.Gameplay
                 {
                     // 使った実感を出す: セリフがあれば、次のステップへ進む前に出す。
                     if (!string.IsNullOrEmpty(step.UsedText))
-                        yield return view.ShowLine(step.Speaker, step.Portrait, step.UsedText);
+                        yield return ShowLine(view, step, step.UsedText);
                     done(true);
                     yield break;
                 }
 
-                yield return view.ShowLine(step.Speaker, step.Portrait, step.Text);
+                yield return ShowLine(view, step, step.Text);
                 if (step.EndOnWrong)
                 {
                     done(false);
@@ -206,7 +220,7 @@ namespace CreativeAI.Gameplay
                     switch (step.Kind)
                     {
                         case StepKind.Line:
-                            yield return view.ShowLine(step.Speaker, step.Portrait, step.Text);
+                            yield return ShowLine(view, step, step.Text);
                             break;
 
                         case StepKind.Choice:
