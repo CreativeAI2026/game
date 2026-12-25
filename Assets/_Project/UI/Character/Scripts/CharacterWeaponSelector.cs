@@ -45,17 +45,11 @@ namespace CreativeAI.UI
         [SerializeField]
         private TMP_Text _criticalDamageValue;
 
-        [SerializeField]
-        private Image _weaponPreview;
-
         [Tooltip("武器ボタンと武器の対応。左右キーで巡回する順はここではなく WeaponCatalog の並び")]
         [SerializeField]
         private List<CharacterWeaponSelection> _weapons = new();
 
         [Header("文字アニメーション")]
-        [SerializeField]
-        private bool _animateText = true;
-
         [SerializeField, Min(0f)]
         private float _textStartDelay = 0.05f;
 
@@ -184,12 +178,6 @@ namespace CreativeAI.UI
 
             SelectionChanged?.Invoke(data);
 
-            if (_weaponPreview != null)
-            {
-                _weaponPreview.sprite = data.icon;
-                _weaponPreview.gameObject.SetActive(data.icon != null);
-            }
-
             PlayText(_weaponName, data.itemName, 0);
             PlayText(_weaponDescription, data.description, 1);
             SetModifier(_attackValue, data.attack, 2);
@@ -209,8 +197,7 @@ namespace CreativeAI.UI
                 text,
                 value,
                 _textStartDelay + _sectionDelay * sectionIndex,
-                _characterInterval,
-                _animateText
+                _characterInterval
             );
         }
     }
