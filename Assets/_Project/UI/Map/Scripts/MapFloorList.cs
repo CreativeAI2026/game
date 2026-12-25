@@ -11,6 +11,7 @@ namespace CreativeAI.UI
     internal sealed class MapFloorList
     {
         private const float HoverBrighten = 0.12f; // マウスを乗せたとき、ボタンを白へ寄せる割合
+        private static readonly Vector2 PinMarkSize = new(18f, 24f); // ピンの印の大きさ(px)。地図のピンと同じ縦横比
         private const float CursorSize = 22f; // 三角のカーソルの大きさ(px)
         private const float CursorGap = 4f; // カーソルと、ずれたボタンの左端のすき間(px)
 
@@ -31,7 +32,7 @@ namespace CreativeAI.UI
         {
             public Button Button;
             public RectTransform Slot; // レイアウトグループが並べる枠。ボタンはこの中で左右に動かす
-            public int Level;
+            public int Level; // 階を代表する番号(MinimapLayout.FloorOf)
             public float Offset; // ボタンの今の横のずれ(px。左が負)
             public float Hover; // マウスを乗せている度合い(0〜1。なめらかに変わる)
             public GameObject PinMark;
@@ -39,10 +40,11 @@ namespace CreativeAI.UI
         }
 
         private readonly List<FloorButton> _buttons = new();
+        private readonly MinimapLayout _layout;
         private readonly Style _style;
         private readonly Func<RectTransform, Vector2, bool> _isPointerOver;
         private readonly Action<int> _select;
-        private readonly bool[] _levelHasPin;
+        private readonly bool[] _floorHasPin;
         private readonly RectTransform _root; // 階ボタンの枠を並べる親
         private readonly RectTransform _cursor; // 選んでいる階の左に出す右向きの三角
         private bool _snap; // 開いた直後は、動かさずに最終位置へ置く
@@ -56,16 +58,17 @@ namespace CreativeAI.UI
             Action<int> select
         )
         {
+            _layout = layout;
             _style = style;
             _isPointerOver = isPointerOver;
             _select = select;
-            _levelHasPin = new bool[layout.Levels.Count];
+            _floorHasPin = new bool[layout.Levels.Count];
             _root = (RectTransform)template.transform.parent;
 
             var templateLayout = template.GetComponent<LayoutElement>();
             var slotHeight = templateLayout != null ? templateLayout.preferredHeight : 60f;
             string previousBuilding = null;
-            foreach (var index in SortedLevels(layout))
+            foreach (var index in SortedFloors(layout))
             {
                 var level = layout.Levels[index];
                 if (previousBuilding != null && level.BuildingId != previousBuilding)
@@ -83,7 +86,7 @@ namespace CreativeAI.UI
                     style.CursorColor,
                     0.5f,
                     0f,
-                    CursorSize,
+                    new Vector2(CursorSize, CursorSize),
                     -90f // 矢じりは上向きなので、右向きに回す
                 ).transform;
             _cursor.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
@@ -95,14 +98,14 @@ namespace CreativeAI.UI
         /// <summary>画面上の点が階ボタンの並びの上にあるか。</summary>
         public bool IsOver(Vector2 screenPoint) => _isPointerOver(_root, screenPoint);
 
-        /// <summary>ピンのある階のボタンに黄色い丸、プレイヤーがいる階のボタンに矢印の印を出す。</summary>
-        public void UpdateMarks(MapPinIconPool pins, int playerLevel)
+        /// <summary>ピンのある階のボタンに地図と同じピン、プレイヤーがいる階のボタンに矢印の印を出す。</summary>
+        public void UpdateMarks(MapPinIconPool pins, int playerFloor)
         {
-            pins.MarkLevelsWithPins(_levelHasPin);
+            pins.MarkFloorsWithPins(_layout, _floorHasPin);
             foreach (var button in _buttons)
             {
-                button.PinMark.SetActive(_levelHasPin[button.Level]);
-                button.HereMark.SetActive(button.Level == playerLevel);
+                button.PinMark.SetActive(_floorHasPin[button.Level]);
+                button.HereMark.SetActive(button.Level == playerFloor);
             }
         }
 
@@ -176,8 +179,8 @@ namespace CreativeAI.UI
                 _select(_buttons[next].Level);
         }
 
-        // 建物ごと(図の順)に、上の階を上に並べる
-        private static List<int> SortedLevels(MinimapLayout layout)
+        // 建物ごと(図の順)に、上の階を上に並べる。1つの階と見なす階は代表だけを入れる
+        private static List<int> SortedFloors(MinimapLayout layout)
         {
             var levels = layout.Levels;
             int FirstIndexOf(string buildingId)
@@ -190,7 +193,8 @@ namespace CreativeAI.UI
 
             var order = new List<int>();
             for (var i = 0; i < levels.Count; i++)
-                order.Add(i);
+                if (layout.FloorOf(i) == i)
+                    order.Add(i);
             order.Sort(
                 (a, b) =>
                 {
@@ -238,11 +242,11 @@ namespace CreativeAI.UI
                 PinMark = CreateIcon(
                     button.transform,
                     "PinMark",
-                    MinimapIconGraphic.IconShape.Dot,
+                    MinimapIconGraphic.IconShape.Pin,
                     _style.PinColor,
                     1f,
                     -20f,
-                    24f
+                    PinMarkSize
                 ),
                 HereMark = CreateIcon(
                     button.transform,
@@ -251,7 +255,7 @@ namespace CreativeAI.UI
                     _style.HereColor,
                     1f,
                     -47f,
-                    22f
+                    new Vector2(22f, 22f)
                 ),
             };
         }
@@ -292,7 +296,7 @@ namespace CreativeAI.UI
             Color color,
             float anchorX,
             float centerX,
-            float size,
+            Vector2 size,
             float rotation = 0f
         )
         {
@@ -306,7 +310,7 @@ namespace CreativeAI.UI
             rect.anchorMin = rect.anchorMax = new Vector2(anchorX, 0.5f);
             rect.pivot = new Vector2(0.5f, 0.5f); // 回しても中心が動かないようにする
             rect.anchoredPosition = new Vector2(centerX, 0f);
-            rect.sizeDelta = new Vector2(size, size);
+            rect.sizeDelta = size;
             rect.localRotation = Quaternion.Euler(0f, 0f, rotation);
             go.SetActive(false);
             return go;

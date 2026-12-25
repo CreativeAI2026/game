@@ -31,12 +31,6 @@ namespace CreativeAI.EditorTools
         {
             { "Lab", "研究棟" },
         };
-        private static readonly float WallEdgeWidth = MinimapField.LineWidth(
-            MinimapField.LineKind.WallEdge
-        ); // 壁が床に面する縁の線の太さ(u)
-        private static readonly float DoorWidth = MinimapField.LineWidth(
-            MinimapField.LineKind.Door
-        ); // 扉の線の太さ(u)
         private const float DoorInset = 0.4f; // 扉の線を両隣の壁から離す量(u)。壁と見分けるため
 
         [MenuItem("Tools/CreativeAI/Map/Bake Minimap")]
@@ -156,7 +150,8 @@ namespace CreativeAI.EditorTools
             for (var c = 0; c < cols; c++)
             {
                 groundMask[r, c] = plan.HasFloor[r, c] || stairMask[r, c];
-                wallMask[r, c] = plan.HasFloor[r, c] && grid[r, c] == '#';
+                wallMask[r, c] =
+                    plan.HasFloor[r, c] && (grid[r, c] == '#' || plan.WallBackedGlass[r, c]);
                 if (!groundMask[r, c])
                     continue;
                 minRow = Mathf.Min(minRow, r);
@@ -179,22 +174,6 @@ namespace CreativeAI.EditorTools
                 new RectInt(minCol, minRow, maxCol - minCol + 1, maxRow - minRow + 1)
             );
 
-            var lines = new List<MinimapDistanceField.Line>();
-            AddWallEdges(lines, plan, wallMask);
-            for (var r = 0; r < rows; r++)
-            for (var c = 0; c < cols; c++)
-            {
-                if (!plan.HasFloor[r, c])
-                    continue;
-                var ch = grid[r, c];
-                if (MapLayoutBuilder.IsPanel(ch))
-                    AddLine(lines, plan, r, c, MinimapField.LineKind.Glass);
-                else if (ch == MapLayoutBuilder.Fence)
-                    AddLine(lines, plan, r, c, MinimapField.LineKind.Fence);
-                else if (MapLayoutBuilder.IsDoor(ch))
-                    AddDoor(lines, plan, r, c);
-            }
-
             var image = MinimapDistanceField.Build(
                 level.FieldRect,
                 new Vector2(plan.Origin.x, plan.Origin.z),
@@ -202,7 +181,7 @@ namespace CreativeAI.EditorTools
                 groundMask,
                 stairMask,
                 wallMask,
-                lines
+                CollectLines(plan, wallMask)
             );
             WritePng(FieldPath(level, "field"), image.Width, image.Height, image.Field);
             WritePng(
@@ -212,6 +191,23 @@ namespace CreativeAI.EditorTools
                 image.Ids.Select(id => new Color32(id, id, id, 255)).ToArray()
             );
             return level;
+        }
+
+        /// <summary>その階の線(壁の縁・ガラス・柵・扉)を集める。</summary>
+        private static List<MinimapDistanceField.Line> CollectLines(
+            MapLayoutBuilder.FloorPlan plan,
+            bool[,] wallMask
+        )
+        {
+            var lines = new List<MinimapDistanceField.Line>();
+            AddWallEdges(lines, plan, wallMask);
+            foreach (var segment in plan.Glass)
+                AddSegment(lines, plan, segment, MinimapField.LineKind.Glass);
+            foreach (var segment in plan.Fences)
+                AddSegment(lines, plan, segment, MinimapField.LineKind.Fence);
+            foreach (var segment in plan.Doors)
+                AddSegment(lines, plan, segment, MinimapField.LineKind.Door);
+            return lines;
         }
 
         private static void WritePng(string assetPath, int width, int height, Color32[] pixels)
@@ -257,6 +253,7 @@ namespace CreativeAI.EditorTools
         /// <summary>
         /// 壁のマスのうち、歩ける床(壁以外の床・階段)に面した辺に、壁の内側へ細い線を引く。
         /// 壁のかたまりは暗く塗り、部屋の形はこの線で見せる。
+        /// 外周のガラスも壁と同じ1マスの厚みなので、建物の内側の面へガラスの線を引く(内側が吹き抜けでも引く)。
         /// </summary>
         private static void AddWallEdges(
             List<MinimapDistanceField.Line> lines,
@@ -275,141 +272,52 @@ namespace CreativeAI.EditorTools
                 for (var c = Mathf.Max(0, cells.xMin); c < Mathf.Min(cols, cells.xMax); c++)
                     walkable[r, c] = true;
 
-            bool Open(int y, int x) => y >= 0 && x >= 0 && y < rows && x < cols && walkable[y, x];
-
             for (var r = 0; r < rows; r++)
             for (var c = 0; c < cols; c++)
             {
-                if (!wallMask[r, c])
+                // 裏が壁のガラスは、面の線を plan.Glass から引く
+                if (!wallMask[r, c] || plan.WallBackedGlass[r, c])
                     continue;
+                var isGlass = plan.PerimeterGlass[r, c];
+                var kind = isGlass ? MinimapField.LineKind.Glass : MinimapField.LineKind.WallEdge;
+                var width = MinimapField.LineWidth(kind);
+                bool Open(int y, int x) =>
+                    y >= 0
+                    && x >= 0
+                    && y < rows
+                    && x < cols
+                    && (isGlass ? !wallMask[y, x] : walkable[y, x]);
+
                 var cell = CellsRect(plan, new RectInt(c, r, 1, 1));
                 if (Open(r, c - 1))
-                    Add(
-                        lines,
-                        MinimapField.LineKind.WallEdge,
-                        new Rect(cell.xMin, cell.yMin, WallEdgeWidth, cell.height)
-                    );
+                    Add(lines, kind, new Rect(cell.xMin, cell.yMin, width, cell.height));
                 if (Open(r, c + 1))
-                    Add(
-                        lines,
-                        MinimapField.LineKind.WallEdge,
-                        new Rect(cell.xMax - WallEdgeWidth, cell.yMin, WallEdgeWidth, cell.height)
-                    );
+                    Add(lines, kind, new Rect(cell.xMax - width, cell.yMin, width, cell.height));
                 if (Open(r - 1, c))
-                    Add(
-                        lines,
-                        MinimapField.LineKind.WallEdge,
-                        new Rect(cell.xMin, cell.yMin, cell.width, WallEdgeWidth)
-                    );
+                    Add(lines, kind, new Rect(cell.xMin, cell.yMin, cell.width, width));
                 if (Open(r + 1, c))
-                    Add(
-                        lines,
-                        MinimapField.LineKind.WallEdge,
-                        new Rect(cell.xMin, cell.yMax - WallEdgeWidth, cell.width, WallEdgeWidth)
-                    );
+                    Add(lines, kind, new Rect(cell.xMin, cell.yMax - width, cell.width, width));
             }
         }
 
         /// <summary>
-        /// ガラス・柵の1マス。マスの中心から、同じ種類の隣(ガラス・格子どうし / 柵どうし)へ腕を伸ばし、
-        /// 線の端だけは向きの先にある壁(ガラス・格子は扉・壁、柵は `#` の壁)まで伸ばして隙間を埋める。
-        /// 線の横にある壁にはつながない(壁沿いの柵が、くし歯のように壁へつながって見えるため)。
-        /// 同じ種類の隣が無ければ壁の向きに1本引く。
+        /// ガラス・柵・扉の線を、実際のマップと同じ位置に引く。ガラスと柵は角で欠けないよう両端を線の太さの半分だけ伸ばし、
+        /// 扉は両隣の壁と見分けられるよう両端を縮める。
         /// </summary>
-        private static void AddLine(
+        private static void AddSegment(
             List<MinimapDistanceField.Line> lines,
             MapLayoutBuilder.FloorPlan plan,
-            int r,
-            int c,
+            MapLayoutBuilder.LineSegment segment,
             MinimapField.LineKind kind
         )
         {
-            var grid = plan.Grid;
-            var rows = grid.GetLength(0);
-            var cols = grid.GetLength(1);
-            var isFence = kind == MinimapField.LineKind.Fence;
-            char? At(int y, int x) =>
-                y < 0 || x < 0 || y >= rows || x >= cols || !plan.HasFloor[y, x]
-                    ? null
-                    : grid[y, x];
-            bool Same(int y, int x) =>
-                At(y, x) is char n
-                && (isFence ? n == MapLayoutBuilder.Fence : MapLayoutBuilder.IsPanel(n));
-            bool EndsAt(int y, int x) =>
-                At(y, x) is char n
-                && (
-                    n == '#'
-                    || (!isFence && (MapLayoutBuilder.IsPanel(n) || MapLayoutBuilder.IsDoor(n)))
-                );
-
-            var west = Same(r, c - 1);
-            var east = Same(r, c + 1);
-            var south = Same(r - 1, c);
-            var north = Same(r + 1, c);
-            var eastWest = west || east;
-            var northSouth = south || north;
-            if (!eastWest && !northSouth)
-            {
-                eastWest = MapLayoutBuilder.IsEastWest(grid, rows, cols, r, c);
-                northSouth = !eastWest;
-            }
-            if (eastWest)
-            {
-                west |= EndsAt(r, c - 1);
-                east |= EndsAt(r, c + 1);
-            }
-            if (northSouth)
-            {
-                south |= EndsAt(r - 1, c);
-                north |= EndsAt(r + 1, c);
-            }
-
-            var center = CellCenter(plan, r, c);
             var width = MinimapField.LineWidth(kind);
-            var half = width * 0.5f;
-            var reach = Cell * 0.5f;
-            Add(lines, kind, new Rect(center.x - half, center.y - half, width, width));
-            if (west)
-                Add(lines, kind, new Rect(center.x - reach, center.y - half, reach, width));
-            if (east)
-                Add(lines, kind, new Rect(center.x, center.y - half, reach, width));
-            if (south)
-                Add(lines, kind, new Rect(center.x - half, center.y - reach, width, reach));
-            if (north)
-                Add(lines, kind, new Rect(center.x - half, center.y, width, reach));
+            var length =
+                segment.Length + (kind == MinimapField.LineKind.Door ? -DoorInset * 2f : width);
+            var size = segment.Horizontal ? new Vector2(length, width) : new Vector2(width, length);
+            var center = new Vector2(plan.Origin.x, plan.Origin.z) + segment.Center;
+            Add(lines, kind, new Rect(center - size * 0.5f, size));
         }
-
-        /// <summary>扉。壁の向きに沿った太い線を、両隣の壁から少し離して引く。</summary>
-        private static void AddDoor(
-            List<MinimapDistanceField.Line> lines,
-            MapLayoutBuilder.FloorPlan plan,
-            int r,
-            int c
-        )
-        {
-            var grid = plan.Grid;
-            var eastWest = MapLayoutBuilder.IsEastWest(
-                grid,
-                grid.GetLength(0),
-                grid.GetLength(1),
-                r,
-                c
-            );
-            var center = CellCenter(plan, r, c);
-            var length = Cell - DoorInset * 2f;
-            var rect = eastWest
-                ? new Rect(center.x - length * 0.5f, center.y - DoorWidth * 0.5f, length, DoorWidth)
-                : new Rect(
-                    center.x - DoorWidth * 0.5f,
-                    center.y - length * 0.5f,
-                    DoorWidth,
-                    length
-                );
-            Add(lines, MinimapField.LineKind.Door, rect);
-        }
-
-        private static Vector2 CellCenter(MapLayoutBuilder.FloorPlan plan, int r, int c) =>
-            new(plan.Origin.x + c * Cell, plan.Origin.z + r * Cell);
 
         /// <summary>図のマス範囲(x = col, y = row)をワールドの XZ の範囲にする。</summary>
         private static Rect CellsRect(MapLayoutBuilder.FloorPlan plan, RectInt cells) =>

@@ -156,15 +156,18 @@ namespace CreativeAI.UI
             return found;
         }
 
-        /// <summary>直近の <see cref="Refresh"/> で出したピンのある階を、階の番号で引く <paramref name="hasPin"/> に記録する。</summary>
-        public void MarkLevelsWithPins(bool[] hasPin)
+        /// <summary>
+        /// 直近の <see cref="Refresh"/> で出したピンのある階を、階を代表する番号(<see cref="MinimapLayout.FloorOf"/>)で引く
+        /// <paramref name="hasPin"/> に記録する。
+        /// </summary>
+        public void MarkFloorsWithPins(MinimapLayout layout, bool[] hasPin)
         {
             System.Array.Clear(hasPin, 0, hasPin.Length);
             for (var i = 0; i < _shownCount; i++)
             {
-                var level = _slots[i].Level;
-                if (level >= 0 && level < hasPin.Length)
-                    hasPin[level] = true;
+                var floor = layout.FloorOf(_slots[i].Level);
+                if (floor >= 0 && floor < hasPin.Length)
+                    hasPin[floor] = true;
             }
         }
 
