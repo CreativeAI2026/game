@@ -91,7 +91,7 @@ MonoBehaviour:
     _encounterId: 
     _message: 
     _command: camera.fix
-    _arg: 10nt_shot
+    _arg: 10nt_talk_shot
     _cases: []
     _thenTarget: 0
     _elseTarget: 0

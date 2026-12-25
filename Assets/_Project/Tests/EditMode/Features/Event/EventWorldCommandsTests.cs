@@ -16,6 +16,8 @@ namespace CreativeAI.Tests.EditMode
         [TestCase(EventCharacterCommands.HideCommand)]
         [TestCase(EventCharacterCommands.ShowCommand)]
         [TestCase(EventCharacterCommands.MoveToCommand)]
+        [TestCase(EventCharacterCommands.PlayCommand)]
+        [TestCase(EventCharacterCommands.AppearAtCommand)]
         [TestCase(EventShotCamera.FixCommand)]
         [TestCase(EventShotCamera.ReleaseCommand)]
         public void Handles_WorldCommands_IsTrue(string command)

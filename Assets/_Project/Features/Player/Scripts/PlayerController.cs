@@ -63,6 +63,7 @@ namespace CreativeAI.Gameplay
         private float _verticalVelocity;
         private float _terminalVelocity = 53.0f;
         private Vector3? _walkTarget; // 歩いて向かっている目標(無ければ null)
+        private bool _walkRun; // 目標へ走って向かう(false なら歩く)
 
         private Animator _animator;
         private CharacterController _controller;
@@ -239,7 +240,7 @@ namespace CreativeAI.Gameplay
             if (_walkTarget.HasValue)
             {
                 move = WalkInput();
-                sprint = false;
+                sprint = _walkRun;
             }
 
             bool canSprint = sprint && !IsAiming;
@@ -366,7 +367,11 @@ namespace CreativeAI.Gameplay
         /// 着くか <see cref="StopWalking"/> で止まる。移動できない間(<see cref="PlayerConditions.CanMove"/> が false)は進まない。
         /// 引き戻し(player.walkTo)のように、イベントが操作を止めている間にプレイヤーを動かすために使う。
         /// </summary>
-        public void WalkTo(Vector3 worldPosition) => _walkTarget = worldPosition;
+        public void WalkTo(Vector3 worldPosition, bool run = false)
+        {
+            _walkTarget = worldPosition;
+            _walkRun = run;
+        }
 
         /// <summary>歩いて向かう指示をやめる(その場で止まる)。</summary>
         public void StopWalking() => _walkTarget = null;
@@ -377,18 +382,23 @@ namespace CreativeAI.Gameplay
         /// <summary>歩く速さ(m/s)。通常の移動速度と同じ。</summary>
         public float WalkSpeed => MoveSpeed;
 
+        /// <summary>走る速さ(m/s)。ダッシュと同じ。</summary>
+        public float RunSpeed => SprintSpeed;
+
         /// <summary>この距離(m)まで近づいたら着いたとみなす。</summary>
         public const float WalkArriveDistance = 0.2f;
 
         // 目標へ向かう入力を作る。着いていたら歩く指示を終えて、入力なし(止まる)を返す。
+        // 走ると 1 フレームで着いたとみなす距離より進むことがあるので、その分は着いたとみなす(行き過ぎて回らない)。
         private Vector2 WalkInput()
         {
+            float arriveDistance = Mathf.Max(WalkArriveDistance, _speed * Time.deltaTime);
             if (
                 !TryGetWalkInput(
                     transform.position,
                     _walkTarget.Value,
                     _mainCamera.transform.eulerAngles.y,
-                    WalkArriveDistance,
+                    arriveDistance,
                     out Vector2 input
                 )
             )

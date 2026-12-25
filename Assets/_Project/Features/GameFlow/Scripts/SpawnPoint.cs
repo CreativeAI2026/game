@@ -20,6 +20,9 @@ namespace CreativeAI.Gameplay
         )]
         private string _id = StartId;
 
+        /// <summary>到着位置の ID。</summary>
+        public string Id => _id;
+
         /// <summary>ロード済みのシーンから ID で探す。無ければ null。</summary>
         public static SpawnPoint Find(string id)
         {

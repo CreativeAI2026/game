@@ -70,6 +70,10 @@ namespace CreativeAI.UI
         private float _inactiveScale = 0.92f;
 
         [SerializeField]
+        [Tooltip("話していない側の立ち絵を、画面の端へずらす量(画面の幅の割合)")]
+        private float _inactiveShiftX = 0.09f;
+
+        [SerializeField]
         [Range(0f, 1f)]
         private float _inactiveBrightness = 0.45f;
 
@@ -96,6 +100,8 @@ namespace CreativeAI.UI
         private Vector2 _rightOffset;
         private Vector2 _leftFloat; // x: 振れ幅(px) / y: 周期(秒)
         private Vector2 _rightFloat;
+        private float _leftShift; // 0: 話す位置 / 1: 端へ寄せた位置
+        private float _rightShift;
         private bool _leftShown;
         private bool _rightShown;
         private bool _leftObscured;
@@ -209,32 +215,61 @@ namespace CreativeAI.UI
             Color inactiveStart = inactive != null ? inactive.color : Color.white;
             float inactiveScaleStart =
                 inactive != null ? Mathf.Abs(inactive.rectTransform.localScale.x) : _inactiveScale;
+            var inactiveSide = Opposite(resolved.Side);
+            float activeShiftStart = isNew ? 0f : ShiftOf(resolved.Side);
+            float inactiveShiftStart = ShiftOf(inactiveSide);
             float duration = isNew ? _fadeDuration : _focusDuration;
             for (float elapsed = 0f; elapsed < duration; elapsed += FrameDelta())
             {
                 float t = Mathf.SmoothStep(0f, 1f, elapsed / Mathf.Max(0.01f, duration));
                 active.color = Color.Lerp(activeStart, activeTarget, t);
                 SetScale(active, resolved.Side, Mathf.Lerp(activeScaleStart, _activeScale, t));
+                SetShift(active, resolved.Side, Mathf.Lerp(activeShiftStart, 0f, t));
                 if (inactive != null && inactive.enabled)
                 {
-                    var target = TargetColor(Opposite(resolved.Side), false);
+                    var target = TargetColor(inactiveSide, false);
                     inactive.color = Color.Lerp(inactiveStart, target, t);
                     SetScale(
                         inactive,
-                        Opposite(resolved.Side),
+                        inactiveSide,
                         Mathf.Lerp(inactiveScaleStart, _inactiveScale, t)
                     );
+                    SetShift(inactive, inactiveSide, Mathf.Lerp(inactiveShiftStart, 1f, t));
                 }
                 yield return null;
             }
             active.color = activeTarget;
             SetScale(active, resolved.Side, _activeScale);
+            SetShift(active, resolved.Side, 0f);
             if (inactive != null && inactive.enabled)
             {
-                inactive.color = TargetColor(Opposite(resolved.Side), false);
-                SetScale(inactive, Opposite(resolved.Side), _inactiveScale);
+                inactive.color = TargetColor(inactiveSide, false);
+                SetScale(inactive, inactiveSide, _inactiveScale);
+                SetShift(inactive, inactiveSide, 1f);
             }
         }
+
+        /// <summary>
+        /// 立ち絵を、話している側(<paramref name="speaking"/>)か聞いている側(端へ寄せて小さく)としてすぐに置き(演出・ふよふよなし)、
+        /// その立ち絵の Image を返す。立ち絵が画面のどこを覆うかを調べる、エディタのプレビュー用。画像が無ければ null。
+        /// </summary>
+        internal Image PlaceForPreview(string portraitKey, bool speaking)
+        {
+            var resolved = Resolve(portraitKey);
+            if (_left == null || resolved.Sprite == null)
+                return null;
+            EnsureSlots();
+            var image = resolved.Side == DialoguePortraitSide.Left ? _left : _right;
+            image.sprite = resolved.Sprite;
+            SetOffset(resolved.Side, resolved.Offset);
+            SetFloat(resolved.Side, 0f, 1f);
+            SetShift(image, resolved.Side, speaking ? 0f : 1f);
+            SetScale(image, resolved.Side, speaking ? _activeScale : _inactiveScale);
+            return image;
+        }
+
+        /// <summary>立ち絵キーが左右どちらに出るか(未登録のキーは既定の側)。</summary>
+        internal DialoguePortraitSide SideOf(string portraitKey) => Resolve(portraitKey).Side;
 
         /// <summary>立ち絵の表示・非表示を切り替える。画像が無い側は出さない。</summary>
         public void SetVisible(DialoguePortraitSide side, bool visible)
@@ -257,6 +292,8 @@ namespace CreativeAI.UI
                 _right.enabled = false;
                 _rightShown = false;
             }
+            _leftShift = 0f;
+            _rightShift = 0f;
         }
 
         /// <summary>その側の立ち絵が影(正体を隠した状態)になっているか。</summary>
@@ -353,7 +390,11 @@ namespace CreativeAI.UI
         private void ApplySide(Image portrait, DialoguePortraitSide side)
         {
             var rect = portrait.rectTransform;
-            float anchorX = side == DialoguePortraitSide.Left ? _leftAnchorX : _rightAnchorX;
+            // 話していない側は、画面の外側へずらす(左は左へ、右は右へ)。
+            float anchorX =
+                side == DialoguePortraitSide.Left
+                    ? _leftAnchorX - _leftShift * _inactiveShiftX
+                    : _rightAnchorX + _rightShift * _inactiveShiftX;
             float baseTopY = side == DialoguePortraitSide.Left ? _leftBaseTopY : _rightBaseTopY;
             Vector2 offset = side == DialoguePortraitSide.Left ? _leftOffset : _rightOffset;
             rect.anchorMin = new Vector2(anchorX, rect.anchorMin.y);
@@ -379,6 +420,19 @@ namespace CreativeAI.UI
                 magnitude,
                 rect.localScale.z
             );
+        }
+
+        private float ShiftOf(DialoguePortraitSide side) =>
+            side == DialoguePortraitSide.Left ? _leftShift : _rightShift;
+
+        // 端へ寄せる具合(0〜1)を決めて、位置に反映する。
+        private void SetShift(Image portrait, DialoguePortraitSide side, float shift)
+        {
+            if (side == DialoguePortraitSide.Left)
+                _leftShift = shift;
+            else
+                _rightShift = shift;
+            ApplySide(portrait, side);
         }
 
         private void SetOffset(DialoguePortraitSide side, Vector2 offset)

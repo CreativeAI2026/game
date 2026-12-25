@@ -29,6 +29,12 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private Collider _solid;
 
+        [Tooltip(
+            "オンにすると、進行度では出さず、character.appearAt などで出したイベントの間だけ出す(決まった場所で待たず、一緒に動いている人物用)。下の進行度・フラグ・消すイベントは見ない"
+        )]
+        [SerializeField]
+        private bool _onlyByCommand;
+
         [Tooltip("この進行度になったら出す(直前のイベントの nextProgress)")]
         [SerializeField, Min(0)]
         private int _fromProgress;
@@ -70,8 +76,11 @@ namespace CreativeAI.Gameplay
         // character.hide で消している間、消したイベントの ID。消していなければ null。
         private string _hiddenByEventId;
 
-        // character.appearBeside / riseFrom で出している間、出したイベントの ID。出していなければ null。
+        // character.appearBeside / appearAt / riseFrom で出している間、出したイベントの ID。出していなければ null。
         private string _appearedByEventId;
+
+        // 出したイベントの間は、戦闘中も隠さない(戦いを物陰から見ている人物を置くとき)。
+        private bool _stayInBattle;
 
         private Vector3 _basePosition; // 移る前の位置
         private Quaternion _baseRotation; // 移る前の向き
@@ -163,11 +172,14 @@ namespace CreativeAI.Gameplay
             Refresh();
         }
 
-        /// <summary>進行度に関係なく、いま再生中のイベントの間だけ出す。</summary>
-        internal void Appear()
+        /// <summary>
+        /// 進行度に関係なく、いま再生中のイベントの間だけ出す。<paramref name="stayInBattle"/> が true なら、戦闘中も隠さない。
+        /// </summary>
+        internal void Appear(bool stayInBattle = false)
         {
             _hiddenByEventId = null;
             _appearedByEventId = EventPlayer.PlayingEventId;
+            _stayInBattle = stayInBattle;
             Refresh();
         }
 
@@ -184,13 +196,21 @@ namespace CreativeAI.Gameplay
             if (_hiddenByEventId != null && EventPlayer.PlayingEventId != _hiddenByEventId)
                 _hiddenByEventId = null;
 
-            // 出したイベントが終わったら、自動で消す。
+            // 出したイベントが終わったら、自動で消し、イベントで動かした位置も元の場所へ戻す。
             if (_appearedByEventId != null && EventPlayer.PlayingEventId != _appearedByEventId)
+            {
                 _appearedByEventId = null;
+                _stayInBattle = false;
+                ReturnHome();
+            }
 
             var visible =
                 _hiddenByEventId == null
-                && !(_hideDuringBattle && GameModeManager.Current == GameMode.Battle)
+                && !(
+                    _hideDuringBattle
+                    && !_stayInBattle
+                    && GameModeManager.Current == GameMode.Battle
+                )
                 && (
                     _appearedByEventId != null || IsVisibleAt(progress, EventPlayer.PlayingEventId)
                 );
@@ -236,7 +256,13 @@ namespace CreativeAI.Gameplay
                 return;
 
             _isMoved = shouldBeMoved;
-            if (shouldBeMoved)
+            ReturnHome();
+        }
+
+        // いまの進行度での居場所(移った先か、元の場所)へ置く。
+        private void ReturnHome()
+        {
+            if (_isMoved)
                 transform.SetPositionAndRotation(_movedPoint.position, _movedPoint.rotation);
             else
                 transform.SetPositionAndRotation(_basePosition, _baseRotation);
@@ -248,7 +274,7 @@ namespace CreativeAI.Gameplay
         /// </summary>
         public bool IsVisibleAt(ProgressManager progress, string playingEventId)
         {
-            if (progress == null || progress.Progress < _fromProgress)
+            if (_onlyByCommand || progress == null || progress.Progress < _fromProgress)
                 return false;
             if (
                 !string.IsNullOrEmpty(_requiredFlagKey)

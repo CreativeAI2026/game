@@ -3684,11 +3684,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: CreativeAI.UI::CreativeAI.UI.DialoguePortraitView
   _left: {fileID: 4684732012226159678}
   _right: {fileID: 6820284287176848235}
-  _leftAnchorX: 0.12
-  _rightAnchorX: 0.88
-  _portraitOffsetY: 0
-  _activeScale: 1.5
-  _inactiveScale: 1.2
+  _leftAnchorX: 0.1
+  _rightAnchorX: 0.9
+  _portraitOffsetY: -233
+  _activeScale: 1.35
+  _inactiveScale: 1.1
+  _inactiveShiftX: 0.09
   _inactiveBrightness: 0.45
   _fadeDuration: 0.3
   _focusDuration: 0.2

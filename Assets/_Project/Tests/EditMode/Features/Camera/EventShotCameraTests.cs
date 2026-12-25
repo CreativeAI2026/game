@@ -166,6 +166,63 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void ParseFixArg_SplitsTheIdAndTheMoveSeconds()
+        {
+            Assert.AreEqual(("shot1", 1.5f), EventShotCamera.ParseFixArg("shot1:1.5"));
+            Assert.AreEqual(("shot1", 0f), EventShotCamera.ParseFixArg("shot1"));
+            Assert.AreEqual(("shot1", 0f), EventShotCamera.ParseFixArg("shot1:-2"));
+            Assert.AreEqual(("shot1:x", 0f), EventShotCamera.ParseFixArg("shot1:x"));
+        }
+
+        [Test]
+        public void FixCommand_WithSeconds_MovesSlowlyToTheMarker()
+        {
+            StartEvent();
+
+            EventWorldCommands.Run(EventShotCamera.FixCommand, "shot1:1", _progress);
+            var start = _cameraGo.transform.position; // いま映している絵(画面のカメラかこのカメラ)から動き始める
+            var target = new Vector3(1f, 2f, 3f);
+            Assume.That(Vector3.Distance(start, target), Is.GreaterThan(0.1f));
+
+            TestReflection.Invoke(_shot, "AdvanceMove", 0.5f);
+            Assert.That(
+                Vector3.Distance(_cameraGo.transform.position, (start + target) / 2f),
+                Is.LessThan(0.01f),
+                "半分の時間で半分まで来ている"
+            );
+
+            TestReflection.Invoke(_shot, "AdvanceMove", 0.6f);
+            Assert.AreEqual(new Vector3(1f, 2f, 3f), _cameraGo.transform.position);
+            Assert.AreEqual(33f, _camera.Lens.FieldOfView, 0.01f);
+        }
+
+        [Test]
+        public void FixCommand_CutDuringASlowMove_StopsTheMoveAndStaysOnTheNewShot()
+        {
+            var otherGo = new GameObject("Marker2");
+            try
+            {
+                var other = otherGo.AddComponent<EventShotPoint>();
+                TestReflection.SetField(other, "_id", "shot2");
+                otherGo.transform.position = new Vector3(-5f, 0f, 0f);
+                TestReflection.Invoke(other, "Awake");
+                StartEvent();
+                EventWorldCommands.Run(EventShotCamera.FixCommand, "shot1:2", _progress);
+                TestReflection.Invoke(_shot, "AdvanceMove", 0.5f);
+
+                EventWorldCommands.Run(EventShotCamera.FixCommand, "shot2", _progress);
+                TestReflection.Invoke(_shot, "AdvanceMove", 0.5f);
+
+                Assert.AreEqual(new Vector3(-5f, 0f, 0f), _cameraGo.transform.position);
+                TestReflection.Invoke(other, "OnDestroy");
+            }
+            finally
+            {
+                Object.DestroyImmediate(otherGo);
+            }
+        }
+
+        [Test]
         public void FixCommand_WithUnknownMarker_WarnsAndKeepsTheCamera()
         {
             StartEvent();

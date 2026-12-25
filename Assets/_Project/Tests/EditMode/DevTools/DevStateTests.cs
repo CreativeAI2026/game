@@ -62,86 +62,44 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
-        public void Parse_OmittedHp_IsDetected()
+        public void Parse_OmittedFields_DefaultToEmpty()
         {
             var state = DevState.Parse(@"{ ""progress"": 0 }");
 
-            Assert.IsFalse(state.HasHp, "hp は必須なので書き忘れを見分けられる");
-            Assert.IsTrue(DevState.Parse(@"{ ""hp"": 0 }").HasHp, "0 は書いた扱い");
             Assert.IsEmpty(state.weapons);
+            Assert.AreEqual(string.Empty, state.eventId);
+            Assert.AreEqual(DevSpawnMode.SceneDefault, state.spawnMode);
         }
 
         [Test]
-        public void ApplyPlayer_GivesWeaponsSelectsAndSetsHp()
+        public void ApplyWeapons_GivesWeaponsAndSelectsTheFirst()
         {
-            var (playerGo, status, weapons, data) = MakePlayer();
-            try
-            {
-                var state = DevState.Parse(
-                    @"{ ""weapons"": [ ""sword"", ""scythe"" ], ""selectedWeapon"": ""scythe"", ""hp"": 300 }"
-                );
+            var weapons = new WeaponManager();
+            var state = DevState.Parse(@"{ ""weapons"": [ ""sword"", ""scythe"" ] }");
 
-                state.ApplyPlayer(weapons, status);
+            state.ApplyWeapons(weapons);
 
-                CollectionAssert.AreEqual(
-                    new[] { "sword", "scythe" },
-                    weapons.CaptureOwnedWeaponKeys().ToList()
-                );
-                Assert.AreEqual("scythe", weapons.Selected.key);
-                Assert.AreEqual(300f, status.CurrentHp, 1e-2f);
-            }
-            finally
-            {
-                Object.DestroyImmediate(playerGo);
-                Object.DestroyImmediate(data);
-            }
+            CollectionAssert.AreEqual(
+                new[] { "sword", "scythe" },
+                weapons.CaptureOwnedWeaponKeys().ToList()
+            );
+            Assert.AreEqual("sword", weapons.Selected.key);
         }
 
         [Test]
-        public void ApplyPlayer_WithoutHp_LeavesHpUnchanged()
+        public void ApplyWeapons_WithoutWeaponManager_DoesNothing()
         {
-            var (playerGo, status, weapons, data) = MakePlayer();
-            try
-            {
-                status.RestoreHp(700f);
-
-                DevState.Parse(@"{ ""progress"": 0 }").ApplyPlayer(weapons, status);
-
-                Assert.AreEqual(700f, status.CurrentHp, 1e-2f);
-            }
-            finally
-            {
-                Object.DestroyImmediate(playerGo);
-                Object.DestroyImmediate(data);
-            }
-        }
-
-        [Test]
-        public void ApplyPlayer_WithoutRigParts_DoesNothing()
-        {
-            // 仮リグ(WeaponManager / PlayerStatus 無し)でも落ちない。
+            // 仮リグ(プレイの状態が無い)でも落ちない。
             Assert.DoesNotThrow(() =>
-                DevState.Parse(@"{ ""weapons"": [ ""sword"" ], ""hp"": 1 }").ApplyPlayer(null, null)
+                DevState.Parse(@"{ ""weapons"": [ ""sword"" ] }").ApplyWeapons(null)
             );
         }
 
-        // SaveLoadTests と同じ組み方(最大HP 1000 のリグ)。
-        private static (GameObject, PlayerStatus, WeaponManager, PlayerParameterData) MakePlayer()
-        {
-            var data = ScriptableObject.CreateInstance<PlayerParameterData>();
-            data.baseMaxLife = 1000f;
-            var go = new GameObject("Player");
-            var status = go.AddComponent<PlayerStatus>();
-            TestReflection.SetField(status, "_playerData", data);
-            var weapons = new WeaponManager();
-            return (go, status, weapons, data);
-        }
-
         [Test]
-        public void CommittedFile_ParsesWithHp()
+        public void CommittedFile_Parses()
         {
             var json = System.IO.File.ReadAllText(DevState.AssetPath);
-            Assert.IsTrue(DevState.Parse(json).HasHp);
+            Assert.IsNotNull(DevState.Parse(json));
         }
 
         [Test]

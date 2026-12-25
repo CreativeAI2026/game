@@ -305,6 +305,7 @@ namespace CreativeAI.Gameplay
         {
             _movement.Stop();
             EventPlayerStance.GuardEnd();
+            EventCharacterCommands.ReturnPlayedToIdle();
             if (Playing == this)
                 Playing = null;
             _playingId = null;

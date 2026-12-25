@@ -359,6 +359,66 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void OnlyByCommand_IsHiddenByProgressAndShowsOnlyWhileAppeared()
+        {
+            TestReflection.SetField(_presence, "_onlyByCommand", true);
+            TestReflection.Invoke(_presence, "Awake");
+            var point = new GameObject("Point", typeof(SpawnPoint));
+            TestReflection.SetField(point.GetComponent<SpawnPoint>(), "_id", "p_only");
+            var playing = StartUnrelatedEvent();
+            var shownByProgress = VisibleAt(10);
+
+            EventWorldCommands.Run(
+                EventCharacterCommands.AppearAtCommand,
+                $"{_root.name}:p_only",
+                _progress
+            );
+            var shownDuringEvent = _model.activeSelf;
+            playing.Abort();
+            TestReflection.Invoke(_presence, "Update");
+            var shownAfterEvent = _model.activeSelf;
+            Object.DestroyImmediate(point);
+
+            Assert.IsFalse(shownByProgress, "出す進行度の範囲でも、進行度では出ない");
+            Assert.IsTrue(shownDuringEvent, "appearAt で出したイベントの間は出る");
+            Assert.IsFalse(shownAfterEvent, "イベントが終わったら消える");
+        }
+
+        [Test]
+        public void AppearAtCommand_ReturnsTheCharacterHomeWhenTheEventEnds()
+        {
+            _root.transform.position = new Vector3(1f, 0f, 2f);
+            TestReflection.Invoke(_presence, "Awake");
+            var point = new GameObject("Point", typeof(SpawnPoint));
+            point.transform.position = new Vector3(10f, 0f, 20f);
+            TestReflection.SetField(point.GetComponent<SpawnPoint>(), "_id", "p_home");
+            try
+            {
+                var playing = StartUnrelatedEvent();
+                EventWorldCommands.Run(
+                    EventCharacterCommands.AppearAtCommand,
+                    $"{_root.name}:p_home",
+                    _progress
+                );
+                var duringEvent = _root.transform.position;
+
+                playing.Abort();
+                TestReflection.Invoke(_presence, "Update");
+
+                Assert.AreEqual(new Vector3(10f, 0f, 20f), duringEvent);
+                Assert.AreEqual(
+                    new Vector3(1f, 0f, 2f),
+                    _root.transform.position,
+                    "イベントで動かした位置を、終わったら元の場所へ戻す"
+                );
+            }
+            finally
+            {
+                Object.DestroyImmediate(point);
+            }
+        }
+
+        [Test]
         public void AppearBesideCommand_WithoutPlayer_WarnsAndStaysHidden()
         {
             TestReflection.Invoke(_presence, "Awake");

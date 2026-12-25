@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace CreativeAI.Gameplay
@@ -28,11 +29,26 @@ namespace CreativeAI.Gameplay
         public const string AppearBesideCommand = "character.appearBeside";
 
         /// <summary>
+        /// 進行度に関係なく、いま再生中のイベントの間だけ人物を <see cref="SpawnPoint"/> の位置・向きに出す command 名。戦闘中も隠さない(物陰から戦いを見ている人物に使う)。
+        /// arg は「人物の名前」「<see cref="Separator"/>」「SpawnPoint の ID」を続けたもの。イベントが終われば自動で消える。
+        /// </summary>
+        public const string AppearAtCommand = "character.appearAt";
+
+        /// <summary>
         /// 止まっていた人物(置き物)から、起動して浮き上がりながら目印へ移る command 名。
         /// arg は「出す人物の名前」「<see cref="Separator"/>」「元の置き物の名前」「<see cref="Separator"/>」「SpawnPoint の ID」を続けたもの。
         /// 元の置き物は消え、動きの終わりを待たずに次のステップへ進む。
         /// </summary>
         public const string RiseFromCommand = "character.riseFrom";
+
+        /// <summary>
+        /// 人物のモデルの Animator に、状態を再生させる command 名。
+        /// arg は「人物の名前」「<see cref="Separator"/>」「Animator の状態名」を続けたもの。終わったら、その Animator の待機へ戻る。
+        /// </summary>
+        public const string PlayCommand = "character.play";
+
+        /// <summary>状態を切り替えるときの、前の動きからなじませる秒数。</summary>
+        private const float PlayBlendSeconds = 0.15f;
 
         /// <summary>arg の中で、名前や SpawnPoint の ID を分ける文字。</summary>
         public const char Separator = ':';
@@ -113,6 +129,74 @@ namespace CreativeAI.Gameplay
                     point.transform.rotation
                 )
             );
+        }
+
+        /// <summary><see cref="PlayCommand"/> の arg で指した人物のモデルに、指した状態を再生させる。</summary>
+        public static void Play(string arg)
+        {
+            if (!TrySplit(arg, PlayCommand, $"名前{Separator}Animator の状態名", 2, out var parts))
+                return;
+            var found = EventCharacterPresence.Find(parts[0]);
+            if (found == null || found.ModelRoot == null)
+                return;
+            var animator = found.ModelRoot.GetComponentInChildren<Animator>();
+            var state = Animator.StringToHash(parts[1]);
+            if (animator == null || !animator.HasState(0, state))
+            {
+                Debug.LogWarning(
+                    $"[EventCharacterCommands] '{parts[0]}' の Animator に状態 '{parts[1]}' が見つからないため、再生しません。"
+                );
+                return;
+            }
+            // 最初に動かすときだけ、そのときの状態(待機)を覚えておき、イベントの終わりにそこへ戻す。
+            if (!PlayedAnimators.ContainsKey(animator))
+                PlayedAnimators[animator] = animator.GetCurrentAnimatorStateInfo(0).fullPathHash;
+            animator.CrossFadeInFixedTime(state, PlayBlendSeconds);
+        }
+
+        // このイベントで動かした Animator と、動かす前の状態。イベントが終わったら戻して空にする。
+        private static readonly Dictionary<Animator, int> PlayedAnimators = new();
+
+        // Domain Reload を切った Editor で Play を繰り返したとき、前回の分を持ち越さない。
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetState() => PlayedAnimators.Clear();
+
+        /// <summary>
+        /// このイベントで <see cref="PlayCommand"/> で動かした人物を、動かす前の状態(待機など)へなじませて戻す。
+        /// 会話が動きの途中で終わっても、会話のあとまで動きが残らないようにする。イベントの終わりに呼ぶ。
+        /// </summary>
+        public static void ReturnPlayedToIdle()
+        {
+            foreach (var pair in PlayedAnimators)
+            {
+                var animator = pair.Key;
+                if (animator != null && animator.isActiveAndEnabled)
+                    animator.CrossFadeInFixedTime(pair.Value, PlayBlendSeconds);
+            }
+            PlayedAnimators.Clear();
+        }
+
+        /// <summary><see cref="AppearAtCommand"/> の arg で指した人物を、その目印へ移し、戦闘中も隠さずに出す。</summary>
+        public static void AppearAt(string arg)
+        {
+            if (
+                !TrySplit(
+                    arg,
+                    AppearAtCommand,
+                    $"名前{Separator}SpawnPoint の ID",
+                    2,
+                    out var parts
+                )
+            )
+                return;
+            var found = EventCharacterPresence.Find(parts[0]);
+            if (found == null || !TryFindPoint(parts[1], parts[0], out var point))
+                return;
+            found.transform.SetPositionAndRotation(
+                point.transform.position,
+                point.transform.rotation
+            );
+            found.Appear(stayInBattle: true);
         }
 
         /// <summary>名前で指した人物を、プレイヤーの斜め横へ、プレイヤーのほうを向けて出す。</summary>

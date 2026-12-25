@@ -3,39 +3,39 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using CreativeAI.Gameplay;
 using CreativeAI.DevTools;
+using CreativeAI.Gameplay;
 using UnityEditor;
-using UnityEditor.SceneManagement;
+using UnityEditor.IMGUI.Controls;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace CreativeAI.EditorTools
 {
     /// <summary>
-    /// dev_state を編集して「好きなイベントの直前の状態」から Play するためのウィンドウ。保存先は個人用の
-    /// dev_state.local.json(.gitignore 済み)で、開始位置など人ごとに違う設定も、ここなら git に入らない。
-    /// イベントを選ぶと発火条件を満たす進行度・フラグ・大事なものを自動で入れる(手でも直せる)。
-    /// 反映は Field シーンを直接 Play したとき(FieldDevBootstrap)。Title 経由では使われない。
+    /// 好きなイベントの発火直前の状態から Play するためのウィンドウ。イベントを選ぶと、発火条件を満たす進行度・フラグ・
+    /// 大事なものと、それ以前のイベントで渡される武器・アイテムを入れ、開始位置も決めて、すぐ保存する。
+    /// 保存先は個人用の dev_state.local.json(.gitignore 済み)。反映は Field シーンを直接 Play したとき(FieldDevBootstrap)。
+    /// 開始位置は、踏むと始まるイベントなら「イベントの位置(すぐ始まる)」か「そば」、話しかける・扉のイベントは「そば」から選ぶ。
     /// </summary>
     public sealed class DevStateWindow : EditorWindow
     {
         private const string EventDataDir = "Assets/_Project/Features/Event/Data";
-        private const string EventsScenePath =
-            "Assets/_Project/Scenes/Field/Field_Area01_Events.unity";
 
-        // Events シーンのトリガーは、床から この高さに置く決まり(どのイベントも同じ)。
-        private const float TriggerHeightAboveFloor = 4f;
+        private static readonly (DevSpawnMode mode, string label)[] SpawnModes =
+        {
+            (DevSpawnMode.EventPosition, "イベントの位置"),
+            (DevSpawnMode.Beside, "そば"),
+            (DevSpawnMode.Custom, "自分で指定"),
+            (DevSpawnMode.SceneDefault, "シーンの既定"),
+        };
 
         private List<EventDefinition> _events = new();
-        private string[] _eventLabels = Array.Empty<string>();
-        private int _eventIndex;
-        private bool _includeEarlierRewards = true;
-        private bool _setSpawnFromEvent = true;
-        private DevState _state = new() { hp = DevStateBuilder.DefaultHp };
-        private string _itemsText = string.Empty;
-        private Vector2 _scroll;
+        private Dictionary<EventDefinition, EventStartPlace> _places; // まだ集めていなければ null
+        private int _selected = -1;
+        private DevState _state = new();
+        private readonly AdvancedDropdownState _dropdownState = new();
         private string _status;
+        private Vector2 _scroll;
 
         [MenuItem("Tools/CreativeAI/Dev State Window")]
         public static void Open() => GetWindow<DevStateWindow>("Dev State");
@@ -44,32 +44,53 @@ namespace CreativeAI.EditorTools
         {
             ReloadEvents();
             LoadFromFile();
+            CollectPlacesLater();
+        }
+
+        // 始める場所を集める。シーンを開け閉めするので、画面を描いている最中ではなく、描き終えてから行う。
+        private void CollectPlacesLater()
+        {
+            EditorApplication.delayCall += () =>
+            {
+                if (this == null || EditorApplication.isPlayingOrWillChangePlaymode)
+                    return;
+                _places = EventStartPlaces.Collect();
+                // 調べ終える前に選んだイベントは開始位置が決まっていないので、ここで決めて保存し直す。
+                if (_selected >= 0)
+                {
+                    ApplySpawn();
+                    Save();
+                }
+                Repaint();
+            };
         }
 
         private void OnGUI()
         {
             _scroll = EditorGUILayout.BeginScrollView(_scroll);
-
             EditorGUILayout.HelpBox(
-                "Field シーンを開いて Play すると、ここで保存した状態から始まります(Title 経由では使われません)。",
+                "Field シーンを開いて Play すると、ここで選んだ状態から始まります(Title 経由では使われません)。選ぶとすぐ保存されます。",
                 MessageType.Info
             );
-
-            DrawEventPicker();
-            EditorGUILayout.Space();
-            DrawManualFields();
-            EditorGUILayout.Space();
-            DrawButtons();
-
+            using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
+            {
+                DrawEventPicker();
+                EditorGUILayout.Space();
+                DrawSummary();
+                EditorGUILayout.Space();
+                DrawSpawn();
+                EditorGUILayout.Space();
+                if (GUILayout.Button("Play", GUILayout.Height(28f)))
+                    EditorApplication.EnterPlaymode();
+            }
             if (!string.IsNullOrEmpty(_status))
                 EditorGUILayout.HelpBox(_status, MessageType.None);
-
             EditorGUILayout.EndScrollView();
         }
 
         private void DrawEventPicker()
         {
-            EditorGUILayout.LabelField("イベントの直前から始める", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("イベント", EditorStyles.boldLabel);
             if (_events.Count == 0)
             {
                 EditorGUILayout.HelpBox(
@@ -78,142 +99,251 @@ namespace CreativeAI.EditorTools
                 );
                 return;
             }
-
-            _eventIndex = Mathf.Clamp(_eventIndex, 0, _events.Count - 1);
-            _eventIndex = EditorGUILayout.Popup("イベント", _eventIndex, _eventLabels);
-            _includeEarlierRewards = EditorGUILayout.ToggleLeft(
-                "それ以前のイベントで渡される武器・アイテムも持たせる",
-                _includeEarlierRewards
-            );
-            _setSpawnFromEvent = EditorGUILayout.ToggleLeft(
-                "開始位置もそのイベントの位置にする",
-                _setSpawnFromEvent
-            );
-            if (GUILayout.Button("このイベントの発火直前の状態にする"))
+            using (new EditorGUILayout.HorizontalScope())
             {
-                _state = DevStateBuilder.ForEvent(
-                    _events[_eventIndex],
-                    _events,
-                    _includeEarlierRewards,
-                    _state
+                using (new EditorGUI.DisabledScope(_selected <= 0))
+                {
+                    if (GUILayout.Button("◀", GUILayout.Width(28f)))
+                        Select(_selected - 1);
+                }
+                var label = _selected >= 0 ? Label(_selected) : "(選んでください)";
+                var rect = GUILayoutUtility.GetRect(
+                    new GUIContent(label),
+                    EditorStyles.popup,
+                    GUILayout.ExpandWidth(true)
                 );
-                _itemsText = string.Join(", ", _state.importantItems);
-                _status =
-                    $"「{_events[_eventIndex].Id}」の直前の状態を入れました(まだ保存していません)。";
-                if (_setSpawnFromEvent)
-                    ApplyEventSpawn(_events[_eventIndex]);
+                if (EditorGUI.DropdownButton(rect, new GUIContent(label), FocusType.Keyboard))
+                    new EventDropdown(
+                        _dropdownState,
+                        Enumerable.Range(0, _events.Count).Select(Label).ToArray(),
+                        Select
+                    ).Show(rect);
+                using (new EditorGUI.DisabledScope(_selected >= _events.Count - 1))
+                {
+                    if (GUILayout.Button("▶", GUILayout.Width(28f)))
+                        Select(_selected + 1);
+                }
+                if (
+                    GUILayout.Button(
+                        new GUIContent("↻", "イベントの一覧と場所を読み直す"),
+                        GUILayout.Width(28f)
+                    )
+                )
+                {
+                    ReloadEvents();
+                    _places = null;
+                    CollectPlacesLater();
+                }
             }
         }
 
-        private void DrawManualFields()
+        // 入るもの(読むだけ)。
+        private void DrawSummary()
         {
-            EditorGUILayout.LabelField("状態(手で直せます)", EditorStyles.boldLabel);
-            _state.progress = Mathf.Max(0, EditorGUILayout.IntField("進行度", _state.progress));
+            EditorGUILayout.LabelField("入るもの", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("進行度", _state.progress.ToString());
+            var flags = (_state.flags ?? Array.Empty<DevState.FlagEntry>()).Select(f =>
+                $"{f.key} = {f.value}"
+            );
+            EditorGUILayout.LabelField("フラグ", Join(flags), EditorStyles.wordWrappedLabel);
+            EditorGUILayout.LabelField(
+                "大事なもの",
+                Join(_state.importantItems),
+                EditorStyles.wordWrappedLabel
+            );
+            EditorGUILayout.LabelField("武器", Join(_state.weapons));
+        }
 
-            EditorGUILayout.LabelField("フラグ(キー / 値)");
-            var flags = (_state.flags ?? Array.Empty<DevState.FlagEntry>()).ToList();
-            int removeAt = -1;
-            for (int i = 0; i < flags.Count; i++)
+        private static string Join(IEnumerable<string> values)
+        {
+            var list = values?.ToList() ?? new List<string>();
+            return list.Count == 0 ? "なし" : string.Join(", ", list);
+        }
+
+        private void DrawSpawn()
+        {
+            EditorGUILayout.LabelField("開始位置", EditorStyles.boldLabel);
+            var place = SelectedPlace();
+            using (new EditorGUILayout.HorizontalScope())
             {
-                EditorGUILayout.BeginHorizontal();
-                flags[i].key = EditorGUILayout.TextField(flags[i].key);
-                flags[i].value = EditorGUILayout.TextField(flags[i].value);
-                if (GUILayout.Button("−", GUILayout.Width(24f)))
-                    removeAt = i;
-                EditorGUILayout.EndHorizontal();
-            }
-            if (removeAt >= 0)
-                flags.RemoveAt(removeAt);
-            if (GUILayout.Button("フラグを追加", GUILayout.Width(120f)))
-                flags.Add(new DevState.FlagEntry { key = string.Empty, value = string.Empty });
-            _state.flags = flags.ToArray();
-
-            _itemsText = EditorGUILayout.TextField("大事なもの(カンマ区切り)", _itemsText);
-
-            EditorGUILayout.LabelField("武器");
-            var owned = new HashSet<string>(_state.weapons ?? Array.Empty<string>());
-            var weaponKeys = WeaponKeys();
-            EditorGUILayout.BeginHorizontal();
-            foreach (string key in weaponKeys)
-            {
-                bool has = EditorGUILayout.ToggleLeft(
-                    key,
-                    owned.Contains(key),
-                    GUILayout.Width(80f)
-                );
-                if (has)
-                    owned.Add(key);
-                else
-                    owned.Remove(key);
-            }
-            EditorGUILayout.EndHorizontal();
-            _state.weapons = weaponKeys.Where(owned.Contains).ToArray();
-
-            var choices = new[] { string.Empty }.Concat(_state.weapons).ToArray();
-            int selected = Mathf.Max(0, Array.IndexOf(choices, _state.selectedWeapon));
-            selected = EditorGUILayout.Popup("選んでおく武器", selected, choices);
-            _state.selectedWeapon = choices[selected];
-
-            EditorGUILayout.Space();
-            EditorGUILayout.LabelField("開始位置(自分だけの設定)", EditorStyles.boldLabel);
-            _state.useSpawn = EditorGUILayout.Toggle("開始位置を指定する", _state.useSpawn);
-            using (new EditorGUI.DisabledScope(!_state.useSpawn))
-            {
-                _state.spawnPosition = EditorGUILayout.Vector3Field(
-                    "位置(足元)",
-                    _state.spawnPosition
-                );
-                _state.spawnYaw = EditorGUILayout.FloatField("向き(Y 角度)", _state.spawnYaw);
-                var selectedObject = Selection.activeTransform;
-                using (new EditorGUI.DisabledScope(selectedObject == null))
+                foreach (var (mode, label) in SpawnModes)
                 {
-                    if (GUILayout.Button("Hierarchy で選んだオブジェクトの位置・向きにする"))
+                    using (new EditorGUI.DisabledScope(!IsAllowed(mode, place)))
                     {
-                        _state.spawnPosition = selectedObject.position;
-                        _state.spawnYaw = selectedObject.eulerAngles.y;
+                        var on = _state.spawnMode == mode;
+                        if (GUILayout.Toggle(on, label, EditorStyles.miniButtonMid) && !on)
+                        {
+                            _state.spawnMode = mode;
+                            ApplySpawn();
+                            Save();
+                        }
                     }
                 }
             }
+            if (_places == null)
+                EditorGUILayout.LabelField("イベントの場所を調べています…", EditorStyles.miniLabel);
+            else if (place == null && _selected >= 0)
+                EditorGUILayout.HelpBox(
+                    "このイベントを始める場所(トリガー・話しかける相手・扉)がシーンに見つからないので、「イベントの位置」「そば」は選べません。",
+                    MessageType.None
+                );
+            else if (place?.Kind != EventStartKind.Area)
+                EditorGUILayout.LabelField(
+                    "話しかける・扉のイベントは、話しかけられる所(そば)から始めます。",
+                    EditorStyles.miniLabel
+                );
 
-            _state.hp = Mathf.Max(0f, EditorGUILayout.FloatField("HP", _state.hp));
+            if (_state.spawnMode == DevSpawnMode.Custom)
+                DrawCustomSpawn();
+            else if (_state.useSpawn)
+                EditorGUILayout.LabelField(
+                    "位置・向き",
+                    $"{_state.spawnPosition}  /  {_state.spawnYaw:0}°"
+                );
+
+            using (new EditorGUI.DisabledScope(!_state.useSpawn))
+            {
+                if (GUILayout.Button("開始位置をシーンビューで見る"))
+                    ShowInSceneView();
+            }
         }
 
-        private void DrawButtons()
+        private void DrawCustomSpawn()
         {
-            EditorGUILayout.BeginHorizontal();
-            if (GUILayout.Button("保存"))
-                Save();
-            if (GUILayout.Button("保存して Play") && Save())
-                EditorApplication.EnterPlaymode();
-            if (GUILayout.Button("ファイルから読み直す"))
-                LoadFromFile();
-            if (GUILayout.Button("イベント一覧を更新"))
-                ReloadEvents();
-            EditorGUILayout.EndHorizontal();
+            EditorGUI.BeginChangeCheck();
+            var position = EditorGUILayout.Vector3Field("位置(足元)", _state.spawnPosition);
+            var yaw = EditorGUILayout.FloatField("向き(Y 角度)", _state.spawnYaw);
+            var picked = Selection.activeTransform;
+            using (new EditorGUI.DisabledScope(picked == null))
+            {
+                if (GUILayout.Button("Hierarchy で選んだ物の位置・向きにする"))
+                {
+                    position = picked.position;
+                    yaw = picked.eulerAngles.y;
+                    GUI.changed = true;
+                }
+            }
+            if (!EditorGUI.EndChangeCheck())
+                return;
+            _state.useSpawn = true;
+            _state.spawnPosition = position;
+            _state.spawnYaw = yaw;
+            Save();
         }
 
-        private bool Save()
+        private void ShowInSceneView()
         {
-            _state.importantItems = _itemsText
-                .Split(',')
-                .Select(item => item.Trim())
-                .Where(item => item.Length > 0)
-                .Distinct(StringComparer.Ordinal)
-                .ToArray();
-            _state.flags = _state
-                .flags.Where(flag => flag != null && !string.IsNullOrWhiteSpace(flag.key))
-                .ToArray();
+            var view = SceneView.lastActiveSceneView;
+            if (view == null)
+                return;
+            view.LookAt(
+                _state.spawnPosition + Vector3.up * 2f,
+                Quaternion.Euler(25f, _state.spawnYaw, 0f),
+                12f
+            );
+        }
+
+        // イベントを選んで、発火直前の状態と開始位置を入れて保存する。開始位置の決め方と自分で決めた位置は引き継ぐ。
+        private void Select(int index)
+        {
+            if (index < 0 || index >= _events.Count)
+                return;
+            _selected = index;
+            var before = _state;
+            _state = DevStateBuilder.ForEvent(_events[index], _events);
+            _state.spawnMode = before.spawnMode;
+            _state.spawnPosition = before.spawnPosition;
+            _state.spawnYaw = before.spawnYaw;
+            _status = null;
+            ApplySpawn();
+            Save();
+        }
+
+        private EventStartPlace? SelectedPlace()
+        {
+            if (_selected < 0 || _places == null)
+                return null;
+            return _places.TryGetValue(_events[_selected], out var place)
+                ? place.At(_state.progress)
+                : null;
+        }
+
+        private static bool IsAllowed(DevSpawnMode mode, EventStartPlace? place) =>
+            mode switch
+            {
+                DevSpawnMode.EventPosition => place?.Kind == EventStartKind.Area,
+                DevSpawnMode.Beside => place != null,
+                _ => true,
+            };
+
+        // 開始位置の決め方から位置・向きを決める。選べない決め方なら「そば」(無理ならシーンの既定)に替える。
+        private void ApplySpawn()
+        {
+            if (_places == null)
+                return; // まだ場所を調べ終えていない(決め方は替えない)
+            var place = SelectedPlace();
+            if (!IsAllowed(_state.spawnMode, place))
+                _state.spawnMode = place != null ? DevSpawnMode.Beside : DevSpawnMode.SceneDefault;
+
+            switch (_state.spawnMode)
+            {
+                case DevSpawnMode.SceneDefault:
+                    _state.useSpawn = false;
+                    return;
+                case DevSpawnMode.Custom:
+                    _state.useSpawn = true;
+                    return;
+            }
+
+            var spot = EventStartPlaces.Resolve(place.Value, _state.spawnMode, CameFrom());
+            if (spot == null)
+            {
+                _state.useSpawn = false;
+                _status =
+                    "開始位置: 歩ける床で、イベントの所まで行ける場所が見つかりませんでした。シーンの既定の位置から始まります。";
+                return;
+            }
+            _state.useSpawn = true;
+            _state.spawnPosition = spot.Value.position;
+            _state.spawnYaw = spot.Value.yaw;
+        }
+
+        // 来た側: 選んだイベントより前で、場所の分かる一番近いイベントの場所。
+        private Vector3? CameFrom()
+        {
+            if (_places == null)
+                return null;
+            for (var i = _selected - 1; i >= 0; i--)
+                if (_places.TryGetValue(_events[i], out var place))
+                    return place.At(_state.progress).LookAt;
+            return null;
+        }
+
+        private string Label(int index)
+        {
+            var ev = _events[index];
+            var kind =
+                _places != null && _places.TryGetValue(ev, out var place)
+                    ? place.Kind switch
+                    {
+                        EventStartKind.Area => "踏む",
+                        EventStartKind.Talk => "話す",
+                        _ => "扉",
+                    }
+                    : "場所なし";
+            return $"{ev.Id}  [進行度 {DevStateBuilder.StartProgress(ev)}・{kind}]";
+        }
+
+        private void Save()
+        {
             try
             {
                 File.WriteAllText(DevState.LocalAssetPath, JsonUtility.ToJson(_state, true));
                 AssetDatabase.ImportAsset(DevState.LocalAssetPath);
-                _status = $"保存しました(自分用・git に入りません): {DevState.LocalAssetPath}";
-                return true;
             }
             catch (Exception e)
             {
                 _status = $"保存に失敗しました: {e.Message}";
-                return false;
             }
         }
 
@@ -223,72 +353,16 @@ namespace CreativeAI.EditorTools
             {
                 var path = DevState.ResolvePath();
                 if (File.Exists(path))
-                {
-                    var loaded = DevState.Parse(File.ReadAllText(path));
-                    if (loaded != null)
-                        _state = loaded;
-                }
+                    _state = DevState.Parse(File.ReadAllText(path)) ?? new DevState();
             }
             catch (Exception e)
             {
                 _status = $"読み込みに失敗しました: {e.Message}";
             }
-            if (!_state.HasHp)
-                _state.hp = DevStateBuilder.DefaultHp;
-            _itemsText = string.Join(", ", _state.importantItems ?? Array.Empty<string>());
-        }
-
-        // 選んだイベントのトリガーの位置を、開始位置に入れる(床の高さに直して)。
-        private void ApplyEventSpawn(EventDefinition ev)
-        {
-            if (!TryGetTriggerFloor(ev, out var floor))
-            {
-                _status +=
-                    $"\n開始位置: 「{ev.Id}」のトリガーが {EventsScenePath} に見つかりません。";
-                return;
-            }
-            _state.useSpawn = true;
-            _state.spawnPosition = floor;
-            _status += $"\n開始位置をイベントの位置にしました: {floor}";
-        }
-
-        /// <summary>
-        /// Events シーンから、そのイベントを発火するトリガーを探して、足元(床)の座標を返す。
-        /// Events シーンのトリガーはどれも床から <see cref="TriggerHeightAboveFloor"/> 上に置く決まりなので、その分を引く。
-        /// シーンが開いていなければ、読むあいだだけ Additive で開いて閉じる。
-        /// </summary>
-        private static bool TryGetTriggerFloor(EventDefinition ev, out Vector3 floor)
-        {
-            floor = default;
-            // 再生中はシーンを開け閉めできない。
-            if (EditorApplication.isPlayingOrWillChangePlaymode || !File.Exists(EventsScenePath))
-                return false;
-
-            var scene = SceneManager.GetSceneByPath(EventsScenePath);
-            var openedHere = !scene.isLoaded;
-            if (openedHere)
-                scene = EditorSceneManager.OpenScene(EventsScenePath, OpenSceneMode.Additive);
-            try
-            {
-                foreach (var root in scene.GetRootGameObjects())
-                {
-                    foreach (var trigger in root.GetComponentsInChildren<EventTrigger>(true))
-                    {
-                        // フィールド名が変わった場合などで見つからなくても、例外にせず次のトリガーを見る。
-                        var eventProperty = new SerializedObject(trigger).FindProperty("_event");
-                        if (eventProperty == null || eventProperty.objectReferenceValue != ev)
-                            continue;
-                        floor = trigger.transform.position - Vector3.up * TriggerHeightAboveFloor;
-                        return true;
-                    }
-                }
-                return false;
-            }
-            finally
-            {
-                if (openedHere)
-                    EditorSceneManager.CloseScene(scene, true);
-            }
+            _selected = _events.FindIndex(ev => ev.Id == _state.eventId);
+            // 決め方を書いていない古いファイルで開始位置を使っていたら、自分で決めた位置として扱う。
+            if (_state.useSpawn && _state.spawnMode == DevSpawnMode.SceneDefault)
+                _state.spawnMode = DevSpawnMode.Custom;
         }
 
         private void ReloadEvents()
@@ -299,18 +373,32 @@ namespace CreativeAI.EditorTools
                 .Select(AssetDatabase.LoadAssetAtPath<EventDefinition>)
                 .Where(ev => ev != null);
             _events = DevStateBuilder.SortByProgress(loaded);
-            _eventLabels = _events
-                .Select(ev => $"[進行度 {DevStateBuilder.StartProgress(ev)}] {ev.Id}")
-                .ToArray();
+            _selected = _events.FindIndex(ev => ev.Id == _state.eventId);
         }
 
-        // 選べる武器のキー(WeaponCatalog の並び = 切り替える順)。
-        private static string[] WeaponKeys()
+        // 文字で絞り込めるイベントの一覧。
+        private sealed class EventDropdown : AdvancedDropdown
         {
-            var catalog = WeaponCatalog.Instance;
-            return catalog != null
-                ? catalog.Weapons.Where(w => w != null).Select(w => w.key).ToArray()
-                : Array.Empty<string>();
+            private readonly string[] _labels;
+            private readonly Action<int> _picked;
+
+            public EventDropdown(AdvancedDropdownState state, string[] labels, Action<int> picked)
+                : base(state)
+            {
+                _labels = labels;
+                _picked = picked;
+                minimumSize = new Vector2(360f, 420f);
+            }
+
+            protected override AdvancedDropdownItem BuildRoot()
+            {
+                var root = new AdvancedDropdownItem("イベント(文字で絞り込めます)");
+                for (var i = 0; i < _labels.Length; i++)
+                    root.AddChild(new AdvancedDropdownItem(_labels[i]) { id = i });
+                return root;
+            }
+
+            protected override void ItemSelected(AdvancedDropdownItem item) => _picked(item.id);
         }
     }
 }

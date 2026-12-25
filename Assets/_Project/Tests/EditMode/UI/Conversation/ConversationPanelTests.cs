@@ -244,7 +244,7 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
-        public void ShowLine_PlacesProtagonistLeftAndOtherCharactersRight()
+        public void ShowLine_PlacesProtagonistLeftAndOtherCharactersRight_AndMovesTheListenerToTheEdge()
         {
             var protagonist = MakeSprite();
             var otherCharacter = MakeSprite();
@@ -276,11 +276,15 @@ namespace CreativeAI.Tests.EditMode
             Assert.AreEqual(-1.03f, rightPortrait.rectTransform.localScale.x, 0.001f);
             Assert.AreEqual(0.92f, _portrait.rectTransform.localScale.x, 0.001f);
             Assert.AreEqual(0.45f, _portrait.color.r, 0.001f);
+            // 話していない側は画面の端へ寄る
+            Assert.AreEqual(0.03f, _portrait.rectTransform.anchorMin.x, 0.001f);
 
             Drive(_view.ShowLine("主人公", "protagonist", "もう一度左側"));
             Assert.AreEqual(1.03f, _portrait.rectTransform.localScale.x, 0.001f);
             Assert.AreEqual(-0.92f, rightPortrait.rectTransform.localScale.x, 0.001f);
             Assert.AreEqual(0.45f, rightPortrait.color.r, 0.001f);
+            Assert.AreEqual(0.12f, _portrait.rectTransform.anchorMin.x, 0.001f);
+            Assert.AreEqual(0.97f, rightPortrait.rectTransform.anchorMin.x, 0.001f);
         }
 
         // 名前欄つきの背景と名前欄なしの背景を割り当て、それぞれのスプライトを返す
