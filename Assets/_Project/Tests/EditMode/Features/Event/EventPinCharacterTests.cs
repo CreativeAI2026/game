@@ -188,8 +188,13 @@ namespace CreativeAI.Tests.EditMode
         {
             Object.DestroyImmediate(_event);
             _event = EventDefinition.Create(
-                "once", null, System.Array.Empty<EventStep>(), 0,
-                EventRepeat.Once, advancesProgress: false, activation: EventActivation.Interact
+                "once",
+                null,
+                System.Array.Empty<EventStep>(),
+                0,
+                EventRepeat.Once,
+                advancesProgress: false,
+                activation: EventActivation.Interact
             );
             AddInteractor();
             TestReflection.SetField(_interactor, "_playerInside", true);
@@ -210,8 +215,13 @@ namespace CreativeAI.Tests.EditMode
         {
             Object.DestroyImmediate(_event);
             _event = EventDefinition.Create(
-                "once", null, System.Array.Empty<EventStep>(), 0,
-                EventRepeat.Once, advancesProgress: false, activation: EventActivation.Interact
+                "once",
+                null,
+                System.Array.Empty<EventStep>(),
+                0,
+                EventRepeat.Once,
+                advancesProgress: false,
+                activation: EventActivation.Interact
             );
             AddInteractor();
             for (int i = 0; i < 100; i++)

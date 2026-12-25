@@ -81,10 +81,7 @@ namespace CreativeAI.Gameplay
             Func<string, bool> hasItem = null
         )
         {
-            if (
-                _repeat == EventRepeat.Once
-                && !string.IsNullOrEmpty(getFlag?.Invoke(SeenKey))
-            )
+            if (_repeat == EventRepeat.Once && !string.IsNullOrEmpty(getFlag?.Invoke(SeenKey)))
                 return false;
             if (_conditions == null)
                 return true;

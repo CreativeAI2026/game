@@ -99,7 +99,8 @@ namespace CreativeAI.Tests.EditMode
             var ev = NewGuideEvent();
             PlayerEnters();
             var update = typeof(ProximityInteractor).GetMethod(
-                "Update", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic
+                "Update",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic
             );
 
             update.Invoke(_interactor, null);

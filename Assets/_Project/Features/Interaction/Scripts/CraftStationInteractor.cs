@@ -48,8 +48,7 @@ namespace CreativeAI.Gameplay
             var progress = SessionState.Current?.Progress;
             if (_guideAfterEvent == null || progress == null)
                 return false;
-            return progress.GetFlag(_guideAfterEvent.SeenKey)
-                    == ProgressFlags.SeenValue
+            return progress.GetFlag(_guideAfterEvent.SeenKey) == ProgressFlags.SeenValue
                 && progress.GetFlag(ProgressFlags.Crafted) != "1";
         }
 

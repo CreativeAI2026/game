@@ -227,8 +227,12 @@ namespace CreativeAI.Tests.EditMode
         public void Availability_UsesCurrentSessionAfterRestart()
         {
             var def = EventDefinition.Create(
-                "session_test", Array.Empty<EventCondition>(), Array.Empty<EventStep>(), 0,
-                EventRepeat.Once, advancesProgress: false
+                "session_test",
+                Array.Empty<EventCondition>(),
+                Array.Empty<EventStep>(),
+                0,
+                EventRepeat.Once,
+                advancesProgress: false
             );
             try
             {
@@ -252,8 +256,12 @@ namespace CreativeAI.Tests.EditMode
         public void Availability_OnceCondition_DoesNotAllocateAfterWarmup()
         {
             var def = EventDefinition.Create(
-                "allocation_test", Array.Empty<EventCondition>(), Array.Empty<EventStep>(), 0,
-                EventRepeat.Once, advancesProgress: false
+                "allocation_test",
+                Array.Empty<EventCondition>(),
+                Array.Empty<EventStep>(),
+                0,
+                EventRepeat.Once,
+                advancesProgress: false
             );
             try
             {

@@ -14,11 +14,7 @@ namespace CreativeAI.Gameplay
                 return false;
 
             var progress = session.Progress;
-            return ev.ConditionsMet(
-                progress.Progress,
-                session.GetFlag,
-                session.HasImportantItem
-            );
+            return ev.ConditionsMet(progress.Progress, session.GetFlag, session.HasImportantItem);
         }
     }
 }
