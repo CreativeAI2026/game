@@ -7,19 +7,10 @@ using UnityEngine.UI;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// キャラクター画面の右の詳細欄。選んだアイテムの詳細と「登録 / 装備 / 解除」のボタンを出す。
+    /// 一覧で選んだアイテムの詳細欄。右下に、そのアイテムにできる操作(登録・入れるなど)のボタンを1つ出す。
     /// </summary>
-    public sealed class LoadoutDetailView : MonoBehaviour
+    public sealed class ItemActionDetailView : MonoBehaviour
     {
-        /// <summary>詳細欄のボタンで行うこと。</summary>
-        public enum ButtonAction
-        {
-            None,
-            Assign,
-            RemoveQuick,
-            RemoveEquipment,
-        }
-
         [Header("アイテム")]
         [SerializeField]
         private GameObject _iconArea;
@@ -31,10 +22,7 @@ namespace CreativeAI.UI
         private TMP_Text _name;
 
         [SerializeField]
-        private TMP_Text _description;
-
-        [SerializeField]
-        private GameObject _buttonArea;
+        private TMP_Text _emptyHint; // 何も選んでいないときだけ出す案内
 
         [SerializeField]
         private TMP_Text _count;
@@ -47,10 +35,7 @@ namespace CreativeAI.UI
 
         [Header("パラメータ")]
         [SerializeField]
-        private LayoutElement _areaLayout;
-
-        [SerializeField]
-        private LayoutElement _parameterRow;
+        private GameObject _parameterRow;
 
         [SerializeField]
         private GameObject _quickParameterPattern;
@@ -80,9 +65,6 @@ namespace CreativeAI.UI
         private TMP_Text _criticalDamageValue;
 
         [Header("文字送り")]
-        [SerializeField]
-        private bool _animateText = true;
-
         [SerializeField, Min(0f)]
         private float _textStartDelay = 0.05f;
 
@@ -90,15 +72,9 @@ namespace CreativeAI.UI
         private float _characterInterval = 0.035f;
 
         [SerializeField, Min(0f)]
-        private float _sectionDelay = 0.06f; // 名前の次に説明を出すまでの遅れ
+        private float _sectionDelay = 0.06f; // 名前の次に案内を出すまでの遅れ
 
         private TextTypewriter _typewriter;
-        private bool _heightsMeasured;
-        private float _expandedHeight;
-        private float _parameterHeight;
-
-        /// <summary>今ボタンで行うこと。</summary>
-        public ButtonAction CurrentAction { get; private set; }
 
         private TextTypewriter Typewriter => _typewriter ??= new TextTypewriter(this);
 
@@ -110,39 +86,39 @@ namespace CreativeAI.UI
         public void RemoveActionListener(UnityAction action) =>
             _actionButton.onClick.RemoveListener(action);
 
-        /// <summary>アイテムの詳細を出す。stack は中身があるものを渡す。</summary>
-        public void Show(ItemStack stack, ButtonAction action)
+        /// <summary>アイテムの詳細と、actionLabel と書いたボタンを出す。stack は中身があるものを渡す。</summary>
+        public void Show(ItemStack stack, string actionLabel)
         {
             ItemData item = stack.Data;
             _iconArea.SetActive(true);
-            _buttonArea.SetActive(true);
 
             _icon.sprite = item.icon;
             _icon.color = item.icon != null ? Color.white : Color.clear;
             _icon.preserveAspect = true;
 
             PlayText(_name, item.itemName, 0);
-            PlayText(_description, item.description, 1);
+            _emptyHint.gameObject.SetActive(false);
+            // 重ねて持てない物(装備)は必ず1個なので出さない
+            _count.gameObject.SetActive(item.MaxStack > 1);
             _count.SetText("x{0}", stack.Count);
 
             RefreshParameters(stack);
-            SetAction(action, item);
+            _actionLabel.text = actionLabel;
         }
 
         /// <summary>何も選んでいないときの案内を出す。</summary>
-        public void ShowEmpty(bool replayText)
+        public void ShowEmpty(bool replayText = false)
         {
             _iconArea.SetActive(false);
-            _buttonArea.SetActive(false);
             _icon.sprite = null;
             _icon.color = Color.clear;
 
             PlayText(_name, "アイテムを選択", 0, replayText);
-            PlayText(_description, "一覧からアイテムを選んでください。", 1, replayText);
-            _count.text = string.Empty;
+            _emptyHint.gameObject.SetActive(true);
+            PlayText(_emptyHint, "一覧からアイテムを選んでください。", 1, replayText);
+            _count.gameObject.SetActive(false);
 
             RefreshParameters(null);
-            SetAction(ButtonAction.None, null);
         }
 
         /// <summary>文字送りの途中なら、最後まで出しきる。</summary>
@@ -153,12 +129,7 @@ namespace CreativeAI.UI
             ItemData item = stack?.Data;
             bool showsQuick = item is FoodData;
             bool showsEquipment = item != null && item.category == ItemCategory.Equipment;
-            bool showsParameters = showsQuick || showsEquipment;
-            MeasureHeights();
-            _parameterRow.gameObject.SetActive(showsParameters);
-            _areaLayout.preferredHeight = showsParameters
-                ? _expandedHeight
-                : Mathf.Max(0, _expandedHeight - _parameterHeight);
+            _parameterRow.SetActive(showsQuick || showsEquipment);
             _quickParameterPattern.SetActive(showsQuick);
             _equipmentParameterPattern.SetActive(showsEquipment);
 
@@ -176,14 +147,6 @@ namespace CreativeAI.UI
                 SetEquipmentValue(_maxHpValue, bonus.maxHpPct);
                 SetEquipmentValue(_criticalRateValue, bonus.criticalChance);
                 SetEquipmentValue(_criticalDamageValue, bonus.criticalDamage);
-                // 上がらない(0%)能力は出さず、中身が空になった行も畳む
-                foreach (Transform row in _equipmentParameterPattern.transform)
-                {
-                    bool any = false;
-                    foreach (Transform parameter in row)
-                        any |= parameter.gameObject.activeSelf;
-                    row.gameObject.SetActive(any);
-                }
             }
         }
 
@@ -209,34 +172,8 @@ namespace CreativeAI.UI
                 text,
                 content,
                 _textStartDelay + _sectionDelay * sectionIndex,
-                _characterInterval,
-                _animateText
+                _characterInterval
             );
-        }
-
-        private void SetAction(ButtonAction action, ItemData item)
-        {
-            CurrentAction = action;
-            _actionButton.gameObject.SetActive(action != ButtonAction.None);
-            _actionLabel.text = action switch
-            {
-                ButtonAction.Assign when item is FoodData => "登録",
-                ButtonAction.Assign when item != null && item.category == ItemCategory.Equipment =>
-                    "装備",
-                ButtonAction.RemoveQuick => "解除",
-                ButtonAction.RemoveEquipment => "解除",
-                _ => string.Empty,
-            };
-        }
-
-        // 縮める前の高さを覚えておく(最初の1回だけ)
-        private void MeasureHeights()
-        {
-            if (_heightsMeasured)
-                return;
-            _heightsMeasured = true;
-            _expandedHeight = _areaLayout.preferredHeight;
-            _parameterHeight = Mathf.Max(0, _parameterRow.preferredHeight);
         }
     }
 }

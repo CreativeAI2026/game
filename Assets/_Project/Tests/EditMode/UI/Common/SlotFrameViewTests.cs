@@ -114,7 +114,7 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void ItemSetAndSelected_UsesCombinedSprite()
         {
-            _view.SetRole(SlotFrameRole.ItemSet);
+            TestReflection.SetField(_view, "_role", SlotFrameRole.ItemSet);
             _view.SetSelected(true);
 
             Assert.AreSame(_sprites[4], _view.ResolveSprite());

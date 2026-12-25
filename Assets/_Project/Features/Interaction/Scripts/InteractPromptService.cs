@@ -9,27 +9,41 @@ namespace CreativeAI.Gameplay
     /// </summary>
     public static class InteractPromptService
     {
-        /// <summary>いま出ているラベル。何も出ていなければ null。</summary>
+        /// <summary>いま出ている文(「扉を開ける」など)。何も出ていなければ null。</summary>
         public static string Label { get; private set; }
+
+        /// <summary>いま出ている操作のキーの名前(「E」など)。無ければ null。</summary>
+        public static string Key { get; private set; }
 
         // いまプロンプトを出している対象(重複表示の調停用)。
         private static object s_owner;
 
-        /// <summary>出ているプロンプト(<see cref="Label"/> か <see cref="Highlighted"/>)が変わった。</summary>
+        /// <summary>出ているプロンプト(文・キー・色)が変わった。</summary>
         public static event System.Action Changed;
 
         /// <summary>いま出しているプロンプトを目立つ色で描くか(話を先へ進める操作)。</summary>
         public static bool Highlighted { get; private set; }
 
         /// <summary>プロンプトを出す。<paramref name="highlighted"/> が違うだけでも描き直させる。</summary>
-        public static void Show(object owner, string label, bool highlighted = false)
+        public static void Show(
+            object owner,
+            string label,
+            string key = null,
+            bool highlighted = false
+        )
         {
             if (owner == null || string.IsNullOrEmpty(label))
                 return;
-            if (ReferenceEquals(s_owner, owner) && Label == label && Highlighted == highlighted)
+            if (
+                ReferenceEquals(s_owner, owner)
+                && Label == label
+                && Key == key
+                && Highlighted == highlighted
+            )
                 return;
             s_owner = owner;
             Label = label;
+            Key = key;
             Highlighted = highlighted;
             Changed?.Invoke();
         }
@@ -41,6 +55,7 @@ namespace CreativeAI.Gameplay
                 return;
             s_owner = null;
             Label = null;
+            Key = null;
             Highlighted = false;
             Changed?.Invoke();
         }
@@ -52,6 +67,7 @@ namespace CreativeAI.Gameplay
         {
             s_owner = null;
             Label = null;
+            Key = null;
             Highlighted = false;
             Changed = null;
         }

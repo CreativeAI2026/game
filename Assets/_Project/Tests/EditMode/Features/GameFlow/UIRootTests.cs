@@ -270,6 +270,24 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void OpenPanel_HidesHud_ButSaveKeepsIt()
+        {
+            var hud = _rootGo.AddComponent<CanvasGroup>();
+            TestReflection.SetField(_uiRoot, "_hudGroups", new[] { hud });
+
+            _uiRoot.Open(UIRoot.UIId.Save);
+            Assert.AreEqual(1f, hud.alpha);
+
+            _uiRoot.Open(UIRoot.UIId.Craft);
+            Assert.AreEqual(0f, hud.alpha);
+            Assert.IsFalse(hud.blocksRaycasts);
+
+            _uiRoot.CloseAll();
+            Assert.AreEqual(1f, hud.alpha);
+            Assert.IsTrue(hud.blocksRaycasts);
+        }
+
+        [Test]
         public void Open_DuringDialogue_DoesNotOpen()
         {
             _gmm.TryStartDialogue();

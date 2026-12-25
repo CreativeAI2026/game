@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using CreativeAI.Gameplay;
 using TMPro;
@@ -24,10 +23,10 @@ namespace CreativeAI.UI
         private ItemListView _inventory;
 
         [SerializeField]
-        private MaterialSlot[] _materialSlots = new MaterialSlot[MaterialSlotCount];
+        private ItemActionDetailView _detail;
 
         [SerializeField]
-        private SlotIconView _craftedItemSlot;
+        private MaterialSlot[] _materialSlots = new MaterialSlot[MaterialSlotCount];
 
         [SerializeField]
         private Button _craftButton;
@@ -39,18 +38,10 @@ namespace CreativeAI.UI
         [SerializeField]
         private TabButton _equipmentButton;
 
+        [Header("能力の見込み(何ができるかは出さない)")]
         [SerializeField]
-        private TMP_Text _quickCount;
-
-        [SerializeField]
-        private TMP_Text _equipmentCount;
-
-        [Header("完成予想")]
-        [SerializeField]
-        private Image _predictionIcon;
-
-        [SerializeField]
-        private TMP_Text _predictionName;
+        [Tooltip("素材がそろうまで出す案内")]
+        private GameObject _previewHint;
 
         [SerializeField]
         private GameObject _equipmentParameters;
@@ -59,6 +50,7 @@ namespace CreativeAI.UI
         private GameObject _quickParameters;
 
         [SerializeField]
+        [Tooltip("並び順 = ItemStatTextFormatter.EquipmentStats")]
         private TMP_Text[] _equipmentValues;
 
         [SerializeField]
@@ -122,19 +114,19 @@ namespace CreativeAI.UI
 
             _resultCloseOnClick.Clicked += HideResult;
             _craftButton.onClick.AddListener(StartCraft);
+            _detail.AddActionListener(() => ToggleMaterial(_inventory.SelectedStack));
             _quickButton.Button.onClick.AddListener(() =>
                 SelectMaterialCategory(ItemCategory.Food)
             );
             _equipmentButton.Button.onClick.AddListener(() =>
                 SelectMaterialCategory(ItemCategory.Equipment)
             );
-            if (_craftedItemSlot.TryGetComponent(out SlotFrameView craftedFrame))
-                craftedFrame.SetRole(SlotFrameRole.ItemSet);
         }
 
         private void OnEnable()
         {
-            _inventory.OnSlotDoubleClicked += OnInventorySlotDoubleClicked;
+            _inventory.SelectionChanged += ShowDetail;
+            _inventory.OnSlotDoubleClicked += ToggleMaterial;
             _inventory.OnSlotSubmitted += OnInventorySlotSubmitted;
             _inventory.ItemsProvider = MaterialItems;
             foreach (var slot in _materialSlots)
@@ -155,12 +147,12 @@ namespace CreativeAI.UI
             SelectFirstSlotIfNeeded();
             RestartInitialSelectionRoutine();
             CancelCraft();
-            RefreshCounts();
         }
 
         private void OnDisable()
         {
-            _inventory.OnSlotDoubleClicked -= OnInventorySlotDoubleClicked;
+            _inventory.SelectionChanged -= ShowDetail;
+            _inventory.OnSlotDoubleClicked -= ToggleMaterial;
             _inventory.OnSlotSubmitted -= OnInventorySlotSubmitted;
             _inventory.ItemsProvider = null;
             foreach (var slot in _materialSlots)
@@ -176,6 +168,7 @@ namespace CreativeAI.UI
             CancelCraft();
             StopInitialSelectionRoutine();
             ResetMaterialAssignments(resetSelection: true);
+            _detail.CompleteText();
         }
 
         private void OnDestroy() => _result?.Dispose();
@@ -186,11 +179,7 @@ namespace CreativeAI.UI
             HandleKeyboard();
         }
 
-        private void OnInventoryChanged()
-        {
-            _inventory.RefreshCurrentTab();
-            RefreshCounts();
-        }
+        private void OnInventoryChanged() => _inventory.RefreshCurrentTab();
 
         // 調合の一覧はタブを持たず、選んでいる素材カテゴリのアイテムだけを並べる。
         private List<ItemStack> MaterialItems() =>
@@ -252,7 +241,6 @@ namespace CreativeAI.UI
                 slot.Clear();
                 slot.SetSelected(false);
             }
-            _craftedItemSlot.Clear();
             if (resetSelection)
                 _selectedMaterialSlotIndex = -1;
             SyncInventoryAssignedColors();
@@ -315,25 +303,28 @@ namespace CreativeAI.UI
             _inventory.ClearSelection();
         }
 
-        private void OnInventorySlotDoubleClicked(ItemStack stack)
+        // 素材に入れる。もう入っていれば外し、同じ種類の別の個体が入っていれば入れ替える
+        private void ToggleMaterial(ItemStack stack)
         {
             if (_isCrafting || _selectedMaterialSlotIndex < 0 || !IsValidStack(stack))
                 return;
             if (WarnIfCannotPlace(stack, null))
                 return;
 
-            // 割り当て済みの素材をもう一度選んだら外す。
-            int assignedIndex = FindAssignedIndex(stack.Data);
+            int assignedIndex = Array.IndexOf(_materials, stack);
             if (assignedIndex >= 0)
             {
                 ClearSlotAnimated(assignedIndex);
                 return;
             }
 
-            if (WarnIfCannotPlace(stack, OtherMaterial(_selectedMaterialSlotIndex)))
+            int destinationIndex = FindSameItemIndex(stack.Data);
+            if (destinationIndex < 0)
+                destinationIndex = _selectedMaterialSlotIndex;
+            if (WarnIfCannotPlace(stack, OtherMaterial(destinationIndex)))
                 return;
 
-            AssignMaterial(_selectedMaterialSlotIndex, stack);
+            AssignMaterial(destinationIndex, stack);
             SelectNextEmptySlot();
         }
 
@@ -343,7 +334,7 @@ namespace CreativeAI.UI
                 return;
 
             // 割り当て済みの素材を決定したら外す。一覧の選択はそのまま残す
-            int assignedIndex = FindAssignedIndex(stack.Data);
+            int assignedIndex = Array.IndexOf(_materials, stack);
             if (assignedIndex >= 0)
             {
                 _selectedMaterialSlotIndex = assignedIndex;
@@ -357,7 +348,9 @@ namespace CreativeAI.UI
                 return;
             }
 
-            int destinationIndex = Array.IndexOf(_materials, null);
+            int destinationIndex = FindSameItemIndex(stack.Data);
+            if (destinationIndex < 0)
+                destinationIndex = Array.IndexOf(_materials, null);
             if (destinationIndex < 0)
                 return;
 
@@ -418,7 +411,8 @@ namespace CreativeAI.UI
             return CraftMaterialProblem.None;
         }
 
-        private int FindAssignedIndex(ItemData item) =>
+        // 同じ種類のアイテムが入っている枠(無ければ -1)。同じ種類2つでは合成できない
+        private int FindSameItemIndex(ItemData item) =>
             Array.FindIndex(_materials, stack => stack?.Data == item);
 
         private void SelectNextEmptySlot()
@@ -456,10 +450,6 @@ namespace CreativeAI.UI
             var result = FindAssignedResult();
             bool canCraft = CanCraft(result);
 
-            if (result != null)
-                _craftedItemSlot.SetIcon(result);
-            else
-                _craftedItemSlot.Clear();
             _craftButton.interactable = !_isCrafting && canCraft;
             _inventory.SetInteractionEnabled(!_isCrafting);
             _quickButton.Button.interactable = !_isCrafting;
@@ -468,9 +458,8 @@ namespace CreativeAI.UI
             bool quick = _materialCategory == ItemCategory.Food;
             _quickButton.SetSelected(quick);
             _equipmentButton.SetSelected(!quick);
-            _quickParameters.SetActive(quick);
-            _equipmentParameters.SetActive(!quick);
-            ShowPrediction(result);
+            ShowPreview(result);
+            ShowDetail(_inventory.SelectedStack);
 
             var problem = _isCrafting || canCraft ? CraftMaterialProblem.None : MaterialsProblem();
             if (problem == CraftMaterialProblem.None)
@@ -479,46 +468,38 @@ namespace CreativeAI.UI
                 ShowWarning(problem);
         }
 
-        private void ShowPrediction(ItemData item)
+        // 素材がそろったら、食材は回復量、装備は付く可能性のある能力だけを出す
+        private void ShowPreview(ItemData result)
         {
-            ShowHeader(item);
+            var food = result as FoodData;
+            bool isEquipment = result != null && food == null;
+            _previewHint.SetActive(result == null);
+            _quickParameters.SetActive(food != null);
+            _equipmentParameters.SetActive(isEquipment);
+            if (food != null)
+                _healValue.text = ItemStatTextFormatter.SignedPercent(food.HealFraction * 100f);
+            if (!isEquipment)
+                return;
+
             var stats = ItemStatTextFormatter.EquipmentStats;
             for (int i = 0; i < _equipmentValues.Length && i < stats.Count; i++)
-                _equipmentValues[i].text =
-                    item == null
-                        ? "—"
-                        : CraftParameterTextFormatter.Preview(
-                            stats[i],
-                            _materials[0],
-                            _materials[1]
-                        );
-            _healValue.text = item is FoodData food ? ItemStatTextFormatter.Recovery(food) : "—";
+            {
+                string range = CraftParameterTextFormatter.Preview(
+                    stats[i],
+                    _materials[0],
+                    _materials[1]
+                );
+                _equipmentValues[i].text = range;
+                _equipmentValues[i].transform.parent.gameObject.SetActive(range != null);
+            }
         }
 
-        private void ShowHeader(ItemData item)
+        private void ShowDetail(ItemStack stack)
         {
-            _predictionIcon.sprite = item != null ? item.icon : null;
-            _predictionIcon.color = item != null && item.icon != null ? Color.white : Color.clear;
-            _predictionName.text = item != null ? item.itemName : "素材を2つ選択";
-        }
-
-        // 各タブに、調合に使える(合成前の)素材の数を出す
-        private void RefreshCounts()
-        {
-            int quick = 0,
-                equipment = 0;
-            if (_manager != null)
-                foreach (var stack in _manager.GetAllItems())
-                {
-                    if (stack?.Data == null || stack.Count <= 0 || !stack.Data.IsBaseMaterial)
-                        continue;
-                    if (stack.Data.category == ItemCategory.Food)
-                        quick++;
-                    else if (stack.Data.category == ItemCategory.Equipment)
-                        equipment++;
-                }
-            _quickCount.text = quick.ToString(CultureInfo.InvariantCulture);
-            _equipmentCount.text = equipment.ToString(CultureInfo.InvariantCulture);
+            if (IsValidStack(stack))
+                _detail.Show(stack, _materials.Contains(stack) ? "外す" : "入れる");
+            else
+                _detail.ShowEmpty();
         }
 
         private void StartCraft()
@@ -604,15 +585,6 @@ namespace CreativeAI.UI
         {
             HideWarning();
             _result.Show(crafted, closeAction);
-
-            // 完成予想の欄にも、できたアイテムの実際の値を出す
-            ShowHeader(crafted?.Data);
-            var stats = ItemStatTextFormatter.EquipmentStats;
-            for (int i = 0; i < _equipmentValues.Length && i < stats.Count; i++)
-                _equipmentValues[i].text = ItemStatTextFormatter.Actual(stats[i], crafted);
-            _healValue.text = crafted?.Data is FoodData food
-                ? ItemStatTextFormatter.Recovery(food)
-                : "—";
         }
 
         private void HideResult()

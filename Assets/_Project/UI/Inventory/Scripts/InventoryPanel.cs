@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// インベントリ画面。持ち物の一覧とタブ(所持数つき)を出し、選んだ食材をその場で使わせる。
+    /// インベントリ画面。持ち物の一覧とタブを出し、選んだ食材をその場で使わせる。
     /// </summary>
     public sealed class InventoryPanel : UIPanel
     {
@@ -20,21 +20,11 @@ namespace CreativeAI.UI
         private ItemCategoryTabs _tabs;
 
         [SerializeField]
-        private GridLayoutGroup _grid;
-
-        [SerializeField]
         private TMP_Text _quantity;
-
-        [SerializeField]
-        private TMP_Text _categoryLabel;
-
-        [SerializeField]
-        private TMP_Text _useLabel;
 
         [SerializeField]
         private Button _useButton;
 
-        private float _lastWidth = -1f;
         private InventoryManager _manager;
         private Tween _cursorTween;
 
@@ -50,7 +40,6 @@ namespace CreativeAI.UI
             _manager = SessionState.Current?.Inventory;
             if (_manager != null)
                 _manager.Changed += OnInventoryChanged;
-            RefreshCounts();
             RefreshSelectionInfo();
         }
 
@@ -76,79 +65,33 @@ namespace CreativeAI.UI
                 else if (UIInputActionMap.WasPressedThisFrame(UIInputActionMap.TabNext))
                     _tabs.Select((_tabs.CurrentIndex + 1) % _tabs.Count);
             }
-
-            FitGridCellsToWidth();
         }
 
         private void OnInventoryChanged()
         {
             _inventory.RefreshCurrentTab();
-            RefreshCounts();
             RefreshSelectionInfo();
         }
 
         private void OnSelectionChanged(ItemStack stack) => RefreshSelectionInfo();
 
-        private void OnTabSelected(ItemCategory category)
-        {
-            _cursorTween?.Kill();
-            RefreshCounts();
-        }
+        private void OnTabSelected(ItemCategory category) => _cursorTween?.Kill();
 
         private void OnSlotSubmitted(ItemStack stack) => UseSelected();
 
         private void OnSlotDoubleClicked(ItemStack stack) => FocusUseButton(stack);
 
-        // 列数を保ったまま正方形のマスにする
-        private void FitGridCellsToWidth()
-        {
-            float width = ((RectTransform)_grid.transform).rect.width;
-            if (Mathf.Approximately(width, _lastWidth) || width <= 0f)
-                return;
-            _lastWidth = width;
-            int columns = Mathf.Max(1, _grid.constraintCount);
-            float cellWidth = Mathf.Max(
-                1f,
-                (width - _grid.padding.horizontal - (columns - 1) * _grid.spacing.x) / columns
-            );
-            _grid.cellSize = Vector2.one * cellWidth;
-        }
-
         private void RefreshSelectionInfo()
         {
             var selected = _inventory.SelectedStack;
             int count = selected?.Count ?? 0;
-            _quantity.text = count > 0 ? $"{count} 個" : string.Empty;
             ItemData data = selected?.Data;
-            _categoryLabel.text = (data != null ? data.category : (ItemCategory?)null) switch
-            {
-                ItemCategory.Food => "食べ物",
-                ItemCategory.Equipment => "装備",
-                ItemCategory.Important => "大事なもの",
-                _ => string.Empty,
-            };
+            // 重ねて持てない物(装備など)は必ず1個なので出さない
+            _quantity.text =
+                data != null && data.MaxStack > 1 && count > 0 ? $"{count} 個" : string.Empty;
             bool canUse = count > 0 && selected?.Data is FoodData;
             _useButton.gameObject.SetActive(canUse);
             _useButton.interactable = canUse;
-            _useLabel.color = canUse ? UIVisualTheme.ActionInk : UIVisualTheme.Muted;
-        }
-
-        private void RefreshCounts()
-        {
-            var items = _manager != null ? _manager.GetAllItems() : null;
-            for (int i = 0; i < _tabs.Count; i++)
-            {
-                var button = _tabs.GetButton(i);
-                if (button == null)
-                    continue;
-                var category = _tabs.GetCategory(i);
-                int count = 0;
-                if (items != null)
-                    foreach (var stack in items)
-                        if (stack?.Data != null && stack.Data.category == category)
-                            count++;
-                button.SetCount(count);
-            }
         }
 
         private void UseSelected()

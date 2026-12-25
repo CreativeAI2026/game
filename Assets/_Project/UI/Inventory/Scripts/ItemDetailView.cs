@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace CreativeAI.UI
 {
     /// <summary>
-    /// 選んだ所持品1つ分の詳細(アイコン・名前・分類・性能・説明・パラメータ)を表示する。
+    /// 選んだ所持品1つ分の詳細(アイコン・名前・分類・説明・パラメータ)を表示する。
     /// </summary>
     public sealed class ItemDetailView : MonoBehaviour
     {
@@ -19,9 +19,6 @@ namespace CreativeAI.UI
 
         [SerializeField]
         private TMP_Text _category;
-
-        [SerializeField]
-        private TMP_Text _stats;
 
         [SerializeField]
         private TMP_Text _description;
@@ -54,7 +51,6 @@ namespace CreativeAI.UI
 
             SetTextImmediately(_name, string.Empty);
             SetTextImmediately(_category, string.Empty);
-            SetTextImmediately(_stats, string.Empty);
             SetTextImmediately(_description, string.Empty);
             _parameters.SetItem(null);
         }
@@ -99,8 +95,7 @@ namespace CreativeAI.UI
         {
             var item = stack.Data;
             SetTextImmediately(_name, item.itemName);
-            SetTextImmediately(_category, $"[{item.category.ToDisplayName()}]");
-            TypeText(_stats, ItemStatTextFormatter.BuildStatsText(stack));
+            SetTextImmediately(_category, item.category.ToDisplayName());
             TypeText(_description, item.description);
             _description.gameObject.SetActive(!string.IsNullOrWhiteSpace(item.description));
             _parameters.SetItem(stack);

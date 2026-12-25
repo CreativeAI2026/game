@@ -45,14 +45,6 @@ namespace CreativeAI.UI
         public static string SignedPercent(float value) =>
             (value > 0f ? "+" : string.Empty) + Number(value) + "%";
 
-        /// <summary>食材の回復量(「20%」)。食材が無ければ「—」。</summary>
-        public static string Recovery(FoodData food) =>
-            food == null ? "—" : $"{Number(food.HealFraction * 100f)}%";
-
-        /// <summary>装備に付いている能力値(「+12.5%」)。装備が無ければ「—」。</summary>
-        public static string Actual(StatType type, ItemStack stack) =>
-            stack?.Data == null ? "—" : $"+{Number(BonusOf(stack).Get(type))}%";
-
         /// <summary>個体にロールされた能力値の合計。ロールされていなければすべて 0。</summary>
         public static EquipmentBonus BonusOf(ItemStack stack)
         {

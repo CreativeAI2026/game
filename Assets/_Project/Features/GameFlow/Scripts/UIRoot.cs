@@ -41,6 +41,10 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private GameObject _mapUI; // 全画面マップ。未割当可
 
+        [SerializeField]
+        [Tooltip("パネルの背景に透けて重ならないよう、セーブ以外を開いている間は隠す HUD")]
+        private CanvasGroup[] _hudGroups = System.Array.Empty<CanvasGroup>();
+
         private readonly Dictionary<UIId, GameObject> _panels = new();
 
         // SetVisible(false) で消した Canvas。戻すときはこれだけ戻し、元から消えていたものは触らない。
@@ -167,12 +171,22 @@ namespace CreativeAI.Gameplay
                 CloseAll();
         }
 
-        // パネルを全部閉じたらメニューを閉じたと伝える(パネルが自分の戻るボタンで閉じたときもここを通る)。
+        // HUD の出し入れを合わせ、パネルを全部閉じたらメニューを閉じたと伝える
+        // (パネルが自分の戻るボタンで閉じたときもここを通る)。
         private void SyncOpenState()
         {
+            bool showsHud = !IsAnyPanelOpen || IsOpen(UIId.Save);
+            foreach (var group in _hudGroups)
+            {
+                group.alpha = showsHud ? 1f : 0f;
+                group.blocksRaycasts = showsHud;
+            }
             if (!IsAnyPanelOpen)
                 LeaveMenu();
         }
+
+        private bool IsOpen(UIId id) =>
+            _panels.TryGetValue(id, out var panel) && panel != null && panel.activeSelf;
 
         private void LeaveMenu()
         {

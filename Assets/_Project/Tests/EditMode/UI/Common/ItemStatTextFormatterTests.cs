@@ -17,11 +17,17 @@ namespace CreativeAI.Tests.EditMode
             var food = ScriptableObject.CreateInstance<FoodData>();
             try
             {
-                Assert.AreEqual("20%", ItemStatTextFormatter.Recovery(food));
+                Assert.AreEqual(
+                    "+20%",
+                    ItemStatTextFormatter.SignedPercent(food.HealFraction * 100f)
+                );
                 var so = new SerializedObject(food);
                 so.FindProperty("_craftedResult").boolValue = true;
                 so.ApplyModifiedPropertiesWithoutUndo();
-                Assert.AreEqual("50%", ItemStatTextFormatter.Recovery(food));
+                Assert.AreEqual(
+                    "+50%",
+                    ItemStatTextFormatter.SignedPercent(food.HealFraction * 100f)
+                );
             }
             finally
             {
@@ -39,8 +45,15 @@ namespace CreativeAI.Tests.EditMode
                     data,
                     RolledStat.FromVector(StatVector.Of((StatType.CritRate, 7.5f)))
                 );
-                Assert.AreEqual("+7.5%", ItemStatTextFormatter.Actual(StatType.CritRate, stack));
-                Assert.AreEqual("+0%", ItemStatTextFormatter.Actual(StatType.DefensePct, stack));
+                var bonus = ItemStatTextFormatter.BonusOf(stack);
+                Assert.AreEqual(
+                    "+7.5%",
+                    ItemStatTextFormatter.SignedPercent(bonus.Get(StatType.CritRate))
+                );
+                Assert.AreEqual(
+                    "0%",
+                    ItemStatTextFormatter.SignedPercent(bonus.Get(StatType.DefensePct))
+                );
             }
             finally
             {

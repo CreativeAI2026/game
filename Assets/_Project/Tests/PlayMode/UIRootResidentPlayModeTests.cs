@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using CreativeAI.Gameplay;
 using CreativeAI.UI;
 using NUnit.Framework;
@@ -93,17 +94,15 @@ namespace CreativeAI.Tests.PlayMode
             var owner = new object();
             Assert.IsFalse(IsShown(prompt), "何も出していないのにプロンプトが表示されています。");
 
-            InteractPromptService.Show(owner, "[E] 扉を開ける");
+            InteractPromptService.Show(owner, "扉を開ける", "E");
             yield return null;
 
             Assert.IsTrue(IsShown(prompt), "Show してもプロンプトが表示されません。");
-            var label = prompt.GetComponentInChildren<TMP_Text>(true);
-            Assert.IsNotNull(label, "プロンプトにラベル(TMP_Text)がありません。");
-            Assert.IsTrue(
-                label.gameObject.activeInHierarchy,
-                "プロンプトのラベルがオフのままです。"
+            CollectionAssert.AreEqual(
+                new[] { "E", "扉を開ける" },
+                prompt.GetComponentsInChildren<TMP_Text>().Select(text => text.text),
+                "プロンプトにキーと文が並んでいません。"
             );
-            Assert.AreEqual("[E] 扉を開ける", label.text);
 
             InteractPromptService.Hide(owner);
             yield return null;
@@ -139,14 +138,14 @@ namespace CreativeAI.Tests.PlayMode
             var quickFood = Find<QuickFoodBarView>();
             var iconBar = Find<HudIconBarView>();
             var uiRoot = _root;
-            InteractPromptService.Show(this, "[E] 扉を開ける");
+            InteractPromptService.Show(this, "扉を開ける", "E");
             yield return null;
 
             Assert.IsTrue(IsShown(prompt), "パネルを開く前にプロンプトが表示されていません。");
             Assert.IsTrue(IsShown(quickFood), "パネルを開く前に即時食材バーが表示されていません。");
             Assert.IsTrue(IsShown(iconBar), "パネルを開く前にアイコンバーが表示されていません。");
 
-            uiRoot.Open(UIRoot.UIId.Inventory);
+            uiRoot.Open(UIRoot.UIId.Save);
             yield return null;
 
             Assert.IsTrue(uiRoot.IsAnyPanelOpen);
@@ -154,7 +153,7 @@ namespace CreativeAI.Tests.PlayMode
             Assert.IsFalse(IsShown(quickFood), "パネル表示中に即時食材バーが残っています。");
             Assert.IsTrue(
                 IsShown(iconBar),
-                "パネル表示中はアイコンバーから閉じられるよう表示したままにします。"
+                "セーブ中はアイコンバーから閉じられるよう表示したままにします。"
             );
 
             uiRoot.CloseAll();
@@ -170,7 +169,7 @@ namespace CreativeAI.Tests.PlayMode
             var prompt = Find<InteractPromptView>();
             var quickFood = Find<QuickFoodBarView>();
             var iconBar = Find<HudIconBarView>();
-            InteractPromptService.Show(this, "[E] 扉を開ける");
+            InteractPromptService.Show(this, "扉を開ける", "E");
             yield return null;
 
             SessionState.Current.GameMode.TryStartDialogue();

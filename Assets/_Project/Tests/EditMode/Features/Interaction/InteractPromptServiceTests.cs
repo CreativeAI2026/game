@@ -19,7 +19,7 @@ namespace CreativeAI.Tests.EditMode
         {
             var owner = new object();
 
-            InteractPromptService.Show(owner, "[E] 調べる");
+            InteractPromptService.Show(owner, "調べる");
 
             Assert.IsFalse(InteractPromptService.Highlighted);
         }
@@ -29,7 +29,7 @@ namespace CreativeAI.Tests.EditMode
         {
             var owner = new object();
 
-            InteractPromptService.Show(owner, "[E] 調べる", highlighted: true);
+            InteractPromptService.Show(owner, "調べる", highlighted: true);
             Assert.IsTrue(InteractPromptService.Highlighted);
 
             InteractPromptService.Hide(owner);
@@ -43,8 +43,8 @@ namespace CreativeAI.Tests.EditMode
             var notified = 0;
             InteractPromptService.Changed += () => notified++;
 
-            InteractPromptService.Show(owner, "[E] 調べる");
-            InteractPromptService.Show(owner, "[E] 調べる", highlighted: true);
+            InteractPromptService.Show(owner, "調べる");
+            InteractPromptService.Show(owner, "調べる", highlighted: true);
 
             Assert.AreEqual(2, notified, "文言が同じでも、色の指定が変われば描き直させる");
         }
