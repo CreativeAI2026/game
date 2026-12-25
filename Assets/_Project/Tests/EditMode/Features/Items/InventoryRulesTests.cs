@@ -55,6 +55,27 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void HasImportantItem_DoesNotAllocateAfterWarmup()
+        {
+            var keyItem = ScriptableObject.CreateInstance<ItemData>();
+            keyItem.key = "allocation_key";
+            keyItem.category = ItemCategory.Important;
+            ItemCatalog.InjectForTests(new[] { keyItem });
+            _inv.AddItem(keyItem, 1);
+
+            for (int i = 0; i < 100; i++)
+                _inv.HasImportantItem(keyItem.key);
+
+            long before = System.GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 1000; i++)
+                _inv.HasImportantItem(keyItem.key);
+            long allocated = System.GC.GetAllocatedBytesForCurrentThread() - before;
+
+            Assert.AreEqual(0, allocated);
+            Object.DestroyImmediate(keyItem);
+        }
+
+        [Test]
         public void HasImportantItem_FalseForEquipmentAndFood_EvenWhenOwned()
         {
             // 「装備品/食材の所持は条件にしない」。所持していても false。

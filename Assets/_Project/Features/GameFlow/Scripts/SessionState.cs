@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace CreativeAI.Gameplay
@@ -9,6 +10,16 @@ namespace CreativeAI.Gameplay
     /// </summary>
     public sealed class SessionState
     {
+        // 条件を毎フレーム判定してもデリゲートを作り直さない。
+        internal Func<string, string> GetFlag { get; }
+        internal Func<string, bool> HasImportantItem { get; }
+
+        public SessionState()
+        {
+            GetFlag = Progress.GetFlag;
+            HasImportantItem = Inventory.HasImportantItem;
+        }
+
         /// <summary>今のプレイの状態。プレイしていなければ null。</summary>
         public static SessionState Current { get; private set; }
 

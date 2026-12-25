@@ -16,8 +16,8 @@ namespace CreativeAI.Gameplay
             var progress = session.Progress;
             return ev.ConditionsMet(
                 progress.Progress,
-                progress.GetFlag,
-                session.Inventory.HasImportantItem
+                session.GetFlag,
+                session.HasImportantItem
             );
         }
     }
