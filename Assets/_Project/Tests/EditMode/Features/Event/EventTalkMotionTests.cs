@@ -121,6 +121,22 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void ApplyPose_ArmsHeld_KeepsTheHandStillButMovesTheHead()
+        {
+            // 剣を構えている間は、構えた手がぶれないよう腕を動かさない。頭は動かす。
+            var hand = _hand.position;
+            var head = _head.rotation;
+
+            for (var t = 0f; t < 6f; t += 0.05f)
+            {
+                _motion.ApplyPose(1f, t, 0f, moveArms: false);
+                Assert.AreEqual(hand, _hand.position, $"{t:F2} 秒で手が動いた");
+            }
+
+            Assert.Greater(Quaternion.Angle(head, _head.rotation), 0.5f);
+        }
+
+        [Test]
         public void ApplyPose_MovesTheHead()
         {
             var before = _head.rotation;

@@ -8,6 +8,7 @@ namespace CreativeAI.Gameplay
     /// 身振りは同じ調子の繰り返しにならないよう、なめらかな乱数(パーリンノイズ)で手を上げ下げし、台詞ごとに出方を変える。
     /// 骨の無い人物(ハリボテなど)は、体(<see cref="_body"/>)を傾けて弾ませる。体は Animator が戻さないので、元の姿勢から付け直す。
     /// 誰の台詞かは立ち絵の名前の頭(<see cref="_portraitPrefix"/>)で見分ける(<see cref="EventSpeech"/>)。
+    /// 剣を構えている間(<see cref="EventPlayerStance"/>)は、構えた手がぶれないよう腕は動かさない。
     /// </summary>
     // 首を向ける処理(HeadLookController など)のあとに上乗せする。
     [DefaultExecutionOrder(100)]
@@ -87,7 +88,12 @@ namespace CreativeAI.Gameplay
         private void LateUpdate()
         {
             if (EventSpeech.TryGet(_portraitPrefix, Time.time, out var weight, out var elapsed))
-                ApplyPose(weight, elapsed, EventSpeech.LineSeed);
+                ApplyPose(
+                    weight,
+                    elapsed,
+                    EventSpeech.LineSeed,
+                    !EventPlayerStance.IsHolding(_animator)
+                );
             else if (_bodyMoved)
                 ApplyPose(0f, 0f, 0f);
         }
@@ -95,8 +101,9 @@ namespace CreativeAI.Gameplay
         /// <summary>
         /// 話し始めから <paramref name="time"/> 秒の動きを、強さ <paramref name="weight"/>(0〜1)で付ける。
         /// <paramref name="seed"/> は台詞ごとに変える値で、身振りの出方を変える。骨には今の姿勢へ上乗せし、体は元の姿勢から付け直す。
+        /// <paramref name="moveArms"/> が false なら腕の身振りを付けない(構えている間など)。
         /// </summary>
-        public void ApplyPose(float weight, float time, float seed)
+        public void ApplyPose(float weight, float time, float seed, bool moveArms = true)
         {
             var root = transform;
             if (_body != null)
@@ -119,6 +126,8 @@ namespace CreativeAI.Gameplay
                 Swing(time * 0.6f, seed + 9f) * _nodDegrees * 0.6f * weight
             );
             Rotate(_chest, root.up, Swing(time * 0.5f, seed + 5f) * _twistDegrees * weight);
+            if (!moveArms)
+                return;
 
             // 右手は話し出しで一度上げ、あとは乱数が高いときだけ上げる(低い間は下ろして休む)。左手はときどき添える。
             var opening =

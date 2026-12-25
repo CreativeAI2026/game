@@ -37,6 +37,9 @@ namespace CreativeAI.Gameplay
         public static readonly int Fire = Animator.StringToHash("Fire");
         public static readonly int IsGuarding = Animator.StringToHash("IsGuarding");
 
+        /// <summary>イベントで剣を構えている間 true(<see cref="EventPlayerStance"/>)。同名の状態で構えの姿勢を保つ。</summary>
+        public static readonly int SwordReady = Animator.StringToHash("SwordReady");
+
         /// <summary>Throw ステートの再生速度の倍率。0 で投げモーションを止め、鎌を受け取ったら 1 に戻して続きを再生する。</summary>
         public static readonly int ThrowSpeed = Animator.StringToHash("ThrowSpeed");
 
@@ -76,6 +79,7 @@ namespace CreativeAI.Gameplay
             ("Slam", AnimatorControllerParameterType.Trigger),
             ("Fire", AnimatorControllerParameterType.Trigger),
             ("IsGuarding", AnimatorControllerParameterType.Bool),
+            ("SwordReady", AnimatorControllerParameterType.Bool),
             ("ThrowSpeed", AnimatorControllerParameterType.Float),
             ("ReturnToLocomotion", AnimatorControllerParameterType.Trigger),
             ("PlayerFlinch", AnimatorControllerParameterType.Trigger),

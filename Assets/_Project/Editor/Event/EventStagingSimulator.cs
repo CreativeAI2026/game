@@ -79,6 +79,17 @@ namespace CreativeAI.EditorTools
         /// <summary>プレイヤー(アオイ)の名前。</summary>
         public const string Player = "Player";
 
+        // 構えの command と、それで主人公が取る Animator の状態名(解く command は null)。
+        private static readonly Dictionary<string, string> StanceStates = new(
+            StringComparer.Ordinal
+        )
+        {
+            [EventPlayerStance.GuardCommand] = "Guard",
+            [EventPlayerStance.GuardEndCommand] = null,
+            [EventPlayerStance.ReadyCommand] = "SwordReady",
+            [EventPlayerStance.ReadyEndCommand] = null,
+        };
+
         // 立ち絵を消す command(DialogueStageCommands)。
         private const string HideLeftPortrait = "portrait.left.hide";
         private const string HideRightPortrait = "portrait.right.hide";
@@ -216,6 +227,20 @@ namespace CreativeAI.EditorTools
                             changed = true;
                         }
                         break;
+                    case EventPlayerStance.GuardCommand:
+                    case EventPlayerStance.GuardEndCommand:
+                    case EventPlayerStance.ReadyCommand:
+                    case EventPlayerStance.ReadyEndCommand:
+                    {
+                        // 構えたら、その姿勢でも調べるように区切る。
+                        var state = StanceStates[step.CommandName];
+                        if (actors.TryGetValue(Player, out var aoi) && aoi.State != state)
+                        {
+                            actors[Player] = aoi.WithState(state);
+                            changed = true;
+                        }
+                        break;
+                    }
                     case EventCharacterCommands.PlayCommand:
                     {
                         // 固定中に動きが変わったら(うずくまるなど)、その姿勢でも調べるように区切る。

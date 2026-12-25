@@ -33,6 +33,8 @@ namespace CreativeAI.Gameplay
                 EventCharacterCommands.AppearBeside(arg),
             [EventPlayerStance.GuardCommand] = (_, _) => EventPlayerStance.Guard(),
             [EventPlayerStance.GuardEndCommand] = (_, _) => EventPlayerStance.GuardEnd(),
+            [EventPlayerStance.ReadyCommand] = (_, _) => EventPlayerStance.Ready(),
+            [EventPlayerStance.ReadyEndCommand] = (_, _) => EventPlayerStance.ReadyEnd(),
             [EventShotCamera.FixCommand] = (arg, _) => EventShotCamera.FixByName(arg),
             [EventShotCamera.ReleaseCommand] = (_, _) => EventShotCamera.ReleaseNow(),
         };
@@ -43,6 +45,8 @@ namespace CreativeAI.Gameplay
             EventShotCamera.ReleaseCommand,
             EventPlayerStance.GuardCommand,
             EventPlayerStance.GuardEndCommand,
+            EventPlayerStance.ReadyCommand,
+            EventPlayerStance.ReadyEndCommand,
         };
 
         /// <summary>command がここで扱うものか。</summary>
