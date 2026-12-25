@@ -162,6 +162,26 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void LateUpdate_AnimatorNotUpdatingBones_LeavesTheBonesAlone()
+        {
+            // 映っていない・止まっている Animator は骨を書き直さないので、上乗せすると回転が積み重なる。
+            var animator = _root.AddComponent<Animator>();
+            animator.enabled = false;
+            var mesh = new GameObject("mesh", typeof(MeshRenderer));
+            mesh.transform.SetParent(_root.transform, false);
+            TestReflection.SetField(_motion, "_animator", animator);
+            TestReflection.SetField(_motion, "_portraitPrefix", "aoi_");
+            TestReflection.Invoke(_motion, "Awake");
+            EventSpeech.Begin("aoi_normal", "とても長い台詞をしゃべっているところ", Time.time - 1f);
+            var head = _head.rotation;
+
+            TestReflection.Invoke(_motion, "LateUpdate");
+
+            Assert.AreEqual(head, _head.rotation);
+            EventSpeech.ResetState();
+        }
+
+        [Test]
         public void ApplyPose_MovesTheHead()
         {
             var before = _head.rotation;

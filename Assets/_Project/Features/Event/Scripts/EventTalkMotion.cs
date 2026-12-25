@@ -81,9 +81,12 @@ namespace CreativeAI.Gameplay
         private Vector3 _bodyBasePosition;
         private Quaternion _bodyBaseRotation;
         private bool _bodyMoved; // 体を元の姿勢からずらしている
+        private Renderer[] _renderers = System.Array.Empty<Renderer>(); // Animator の見た目(映っているかを見る)
 
         private void Awake()
         {
+            if (_animator != null)
+                _renderers = _animator.GetComponentsInChildren<Renderer>(true);
             if (_animator != null && _animator.isHuman)
             {
                 if (_head == null)
@@ -103,7 +106,10 @@ namespace CreativeAI.Gameplay
 
         private void LateUpdate()
         {
-            if (EventSpeech.TryGet(_portraitPrefix, Time.time, out var weight, out var elapsed))
+            if (
+                BonesRefreshed()
+                && EventSpeech.TryGet(_portraitPrefix, Time.time, out var weight, out var elapsed)
+            )
                 ApplyPose(
                     weight,
                     elapsed,
@@ -164,10 +170,32 @@ namespace CreativeAI.Gameplay
             Rotate(_leftForearm, root.right, -left * _gestureDegrees * weight);
         }
 
+        // Animator がこのフレームに骨の姿勢を書き直したか。映っていない間(CullUpdateTransforms)は書き直さないので、
+        // 上乗せすると回転が毎フレーム積み重なり、映った瞬間や影で首や腕がねじれて見える。
+        private bool BonesRefreshed()
+        {
+            if (_animator == null || _renderers.Length == 0)
+                return true;
+            if (!_animator.isActiveAndEnabled)
+                return false;
+            if (_animator.cullingMode == AnimatorCullingMode.AlwaysAnimate)
+                return true;
+            foreach (var r in _renderers)
+            {
+                if (r != null && r.isVisible)
+                    return true;
+            }
+            return false;
+        }
+
         /// <summary>いま手振りをするか。手振りの相手を決めていれば、その誰かが近くに出ているときだけ。</summary>
         public bool GesturesNow() =>
             _gestureWith.Length == 0
-            || EventCharacterPresence.AnyShownNear(_gestureWith, transform.position, _gestureRadius);
+            || EventCharacterPresence.AnyShownNear(
+                _gestureWith,
+                transform.position,
+                _gestureRadius
+            );
 
         /// <summary>その立ち絵の台詞で体を揺らすか。揺らす立ち絵を並べていなければ、どの台詞でも揺らす。</summary>
         public bool MovesBodyFor(string portrait) =>
