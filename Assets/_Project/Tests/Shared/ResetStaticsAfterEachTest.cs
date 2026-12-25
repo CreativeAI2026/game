@@ -33,6 +33,7 @@ namespace CreativeAI.Tests
             InteractPromptService.ResetState();
             NoiseEventBus.ResetState();
             EventPlayer.ResetState();
+            EventSpeech.ResetState();
             ItemCatalog.InjectForTests(null);
             WeaponCatalog.InjectForTests(null);
             SessionState.End();

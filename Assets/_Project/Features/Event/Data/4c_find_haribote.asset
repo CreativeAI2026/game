@@ -44,29 +44,6 @@ MonoBehaviour:
     _weaponKey: 
     _encounterId: 
     _message: 
-    _command: background.black.fill
-    _arg: 0.5
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 5
-    _speaker: 
-    _portrait: 
-    _text: 
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _encounterId: 
-    _message: 
     _command: player.moveTo
     _arg: 4c_talk_aoi
     _cases: []
@@ -91,7 +68,7 @@ MonoBehaviour:
     _encounterId: 
     _message: 
     _command: camera.fix
-    _arg: 4c_talk_shot
+    _arg: 4c_find_shot_start
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
@@ -113,8 +90,8 @@ MonoBehaviour:
     _weaponKey: 
     _encounterId: 
     _message: 
-    _command: background.black.clear
-    _arg: 0.5
+    _command: camera.fix
+    _arg: 4c_find_shot:1.8
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
@@ -254,6 +231,29 @@ MonoBehaviour:
     _message: 
     _command: character.riseFrom
     _arg: Haribote:Haribote_Dormant:4c_talk_haribote
+    _cases: []
+    _thenTarget: 0
+    _elseTarget: 0
+    _joinTarget: 0
+    _accept: []
+    _consume: 0
+    _prompt: 
+    _endOnWrong: 0
+    _usedText: 
+    _cancelText: 
+  - _kind: 5
+    _speaker: 
+    _portrait: 
+    _text: 
+    _flagKey: 
+    _flagValue: 
+    _options: []
+    _itemKey: 
+    _weaponKey: 
+    _encounterId: 
+    _message: 
+    _command: camera.fix
+    _arg: 4c_talk_shot
     _cases: []
     _thenTarget: 0
     _elseTarget: 0

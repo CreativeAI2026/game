@@ -10,9 +10,11 @@ namespace CreativeAI.Tests.EditMode
     public class EventWorldCommandsTests
     {
         [TestCase(SwingDoor.CloseCommand)]
+        [TestCase(SwingDoor.OpenCommand)]
         [TestCase(CraftMaterialCheck.Command)]
         [TestCase(FieldEventEnemy.AppearCommand)]
         [TestCase(FieldEventEnemy.VanishCommand)]
+        [TestCase(BattleEncounter.ClearCommand)]
         [TestCase(EventCharacterCommands.HideCommand)]
         [TestCase(EventCharacterCommands.ShowCommand)]
         [TestCase(EventCharacterCommands.MoveToCommand)]
@@ -20,6 +22,8 @@ namespace CreativeAI.Tests.EditMode
         [TestCase(EventCharacterCommands.AppearAtCommand)]
         [TestCase(EventShotCamera.FixCommand)]
         [TestCase(EventShotCamera.ReleaseCommand)]
+        [TestCase(EventPlayerStance.ReadyCommand)]
+        [TestCase(EventPlayerStance.ReadyEndCommand)]
         public void Handles_WorldCommands_IsTrue(string command)
         {
             Assert.IsTrue(EventWorldCommands.Handles(command));
@@ -29,6 +33,9 @@ namespace CreativeAI.Tests.EditMode
         [TestCase(EventShotCamera.FixCommand, true)]
         [TestCase(EventCharacterCommands.HideCommand, true)]
         [TestCase(SwingDoor.CloseCommand, true)]
+        [TestCase(SwingDoor.OpenCommand, true)]
+        [TestCase(EventPlayerStance.ReadyCommand, false)]
+        [TestCase(EventPlayerStance.ReadyEndCommand, false)]
         public void RequiresArg_OnlyTheArglessCommandsDoNot(string command, bool expected)
         {
             Assert.AreEqual(expected, EventWorldCommands.RequiresArg(command));

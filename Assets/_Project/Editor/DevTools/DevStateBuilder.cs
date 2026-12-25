@@ -74,6 +74,7 @@ namespace CreativeAI.EditorTools
 
             // 同じ進行度で先に見終えているはずの 1 回きりのイベント(進行度を進めないもの)は、見終えた印を付ける。
             // 付けないと、その場所の「調べる」のピンや発火がやり直しで残ってしまう。
+            var seen = new HashSet<EventDefinition>(); // 同じ進行度で見終えた扱いにしたもの(報酬も持たせる)
             bool reachedTarget = false;
             foreach (var earlier in SortByProgress(all))
             {
@@ -88,6 +89,8 @@ namespace CreativeAI.EditorTools
                     && earlier.Repeat == EventRepeat.Once
                     && !earlier.AdvancesProgress
                 )
+                {
+                    seen.Add(earlier);
                     flags.Add(
                         new DevState.FlagEntry
                         {
@@ -95,13 +98,14 @@ namespace CreativeAI.EditorTools
                             value = ProgressFlags.SeenValue,
                         }
                     );
+                }
             }
 
             foreach (var earlier in SortByProgress(all))
             {
                 if (
                     ReferenceEquals(earlier, target)
-                    || StartProgress(earlier) >= targetProgress
+                    || (StartProgress(earlier) >= targetProgress && !seen.Contains(earlier))
                     || IsOtherRoute(earlier, target)
                 )
                     continue;

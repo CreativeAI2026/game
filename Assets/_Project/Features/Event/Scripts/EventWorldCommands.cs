@@ -16,10 +16,12 @@ namespace CreativeAI.Gameplay
         )
         {
             [SwingDoor.CloseCommand] = (arg, _) => SwingDoor.CloseByName(arg),
+            [SwingDoor.OpenCommand] = (arg, _) => SwingDoor.OpenByName(arg),
             [CraftMaterialCheck.Command] = (arg, progress) =>
                 CraftMaterialCheck.Run(arg, SessionState.Current?.Inventory, progress),
             [FieldEventEnemy.AppearCommand] = (arg, _) => FieldEventEnemy.AppearByName(arg),
             [FieldEventEnemy.VanishCommand] = (arg, _) => FieldEventEnemy.VanishByName(arg),
+            [BattleEncounter.ClearCommand] = (arg, _) => BattleEncounter.ClearByName(arg),
             [EventCharacterCommands.HideCommand] = (arg, _) => EventCharacterCommands.Hide(arg),
             [EventCharacterCommands.ShowCommand] = (arg, _) => EventCharacterCommands.Show(arg),
             [EventCharacterCommands.MoveToCommand] = (arg, _) => EventCharacterCommands.MoveTo(arg),
@@ -32,6 +34,8 @@ namespace CreativeAI.Gameplay
                 EventCharacterCommands.AppearBeside(arg),
             [EventPlayerStance.GuardCommand] = (_, _) => EventPlayerStance.Guard(),
             [EventPlayerStance.GuardEndCommand] = (_, _) => EventPlayerStance.GuardEnd(),
+            [EventPlayerStance.ReadyCommand] = (_, _) => EventPlayerStance.Ready(),
+            [EventPlayerStance.ReadyEndCommand] = (_, _) => EventPlayerStance.ReadyEnd(),
             [EventShotCamera.FixCommand] = (arg, _) => EventShotCamera.FixByName(arg),
             [EventShotCamera.ReleaseCommand] = (_, _) => EventShotCamera.ReleaseNow(),
         };
@@ -42,6 +46,8 @@ namespace CreativeAI.Gameplay
             EventShotCamera.ReleaseCommand,
             EventPlayerStance.GuardCommand,
             EventPlayerStance.GuardEndCommand,
+            EventPlayerStance.ReadyCommand,
+            EventPlayerStance.ReadyEndCommand,
         };
 
         /// <summary>command がここで扱うものか。</summary>

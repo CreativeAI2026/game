@@ -101,6 +101,46 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void Run_PlayerGuard_PosesThePlayerInGuardUntilItEnds()
+        {
+            var steps = new[]
+            {
+                Cmd("player.moveTo", "aoi_a"),
+                Cmd("player.guard", ""),
+                Cmd("camera.fix", "shot_1"),
+                Say("aoi_anger"),
+                Cmd("player.guardEnd", ""),
+                Say("aoi_normal"),
+            };
+
+            var moments = EventStagingSimulator.Run(steps, Resolve);
+
+            Assert.That(moments, Has.Count.EqualTo(2));
+            Assert.That(moments[0].Actors["Player"].State, Is.EqualTo("Guard"));
+            Assert.That(moments[1].Actors["Player"].State, Is.Null);
+        }
+
+        [Test]
+        public void Run_PlayerReady_PosesThePlayerWithTheSwordUntilItEnds()
+        {
+            var steps = new[]
+            {
+                Cmd("player.moveTo", "aoi_a"),
+                Cmd("player.ready", ""),
+                Cmd("camera.fix", "shot_1"),
+                Say("aoi_anger"),
+                Cmd("player.readyEnd", ""),
+                Say("aoi_normal"),
+            };
+
+            var moments = EventStagingSimulator.Run(steps, Resolve);
+
+            Assert.That(moments, Has.Count.EqualTo(2));
+            Assert.That(moments[0].Actors["Player"].State, Is.EqualTo("SwordReady"));
+            Assert.That(moments[1].Actors["Player"].State, Is.Null);
+        }
+
+        [Test]
         public void Run_MotionChangesWhileFixed_SplitsIntoParts()
         {
             var steps = new[]

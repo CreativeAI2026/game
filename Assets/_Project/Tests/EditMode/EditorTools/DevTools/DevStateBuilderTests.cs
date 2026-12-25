@@ -145,6 +145,26 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void ForEvent_GivesRewardsOfEarlierOnceEventsAtTheSameProgress()
+        {
+            // 剣を拾うイベント(進行度 3・1回きり)を見終えてから戦うイベント(進行度 3)へ進む。
+            var pick = EventDefinition.Create(
+                "2b_pick",
+                new[] { EventCondition.Progress(3) },
+                new[] { EventStep.GiveWeapon("sword") },
+                0,
+                EventRepeat.Once,
+                false
+            );
+            _created.Add(pick);
+            var target = Make("3_battle", new[] { EventCondition.Progress(3) });
+
+            var state = DevStateBuilder.ForEvent(target, new[] { target, pick });
+
+            CollectionAssert.AreEqual(new[] { "sword" }, state.weapons);
+        }
+
+        [Test]
         public void ForEvent_SkipsRewardsOfEarlierEventsOnTheOtherRoute()
         {
             // 対象は hero_choice = same のルート。別の値を求めるもの・same でないことを求めるものは別ルート。

@@ -24,8 +24,12 @@ namespace CreativeAI.Tests.EditMode
             // 台詞・ウィンドウを閉じる・戦闘の順序を見るための記録(戦闘は FakeEventBattle が書き込む)。
             public readonly List<string> Timeline = new();
 
+            // 台詞を出している間に、話している人として載っていた立ち絵。
+            public readonly List<string> SpeakingPortraits = new();
+
             public IEnumerator ShowLine(string speaker, string portrait, string text)
             {
+                SpeakingPortraits.Add(EventSpeech.CurrentPortrait);
                 Lines.Add(text);
                 Timeline.Add(text);
                 yield break;
@@ -163,6 +167,22 @@ namespace CreativeAI.Tests.EditMode
                 },
                 6
             );
+
+        [Test]
+        public void Play_Line_MarksTheSpeakerOnlyWhileTheLineIsShown()
+        {
+            var ev = EventDefinition.Create(
+                "talk",
+                new[] { EventCondition.Progress(0) },
+                new[] { EventStep.Line(null, "aoi_normal", "よう") },
+                1
+            );
+
+            Drive(_player.Play(ev));
+
+            CollectionAssert.AreEqual(new[] { "aoi_normal" }, _view.SpeakingPortraits);
+            Assert.IsNull(EventSpeech.CurrentPortrait);
+        }
 
         [Test]
         public void Play_GiveItemWithoutInventory_WarnsButStillShowsPresentation()

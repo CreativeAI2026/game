@@ -1,9 +1,7 @@
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using CreativeAI.Gameplay;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -15,36 +13,30 @@ namespace CreativeAI.EditorTools
     /// 目印(<see cref="EventShotPoint"/>)に型と映す人物を決めてあれば、構図ルール(<see cref="ShotFramingRules"/>)で置き直せる。
     /// 家具などの見た目は Play 中に読み込まれる小物シーンにあるので、「小物シーンを開く」で重ねてから確かめる。
     /// 会話の立ち絵とウィンドウが覆う範囲も重ねて出し、顔がその裏に入っていないかも調べる。
+    /// 中身の処理は <see cref="EventStagingSession"/> にある。
     /// </summary>
     public sealed class EventStagingWindow : EditorWindow
     {
-        private const string EventDataFolder = "Assets/_Project/Features/Event/Data";
-        private const int PreviewWidth = 960;
-        private const int PreviewHeight = 540;
-
         private EventDefinition[] _events = System.Array.Empty<EventDefinition>();
         private int _eventIndex = -1;
-        private List<StagedMoment> _moments = new();
         private int _momentIndex = -1;
         private readonly Dictionary<int, List<string>> _issuesByMoment = new();
         private List<string> _issues = new();
         private Vector2 _listScroll;
 
-        private EventStagingScene _stage;
-        private Camera _previewCamera;
-        private RenderTexture _texture;
-        private readonly List<Scene> _openedPropScenes = new();
-        private ConversationUiLayout _ui; // 会話の UI の範囲(読めなければ null で、UI の重なりは調べない)
+        private EventStagingSession _session;
+        private List<Scene> _openedPropScenes = new();
         private bool _showUi = true;
+
+        private IReadOnlyList<StagedMoment> Moments => _session.Moments;
 
         [MenuItem("Tools/CreativeAI/イベント演出プレビュー")]
         private static void Open() => GetWindow<EventStagingWindow>("イベント演出プレビュー");
 
         private void OnEnable()
         {
-            _stage = new EventStagingScene();
-            _ui = ConversationUiLayout.Load();
-            LoadEvents();
+            _session = new EventStagingSession(ConversationUiLayout.Load());
+            _events = EventStagingSession.LoadEventAssets();
             AssemblyReloadEvents.beforeAssemblyReload += Cleanup;
             EditorApplication.playModeStateChanged += OnPlayModeChanged;
         }
@@ -65,38 +57,8 @@ namespace CreativeAI.EditorTools
         // 仮の人物・一時的な当たり・プレビュー用のカメラと絵を消す(保存されるシーンに残さない)。
         private void Cleanup()
         {
-            _stage?.Dispose();
-            if (_previewCamera != null)
-                DestroyImmediate(_previewCamera.gameObject);
-            if (_texture != null)
-            {
-                _texture.Release();
-                DestroyImmediate(_texture);
-            }
-            _previewCamera = null;
-            _texture = null;
+            _session?.Dispose();
             _momentIndex = -1;
-        }
-
-        private void LoadEvents()
-        {
-            _events = AssetDatabase
-                .FindAssets("t:EventDefinition", new[] { EventDataFolder })
-                .Select(guid =>
-                    AssetDatabase.LoadAssetAtPath<EventDefinition>(
-                        AssetDatabase.GUIDToAssetPath(guid)
-                    )
-                )
-                .Where(e => e != null)
-                .OrderBy(e => LeadingNumber(e.Id))
-                .ThenBy(e => e.Id)
-                .ToArray();
-        }
-
-        private static int LeadingNumber(string id)
-        {
-            var digits = new string((id ?? "").TakeWhile(char.IsDigit).ToArray());
-            return int.TryParse(digits, out var n) ? n : int.MaxValue;
         }
 
         private void OnGUI()
@@ -139,8 +101,8 @@ namespace CreativeAI.EditorTools
                     SelectEvent(picked);
                 if (GUILayout.Button("読み直す", EditorStyles.toolbarButton, GUILayout.Width(70)))
                 {
-                    _ui = ConversationUiLayout.Load();
-                    LoadEvents();
+                    _session.Ui = ConversationUiLayout.Load();
+                    _events = EventStagingSession.LoadEventAssets();
                     SelectEvent(_eventIndex);
                 }
                 GUILayout.FlexibleSpace();
@@ -160,21 +122,10 @@ namespace CreativeAI.EditorTools
         {
             _eventIndex = index;
             _issuesByMoment.Clear();
-            _stage.Dispose();
             _momentIndex = -1;
-            if (index < 0 || index >= _events.Length)
-            {
-                _moments = new List<StagedMoment>();
-                return;
-            }
-            var definition = _events[index];
-            _moments = EventStagingSimulator.Run(
-                definition.Steps,
-                EventStagingScene.FindPoint,
-                EventStagingScene.InitialActors(definition),
-                _ui != null ? _ui.IsLeft : null
-            );
-            if (_moments.Count > 0)
+            var valid = index >= 0 && index < _events.Length;
+            _session.Load(valid ? _events[index] : null);
+            if (Moments.Count > 0)
                 SelectMoment(0);
         }
 
@@ -185,11 +136,11 @@ namespace CreativeAI.EditorTools
                 GUILayout.Width(300)
             );
             _listScroll = scroll.scrollPosition;
-            if (_moments.Count == 0)
+            if (Moments.Count == 0)
                 EditorGUILayout.HelpBox("camera.fix のある場面がありません。", MessageType.Info);
-            for (var i = 0; i < _moments.Count; i++)
+            for (var i = 0; i < Moments.Count; i++)
             {
-                var m = _moments[i];
+                var m = Moments[i];
                 var label = m.Part > 1 ? $"{m.ShotId} ({m.Part})" : m.ShotId;
                 if (_issuesByMoment.TryGetValue(i, out var found))
                     label = found.Count == 0 ? $"✓ {label}" : $"⚠{found.Count} {label}";
@@ -202,7 +153,7 @@ namespace CreativeAI.EditorTools
                 );
             }
             EditorGUILayout.Space();
-            using (new EditorGUI.DisabledScope(_moments.Count == 0))
+            using (new EditorGUI.DisabledScope(Moments.Count == 0))
             {
                 if (GUILayout.Button("このイベントを全部調べる"))
                     CheckAll();
@@ -212,144 +163,24 @@ namespace CreativeAI.EditorTools
         private void SelectMoment(int index)
         {
             // 場面の無いイベントや、選び直しで一覧が変わったあとの古い番号では何もしない。
-            if (index < 0 || index >= _moments.Count)
+            if (index < 0 || index >= Moments.Count)
                 return;
             _momentIndex = index;
-            var moment = _moments[index];
-            _stage.Stage(moment);
-            _issues = Check(moment);
+            _session.Show(index);
+            _issues = _session.Check(index);
             _issuesByMoment[index] = _issues;
-            Render(moment);
+            _session.Render(index);
             Repaint();
         }
 
         private void CheckAll()
         {
-            if (_moments.Count == 0)
+            if (Moments.Count == 0)
                 return;
             var keep = _momentIndex;
-            for (var i = 0; i < _moments.Count; i++)
+            for (var i = 0; i < Moments.Count; i++)
                 SelectMoment(i);
-            SelectMoment(Mathf.Clamp(keep, 0, _moments.Count - 1));
-        }
-
-        // 場面の構図の問題を調べる。
-        private List<string> Check(StagedMoment moment)
-        {
-            var point = EventStagingScene.FindShot(moment.ShotId);
-            if (point == null)
-                return new List<string> { $"カメラの目印 '{moment.ShotId}' がシーンにありません" };
-            var pose = PoseOf(point);
-            var (named, foreground, _) = SubjectsFor(point, pose);
-            if (named.Count == 0)
-                return new List<string> { "映っている人物がいません" };
-            // 映す人物に入れていなくても、画面に入っている人は UI に隠れないかなども見る。
-            var subjects = named.Concat(InFrame(pose).Where(s => !named.Contains(s))).ToList();
-            _stage.AddTempColliders(subjects[0].Feet);
-            try
-            {
-                return ShotFramingRules.FindIssues(
-                    pose,
-                    subjects,
-                    foreground,
-                    EventStagingScene.IsBlocked,
-                    CoversFor(moment)
-                );
-            }
-            finally
-            {
-                _stage.RemoveTempColliders();
-            }
-        }
-
-        // 調べる人物。目印に映す人物が決めてあればその人たち、無ければ画面の中にいる全員。
-        // 肩越しは先頭が手前で2人目が主役、引きは先頭が主役。決めていなければ主役なし。
-        private (List<FramingSubject> subjects, int foreground, int main) SubjectsFor(
-            EventShotPoint point,
-            ShotPose pose
-        )
-        {
-            var all = _stage.Subjects;
-            if (point.Subjects.Count > 0)
-            {
-                var named = point.Subjects.Where(all.ContainsKey).Select(n => all[n]).ToList();
-                return point.Framing switch
-                {
-                    ShotFraming.OverShoulder => (named, 0, 1),
-                    ShotFraming.Wide => (named, -1, 0),
-                    _ => (named, -1, -1),
-                };
-            }
-            return (InFrame(pose), -1, -1);
-        }
-
-        // 画面の中にいる人物(体の真ん中が映っている人)。
-        private List<FramingSubject> InFrame(ShotPose pose) =>
-            _stage
-                .Subjects.Values.Where(s =>
-                {
-                    var v = ShotFramingRules.Viewport(pose, s.At(0.5f));
-                    return v.z > 0.5f && v.x >= 0f && v.x <= 1f && v.y >= 0f && v.y <= 1f;
-                })
-                .ToList();
-
-        // 場面で画面を覆う会話の UI。台詞が無ければ何も出ない。立ち絵は人ごとに1枚(表情違いは同じ範囲)。
-        private List<ScreenCover> CoversFor(StagedMoment moment)
-        {
-            var covers = new List<ScreenCover>();
-            if (_ui == null || moment.Speakers.Count == 0)
-                return covers;
-            covers.Add(new ScreenCover(_ui.Window, "ウィンドウ"));
-            var seen = new HashSet<string>();
-            foreach (var key in moment.Portraits.OrderBy(k => k))
-            {
-                var who = key.Split('_')[0];
-                if (seen.Add(who))
-                    covers.Add(new ScreenCover(_ui.Portrait(key), $"{who} の立ち絵"));
-            }
-            return covers;
-        }
-
-        private static ShotPose PoseOf(EventShotPoint point)
-        {
-            var euler = point.transform.eulerAngles;
-            return new ShotPose(
-                point.transform.position,
-                euler.y,
-                Mathf.DeltaAngle(0f, euler.x),
-                point.FieldOfView
-            );
-        }
-
-        private void Render(StagedMoment moment)
-        {
-            var point = EventStagingScene.FindShot(moment.ShotId);
-            if (point == null)
-                return;
-            if (_previewCamera == null)
-            {
-                var go = new GameObject("[Preview] EventStagingCamera")
-                {
-                    hideFlags = HideFlags.HideAndDontSave,
-                };
-                _previewCamera = go.AddComponent<Camera>();
-                _previewCamera.enabled = false;
-                _previewCamera.nearClipPlane = 0.1f;
-                _previewCamera.farClipPlane = 500f;
-            }
-            if (_texture == null)
-                _texture = new RenderTexture(PreviewWidth, PreviewHeight, 24)
-                {
-                    hideFlags = HideFlags.HideAndDontSave,
-                };
-            _previewCamera.transform.SetPositionAndRotation(
-                point.transform.position,
-                point.transform.rotation
-            );
-            _previewCamera.fieldOfView = point.FieldOfView;
-            _previewCamera.aspect = ShotFramingRules.Aspect;
-            _previewCamera.targetTexture = _texture;
-            _previewCamera.Render();
+            SelectMoment(Mathf.Clamp(keep, 0, Moments.Count - 1));
         }
 
         private void DrawPreview()
@@ -361,12 +192,13 @@ namespace CreativeAI.EditorTools
                 GUILayout.ExpandWidth(true)
             );
             rect.height = rect.width / ShotFramingRules.Aspect;
-            if (_texture == null || _momentIndex < 0)
+            var texture = _session.Texture;
+            if (texture == null || _momentIndex < 0)
             {
                 EditorGUI.DrawRect(rect, Color.black);
                 return;
             }
-            GUI.DrawTexture(rect, _texture, ScaleMode.ScaleToFit, false);
+            GUI.DrawTexture(rect, texture, ScaleMode.ScaleToFit, false);
 
             // 三分割の線と、頭を入れる上限の線。
             var guide = new Color(1f, 1f, 1f, 0.35f);
@@ -393,7 +225,7 @@ namespace CreativeAI.EditorTools
 
             // 会話の UI が覆う範囲(半透明)。
             if (_showUi)
-                foreach (var cover in CoversFor(_moments[_momentIndex]))
+                foreach (var cover in _session.CoversFor(Moments[_momentIndex]))
                 {
                     var box = ToGui(rect, cover.Rect);
                     Handles.DrawSolidRectangleWithOutline(
@@ -409,11 +241,11 @@ namespace CreativeAI.EditorTools
                 }
 
             // 人物の四角(頭の上の余白を含む)。
-            var point = EventStagingScene.FindShot(_moments[_momentIndex].ShotId);
+            var point = EventStagingScene.FindShot(Moments[_momentIndex].ShotId);
             if (point == null)
                 return;
-            var pose = PoseOf(point);
-            foreach (var pair in _stage.Subjects)
+            var pose = EventStagingSession.PoseOf(point);
+            foreach (var pair in _session.Subjects)
             {
                 var r = ShotFramingRules.Rect(pose, pair.Value);
                 if (r.Depth <= 0.5f)
@@ -445,7 +277,7 @@ namespace CreativeAI.EditorTools
         {
             if (_momentIndex < 0)
                 return;
-            var moment = _moments[_momentIndex];
+            var moment = Moments[_momentIndex];
             var point = EventStagingScene.FindShot(moment.ShotId);
             if (_issues.Count == 0)
                 EditorGUILayout.HelpBox("問題は見つかりませんでした。", MessageType.Info);
@@ -480,145 +312,23 @@ namespace CreativeAI.EditorTools
                             canSolve
                                 ? $"ルールで置き直す({point.Framing})"
                                 : "ルールで置き直す(型が手置き)"
-                        )
+                        ) && _session.Solve(_momentIndex)
                     )
-                        Solve(point);
+                        SelectMoment(_momentIndex);
                 }
             }
         }
-
-        // 目印の型と映す人物から、構図ルールでカメラを探して目印を動かす(元に戻せる)。
-        private void Solve(EventShotPoint point)
-        {
-            var all = _stage.Subjects;
-            var names = point.Subjects.Count > 0 ? point.Subjects.ToList() : all.Keys.ToList();
-            var subjects = names.Where(all.ContainsKey).Select(n => all[n]).ToList();
-            if (
-                subjects.Count == 0
-                || (point.Framing == ShotFraming.OverShoulder && subjects.Count < 2)
-            )
-            {
-                Debug.LogWarning(
-                    $"[EventStaging] {point.Id}: 映す人物が足りません(肩越しは手前と相手の2人)。"
-                );
-                return;
-            }
-
-            var (axisFrom, axisTo, side) = PreviousSide(subjects);
-            // 同じカメラを使う場面の UI をまとめて避ける(台詞が進んで出る立ち絵が変わっても隠れないように)。
-            var covers = _moments
-                .Where(m => m.ShotId == point.Id)
-                .SelectMany(CoversFor)
-                .GroupBy(c => c.Label)
-                .Select(g => g.First())
-                .ToList();
-            _stage.AddTempColliders(subjects[0].Feet);
-            ShotPose? found;
-            try
-            {
-                found =
-                    point.Framing == ShotFraming.OverShoulder
-                        ? ShotFramingRules.SolveOverShoulder(
-                            subjects,
-                            0,
-                            1,
-                            EventStagingScene.IsBlocked,
-                            EventStagingScene.IsCameraSpotFree,
-                            EventStagingScene.CeilingAbove(subjects[0].At(0.5f)) - 0.5f,
-                            axisFrom,
-                            axisTo,
-                            side,
-                            covers
-                        )
-                        : ShotFramingRules.SolveWide(
-                            subjects,
-                            0,
-                            EventStagingScene.IsBlocked,
-                            EventStagingScene.IsCameraSpotFree,
-                            axisFrom,
-                            axisTo,
-                            side,
-                            covers
-                        );
-            }
-            finally
-            {
-                _stage.RemoveTempColliders();
-            }
-            if (found == null)
-            {
-                Debug.LogWarning(
-                    $"[EventStaging] {point.Id}: ルールに合うカメラの位置が見つかりませんでした。人物の位置を見直してください。"
-                );
-                return;
-            }
-
-            var pose = found.Value;
-            Undo.RecordObject(point.transform, "ルールで置き直す");
-            point.transform.SetPositionAndRotation(pose.Position, pose.Rotation);
-            var so = new SerializedObject(point);
-            so.FindProperty("_fieldOfView").floatValue = pose.FieldOfView;
-            so.ApplyModifiedProperties();
-            EditorSceneManager.MarkSceneDirty(point.gameObject.scene);
-            SelectMoment(_momentIndex);
-        }
-
-        // 180度ルール: 前の場面で同じ2人が同じ所にいたら、その場面のカメラと同じ側から探す。
-        private (Vector3 from, Vector3 to, int side) PreviousSide(List<FramingSubject> subjects)
-        {
-            if (subjects.Count < 2)
-                return (default, default, 0);
-            var a = subjects[0];
-            var b = subjects[1];
-            for (var i = _momentIndex - 1; i >= 0; i--)
-            {
-                var prev = _moments[i];
-                if (prev.ShotId == _moments[_momentIndex].ShotId)
-                    continue;
-                if (!SameSpot(prev, a) || !SameSpot(prev, b))
-                    continue;
-                var shot = EventStagingScene.FindShot(prev.ShotId);
-                if (shot == null)
-                    continue;
-                var side = ShotFramingRules.SideOf(a.Feet, b.Feet, shot.transform.position);
-                return (a.Feet, b.Feet, side);
-            }
-            return (default, default, 0);
-        }
-
-        private static bool SameSpot(StagedMoment moment, FramingSubject s) =>
-            moment.Actors.TryGetValue(s.Name, out var actor)
-            && (actor.Position - s.Feet).sqrMagnitude < 0.01f;
 
         // 小物シーン(家具などの見た目)を重ねて開く / 開いたものを閉じる。
         private void ToggleProps()
         {
             if (_openedPropScenes.Count > 0)
             {
-                foreach (var scene in _openedPropScenes)
-                {
-                    if (!scene.IsValid() || !scene.isLoaded)
-                        continue;
-                    // 小物を動かしていたら、保存せずに閉じると消えるので残す。
-                    if (scene.isDirty)
-                    {
-                        Debug.LogWarning(
-                            $"[EventStaging] {scene.name} は変更があるので閉じません。保存してから閉じてください。"
-                        );
-                        continue;
-                    }
-                    EditorSceneManager.CloseScene(scene, true);
-                }
+                EventStagingSession.ClosePropScenes(_openedPropScenes);
                 _openedPropScenes.Clear();
                 return;
             }
-            foreach (var part in PropSceneWorkflow.Parts)
-            {
-                var path = PropSceneWorkflow.ScenePath(part);
-                if (!File.Exists(path) || SceneManager.GetSceneByPath(path).isLoaded)
-                    continue;
-                _openedPropScenes.Add(EditorSceneManager.OpenScene(path, OpenSceneMode.Additive));
-            }
+            _openedPropScenes = EventStagingSession.OpenPropScenes();
             if (_momentIndex >= 0)
                 SelectMoment(_momentIndex);
         }

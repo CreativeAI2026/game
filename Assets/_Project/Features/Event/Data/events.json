@@ -10,24 +10,37 @@
 
               {"kind": "command", "command": "background.black" },
               {"kind": "command", "command": "portrait.left.obscure" },
+              {"kind":"command","command":"player.moveTo","arg":"0_wake_aoi"},
+              {"kind":"command","command":"camera.fix","arg":"0_pov_floor"},
               {"kind":"line","portrait":"aoi_confused","text":"「…っ、う……。 い、てて……。」"},
               {"kind":"line","portrait":"aoi_confused","text":"「…あれ。 俺、なんでこんな床で……？」"},
+              {"kind":"command","command":"background.black.clear","arg":"1.5"},
+              {"kind":"command","command":"camera.fix","arg":"0_pov_rise:2.5"},
               {"kind":"line","text":"痛む頭を押さえながら、ゆっくりと上体を起こす。 周囲を見渡すが、そこは見覚えのない殺風景な部屋だった。"},
+              {"kind":"command","command":"camera.fix","arg":"0_pov_wall:2.0"},
               {"kind":"line","text":"壁際には用途の分からない物品が並び、床には割れたガラスや書類が無造作に散乱している。"},
+              {"kind":"command","command":"camera.fix","arg":"0_pov_lab:2.0"},
               {"kind":"line","portrait":"aoi_question","text":"「なんだここ、倉庫…？ いや、なんかの研究施設って感じか。」"},
               {"kind":"line","portrait":"aoi_confused","text":"「ここに来る前、何してたっけ…。」"},
               {"kind":"line","portrait":"aoi_normal","text":"「…………。」"},
               {"kind":"line","portrait":"aoi_surprised","text":"「…あれ、 マジ？  なんも思い出せねー。」"},
+              {"kind":"command","command":"camera.fix","arg":"0_shard_shot"},
               {"kind":"line","text":"周囲に散らばる何かの破片に、自分の姿が反射する。"},
               {"kind": "command", "command": "portrait.left.reveal" }, 
               {"kind":"line","text":"着慣れたスタジャンに、ゆったりとしたパンツ、履き潰したスニーカー。"},
+              {"kind":"command","command":"camera.fix","arg":"0_talk_shot"},
               {"kind":"line","text":"ポケットを端から漁ってみるが、スマホも財布も、身分を示すようなものは何一つ入っていなかった。"},
               {"kind":"line","portrait":"aoi_normal","text":"名前は… アオイ。 うん、そこは分かる。そっから先がすっぽり抜けてやがる。"},
               {"kind":"line","portrait":"aoi_confused","text":"「記憶喪失ってやつかよ… いや笑えねぇって。」"},
               {"kind":"line","portrait":"aoi_normal","text":"「………」"},
               {"kind":"line","portrait":"aoi_normal","text":"「ま、ここで頭抱えて唸っててもしゃーないか… 考えて分かんねーもんは分かんねーし。」"},
               {"kind":"line","portrait":"aoi_normal","text":"「誰か人がいりゃ、ここがどこなのかくらい教えてくれるだろ。とりあえず、出口でも探してみるか。」"},
-              {"kind": "command", "command": "background.black.clear", "arg": "1.5" }
+              {"kind":"command","command":"portrait.left.hide"},
+              {"kind":"command","command":"portrait.right.hide"},
+              {"kind":"command","command":"window.hide"},
+              {"kind":"command","command":"background.black.fill","arg":"0.5"},
+              {"kind":"command","command":"camera.release"},
+              {"kind":"command","command":"background.black.clear","arg":"0.5"}
 
             ],
             "nextProgress":1
@@ -43,16 +56,33 @@
             ],
             "steps":[
 
+              {"kind":"command","command":"player.moveTo","arg":"1_talk_aoi"},
+              {"kind":"command","command":"camera.fix","arg":"1_talk_shot_start"},
+              {"kind":"command","command":"camera.fix","arg":"1_talk_shot:1.8"},
               {"kind":"line","portrait":"aoi_anger","text":"「チッ、出口どこだよ…」"},
               {"kind":"line","portrait":"aoi_normal","text":"「職員とかいねーのかな。おーい、誰かいませんかー？」"},
               {"kind":"line","text":"「…ァ……、……グ、ゥゥ……ッ。」"},
               {"kind":"line","portrait":"aoi_question","text":"「ん？  今、奥から声が…。」"},
+              {"kind":"command","command":"character.appearAt","arg":"TutorialBossDecoy:1_far_boss"},
+              {"kind":"command","command":"camera.fix","arg":"1_far_shot"},
               {"kind":"line","text":"廊下の曲がり角、非常灯が点滅する暗がりから、何かを引きずるような重たい足音が近づいてくる。"},
+              {"kind":"command","command":"character.moveTo","arg":"TutorialBossDecoy:1_near_boss"},
+              {"kind":"command","command":"camera.fix","arg":"1_face_shot"},
               {"kind":"line","portrait":"aoi_surprised","text":"「うおっ！？  んだアレ…？！」"},
+              {"kind":"command","command":"camera.fix","arg":"1_roar_shot"},
+              {"kind":"command","command":"character.play","arg":"TutorialBossDecoy:Roar"},
               {"kind":"line","text":"「……ッ！！  ア……ガアァアアアアアッ！！」"},
+              {"kind":"command","command":"camera.fix","arg":"1_face_shot"},
               {"kind":"line","portrait":"aoi_surprised","text":"「っ！？  やっばい！」"},
               {"kind":"line","portrait":"aoi_surprised","text":"「うわあああっ！？  待て待て、話通じる感じじゃねーぞコレ！」"},
               {"kind":"line","portrait":"aoi_anger","text":"「クソッ、一旦逃げるか…！」"},
+              {"kind":"command","command":"portrait.left.hide"},
+              {"kind":"command","command":"portrait.right.hide"},
+              {"kind":"command","command":"window.hide"},
+              {"kind":"command","command":"background.black.fill","arg":"0.5"},
+              {"kind":"command","command":"character.hide","arg":"TutorialBossDecoy"},
+              {"kind":"command","command":"camera.release"},
+              {"kind":"command","command":"background.black.clear","arg":"0.5"},
               {"kind":"command","command":"enemy.appear","arg":"tutorial_1:Door_R_37_8"}
 
             ],
@@ -72,23 +102,46 @@
 
               {"kind": "command", "command": "background.black.fill", "arg": "0.5" },
               {"kind":"command","command":"enemy.vanish","arg":"tutorial_1"},
+              {"kind":"command","command":"player.moveTo","arg":"2_hide_aoi"},
+              {"kind":"command","command":"door.close","arg":"Door_R_37_8"},
+              {"kind":"command","command":"camera.fix","arg":"2_hide_shot"},
               {"kind":"line","text":"視線を切るようにして、机の陰に潜り込む。"},
               {"kind":"line","text":"扉の向こう側で、ドォンと重い肉体がぶつかる音が響き、やがてズルズルと遠ざかっていく気配がする。"},
+              {"kind":"command","command":"background.black.clear","arg":"1.0"},
               {"kind":"line","portrait":"aoi_confused","text":"「あ、危ねぇ… 死ぬかと思った…。」"},
               {"kind":"line","portrait":"aoi_anger","text":"「なんなんだよ、あの白いバケモノ…！ 顔見た瞬間、めちゃくちゃブチ切れて突っ込んできたじゃねーか！」"},
               {"kind":"line","portrait":"aoi_confused","text":"「参ったな… あんなんにうろつかれてたら出口も探すに探せない。」"},
               {"kind":"line","portrait":"aoi_normal","text":"「どうあってもアイツをなんとかしなきゃいけないってことか…。」"},
-              {"kind": "command", "command": "background.black.clear", "arg": "1.0" },
-              {"kind":"line","portrait":"aoi_question","text":"「素手はキツイ。 なんか武器になりそうなもんは…おっ？」"},
-              {"kind":"giveWeapon","weaponKey":"sword","message":"「カッターの剣」を手に入れた。"},
-              {"kind":"line","portrait":"aoi_surprised","text":"「…カッターの剣？？ マジで何なんだこの施設。」"},
-              {"kind":"line","portrait":"aoi_normal","text":"「まぁでも、これなら武器として使えそうだな。 よし。」"},
-              {"kind":"line","portrait":"aoi_confused","text":"「割としっくりくるな。 なんかスポーツでもやってたのか？ 俺。」"},
-              {"kind":"line","portrait":"aoi_normal","text":"「ま、好都合だ。 ずっと引きこもっててもジリ貧だし… やるしかねーよな。」"},
-              {"kind":"line","portrait":"aoi_anger","text":"「待ってろよ。」"}
+              {"kind":"line","portrait":"aoi_normal","text":"「…けど、丸腰のまま出てっても、やられるだけだ。」"},
+              {"kind":"line","portrait":"aoi_question","text":"「まずは武器だ。 何か使えそうなもん、探してみるか。」"},
+              {"kind":"command","command":"portrait.left.hide"},
+              {"kind":"command","command":"portrait.right.hide"},
+              {"kind":"command","command":"window.hide"},
+              {"kind":"command","command":"background.black.fill","arg":"0.5"},
+              {"kind":"command","command":"camera.release"},
+              {"kind":"command","command":"background.black.clear","arg":"0.5"}
 
       ],
       "nextProgress": 3           
+    },
+
+    //隠れた部屋のキラキラ(剣)を E で拾う(拾うまでイベント3は始まらない)
+    {
+      "id": "2b_pick_sword",
+      "activation": "interact",
+      "repeat": "once",
+      "conditions": [
+        {"type":"progress","value": 3 }
+      ],
+      "steps": [
+                {"kind":"giveWeapon","weaponKey":"sword","message":"「カッターの剣」を手に入れた。"},
+                {"kind":"line","portrait":"aoi_surprised","text":"「…カッターの剣？？ マジで何なんだこの施設。」"},
+                {"kind":"line","portrait":"aoi_normal","text":"「まぁでも、これなら武器として使えそうだな。 よし。」"},
+                {"kind":"line","portrait":"aoi_confused","text":"「割としっくりくるな。 なんかスポーツでもやってたのか？ 俺。」"},
+                {"kind":"line","portrait":"aoi_normal","text":"「ま、好都合だ。 ずっと引きこもっててもジリ貧だし… やるしかねーよな。」"},
+                {"kind":"line","portrait":"aoi_anger","text":"「待ってろよ。」"},
+                {"kind":"setFlag","flag":"sword_found","value":"1"}
+      ]
     },
 
     //武器を見つける
@@ -96,19 +149,73 @@
     {
             "id": "3_battle_tutorial",
             "conditions": [
-              { "type": "progress", "value": 3 } 
+              { "type": "progress", "value": 3 },
+              { "type": "flag", "key": "sword_found", "value": "1" } 
               //ある場所に行ったとき
               ],
               "steps": [
 
+                {"kind":"command","command":"background.black.fill","arg":"0.5"},
+                {"kind":"command","command":"player.moveTo","arg":"3_ready_aoi"},
+                {"kind":"command","command":"character.appearAt","arg":"TutorialBossDecoy:3_ready_boss"},
+                {"kind":"command","command":"player.ready"},
+                {"kind":"command","command":"camera.fix","arg":"3_ready_back"},
+                {"kind":"command","command":"background.black.clear","arg":"0.5"},
+                {"kind":"command","command":"character.play","arg":"TutorialBossDecoy:Roar"},
+                {"kind":"command","command":"wait","arg":"1.8"},
+                {"kind":"command","command":"camera.fix","arg":"3_ready_hero"},
+                {"kind":"command","command":"camera.fix","arg":"3_ready_push:3"},
                 {"kind":"line","portrait":"aoi_anger","text":"「来いよデカブツ！」"},
+                {"kind":"command","command":"portrait.left.hide"},
+                {"kind":"command","command":"portrait.right.hide"},
+                {"kind":"command","command":"window.hide"},
+                {"kind":"command","command":"background.black.fill","arg":"0.5"},
+                {"kind":"command","command":"player.readyEnd"},
+                {"kind":"command","command":"character.hide","arg":"TutorialBossDecoy"},
+                {"kind":"command","command":"camera.release"},
+                {"kind":"command","command":"background.black.clear","arg":"0.5"},
                 {"kind":"battle","arena":"tutorial_3"},
+                {"kind":"command","command":"background.black.fill","arg":"0.5"},
+                {"kind":"command","command":"battle.clear","arg":"tutorial_3"},
+                {"kind":"command","command":"player.moveTo","arg":"3_ready_aoi"},
+                {"kind":"command","command":"character.appearAt","arg":"TutorialBossDecoy:3_ready_boss"},
+                {"kind":"command","command":"player.ready"},
+                {"kind":"command","command":"camera.fix","arg":"3_after_shot"},
+                {"kind":"command","command":"background.black.clear","arg":"0.5"},
                 {"kind":"line","portrait":"aoi_anger","text":"「っしゃ！ これでどうだ！！」"},
+                {"kind":"command","command":"character.play","arg":"TutorialBossDecoy:Flinch"},
+                {"kind":"command","command":"camera.fix","arg":"3_flinch_shot"},
                 {"kind":"line","text":"「グギャアアアアッ…！」"},
+                {"kind":"command","command":"camera.fix","arg":"3_after_shot"},
                 {"kind":"line","portrait":"aoi_anger","text":"「くっ…！ 痛ってぇな、この野郎！ まだ動くかよ、次でトドメを——。」"},
+                {"kind":"command","command":"character.play","arg":"TutorialBossDecoy:Flinch"},
+                {"kind":"command","command":"camera.fix","arg":"3_flinch_shot"},
                 {"kind":"line","text":"「ギ……ィィ、ァァアアッ…！」"},
+                {"kind":"command","command":"character.hide","arg":"TutorialBossDecoy"},
+                {"kind":"command","command":"player.readyEnd"},
+                {"kind":"command","command":"camera.fix","arg":"3_gone_shot"},
                 {"kind":"line","portrait":"aoi_surprised","text":"「あっ、おい！ …逃げやがった。」"},
                 {"kind":"line","portrait":"aoi_confused","text":"「はぁ…チッ、しぶとい奴だな。」"},
+                {"kind":"command","command":"portrait.left.hide"},
+                {"kind":"command","command":"portrait.right.hide"},
+                {"kind":"command","command":"window.hide"},
+                {"kind":"command","command":"background.black.fill","arg":"0.5"},
+                {"kind":"command","command":"camera.release"},
+                {"kind":"command","command":"background.black.clear","arg":"0.5"}
+
+      ],
+      "nextProgress": 4            
+    },
+
+    //倒したところのキラキラを E で拾うと続く(カードキーを拾って、腕の傷に気づく)
+    {
+      "id": "3b_pick_card_key",
+      "activation": "interact",
+      "repeat": "once",
+      "conditions": [
+        {"type":"progress","value": 4 }
+      ],
+      "steps": [
                 {"kind":"line","portrait":"aoi_question","text":"「ん？ なんか落ちてんな。」"},
                 {"kind":"giveItem","itemKey":"card_key","message":"「カードキー」を手に入れた。"},
                 {"kind":"line","portrait":"aoi_surprised","text":"「カードキーじゃん。 あいつが落としたのか？」"},
@@ -120,9 +227,7 @@
                 {"kind":"line","text":"ポケットから拾ったアイテムを取り出し、傷口に当てようとするが、アオイの手がピタリと止まる。"},
                 {"kind":"line","portrait":"aoi_confused","text":"「うーん、このままでも一応使えそうだけど… 気休め程度にしかならなそうだな。」"},
                 {"kind":"line","portrait":"aoi_question","text":"「どっかにもっとマシな手当てができる場所とか、いい方法ねーかな……。」"}
-
-      ],
-      "nextProgress": 4            
+      ]
     },
 
     //研究棟にあるアイテム合成場所に行く
@@ -133,13 +238,17 @@
       //回復アイテム合成チュートリアル(前半。合成を促すところまで)
       "repeat": "once",
       "conditions":[
-        {"type":"progress","value": 4 }
-        //アイテム合成場所に行ったとき
+        {"type":"progress","value": 4 },
+        {"type":"hasItem","itemKey":"card_key"}
+        //アイテム合成場所に行ったとき(倒したところでカードキーを拾ったあと)
       ],
       "steps":[
 
         {"kind":"command","command":"door.close","arg":"Door_R_37_24"},
         {"kind":"setFlag","flag":"crafted","value":""},
+        {"kind":"command","command":"player.moveTo","arg":"4_mixer_aoi"},
+        {"kind":"command","command":"camera.fix","arg":"4_mixer_shot_start"},
+        {"kind":"command","command":"camera.fix","arg":"4_mixer_shot:1.8"},
         {"kind":"line","portrait":"aoi_question","text":"「ん、なんだこの機械。」"},
         {"kind":"line","portrait":"aoi_confused","text":"「『マテリアル・ミキサー』… 合成機？」"},
         {"kind":"line","portrait":"aoi_smile","text":"「『物質融合お手の物、何でも混ぜて差し上げます』…へぇ、面白」"},
@@ -147,7 +256,13 @@
         {"kind":"line","text":"ポケットを探ると、<wait=0.3>いつの間にか素材が入っていた。"},
         {"kind":"giveItem","itemKey":"apple","message":"「りんご」を手に入れた。"},
         {"kind":"giveItem","itemKey":"banana","message":"「バナナ」を手に入れた。"},
-        {"kind":"setFlag","flag":"craft_tutorial","value":"1"}
+        {"kind":"setFlag","flag":"craft_tutorial","value":"1"},
+        {"kind":"command","command":"portrait.left.hide"},
+        {"kind":"command","command":"portrait.right.hide"},
+        {"kind":"command","command":"window.hide"},
+        {"kind":"command","command":"background.black.fill","arg":"0.5"},
+        {"kind":"command","command":"camera.release"},
+        {"kind":"command","command":"background.black.clear","arg":"0.5"}
       ]
     },
 
@@ -162,16 +277,29 @@
         {"type":"flag","key":"crafted","value":"1"}
       ],
       "steps":[
+        {"kind":"command","command":"player.moveTo","arg":"4_mixer_aoi"},
+        {"kind":"command","command":"camera.fix","arg":"4_mixer_shot_start"},
+        {"kind":"command","command":"camera.fix","arg":"4_mixer_shot:1.8"},
+        {"kind":"command","command":"item.show","arg":"apple_banana"},
         {"kind":"line","portrait":"aoi_surprised","text":"「うおぉ、なんか出てきた」"},
         {"kind":"line","portrait":"aoi_smile","text":"「へぇー、よく出来てんなぁ。 使えそうだ。」"},
+        {"kind":"command","command":"item.hide"},
         {"kind":"line","text":"……ジ…………"},
         {"kind":"line","portrait":"aoi_question","text":"「…ん？ なんか今、音が…。」"},
+        {"kind":"command","command":"camera.fix","arg":"4b_noise_shot"},
         {"kind":"line","text":"ジジッ… ピピピッ……ガ、ガガ…。"},
         {"kind":"line","portrait":"aoi_confused","text":"「やっぱ聞こえるな。」"},
+        {"kind":"command","command":"camera.fix","arg":"4_mixer_shot"},
         {"kind":"line","portrait":"aoi_question","text":"「あっちの方からか？」"},
         {"kind":"line","text":"廊下の奥から、<wait=0.3>断続的な機械音が聞こえてくる。"},
         {"kind":"line","portrait":"aoi_normal","text":"「……あっちの部屋か。<wait=0.3> ちょっと覗いてみるか。」"},
-        {"kind":"setFlag","flag":"haribote_noise","value":"1"}
+        {"kind":"setFlag","flag":"haribote_noise","value":"1"},
+        {"kind":"command","command":"portrait.left.hide"},
+        {"kind":"command","command":"portrait.right.hide"},
+        {"kind":"command","command":"window.hide"},
+        {"kind":"command","command":"background.black.fill","arg":"0.5"},
+        {"kind":"command","command":"camera.release"},
+        {"kind":"command","command":"background.black.clear","arg":"0.5"}
       ]
     },
 
@@ -185,10 +313,9 @@
         {"type":"flag","key":"haribote_noise","value":"1"}
       ],
       "steps":[
-        {"kind":"command","command":"background.black.fill","arg":"0.5"},
         {"kind":"command","command":"player.moveTo","arg":"4c_talk_aoi"},
-        {"kind":"command","command":"camera.fix","arg":"4c_talk_shot"},
-        {"kind":"command","command":"background.black.clear","arg":"0.5"},
+        {"kind":"command","command":"camera.fix","arg":"4c_find_shot_start"},
+        {"kind":"command","command":"camera.fix","arg":"4c_find_shot:1.8"},
 
         {"kind":"line","text":"部屋の隅に、<wait=0.3>小さな機械が転がっていた。"},
         {"kind":"line","portrait":"aoi_question","text":"「なんだこれ……ロボット？<wait=0.3> 壊れてんのか？」"},
@@ -196,6 +323,7 @@
         {"kind":"line","text":"アオイが機体を何度か叩くと、<wait=0.3>機械音が止まった。"},
         {"kind":"line","portrait":"aoi_confused","text":"「……あっ、やべ。<wait=0.3> 壊しちまったか……？」"},
         {"kind":"command","command":"character.riseFrom","arg":"Haribote:Haribote_Dormant:4c_talk_haribote"},
+        {"kind":"command","command":"camera.fix","arg":"4c_talk_shot"},
         {"kind":"line","portrait":"haribote_normal","text":"「…外部からの物理的衝撃を検知。 スリープ状態を強制解除、セーフモードで起動します。」"},
         {"kind":"line","portrait":"haribote_normal","text":"「機体損傷率、軽微。 この程度の衝撃では、本施設のサポートドローンは破壊できません。 …先ほどから発生していた騒音の原因はあなたですか。」"},
         {"kind":"command","command":"player.guard"},
@@ -307,7 +435,10 @@
         //{ "type": "hasItem", "itemkey": "map" }   //マップを持っている時
       ],
       "steps": [
-        {"kind":"command","command":"character.appearBeside","arg":"Haribote"},
+        {"kind":"command","command":"player.moveTo","arg":"5_door_aoi"},
+        {"kind":"command","command":"character.appearAt","arg":"Haribote:5_door_haribote"},
+        {"kind":"command","command":"camera.fix","arg":"5_door_shot_start"},
+        {"kind":"command","command":"camera.fix","arg":"5_door_shot:1.8"},
 
         {"kind":"line","portrait":"aoi_normal","text":"「よし、この扉だな。 …って、ガチャガチャ。 …開かねーな、しっかり閉まってやがる。」"},
         {"kind":"line","portrait":"aoi_question","text":"「横にカードリーダーがあるな。 何か使えるもんは持ってたっけ…。」"},
@@ -316,6 +447,7 @@
         {"kind":"line","portrait":"aoi_confused","text":"「うわ、改めて見ると血が… ちゃんと反応してくれよ…？」"},
         {"kind":"line","text":"『ピピッ……』という電子音と共に、リーダーのランプが赤から緑へと切り替わり、重々しい駆動音を立てて扉のロックが解除された。"},
         {"kind":"line","portrait":"haribote_normal","text":"「カードキーの認証を確認。 セキュリティレベル・一般警備権限での解錠を承認。 扉が開きます。」"},
+        {"kind":"command","command":"door.open","arg":"Map/Lab/2F/Doors/Door_R_48_66"},
         {"kind":"line","portrait":"aoi_smile","text":"「おっ、マジで開いた！ あの白いの、いいもん落としていったじゃねーか。」"},
         {"kind":"line","portrait":"haribote_normal","text":"「不幸中の幸い、と言ったところですね。」"},
         {"kind":"line","portrait":"haribote_normal","text":"「それで、進むのですか？ 先ほど申し上げた通り、安全性は保証できません。」"},
@@ -326,6 +458,7 @@
         {"kind":"command","command":"window.hide"},
         {"kind":"command","command":"background.black.fill","arg":"0.5"},
         {"kind":"command","command":"character.hide","arg":"Haribote"},
+        {"kind":"command","command":"camera.release"},
         {"kind":"command","command":"background.black.clear","arg":"0.5"}
       ],
       "nextProgress": 6
@@ -340,7 +473,10 @@
         //モールに入ったら
       ],
       "steps": [
-        {"kind":"command","command":"character.appearBeside","arg":"Haribote"},
+        {"kind":"command","command":"player.moveTo","arg":"6_hall_aoi"},
+        {"kind":"command","command":"character.appearAt","arg":"Haribote:6_hall_haribote"},
+        {"kind":"command","command":"camera.fix","arg":"6_hall_shot_start"},
+        {"kind":"command","command":"camera.fix","arg":"6_hall_shot:1.8"},
         
         {"kind":"line","portrait":"aoi_surprised","text":"「…おぉ？ なんだここ、急にめちゃくちゃ広い。」"},
         {"kind":"line","portrait":"aoi_confused","text":"「さっきまでのジメジメした狭い廊下とは大違いだな。 天井も高ぇし… なんか、デカいビルとか商業施設みてーな造りじゃね？」"},
@@ -358,6 +494,7 @@
         {"kind":"command","command":"window.hide"},
         {"kind":"command","command":"background.black.fill","arg":"0.5"},
         {"kind":"command","command":"character.hide","arg":"Haribote"},
+        {"kind":"command","command":"camera.release"},
         {"kind":"command","command":"background.black.clear","arg":"0.5"}
       ],
       "nextProgress": 7
@@ -378,15 +515,13 @@
         {"kind":"line","portrait":"haribote_normal","text":"「対象を視認。全高約225センチメートル。生体反応と機械構造が混在しており、当機のデータベースのいかなるカテゴリにも該当しません。警戒レベルの引き上げを推奨します。」"},
         {"kind":"line","portrait":"aoi_anger","text":"「言われなくても分かってるっての…さっきの白いバケモノみてーに、いきなり飛びかかってくんじゃねーだろうな。」"},
         {"kind":"line","text":"アオイはカッターの剣の柄を強く握り締め、身構えながらじりじりと歩み寄った。"},
-        {"kind":"command","command":"player.guard"},
-        //蓄音機が話し始めるところで暗転し、二人を向かい合わせて会話を横から映す
-        {"kind":"command","command":"background.black.fill","arg":"0.5"},
+        //蓄音機が話し始めるところでカットし、二人を向かい合わせて会話を映す
         {"kind":"command","command":"player.moveTo","arg":"7_talk_aoi"},
         {"kind":"command","command":"character.moveTo","arg":"Gramophone_7:7_talk_gramophone"},
         {"kind":"command","command":"character.moveTo","arg":"Haribote:7_talk_haribote"},
-        {"kind":"command","command":"camera.fix","arg":"7_talk_shot"},
+        {"kind":"command","command":"camera.fix","arg":"7_talk_shot_start"},
+        {"kind":"command","command":"camera.fix","arg":"7_talk_shot:1.8"},
         {"kind":"command","command":"player.guard"},
-        {"kind":"command","command":"background.black.clear","arg":"0.5"},
         {"kind":"command","command":"character.play","arg":"Gramophone_7:Gramophone_Talk1"},
         {"kind":"line","portrait":"tikuonki_normal","text":"「――おや。そのように険しいお顔で物騒なものを構えられると、いささか困ってしまいますね。」"},
         {"kind":"line","portrait":"aoi_surprised","text":"「ッ！ 喋った……！？」"},
@@ -494,7 +629,7 @@
             {"kind":"line","portrait":"haribote_thinking","text":"「HRBT Drone 再起動中……。 そのままお待ちください。」"},
             {"kind":"line","portrait":"haribote_normal","text":"「再起動完了。 支援システムで稼働再開します。」"},
             {"kind":"line","portrait":"haribote_normal","text":"「あー。 あー。聞こえてる？」"},
-            {"kind":"line","portrait":"haribote_normal","text":"「やっほー！ ワタシは、とーっても優秀でとーってもかわいい、サポートドローンのHRBTだよ！」"},
+            {"kind":"line","portrait":"haribote_happy","text":"「やっほー！ ワタシは、とーっても優秀でとーってもかわいい、サポートドローンのHRBTだよ！」"},
             {"kind":"line","portrait":"aoi_surprised","text":"「は……？」"},
             {"kind":"line","portrait":"haribote_normal","text":"「ワタシのサポートが必要なのはキミ？ ふーん……。」"},
             {"kind":"line","portrait":"aoi_confused","text":"「な、なんだよ。」"},
@@ -609,7 +744,10 @@
         //デルタビスタに近づいたら
       ],
       "steps": [
-        {"kind":"command","command":"character.appearBeside","arg":"Haribote"},
+        {"kind":"command","command":"player.moveTo","arg":"8_talk_aoi"},
+        {"kind":"command","command":"character.appearAt","arg":"Haribote:8_talk_haribote"},
+        {"kind":"command","command":"camera.fix","arg":"8_talk_shot_start"},
+        {"kind":"command","command":"camera.fix","arg":"8_talk_shot:1.8"},
         {"kind":"line","text":"「きゃあああ！」"},
         {"kind":"line","text":"「誰か……！ 助けてっ！」"},
         {"kind":"line","portrait":"aoi_surprised","text":"「悲鳴！？ 誰かさっきのヤツに襲われてるのか？ 助けに行かないと！」"},
@@ -620,6 +758,7 @@
         {"kind":"command","command":"window.hide"},
         {"kind":"command","command":"background.black.fill","arg":"0.5"},
         {"kind":"command","command":"character.hide","arg":"Haribote"},
+        {"kind":"command","command":"camera.release"},
         {"kind":"command","command":"background.black.clear","arg":"0.5"}
       ],
       "nextProgress": 9
@@ -632,12 +771,11 @@
         { "type": "flag", "key": "hero_choice", "value": "same" }
       ],
       "steps": [
-        {"kind":"command","command":"background.black.fill","arg":"0.5"},
         {"kind":"command","command":"character.hide","arg":"Haribote"},
         {"kind":"command","command":"character.moveTo","arg":"Sumire_9:9_talk_sumire"},
         {"kind":"command","command":"player.moveTo","arg":"9_talk_aoi_start"},
-        {"kind":"command","command":"camera.fix","arg":"9_talk_shot"},
-        {"kind":"command","command":"background.black.clear","arg":"0.5"},
+        {"kind":"command","command":"camera.fix","arg":"9_talk_shot_start"},
+        {"kind":"command","command":"camera.fix","arg":"9_talk_shot:1.8"},
         {"kind":"line","speaker":"？？？","portrait":"sumire_fear","text":"「はぁ……はぁ……。誰か……いないの……？」"},
         {"kind":"command","command":"player.runTo","arg":"9_talk_aoi"},
         {"kind":"command","command":"character.play","arg":"Sumire_9:ParentNode|倒れる"},
@@ -646,13 +784,11 @@
         {"kind":"line","portrait":"aoi_surprised","text":"「無事か！？」"},
         {"kind":"line","portrait":"haribote_normal","text":"「うーん。 無事とは言い難いね。」"},
         {"kind":"line","speaker":"？？？","portrait":"sumire_fear","text":"「あなたは……？ 助けに来てくれたんですか……？」"},
-        {"kind":"command","command":"background.black.fill","arg":"0.5"},
         {"kind":"command","command":"player.moveTo","arg":"9_ready_aoi"},
         {"kind":"command","command":"character.moveTo","arg":"Sumire_9:9_ready_sumire"},
         {"kind":"command","command":"character.moveTo","arg":"Haribote:9_ready_haribote"},
         {"kind":"command","command":"camera.fix","arg":"9_ready_shot"},
         {"kind":"command","command":"player.guard"},
-        {"kind":"command","command":"background.black.clear","arg":"0.5"},
         {"kind":"line","portrait":"aoi_normal","text":"「ああ。 下がってろ。」"},
         {"kind":"line","portrait":"aoi_anger","text":"「こいつは、俺が相手する！」"},
         {"kind":"command","command":"background.black.fill","arg":"0.5"},
@@ -679,7 +815,7 @@
         {"kind":"line","portrait":"aoi_smile","text":"「良かった。」"},
         {"kind":"line","portrait":"aoi_normal","text":"「俺はアオイ。 コイツはハリボテだ。 よろしく。」"},
         {"kind":"line","portrait":"haribote_normal","text":"「ちょっと！ もっとちゃんと紹介してよ！」"},
-        {"kind":"line","portrait":"haribote_normal","text":"「ワタシは、とーっても優秀でとーってもかわいい、サポートドローンのHRBTだよ！」"},
+        {"kind":"line","portrait":"haribote_happy","text":"「ワタシは、とーっても優秀でとーってもかわいい、サポートドローンのHRBTだよ！」"},
         {"kind":"line","portrait":"haribote_normal","text":"「それで、キミはどこの誰なの？」"},
         {"kind":"command","command":"character.play","arg":"Sumire_9:ParentNode|会話"},
         {"kind":"line","portrait":"sumire_normal","text":"「ええと、わたしはスミレといいます。」"},
@@ -706,7 +842,7 @@
         {"kind":"line","portrait":"haribote_normal","text":"「ま、ここから飛び降りた方が早いけどね。」"},
         {"kind":"command","command":"character.play","arg":"Sumire_9:ParentNode|怯える"},
         {"kind":"line","portrait":"sumire_surprised","text":"「えっ！？ そんな！ 危ないですよ！」"},
-        {"kind":"line","portrait":"haribote_normal","text":"「アハハ！ 真に受けちゃった？ 冗談冗談！」"},
+        {"kind":"line","portrait":"haribote_happy","text":"「アハハ！ 真に受けちゃった？ 冗談冗談！」"},
         {"kind":"line","portrait":"sumire_surprised","text":"「えっ？ えっ？」"},
         {"kind":"line","portrait":"aoi_anger","text":"「おい。 からかうのも程々にしろ、ハリボテ。」"},
         {"kind":"line","portrait":"aoi_normal","text":"「アンタも、コイツの話は適当に聞き流していいからな。」"},
@@ -1237,7 +1373,7 @@
         {"kind":"line","portrait":"tikuonki_normal","text":"ハリボテさんと話して、力を貸してもらいましょうか。"},
         {"kind":"line","portrait":"haribote_normal","text":"再起動完了。 支援システムで稼働再開します。"},
         {"kind":"line","portrait":"haribote_normal","text":"あー。 あー。 聞こえてる？"},
-        {"kind":"line","portrait":"haribote_normal","text":"やっほー！ ワタシは、とーっても優秀でとーってもかわいい、サポートドローンのHRBTだよ！"},
+        {"kind":"line","portrait":"haribote_happy","text":"やっほー！ ワタシは、とーっても優秀でとーってもかわいい、サポートドローンのHRBTだよ！"},
         {"kind":"line","portrait":"haribote_normal","text":"ワタシのサポートが必要なのはキミ？"},
         {"kind":"line","portrait":"aoi_normal","text":"ああ。 アンタの力が必要なんだ。 俺たちに力を貸してくれ。"},
         {"kind":"line","portrait":"haribote_normal","text":"おっけー。それじゃ、さっそく行動目標を教えてよ。"},
@@ -1292,7 +1428,7 @@
         {"kind":"line","portrait":"haribote_normal","text":"……アリガト。 ワタシ、もう一回頑張ってみる。"},
         {"kind":"line","portrait":"tikuonki_normal","text":"ええ。 よろしくお願いします。"},
         {"kind":"line","portrait":"aoi_normal","text":"よし。 これでやることはまとまったか？"},
-        {"kind":"line","portrait":"haribote_normal","text":"行動開始だね！"},
+        {"kind":"line","portrait":"haribote_happy","text":"行動開始だね！"},
         {"kind":"command","command":"character.play","arg":"Gramophone_Party:Gramophone_Talk2"},
         {"kind":"line","portrait":"tikuonki_normal","text":"ああ、ひとつ忘れていました。 アオイさん、これを。"},
         {"kind":"line","text":"差し出された手には、スミレのペンダントが載っていた。"},
@@ -1410,7 +1546,7 @@
         {"kind":"line","portrait":"sumire_smile","text":"……はい！"},
         {"kind":"line","text":"彼女がやっと笑顔を見せてくれたことに安堵する。"},
         {"kind":"line","portrait":"tikuonki_normal","text":"では、そろそろ行きましょうか。"},
-        {"kind":"line","portrait":"haribote_normal","text":"そうだね。 さっさと済ませちゃおう！"},
+        {"kind":"line","portrait":"haribote_happy","text":"そうだね。 さっさと済ませちゃおう！"},
         {"kind":"line","portrait":"aoi_question","text":"次はどこに行けばいいんだ？"},
         {"kind":"command","command":"character.play","arg":"Gramophone_15:Gramophone_Talk2"},
         {"kind":"line","portrait":"tikuonki_normal","text":"研究棟に異形の改造などを行っていた部屋がありますから、そこなら必要な情報も機材もあるでしょう。"},
@@ -1481,7 +1617,7 @@
         {"kind":"line","portrait":"tikuonki_normal","text":"身体の改造を行うことはできませんから、私の能力でスミレさんの脳に干渉させていただきます。"},
         {"kind":"line","portrait":"haribote_normal","text":"まずワタシが、さっき見つけたデータとスミレの脳の状況を解析して、蓄音機をサポートする。"},
         {"kind":"line","portrait":"haribote_normal","text":"蓄音機は、その情報をもとにスミレの脳をちょこっといじる。"},
-        {"kind":"line","portrait":"haribote_normal","text":"この2ステップでカンペキ！ 二度と変異しなくなるはずだよ！"},
+        {"kind":"line","portrait":"haribote_happy","text":"この2ステップでカンペキ！ 二度と変異しなくなるはずだよ！"},
         {"kind":"line","portrait":"aoi_normal","text":"なるほどな。 ……どうだ？ 心の準備はできたか？"},
         {"kind":"command","command":"character.play","arg":"Sumire_Party:ParentNode|お辞儀"},
         {"kind":"line","portrait":"sumire_resolve","text":"……少し怖いですが、わたし、皆さんを信じてがんばります！ よろしくお願いします！"},
@@ -1494,7 +1630,7 @@
         {"kind":"line","portrait":"tikuonki_normal","text":"よろしいでしょうか？"},
         {"kind":"line","portrait":"aoi_normal","text":"（確かに、ここで俺にできることはそれぐらいしかないな）"},
         {"kind":"line","portrait":"aoi_normal","text":"わかった。 二人とも、スミレのこと、頼んだぞ。"},
-        {"kind":"line","portrait":"haribote_normal","text":"りょーかい！"},
+        {"kind":"line","portrait":"haribote_happy","text":"りょーかい！"},
         {"kind":"line","portrait":"tikuonki_normal","text":"ええ。 お任せください。"},
         {"kind":"command","command":"character.play","arg":"Sumire_Party:ParentNode|会話"},
         {"kind":"line","portrait":"sumire_smile","text":"アオイさん！ 待っててくださいね！"},
@@ -1539,13 +1675,13 @@
         {"kind":"command","command":"background.black.clear","arg":"0.5"},
         {"kind":"line","text":"蓄音機頭の紳士の横をすり抜け、室内に入る。 スミレはベッドに腰掛けてこちらを向いていた。"},
         {"kind":"line","portrait":"aoi_question","text":"スミレ！ 気分はどうだ？ どこか変な感じがするところとかないか？"},
-        {"kind":"line","portrait":"haribote_normal","text":"バッチリ成功したから大丈夫！ 安心して！"},
+        {"kind":"line","portrait":"haribote_happy","text":"バッチリ成功したから大丈夫！ 安心して！"},
         {"kind":"command","command":"character.play","arg":"Sumire_Party:ParentNode|会話"},
         {"kind":"line","portrait":"sumire_smile","text":"はい！ 平気です！ なんだかうとうとしている間に終わってました。"},
         {"kind":"line","portrait":"aoi_smile","text":"良かった……。 これで、スミレの問題は解決したな。"},
         {"kind":"line","text":"憑き物が落ちたような顔で笑う彼女を見て、嬉しさと共に希望が湧いてくる。"},
         {"kind":"line","portrait":"aoi_smile","text":"さて、あとはこんな場所からおさらばするだけだな！"},
-        {"kind":"line","portrait":"haribote_normal","text":"それじゃ、ワタシの本領発揮だね！ 行くよ！"},
+        {"kind":"line","portrait":"haribote_happy","text":"それじゃ、ワタシの本領発揮だね！ 行くよ！"},
         {"kind":"command","command":"character.play","arg":"Gramophone_16:Gramophone_Talk1"},
         {"kind":"line","portrait":"tikuonki_normal","text":"近くにセキュリティを管理する部屋がありますから、そこで脱出経路を確保しましょうか。"},
         {"kind":"line","portrait":"aoi_normal","text":"おう。"},
@@ -1588,12 +1724,12 @@
         {"kind":"line","portrait":"aoi_surprised","text":"いや、顔ないだろ、アンタ！"},
         {"kind":"command","command":"character.play","arg":"Sumire_Party:ParentNode|会話"},
         {"kind":"line","portrait":"sumire_smile","text":"ふふっ。"},
-        {"kind":"line","portrait":"haribote_normal","text":"よーし。 ここから侵入しよう！"},
+        {"kind":"line","portrait":"haribote_happy","text":"よーし。 ここから侵入しよう！"},
         {"kind":"line","text":"物色を終え、ハッキングの餌食となるコンピュータを定めたようだ。"},
         {"kind":"line","portrait":"tikuonki_normal","text":"私の持つ権限でも出口を開くことはできませんから、ここはハリボテさんにハッキングしていただきましょう。"},
         {"kind":"line","portrait":"aoi_normal","text":"任せたぞ、ハリボテ。"},
         {"kind":"line","portrait":"sumire_smile","text":"ハリボテさん、頑張ってください！"},
-        {"kind":"line","portrait":"haribote_normal","text":"ワタシが頼りになるところ、しっかり見といてよ！"},
+        {"kind":"line","portrait":"haribote_happy","text":"ワタシが頼りになるところ、しっかり見といてよ！"},
         {"kind":"line","text":"ハリボテがコンピュータに接続し、操作を始めた。そばのモニターでは大小様々なウィンドウが開かれている。"},
         {"kind":"line","portrait":"aoi_confused","text":"何が何だかさっぱりわかんねえ……。"},
         {"kind":"line","portrait":"haribote_normal","text":"うーん……。"},
@@ -1659,22 +1795,22 @@
         {"kind":"line","portrait":"aoi_surprised","text":"どうだ！？"},
         {"kind":"line","portrait":"sumire_fear","text":"ハリボテさん！"},
         {"kind":"command","command":"camera.fix","arg":"17_talk_shot"},
-        {"kind":"line","portrait":"haribote_normal","text":"やった…… やったよ！ ワタシ、これで自由になれた！"},
+        {"kind":"line","portrait":"haribote_happy","text":"やった…… やったよ！ ワタシ、これで自由になれた！"},
         {"kind":"command","command":"character.play","arg":"Sumire_Party:ParentNode|会話"},
         {"kind":"line","portrait":"sumire_smile","text":"わあ！ やりましたね！ ハリボテさん！"},
-        {"kind":"line","portrait":"haribote_normal","text":"みんな、ありがとう！"},
+        {"kind":"line","portrait":"haribote_happy","text":"みんな、ありがとう！"},
         {"kind":"line","portrait":"tikuonki_normal","text":"ふう。 なかなか肝が冷えましたね。"},
         {"kind":"line","portrait":"aoi_normal","text":"全くだ……。"},
         {"kind":"line","text":"受話器を蓄音機頭の紳士に返す。"},
         {"kind":"line","portrait":"tikuonki_normal","text":"ありがとうございます、アオイさん。 助かりました。"},
         {"kind":"line","portrait":"aoi_smile","text":"俺は何もしてないよ。 アンタら二人がやったんだろ？ おつかれ。"},
-        {"kind":"line","portrait":"haribote_normal","text":"よし！ 邪魔者は排除したし、サクッと出口を開けちゃおう！"},
+        {"kind":"line","portrait":"haribote_happy","text":"よし！ 邪魔者は排除したし、サクッと出口を開けちゃおう！"},
         {"kind":"command","command":"character.moveTo","arg":"Haribote:17_talk_haribote"},
         {"kind":"line","text":"ハリボテがセキュリティシステムのハッキング作業に戻る。"},
         {"kind":"line","portrait":"haribote_normal","text":"うーん。 ここから直接扉を開けることはできないみたい。"},
         {"kind":"line","portrait":"haribote_normal","text":"扉自体は故障もしてなくて正常だし、扉を開けられるカードキーを新しく発行するね！"},
         {"kind":"line","text":"ハリボテが操作するコンピュータの脇に、カードキーを発行する機械があった。"},
-        {"kind":"line","portrait":"haribote_normal","text":"よーし、できた！ これを持って本棟3階の正面玄関に行けば、やっと脱出できるよ！"},
+        {"kind":"line","portrait":"haribote_happy","text":"よーし、できた！ これを持って本棟3階の正面玄関に行けば、やっと脱出できるよ！"},
         {"kind":"line","portrait":"aoi_smile","text":"おお！ すごいぞ！ ハリボテ！"},
         {"kind":"giveItem","itemKey": "mysterious_key", "message": "ハリボテからカードキーを受け取った。" },
         {"kind":"command","command":"camera.fix","arg":"17_alarm_shot"},
@@ -1904,7 +2040,7 @@
         {"kind":"command","command":"character.appearAt","arg":"Gramophone_Party:21_door_gramophone"},
         {"kind":"command","command":"camera.fix","arg":"21_door_shot"},
         {"kind":"command","command":"background.black.clear","arg":"0.3"},
-        {"kind":"line","portrait":"haribote_normal","text":"なんとか間に合ったね！ さあ、扉を開けて！"},
+        {"kind":"line","portrait":"haribote_happy","text":"なんとか間に合ったね！ さあ、扉を開けて！"},
         {"kind":"line","text":"カードキーを扉のそばの機械にかざすと、ピッと音がした。"},
         {"kind":"line","text":"扉がゆっくりと開き、外の空気が吹き込んでくる。"},
         {"kind":"line","portrait":"haribote_normal","text":"あと10秒で爆発する！ なるべく建物から離れなきゃ！ みんな、走って！"},
@@ -1926,7 +2062,7 @@
         {"kind":"line","portrait":"sumire_smile","text":"はい！"},
         {"kind":"line","text":"風が吹き抜け、スミレの髪を揺らしていった。"},
         {"kind":"line","portrait":"tikuonki_normal","text":"初めて外に出ましたが…… この施設、かなり高台にあったんですね。"},
-        {"kind":"line","portrait":"haribote_normal","text":"見晴らしがいいね！ あっ！ ふもとの方は建物がいっぱいある！"},
+        {"kind":"line","portrait":"haribote_happy","text":"見晴らしがいいね！ あっ！ ふもとの方は建物がいっぱいある！"},
         {"kind":"line","portrait":"aoi_normal","text":"しかし、本当に疲れたな……。"},
         {"kind":"line","portrait":"sumire_normal","text":"アオイさん。"},
         {"kind":"line","portrait":"aoi_question","text":"ん？"},
@@ -1934,7 +2070,7 @@
         {"kind":"line","portrait":"aoi_smile","text":"なんだよ、改まって。"},
         {"kind":"line","portrait":"sumire_normal","text":"わたしは、自分自身を諦めていました。 でも、アオイさんが諦めずにいてくれたから、今、ここにいます。"},
         {"kind":"line","portrait":"sumire_smile","text":"わたしだけじゃなく、蓄音機さんも、ハリボテさんもそうです。"},
-        {"kind":"line","portrait":"haribote_normal","text":"うん！ キミがいなかったら、ここまでたどり着けなかったよ！"},
+        {"kind":"line","portrait":"haribote_happy","text":"うん！ キミがいなかったら、ここまでたどり着けなかったよ！"},
         {"kind":"line","portrait":"tikuonki_normal","text":"貴方がいたからこそ、私の計画を実行することができました。 ありがとうございました。"},
         {"kind":"line","portrait":"aoi_smile","text":"……なんか、照れるな。 でも、俺の方こそ、ありがとう。"},
         {"kind":"line","portrait":"aoi_smile","text":"俺一人じゃ何もできなかった。みんなのおかげだ。"},

@@ -23846,6 +23846,7 @@ GameObject:
   - component: {fileID: 4830021914783054791}
   - component: {fileID: 5178744169860583855}
   - component: {fileID: 8281974482337481817}
+  - component: {fileID: 4541295547285624488}
   m_Layer: 7
   m_Name: PlayerRig
   m_TagString: Player
@@ -24980,3 +24981,32 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &4541295547285624488
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8457278659484452282}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 151445574a534bc791657e6f7ba83d14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventTalkMotion
+  _portraitPrefix: aoi_
+  _animator: {fileID: 5496514868187160189}
+  _head: {fileID: 0}
+  _chest: {fileID: 0}
+  _rightForearm: {fileID: 0}
+  _body: {fileID: 0}
+  _nodDegrees: 6
+  _twistDegrees: 3
+  _gestureDegrees: 45
+  _bodyTiltDegrees: 6
+  _bodyBob: 0.05
+  _bodyPortraits: []
+  _gestureWith:
+  - Haribote
+  - Sumire
+  - Gramophone
+  _gestureRadius: 25

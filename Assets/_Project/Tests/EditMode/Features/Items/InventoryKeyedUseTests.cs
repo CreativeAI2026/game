@@ -171,5 +171,21 @@ namespace CreativeAI.Tests.EditMode
                 "並べ替えず、インベントリと同じ順(最初に出た順)"
             );
         }
+
+        [Test]
+        public void GetImportantItemCounts_ListsOnlyImportantItems()
+        {
+            // 扉などに使うアイテムを選ぶ一覧は、大事なものだけ並べる。
+            _service.AddItem(Data("apple"), 2);
+            var key = Data("card_key");
+            key.category = ItemCategory.Important;
+            _service.AddItem(key);
+            AddInstance();
+
+            CollectionAssert.AreEqual(
+                new[] { "card_key" },
+                _service.GetImportantItemCounts().Select(item => item.Data.key).ToList()
+            );
+        }
     }
 }

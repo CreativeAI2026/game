@@ -12,5 +12,12 @@ namespace CreativeAI.Tests.EditMode
             Assert.DoesNotThrow(EventPlayerStance.Guard);
             Assert.DoesNotThrow(EventPlayerStance.GuardEnd);
         }
+
+        [Test]
+        public void ReadyAndEnd_WithoutPlayer_DoNothing()
+        {
+            Assert.DoesNotThrow(EventPlayerStance.Ready);
+            Assert.DoesNotThrow(EventPlayerStance.ReadyEnd);
+        }
     }
 }
