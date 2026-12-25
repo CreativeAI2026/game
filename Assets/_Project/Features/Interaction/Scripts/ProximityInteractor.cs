@@ -17,7 +17,8 @@ namespace CreativeAI.Gameplay
 
         private PlayerInputHandler _inputHandler;
         private PlayerInput _playerInput;
-        private bool _playerInside;
+        private Collider _playerInside; // 範囲に入ったプレイヤー(出たら null)
+        private Collider[] _zones;
 
         private InputAction _interactAction;
 
@@ -52,14 +53,14 @@ namespace CreativeAI.Gameplay
         {
             if (other == null || !other.CompareTag(_playerTag))
                 return;
-            _playerInside = true;
+            _playerInside = other;
         }
 
         private void OnTriggerExit(Collider other)
         {
             if (other == null || !other.CompareTag(_playerTag))
                 return;
-            _playerInside = false;
+            _playerInside = null;
             InteractPromptService.Hide(this);
         }
 
@@ -68,7 +69,7 @@ namespace CreativeAI.Gameplay
         {
             PlayerRegistry.Changed -= BindPlayer;
             BindPlayer(null);
-            _playerInside = false;
+            _playerInside = null;
             InteractPromptService.Hide(this);
         }
 
@@ -103,9 +104,24 @@ namespace CreativeAI.Gameplay
         /// <summary>いま操作を受け付けられるか(範囲内 / 移動中 / 会話も戦闘もしていない)。</summary>
         public bool CanInteract()
         {
-            if (!_playerInside || !HasTarget)
+            if (!IsPlayerInside() || !HasTarget)
                 return false;
             return GameModeManager.PlayerCanAct;
+        }
+
+        // 瞬間移動(SpawnPoint.PlaceAt)では OnTriggerExit が届かず、離れた後も中に居ると覚えたままになるので、
+        // 入ったと覚えている間は、今も範囲に重なっているかを確かめる
+        private bool IsPlayerInside()
+        {
+            if (_playerInside == null)
+                return false;
+            _zones ??= GetComponents<Collider>();
+            foreach (var zone in _zones)
+            {
+                if (zone.bounds.Intersects(_playerInside.bounds))
+                    return true;
+            }
+            return false;
         }
 
         /// <summary>操作を実行する。受け付けられなければ何もせず false。</summary>

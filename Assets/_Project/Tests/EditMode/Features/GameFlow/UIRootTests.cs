@@ -134,7 +134,7 @@ namespace CreativeAI.Tests.EditMode
             try
             {
                 var station = go.AddComponent<CraftStationInteractor>();
-                TestReflection.SetField(station, "_playerInside", true);
+                TestPlayer.Enter(station);
                 Assert.IsTrue(station.TryInteract());
             }
             finally

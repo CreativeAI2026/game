@@ -59,13 +59,11 @@ namespace CreativeAI.Gameplay
 
         private static void Move(string spawnPointId)
         {
-            if (!TryFindPlayerAndPoint(MoveCommand, spawnPointId, out var player, out _))
+            if (!TryFindPlayerAndPoint(MoveCommand, spawnPointId, out var player, out var point))
                 return;
 
             // 戦闘の直後は鎌を投げる途中などのモーションが残っているので、暗転の裏で立ち姿へ戻す。
-            if (player.TryGetComponent(out PlayerWeapons weapons))
-                weapons.SettleToIdle();
-            SpawnPoint.Place(player.gameObject, spawnPointId);
+            player.Teleport(point.transform.position, point.transform.rotation);
         }
 
         // 歩いて着くまで待つ。

@@ -31,6 +31,12 @@ namespace CreativeAI.Tests.EditMode
                 Action<string> onSelected
             ) => Done();
 
+            public IEnumerator ShowPrompt(
+                string question,
+                IReadOnlyList<ChoiceOption> options,
+                Action<string> onSelected
+            ) => Done();
+
             public IEnumerator ShowItemPicker(string prompt, Action<string> onPicked) => Done();
 
             public IEnumerator ShowItemGet(string itemKey, string message) => Done();

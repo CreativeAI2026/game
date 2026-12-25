@@ -51,7 +51,7 @@ namespace CreativeAI.Tests.EditMode
             Object.DestroyImmediate(_doorGo);
         }
 
-        private void PlayerEnters() => TestReflection.SetField(_interactor, "_playerInside", true);
+        private void PlayerEnters() => TestPlayer.Enter(_interactor);
 
         [Test]
         public void Open_SwingsTheLeafIntoTheRoom_AndCloseBringsItBack()

@@ -138,6 +138,14 @@ namespace CreativeAI.Gameplay
             Move();
         }
 
+        /// <summary>その場から指定の位置・向きへ移す。攻撃などの途中なら打ち切り、立ち姿で着く。</summary>
+        public void Teleport(Vector3 position, Quaternion rotation)
+        {
+            if (TryGetComponent(out PlayerWeapons weapons))
+                weapons.SettleToIdle();
+            SpawnPoint.PlaceAt(gameObject, position, rotation);
+        }
+
         private void GroundedCheck()
         {
             GetGroundCheckSphere(out Vector3 spherePosition, out float sphereRadius);

@@ -272,6 +272,29 @@ namespace CreativeAI.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator ShowPrompt_ShowsTheQuestionWithChoices_AndLeavesNoHistory()
+        {
+            var history = _viewGo.AddComponent<DialogueHistoryPanel>();
+            TestReflection.SetField(_view, "_historyPanel", history);
+            string picked = null;
+            _view.StartCoroutine(_view.ShowPrompt("何階へ？", TwoOptions(), v => picked = v));
+
+            float timeout = Time.realtimeSinceStartup + 5f;
+            while (Spawned.Count == 0 && Time.realtimeSinceStartup < timeout)
+                yield return null;
+            Assert.AreEqual(2, Spawned.Count, "送り入力なしで選択肢まで進む");
+            var body = TestReflection.GetField<TMP_Text>(_view, "_bodyText");
+            Assert.AreEqual("何階へ？", body.text, "選んでいる間も質問を出しておく");
+
+            Spawned[1].GetComponent<Button>().onClick.Invoke();
+            while (picked == null && Time.realtimeSinceStartup < timeout)
+                yield return null;
+
+            Assert.AreEqual("alone", picked);
+            Assert.AreEqual(0, history.EntryCount, "質問も選択もログに残さない");
+        }
+
+        [UnityTest]
         public IEnumerator ShowChoice_WaitsUntilSomethingIsPicked()
         {
             bool called = false;
