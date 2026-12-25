@@ -184,6 +184,58 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void Interactor_OnceEvent_PinAndPromptDisappearAfterSeen()
+        {
+            Object.DestroyImmediate(_event);
+            _event = EventDefinition.Create(
+                "once",
+                null,
+                System.Array.Empty<EventStep>(),
+                0,
+                EventRepeat.Once,
+                advancesProgress: false,
+                activation: EventActivation.Interact
+            );
+            AddInteractor();
+            TestReflection.SetField(_interactor, "_playerInside", true);
+            _interactor.RefreshPin();
+            TestReflection.Invoke(_interactor, "Update");
+            Assert.IsTrue(_interactor.PinVisible);
+            Assert.IsTrue(InteractPromptService.Highlighted);
+
+            SessionState.Current.Progress.SetFlag(_event.SeenKey, ProgressFlags.SeenValue);
+            _interactor.RefreshPin();
+            TestReflection.Invoke(_interactor, "Update");
+            Assert.IsFalse(_interactor.PinVisible);
+            Assert.IsFalse(InteractPromptService.Highlighted);
+        }
+
+        [Test]
+        public void Interactor_OnceEvent_RefreshPinDoesNotAllocateAfterWarmup()
+        {
+            Object.DestroyImmediate(_event);
+            _event = EventDefinition.Create(
+                "once",
+                null,
+                System.Array.Empty<EventStep>(),
+                0,
+                EventRepeat.Once,
+                advancesProgress: false,
+                activation: EventActivation.Interact
+            );
+            AddInteractor();
+            for (int i = 0; i < 100; i++)
+                _interactor.RefreshPin();
+
+            long before = System.GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 1000; i++)
+                _interactor.RefreshPin();
+            long allocated = System.GC.GetAllocatedBytesForCurrentThread() - before;
+
+            Assert.AreEqual(0, allocated);
+        }
+
+        [Test]
         public void Interactor_ConditionsNotMet_DoesNotShowPin()
         {
             Object.DestroyImmediate(_event);

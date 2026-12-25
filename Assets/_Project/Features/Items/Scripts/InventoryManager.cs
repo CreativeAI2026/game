@@ -265,7 +265,11 @@ namespace CreativeAI.Gameplay
             if (data == null)
                 return 0;
 
-            return _items.Where(stack => stack.Data == data).Sum(stack => stack.Count);
+            int total = 0;
+            foreach (var stack in _items)
+                if (stack.Data == data)
+                    total = checked(total + stack.Count);
+            return total;
         }
 
         public List<ItemStack> GetItemsByCategory(ItemCategory category)

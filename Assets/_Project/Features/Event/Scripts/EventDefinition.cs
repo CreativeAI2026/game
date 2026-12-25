@@ -34,6 +34,23 @@ namespace CreativeAI.Gameplay
         /// <summary>イベントの ID(events.json の id)。</summary>
         public string Id => _id;
 
+        private string _seenKey;
+        private string _seenKeyId;
+
+        /// <summary>このイベントの完了を記録するフラグのキー。</summary>
+        public string SeenKey
+        {
+            get
+            {
+                if (_seenKey == null || _seenKeyId != _id)
+                {
+                    _seenKeyId = _id;
+                    _seenKey = ProgressFlags.Seen(_id);
+                }
+                return _seenKey;
+            }
+        }
+
         /// <summary>何をきっかけに発火するか。</summary>
         public EventActivation Activation => _activation;
 
@@ -64,10 +81,7 @@ namespace CreativeAI.Gameplay
             Func<string, bool> hasItem = null
         )
         {
-            if (
-                _repeat == EventRepeat.Once
-                && !string.IsNullOrEmpty(getFlag?.Invoke(ProgressFlags.Seen(_id)))
-            )
+            if (_repeat == EventRepeat.Once && !string.IsNullOrEmpty(getFlag?.Invoke(SeenKey)))
                 return false;
             if (_conditions == null)
                 return true;

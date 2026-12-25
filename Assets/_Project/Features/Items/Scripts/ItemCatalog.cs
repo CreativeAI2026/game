@@ -55,7 +55,10 @@ namespace CreativeAI.Gameplay
         {
             if (string.IsNullOrEmpty(key) || items == null)
                 return null;
-            return items.FirstOrDefault(i => i != null && i.key == key);
+            foreach (var item in items)
+                if (item != null && item.key == key)
+                    return item;
+            return null;
         }
 
         /// <summary>素材2つ(順不同)から調合の完成品を引く。無ければ null。</summary>

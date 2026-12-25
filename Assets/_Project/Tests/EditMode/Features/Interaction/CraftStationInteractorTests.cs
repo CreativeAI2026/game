@@ -93,6 +93,47 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void Guide_PromptHighlightTracksEventAndCraftedFlags()
+        {
+            var progress = _residents.Session().Progress;
+            var ev = NewGuideEvent();
+            PlayerEnters();
+            var update = typeof(ProximityInteractor).GetMethod(
+                "Update",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic
+            );
+
+            update.Invoke(_interactor, null);
+            Assert.IsFalse(InteractPromptService.Highlighted);
+
+            progress.SetFlag(ev.SeenKey, ProgressFlags.SeenValue);
+            update.Invoke(_interactor, null);
+            Assert.IsTrue(InteractPromptService.Highlighted);
+
+            progress.SetFlag(ProgressFlags.Crafted, "1");
+            update.Invoke(_interactor, null);
+            Assert.IsFalse(InteractPromptService.Highlighted);
+            Object.DestroyImmediate(ev);
+        }
+
+        [Test]
+        public void Guide_RefreshPin_DoesNotAllocateAfterWarmup()
+        {
+            _residents.Session();
+            var ev = NewGuideEvent();
+            for (int i = 0; i < 100; i++)
+                _interactor.RefreshPin();
+
+            long before = System.GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 1000; i++)
+                _interactor.RefreshPin();
+            long allocated = System.GC.GetAllocatedBytesForCurrentThread() - before;
+
+            Assert.AreEqual(0, allocated);
+            Object.DestroyImmediate(ev);
+        }
+
+        [Test]
         public void TryInteract_PlayerOutside_DoesNothing()
         {
             Assert.IsFalse(_interactor.TryInteract());
