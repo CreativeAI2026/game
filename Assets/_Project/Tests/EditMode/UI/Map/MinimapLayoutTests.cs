@@ -90,6 +90,25 @@ namespace CreativeAI.Tests.EditMode
             CollectionAssert.AreEqual(new[] { _layout.Levels[0], _layout.Levels[4] }, result);
         }
 
+        [TestCase(2, 2)]
+        [TestCase(5, 2)] // 研究棟の 3F は本棟の 3F と高さも名前も同じ
+        [TestCase(4, 4)] // 研究棟の 2F は本棟の 1F と同じ高さだが、名前が違う
+        [TestCase(3, 3)] // 研究棟の 1F は本棟の 1F と名前が同じだが、高さが違う
+        [TestCase(-1, -1)]
+        public void FloorOf_MergesLevels_WhenHeightAndLabelMatch(int index, int expected)
+        {
+            Assert.AreEqual(expected, _layout.FloorOf(index));
+        }
+
+        [Test]
+        public void LevelsOnFloor_CollectsMergedLevels()
+        {
+            var result = new List<MinimapLayout.Level>();
+            _layout.LevelsOnFloor(2, result);
+
+            CollectionAssert.AreEqual(new[] { _layout.Levels[2], _layout.Levels[5] }, result);
+        }
+
         [Test]
         public void Title_AddsBuildingName_OnlyWhenNamed()
         {

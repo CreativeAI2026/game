@@ -201,14 +201,14 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
-        public void MarkLevelsWithPins_MarksOnlyLevelsThatHavePins()
+        public void MarkFloorsWithPins_MarksOnlyFloorsThatHavePins()
         {
             AddPin(new Vector3(30f, 10f, 40f)); // 2F
             var pool = new MapPinIconPool(_template);
             pool.Refresh(_layout, _placement, OtherLevelAlpha);
             var hasPin = new[] { true, true };
 
-            pool.MarkLevelsWithPins(hasPin);
+            pool.MarkFloorsWithPins(_layout, hasPin);
 
             Assert.IsFalse(hasPin[0]);
             Assert.IsTrue(hasPin[1]);
