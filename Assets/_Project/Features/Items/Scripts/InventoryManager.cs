@@ -179,6 +179,15 @@ namespace CreativeAI.Gameplay
                 .Where(item => item.Count > 0)
                 .ToList();
 
+        /// <summary>
+        /// useItem の持ち物ピッカーに並べる、大事なもの(<see cref="ItemCategory.Important"/>)の key ごとの所持数。
+        /// 扉などに使うのは大事なものだけなので、食べ物や素材は並べない。並びは <see cref="GetUsableItemCounts"/> と同じ。
+        /// </summary>
+        public List<(ItemData Data, int Count)> GetImportantItemCounts() =>
+            GetUsableItemCounts()
+                .Where(item => item.Data.category == ItemCategory.Important)
+                .ToList();
+
         // useItem の対象になる束(未装備で key のあるもの)。数える・並べる・消費するのはすべてここから。
         private IEnumerable<ItemStack> UsableStacks() =>
             _items.Where(stack =>

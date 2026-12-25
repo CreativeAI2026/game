@@ -2115,7 +2115,7 @@ MonoBehaviour:
     _cancelText: 
   - _kind: 0
     _speaker: 
-    _portrait: haribote_normal
+    _portrait: haribote_happy
     _text: "\u305D\u3046\u3060\u306D\u3002 \u3055\u3063\u3055\u3068\u6E08\u307E\u305B\u3061\u3083\u304A\u3046\uFF01"
     _flagKey: 
     _flagValue: 

@@ -137,6 +137,31 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void ApplyPose_BodyHeld_KeepsTheBodyStill()
+        {
+            // 体を揺らさない台詞(喜んでいない台詞)では、体は元の姿勢のまま。
+            _motion.ApplyPose(1f, 0.3f, 0f, moveBody: false);
+
+            Assert.AreEqual(new Vector3(0f, 1f, 0f), _body.localPosition);
+            Assert.AreEqual(Quaternion.identity, _body.localRotation);
+        }
+
+        [Test]
+        public void MovesBodyFor_ListedPortraits_OnlyThoseLines()
+        {
+            TestReflection.SetField(_motion, "_bodyPortraits", new[] { "haribote_happy" });
+
+            Assert.IsTrue(_motion.MovesBodyFor("haribote_happy"));
+            Assert.IsFalse(_motion.MovesBodyFor("haribote_normal"));
+        }
+
+        [Test]
+        public void MovesBodyFor_NoList_EveryLine()
+        {
+            Assert.IsTrue(_motion.MovesBodyFor("aoi_normal"));
+        }
+
+        [Test]
         public void ApplyPose_MovesTheHead()
         {
             var before = _head.rotation;

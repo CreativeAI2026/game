@@ -62,6 +62,12 @@ namespace CreativeAI.Gameplay
         [SerializeField, Min(0f)]
         private float _bodyBob = 0.05f;
 
+        [Tooltip(
+            "体(_body)を揺らす台詞の立ち絵。空ならどの台詞でも揺らす。喜んでいる台詞だけ揺らすときに並べる"
+        )]
+        [SerializeField]
+        private string[] _bodyPortraits = System.Array.Empty<string>();
+
         private Vector3 _bodyBasePosition;
         private Quaternion _bodyBaseRotation;
         private bool _bodyMoved; // 体を元の姿勢からずらしている
@@ -92,7 +98,8 @@ namespace CreativeAI.Gameplay
                     weight,
                     elapsed,
                     EventSpeech.LineSeed,
-                    !EventPlayerStance.IsHolding(_animator)
+                    !EventPlayerStance.IsHolding(_animator),
+                    MovesBodyFor(EventSpeech.LinePortrait)
                 );
             else if (_bodyMoved)
                 ApplyPose(0f, 0f, 0f);
@@ -102,19 +109,27 @@ namespace CreativeAI.Gameplay
         /// 話し始めから <paramref name="time"/> 秒の動きを、強さ <paramref name="weight"/>(0〜1)で付ける。
         /// <paramref name="seed"/> は台詞ごとに変える値で、身振りの出方を変える。骨には今の姿勢へ上乗せし、体は元の姿勢から付け直す。
         /// <paramref name="moveArms"/> が false なら腕の身振りを付けない(構えている間など)。
+        /// <paramref name="moveBody"/> が false なら体を揺らさず、元の姿勢に置く。
         /// </summary>
-        public void ApplyPose(float weight, float time, float seed, bool moveArms = true)
+        public void ApplyPose(
+            float weight,
+            float time,
+            float seed,
+            bool moveArms = true,
+            bool moveBody = true
+        )
         {
             var root = transform;
             if (_body != null)
             {
-                var tilt = Mathf.Sin(2f * Mathf.PI * 1.5f * time) * _bodyTiltDegrees * weight;
-                var bob = Mathf.Abs(Mathf.Sin(2f * Mathf.PI * 3f * time)) * _bodyBob * weight;
+                var bodyWeight = moveBody ? weight : 0f;
+                var tilt = Mathf.Sin(2f * Mathf.PI * 1.5f * time) * _bodyTiltDegrees * bodyWeight;
+                var bob = Mathf.Abs(Mathf.Sin(2f * Mathf.PI * 3f * time)) * _bodyBob * bodyWeight;
                 _body.SetLocalPositionAndRotation(
                     _bodyBasePosition + Vector3.up * bob,
                     Quaternion.AngleAxis(tilt, Vector3.forward) * _bodyBaseRotation
                 );
-                _bodyMoved = weight > 0f;
+                _bodyMoved = bodyWeight > 0f;
             }
             if (weight <= 0f)
                 return;
@@ -138,6 +153,10 @@ namespace CreativeAI.Gameplay
             Rotate(_rightUpperArm, root.right, -right * _gestureDegrees * 0.3f * weight);
             Rotate(_leftForearm, root.right, -left * _gestureDegrees * weight);
         }
+
+        /// <summary>その立ち絵の台詞で体を揺らすか。揺らす立ち絵を並べていなければ、どの台詞でも揺らす。</summary>
+        public bool MovesBodyFor(string portrait) =>
+            _bodyPortraits.Length == 0 || System.Array.IndexOf(_bodyPortraits, portrait) >= 0;
 
         // 話し出しで手を上げて下ろすまでの秒数
         private const float OpeningSeconds = 0.9f;

@@ -1048,7 +1048,7 @@ MonoBehaviour:
     _cancelText: 
   - _kind: 0
     _speaker: 
-    _portrait: haribote_normal
+    _portrait: haribote_happy
     _text: "\u300C\u30EF\u30BF\u30B7\u306F\u3001\u3068\u30FC\u3063\u3066\u3082\u512A\u79C0\u3067\u3068\u30FC\u3063\u3066\u3082\u304B\u308F\u3044\u3044\u3001\u30B5\u30DD\u30FC\u30C8\u30C9\u30ED\u30FC\u30F3\u306EHRBT\u3060\u3088\uFF01\u300D"
     _flagKey: 
     _flagValue: 
@@ -1672,7 +1672,7 @@ MonoBehaviour:
     _cancelText: 
   - _kind: 0
     _speaker: 
-    _portrait: haribote_normal
+    _portrait: haribote_happy
     _text: "\u300C\u30A2\u30CF\u30CF\uFF01 \u771F\u306B\u53D7\u3051\u3061\u3083\u3063\u305F\uFF1F
       \u5197\u8AC7\u5197\u8AC7\uFF01\u300D"
     _flagKey: 

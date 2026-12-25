@@ -39,6 +39,7 @@ namespace CreativeAI.EditorTools
             "sumire_wry_smile",
             "sumire_surprised",
             "haribote_normal",
+            "haribote_happy",
             "haribote_thinking",
             "tikuonki_normal",
         };

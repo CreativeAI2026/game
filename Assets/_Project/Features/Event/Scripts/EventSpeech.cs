@@ -29,6 +29,9 @@ namespace CreativeAI.Gameplay
         /// <summary>いま表示している台詞の立ち絵。台詞を出していなければ null。</summary>
         public static string CurrentPortrait { get; private set; }
 
+        /// <summary>最後に話し始めた台詞の立ち絵。送ったあとも、動きが止まるまで持つ。</summary>
+        public static string LinePortrait => _portrait;
+
         /// <summary>台詞を話し終えるまでの秒数(文字数から決める)。</summary>
         public static float TalkSeconds(string text) =>
             Mathf.Clamp((text?.Length ?? 0) * SecondsPerChar, MinTalkSeconds, MaxTalkSeconds);

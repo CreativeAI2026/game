@@ -979,7 +979,7 @@ MonoBehaviour:
     _cancelText: 
   - _kind: 0
     _speaker: 
-    _portrait: haribote_normal
+    _portrait: haribote_happy
     _text: "\u3053\u306E2\u30B9\u30C6\u30C3\u30D7\u3067\u30AB\u30F3\u30DA\u30AD\uFF01
       \u4E8C\u5EA6\u3068\u5909\u7570\u3057\u306A\u304F\u306A\u308B\u306F\u305A\u3060\u3088\uFF01"
     _flagKey: 
@@ -1282,7 +1282,7 @@ MonoBehaviour:
     _cancelText: 
   - _kind: 0
     _speaker: 
-    _portrait: haribote_normal
+    _portrait: haribote_happy
     _text: "\u308A\u3087\u30FC\u304B\u3044\uFF01"
     _flagKey: 
     _flagValue: 
@@ -2277,7 +2277,7 @@ MonoBehaviour:
     _cancelText: 
   - _kind: 0
     _speaker: 
-    _portrait: haribote_normal
+    _portrait: haribote_happy
     _text: "\u30D0\u30C3\u30C1\u30EA\u6210\u529F\u3057\u305F\u304B\u3089\u5927\u4E08\u592B\uFF01
       \u5B89\u5FC3\u3057\u3066\uFF01"
     _flagKey: 
@@ -2416,7 +2416,7 @@ MonoBehaviour:
     _cancelText: 
   - _kind: 0
     _speaker: 
-    _portrait: haribote_normal
+    _portrait: haribote_happy
     _text: "\u305D\u308C\u3058\u3083\u3001\u30EF\u30BF\u30B7\u306E\u672C\u9818\u767A\u63EE\u3060\u306D\uFF01
       \u884C\u304F\u3088\uFF01"
     _flagKey: 

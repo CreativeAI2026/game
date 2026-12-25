@@ -165,3 +165,5 @@ MonoBehaviour:
   _gestureDegrees: 30
   _bodyTiltDegrees: 6
   _bodyBob: 0.04
+  _bodyPortraits:
+  - haribote_happy

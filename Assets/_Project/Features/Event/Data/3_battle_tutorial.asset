@@ -23,6 +23,15 @@ MonoBehaviour:
     _flagValue: 
     _itemKey: 
     _negate: 0
+  - _type: 1
+    _progressValue: 0
+    _isRange: 0
+    _min: -2147483648
+    _max: 2147483647
+    _flagKey: sword_found
+    _flagValue: 1
+    _itemKey: 
+    _negate: 0
   _steps:
   - _kind: 5
     _speaker: 
@@ -949,29 +958,6 @@ MonoBehaviour:
     _speaker: 
     _portrait: aoi_confused
     _text: "\u300C\u306F\u3041\u2026\u30C1\u30C3\u3001\u3057\u3076\u3068\u3044\u5974\u3060\u306A\u3002\u300D"
-    _flagKey: 
-    _flagValue: 
-    _options: []
-    _itemKey: 
-    _weaponKey: 
-    _encounterId: 
-    _message: 
-    _command: 
-    _arg: 
-    _cases: []
-    _thenTarget: 0
-    _elseTarget: 0
-    _joinTarget: 0
-    _accept: []
-    _consume: 0
-    _prompt: 
-    _endOnWrong: 0
-    _usedText: 
-    _cancelText: 
-  - _kind: 0
-    _speaker: 
-    _portrait: aoi_question
-    _text: "\u300C\u3093\uFF1F \u306A\u3093\u304B\u843D\u3061\u3066\u3093\u306A\u3002\u300D"
     _flagKey: 
     _flagValue: 
     _options: []

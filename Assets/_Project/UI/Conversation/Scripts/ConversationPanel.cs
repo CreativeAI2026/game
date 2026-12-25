@@ -269,7 +269,7 @@ namespace CreativeAI.UI
             yield return null;
 
             var inventory = SessionState.Current?.Inventory;
-            var entries = inventory != null ? inventory.GetUsableItemCounts() : null;
+            var entries = inventory != null ? inventory.GetImportantItemCounts() : null;
 
             bool hasPicked = false;
             string picked = null;
