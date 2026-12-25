@@ -25,10 +25,9 @@ namespace CreativeAI.Gameplay
         // パッドは Switch Pro コントローラーだけを想定し、ボタン名はその表記(A/B/X/Y)で出す
         private const string GamepadDisplayLayout = "<SwitchProControllerHID>";
 
-        // 毎フレーム文字列を作らないよう、入力の種類と文言が同じ間は前回のプロンプトを使う
+        // 毎フレーム文字列を作らないよう、入力の種類が同じ間は前回のキー名を使う
         private InputDeviceKind? _cachedDevice;
-        private string _cachedActionLabel;
-        private string _cachedLabel;
+        private string _cachedKeyName;
 
         /// <summary>操作の対象が揃っているか(扉なら動かす扉がある、など)。揃っていなければ何も出さない。</summary>
         protected abstract bool HasTarget { get; }
@@ -36,7 +35,7 @@ namespace CreativeAI.Gameplay
         /// <summary>プロンプトを目立つ色で出すか(話を先へ進める操作など)。既定は通常色。</summary>
         protected virtual bool HighlightsPrompt => false;
 
-        /// <summary>いま出すプロンプトの動作部分(「扉を開ける」など。キー表示は基底が付ける)。</summary>
+        /// <summary>いま出すプロンプトの動作部分(「扉を開ける」など。キーの名前は基底が添える)。</summary>
         protected abstract string ActionLabel { get; }
 
         /// <summary>操作を実行する。</summary>
@@ -82,7 +81,7 @@ namespace CreativeAI.Gameplay
             _playerInput = player != null ? player.GetComponent<PlayerInput>() : null;
             _interactAction =
                 _playerInput != null ? _playerInput.actions.FindAction("Interact") : null;
-            _cachedLabel = null;
+            _cachedDevice = null;
 
             if (_inputHandler != null)
                 _inputHandler.InteractPressed += OnInteractPressed;
@@ -98,7 +97,7 @@ namespace CreativeAI.Gameplay
                 return;
             }
 
-            InteractPromptService.Show(this, BuildLabel(), HighlightsPrompt);
+            ShowPrompt();
         }
 
         /// <summary>いま操作を受け付けられるか(範囲内 / 移動中 / 会話も戦闘もしていない)。</summary>
@@ -130,27 +129,25 @@ namespace CreativeAI.Gameplay
             if (!CanInteract())
                 return false;
             Perform();
-            InteractPromptService.Show(this, BuildLabel(), HighlightsPrompt);
+            ShowPrompt();
             return true;
         }
 
-        // キー表示は入力設定(Interact)から取る。キーを変えても表示がずれないように、ここには書かない。
-        private string BuildLabel()
-        {
-            InputDeviceKind device = InputDeviceTracker.Current;
-            string actionLabel = ActionLabel;
-            if (
-                _cachedLabel != null
-                && _cachedDevice == device
-                && _cachedActionLabel == actionLabel
-            )
-                return _cachedLabel;
+        private void ShowPrompt() =>
+            InteractPromptService.Show(this, ActionLabel, CurrentKeyName(), HighlightsPrompt);
 
-            _cachedDevice = device;
-            _cachedActionLabel = actionLabel;
-            _cachedLabel =
-                _interactAction != null ? $"[{KeyName(device)}] {actionLabel}" : actionLabel;
-            return _cachedLabel;
+        // キー表示は入力設定(Interact)から取る。キーを変えても表示がずれないように、ここには書かない。
+        private string CurrentKeyName()
+        {
+            if (_interactAction == null)
+                return null;
+            InputDeviceKind device = InputDeviceTracker.Current;
+            if (_cachedDevice != device)
+            {
+                _cachedDevice = device;
+                _cachedKeyName = KeyName(device);
+            }
+            return _cachedKeyName;
         }
 
         private string KeyName(InputDeviceKind device)
