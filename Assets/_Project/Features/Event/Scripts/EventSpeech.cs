@@ -23,6 +23,9 @@ namespace CreativeAI.Gameplay
         private static float _talkSeconds;
         private static float _endedAt = float.PositiveInfinity; // 送った時刻。表示中は無限
 
+        /// <summary>最後に話し始めた台詞ごとに変わる値(身振りの出方を台詞ごとに変えるのに使う)。</summary>
+        public static float LineSeed => _startedAt;
+
         /// <summary>いま表示している台詞の立ち絵。台詞を出していなければ null。</summary>
         public static string CurrentPortrait { get; private set; }
 

@@ -50,22 +50,74 @@ namespace CreativeAI.Tests.EditMode
             var hand = _hand.position;
             var head = _head.rotation;
 
-            _motion.ApplyPose(0f, 1f);
+            _motion.ApplyPose(0f, 1f, 0f);
 
             Assert.AreEqual(hand, _hand.position);
             Assert.AreEqual(head, _head.rotation);
             Assert.AreEqual(new Vector3(0f, 1f, 0f), _body.localPosition);
         }
 
-        [Test]
-        public void ApplyPose_AtTheGesturePeak_RaisesTheHandInFront()
+        // 0〜6 秒を細かく刻んで、手がいちばん前へ出たときの前後・上下のずれを測る。
+        private (float forward, float up) MostRaisedHand(float seed)
         {
-            var before = _hand.position;
+            var rest = _hand.position;
+            var best = (forward: 0f, up: 0f);
+            for (var t = 0f; t < 6f; t += 0.05f)
+            {
+                _forearm.localRotation = Quaternion.identity;
+                _motion.ApplyPose(1f, t, seed);
+                var d = _hand.position - rest;
+                if (d.z > best.forward)
+                    best = (d.z, d.y);
+            }
+            _forearm.localRotation = Quaternion.identity;
+            return best;
+        }
 
-            _motion.ApplyPose(1f, EventTalkMotion.GesturePeakSeconds);
+        [Test]
+        public void ApplyPose_WhileTalking_RaisesTheHandInFrontAtSomePoint()
+        {
+            var (forward, up) = MostRaisedHand(0f);
 
-            Assert.Greater(_hand.position.z, before.z + 0.05f, "手が体の前へ出る");
-            Assert.Greater(_hand.position.y, before.y, "手が上がる");
+            Assert.Greater(forward, 0.05f, "手が体の前へ出る");
+            Assert.Greater(up, 0f, "手が上がる");
+        }
+
+        [Test]
+        public void ApplyPose_DifferentLines_GestureDifferently()
+        {
+            // 台詞ごとに身振りの出方を変える(同じ調子の繰り返しに見えないように)。
+            var a = new System.Collections.Generic.List<Vector3>();
+            var b = new System.Collections.Generic.List<Vector3>();
+            for (var t = 0.5f; t < 4f; t += 0.5f)
+            {
+                _forearm.localRotation = Quaternion.identity;
+                _motion.ApplyPose(1f, t, 0f);
+                a.Add(_hand.position);
+                _forearm.localRotation = Quaternion.identity;
+                _motion.ApplyPose(1f, t, 37.3f);
+                b.Add(_hand.position);
+            }
+
+            CollectionAssert.AreNotEqual(a, b);
+        }
+
+        [Test]
+        public void ApplyPose_DoesNotRepeatEveryFewSeconds()
+        {
+            var same = 0;
+            for (var t = 0.2f; t < 2f; t += 0.2f)
+            {
+                _forearm.localRotation = Quaternion.identity;
+                _motion.ApplyPose(1f, t, 0f);
+                var first = _hand.position;
+                _forearm.localRotation = Quaternion.identity;
+                _motion.ApplyPose(1f, t + 2f, 0f);
+                if (Vector3.Distance(first, _hand.position) < 0.01f)
+                    same++;
+            }
+
+            Assert.Less(same, 5, "2 秒ずらすと同じ姿勢が並ぶ");
         }
 
         [Test]
@@ -73,7 +125,7 @@ namespace CreativeAI.Tests.EditMode
         {
             var before = _head.rotation;
 
-            _motion.ApplyPose(1f, 0.1f);
+            _motion.ApplyPose(1f, 0.1f, 0f);
 
             Assert.Greater(Quaternion.Angle(before, _head.rotation), 0.5f);
         }
@@ -82,10 +134,10 @@ namespace CreativeAI.Tests.EditMode
         public void ApplyPose_Repeated_DoesNotPileUpOnTheBody()
         {
             // 体は Animator が毎フレーム戻さないので、元の姿勢から付け直す(足し続けるとずれていく)。
-            _motion.ApplyPose(1f, 0.3f);
+            _motion.ApplyPose(1f, 0.3f, 0f);
             var once = (_body.localPosition, _body.localRotation);
 
-            _motion.ApplyPose(1f, 0.3f);
+            _motion.ApplyPose(1f, 0.3f, 0f);
 
             Assert.AreEqual(once.localPosition, _body.localPosition);
             Assert.AreEqual(once.localRotation, _body.localRotation);
@@ -94,9 +146,9 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void ApplyPose_BackToNoWeight_ReturnsTheBody()
         {
-            _motion.ApplyPose(1f, 0.3f);
+            _motion.ApplyPose(1f, 0.3f, 0f);
 
-            _motion.ApplyPose(0f, 0.3f);
+            _motion.ApplyPose(0f, 0.3f, 0f);
 
             Assert.AreEqual(new Vector3(0f, 1f, 0f), _body.localPosition);
             Assert.AreEqual(Quaternion.identity, _body.localRotation);
