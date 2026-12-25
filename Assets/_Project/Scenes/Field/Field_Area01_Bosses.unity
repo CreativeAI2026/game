@@ -3310,7 +3310,7 @@ MonoBehaviour:
   _framing: 0
   _subjects:
   - Player
---- !u!1 &110964271
+--- !u!1 &137903321
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -3318,43 +3318,43 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 110964272}
-  - component: {fileID: 110964273}
+  - component: {fileID: 137903322}
+  - component: {fileID: 137903323}
   m_Layer: 0
-  m_Name: 2_door_boss
+  m_Name: 1_near_boss
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &110964272
+--- !u!4 &137903322
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 110964271}
+  m_GameObject: {fileID: 137903321}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -601, y: -44.8, z: 46.2}
+  m_LocalRotation: {x: -0, y: -0.89531714, z: -0, w: 0.44542927}
+  m_LocalPosition: {x: -362, y: -44.8, z: -43.95}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 931652742}
+  m_Father: {fileID: 1130927478}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &110964273
+--- !u!114 &137903323
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 110964271}
+  m_GameObject: {fileID: 137903321}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 88416b95fcef6481bafd60db67693fda, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.SpawnPoint
-  _id: 2_door_boss
+  _id: 1_near_boss
 --- !u!1 &140680907
 GameObject:
   m_ObjectHideFlags: 0
@@ -3799,57 +3799,6 @@ MonoBehaviour:
   _smoothTime: 0.35
   _turnSpeed: 6
   _snapDistance: 12
---- !u!1 &407100992
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 407100993}
-  - component: {fileID: 407100994}
-  m_Layer: 0
-  m_Name: 2_door_shot
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &407100993
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 407100992}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0.014348669, y: 0.8876564, z: -0.027721765, w: -0.4594472}
-  m_LocalPosition: {x: -576.2, y: -40.6, z: 64}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 931652742}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &407100994
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 407100992}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f8e1e5789eda27b22a846d13955f24f6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventShotPoint
-  _id: 2_door_shot
-  _fieldOfView: 26
-  _hideObjectNames: []
-  _framing: 0
-  _subjects:
-  - Player
-  - TutorialBossDecoy
 --- !u!1 &433780345
 GameObject:
   m_ObjectHideFlags: 0
@@ -4416,6 +4365,57 @@ MonoBehaviour:
   _framing: 2
   _subjects:
   - Player
+--- !u!1 &703829063
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 703829064}
+  - component: {fileID: 703829065}
+  m_Layer: 0
+  m_Name: 1_face_shot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &703829064
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 703829063}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.042959042, y: 0.9052525, z: -0.0943847, w: 0.4120242}
+  m_LocalPosition: {x: -373.3, y: -40, z: -37.4}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1130927478}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &703829065
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 703829063}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8e1e5789eda27b22a846d13955f24f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventShotPoint
+  _id: 1_face_shot
+  _fieldOfView: 55
+  _hideObjectNames: []
+  _framing: 0
+  _subjects:
+  - Player
+  - TutorialBossDecoy
 --- !u!1 &722786826
 GameObject:
   m_ObjectHideFlags: 0
@@ -4933,10 +4933,58 @@ Transform:
   m_Children:
   - {fileID: 2032188647}
   - {fileID: 614782928}
-  - {fileID: 110964272}
-  - {fileID: 407100993}
   m_Father: {fileID: 438026449}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &937025811
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 937025812}
+  - component: {fileID: 937025813}
+  m_Layer: 0
+  m_Name: 1_roar_shot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &937025812
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 937025811}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.0892212, y: 0.3058464, z: 0.028801395, w: 0.9474535}
+  m_LocalPosition: {x: -366, y: -43.3, z: -49.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1130927478}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &937025813
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 937025811}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8e1e5789eda27b22a846d13955f24f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventShotPoint
+  _id: 1_roar_shot
+  _fieldOfView: 45
+  _hideObjectNames: []
+  _framing: 0
+  _subjects:
+  - TutorialBossDecoy
 --- !u!1 &980457600
 GameObject:
   m_ObjectHideFlags: 0
@@ -5380,6 +5428,11 @@ Transform:
   - {fileID: 1419028748}
   - {fileID: 518792333}
   - {fileID: 291410621}
+  - {fileID: 1880200629}
+  - {fileID: 137903322}
+  - {fileID: 1675642623}
+  - {fileID: 703829064}
+  - {fileID: 937025812}
   m_Father: {fileID: 7710002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1158574747
@@ -7690,6 +7743,57 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1248640120561047091, guid: 738727c6c9a457b4cb9ebb282c6644de, type: 3}
   m_PrefabInstance: {fileID: 1665928218}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1675642622
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1675642623}
+  - component: {fileID: 1675642624}
+  m_Layer: 0
+  m_Name: 1_far_shot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1675642623
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1675642622}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.022286529, y: 0.49591497, z: -0.012733097, w: 0.8679917}
+  m_LocalPosition: {x: -372.5, y: -40.8, z: -52.8}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1130927478}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1675642624
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1675642622}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8e1e5789eda27b22a846d13955f24f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventShotPoint
+  _id: 1_far_shot
+  _fieldOfView: 35
+  _hideObjectNames: []
+  _framing: 0
+  _subjects:
+  - Player
+  - TutorialBossDecoy
 --- !u!1001 &1676161058
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15819,6 +15923,51 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.SpawnPoint
   _id: 6_hall_haribote
+--- !u!1 &1880200628
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1880200629}
+  - component: {fileID: 1880200630}
+  m_Layer: 0
+  m_Name: 1_far_boss
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1880200629
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1880200628}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0.85851616, z: -0, w: 0.51278657}
+  m_LocalPosition: {x: -344, y: -44.8, z: -36}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1130927478}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1880200630
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1880200628}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88416b95fcef6481bafd60db67693fda, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.SpawnPoint
+  _id: 1_far_boss
 --- !u!1 &1882218530
 GameObject:
   m_ObjectHideFlags: 0
