@@ -54,19 +54,32 @@ namespace CreativeAI.EditorTools
         public const string ImageFolder = "Temp/EventStagingShots";
 
         /// <summary>
-        /// ルールで置き直す場面の番号。置き直せる目印ごとに、それを最初に使う場面を、場面の順に選ぶ。
-        /// 前の場面の目印を先に置き直すので、180度ルールが置き直した後の位置を見る。
+        /// ルールで置き直す場面の番号。置き直せる目印ごとに、映す人物(<paramref name="subjectsOf"/>)がいちばん多く出ている場面を選ぶ
+        /// (同じ数なら先の場面)。途中で出てくる人が立ち絵の裏に入らないようにするため。
+        /// 目印を最初に使う順に並べるので、前の目印を先に置き直し、180度ルールが置き直した後の位置を見る。
         /// </summary>
         public static IReadOnlyList<int> MomentsToSolve(
             IReadOnlyList<StagedMoment> moments,
-            Func<string, bool> canSolve
+            Func<string, bool> canSolve,
+            Func<string, IReadOnlyList<string>> subjectsOf
         )
         {
-            var seen = new HashSet<string>();
             var picked = new List<int>();
-            for (var i = 0; i < moments.Count; i++)
-                if (seen.Add(moments[i].ShotId) && canSolve(moments[i].ShotId))
-                    picked.Add(i);
+            foreach (var shotId in moments.Select(m => m.ShotId).Distinct().Where(canSolve))
+            {
+                var subjects = subjectsOf(shotId);
+                var best = -1;
+                var bestCount = -1;
+                for (var i = 0; i < moments.Count; i++)
+                {
+                    if (moments[i].ShotId != shotId)
+                        continue;
+                    var count = subjects.Count(moments[i].Actors.ContainsKey);
+                    if (count > bestCount)
+                        (best, bestCount) = (i, count);
+                }
+                picked.Add(best);
+            }
             return picked;
         }
 
@@ -101,7 +114,7 @@ namespace CreativeAI.EditorTools
                     }
                     session.Load(definition);
                     if (resolve)
-                        foreach (var i in MomentsToSolve(session.Moments, CanSolve))
+                        foreach (var i in MomentsToSolve(session.Moments, CanSolve, SubjectsOf))
                         {
                             session.Show(i);
                             session.Solve(i);
@@ -136,6 +149,12 @@ namespace CreativeAI.EditorTools
         {
             var point = EventStagingScene.FindShot(shotId);
             return point != null && point.Framing != ShotFraming.Manual;
+        }
+
+        private static IReadOnlyList<string> SubjectsOf(string shotId)
+        {
+            var point = EventStagingScene.FindShot(shotId);
+            return point != null ? point.Subjects : Array.Empty<string>();
         }
 
         /// <summary>結果を、場面ごとに1行の文にする(問題があれば行の後ろに続ける)。</summary>
