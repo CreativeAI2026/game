@@ -84,7 +84,7 @@ namespace CreativeAI.Gameplay
     /// </summary>
     public class MeleeStateDash : MeleeWeaponState
     {
-        // ダッシュの最大時間。索敵半径8m・速度20m/秒なら0.4秒で届くので、その倍以上の余裕を取る。
+        // ダッシュの最大時間。索敵半径を速度で割った到達時間(各武器の設定で1秒未満)より余裕を取る。
         // 開始時の障害物判定をすり抜けた想定外のケースでも、この時間で必ず攻撃へ移る
         private const float MaxDashDuration = 1.0f;
 
@@ -106,7 +106,7 @@ namespace CreativeAI.Gameplay
 
         public override void Exit()
         {
-            // 怯み等で Aproach ステートに入る前にダッシュが終わった場合、Trigger が残ると後で勝手に接近モーションが出るため消す
+            // 怯み等で Approach ステートに入る前にダッシュが終わった場合、Trigger が残ると後で勝手に接近モーションが出るため消す
             ctx.Animator.ResetTrigger(PlayerAnimatorParams.Approach);
         }
 

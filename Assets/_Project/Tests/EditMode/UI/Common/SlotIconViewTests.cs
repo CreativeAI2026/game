@@ -64,7 +64,7 @@ namespace CreativeAI.Tests.EditMode
             }
         }
 
-        [TestCase("Inventory/Prefabs/ItemSlot.prefab")]
+        [TestCase("Common/Prefabs/ItemSlot.prefab")]
         [TestCase("Crafting/Prefabs/CraftListItemSlot.prefab")]
         [TestCase("Common/Prefabs/ItemLikeSlotBase.prefab")]
         public void ScreenSlot_PreservesEveryNormalizedItemCanvas(string prefabPath)

@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using CreativeAI.Gameplay;
 using CreativeAI.UI;
@@ -25,7 +24,7 @@ namespace CreativeAI.Tests.PlayMode
 
         private GameObject _player;
         private WeaponManager _manager;
-        private UIManager _router;
+        private UIRoot _uiRoot;
         private CharacterPreviewView _controller;
         private ModelPreview _character;
         private ModelPreview _weapon;
@@ -54,11 +53,11 @@ namespace CreativeAI.Tests.PlayMode
             );
             _player = PlayerRegistry.Current.gameObject;
             _manager = SessionState.Current.Weapons;
-            _router = UIManager.Instance;
-            Assert.NotNull(_router);
-            _router.Open(UIManager.UIId.Character);
+            _uiRoot = UIRoot.Instance;
+            Assert.NotNull(_uiRoot);
+            _uiRoot.Open(UIRoot.UIId.Character);
             yield return null;
-            _controller = UIManager.Instance.GetComponentInChildren<CharacterPreviewView>(true);
+            _controller = UIRoot.Instance.GetComponentInChildren<CharacterPreviewView>(true);
             Assert.NotNull(_controller, "CharacterPanel Prefab にプレビューの参照が入っている");
             var previews = _controller.GetComponentsInChildren<ModelPreview>(true);
             _character = previews.Single(p => p.name == "Character3DPreview");
@@ -80,8 +79,8 @@ namespace CreativeAI.Tests.PlayMode
         [UnityTearDown]
         public IEnumerator TearDown()
         {
-            if (_router != null)
-                _router.CloseAll();
+            if (_uiRoot != null)
+                _uiRoot.CloseAll();
             if (_player != null)
                 foreach (var root in _player.scene.GetRootGameObjects())
                     Object.Destroy(root);
@@ -106,13 +105,13 @@ namespace CreativeAI.Tests.PlayMode
             {
                 Assert.False(stage.enabled, "プレビュー用カメラは要求したときだけ描画する");
                 Assert.AreEqual(
-                    UIManager.Instance.gameObject.scene,
+                    UIRoot.Instance.gameObject.scene,
                     stage.gameObject.scene,
                     "プレビュー用の資源は常駐 UI と一緒にシーン遷移をまたぐ"
                 );
             }
             Assert.IsNull(_weapon.Texture);
-            AssertVisible(_character, "preview-character-unarmed");
+            AssertVisible(_character);
             yield break;
         }
 
@@ -128,7 +127,7 @@ namespace CreativeAI.Tests.PlayMode
             );
             ClickAttack();
             Assert.False(_controller.PreviewIsAttacking, "素手は左クリックで攻撃しない");
-            AssertVisible(_character, "preview-unarmed-idle");
+            AssertVisible(_character);
 
             // 武器を持ってから手放しても、素手の待機モーションに戻る
             _manager.GiveWeapon("sword");
@@ -152,8 +151,8 @@ namespace CreativeAI.Tests.PlayMode
             Assert.True(_selector.gameObject.activeSelf);
             Assert.AreEqual(Sword, _selector.SelectedWeapon.key);
             Assert.Greater(_weapon.MeshCount, 0);
-            AssertVisible(_character, "preview-character-equipped");
-            AssertVisible(_weapon, "preview-weapon-sword");
+            AssertVisible(_character);
+            AssertVisible(_weapon);
 
             var hits = new List<RaycastResult>();
             EventSystem.current.RaycastAll(
@@ -260,7 +259,7 @@ namespace CreativeAI.Tests.PlayMode
                     () => AnyBoneMoved(bones, attackStart, 5f),
                     "攻撃でボーンが目に見えて動く"
                 );
-                AssertVisible(_character, "preview-attack-" + id);
+                AssertVisible(_character);
                 Assert.AreEqual(beforePosition, _player.transform.position);
                 Assert.AreEqual(beforeRotation, _player.transform.rotation);
 
@@ -274,8 +273,8 @@ namespace CreativeAI.Tests.PlayMode
                 _character.OnPointerDown(right);
                 _character.OnPointerClick(right);
                 Assert.False(_controller.PreviewIsAttacking, "右クリックでは攻撃しない");
-                AssertVisible(_character, "preview-character-weapon-" + id);
-                AssertVisible(_weapon, "preview-weapon-" + id);
+                AssertVisible(_character);
+                AssertVisible(_weapon);
             }
         }
 
@@ -342,7 +341,7 @@ namespace CreativeAI.Tests.PlayMode
                 Assert.AreEqual(31, renderer.gameObject.layer, "プレビュー専用レイヤーに置く");
                 Assert.True(renderer.forceRenderingOff, "撮る瞬間のほかは他のカメラに映さない");
             }
-            AssertVisible(_character, "preview-live-idle");
+            AssertVisible(_character);
         }
 
         [UnityTest]
@@ -421,7 +420,7 @@ namespace CreativeAI.Tests.PlayMode
                     && _controller.PreviewAttackClip.name == "Armature_Bow_Fire",
                 "引き絞ったあとに発射する"
             );
-            AssertVisible(_character, "preview-bow-fire");
+            AssertVisible(_character);
             yield return PlayModeWait.Until(
                 () => !_controller.PreviewIsAttacking,
                 "発射が終わって待機に戻る"
@@ -509,7 +508,7 @@ namespace CreativeAI.Tests.PlayMode
             Assert.True(_controller.PreviewIsAttacking);
             var oldTexture = _character.Texture;
 
-            _router.CloseAll();
+            _uiRoot.CloseAll();
             Assert.IsNull(_character.Texture);
             Assert.False(_controller.PreviewIsAttacking, "閉じると再生中の攻撃も破棄する");
             Assert.True(
@@ -519,13 +518,13 @@ namespace CreativeAI.Tests.PlayMode
             Assert.False(oldTexture.IsCreated());
 
             yield return null;
-            _router.Open(UIManager.UIId.Character);
+            _uiRoot.Open(UIRoot.UIId.Character);
             yield return PlayModeWait.Until(
                 () => _character.Texture != null && _character.MeshCount > 0,
                 "開き直したプレビュー"
             );
             yield return PlayModeWait.Frames();
-            AssertVisible(_character, "preview-reopened");
+            AssertVisible(_character);
         }
 
         [UnityTest]
@@ -613,7 +612,7 @@ namespace CreativeAI.Tests.PlayMode
         private static bool AnyBoneMoved(Transform[] bones, Quaternion[] from, float degrees) =>
             bones.Where((bone, i) => Quaternion.Angle(bone.localRotation, from[i]) > degrees).Any();
 
-        private static void AssertVisible(ModelPreview preview, string fileName)
+        private static void AssertVisible(ModelPreview preview)
         {
             Assert.NotNull(preview.Texture);
             var old = RenderTexture.active;
@@ -633,11 +632,6 @@ namespace CreativeAI.Tests.PlayMode
                     pixels.Count(p => p.a > 20),
                     100,
                     "プレビューに描画された形が映っている"
-                );
-                Directory.CreateDirectory("Temp/ModelPreviewEvidence");
-                File.WriteAllBytes(
-                    "Temp/ModelPreviewEvidence/" + fileName + ".png",
-                    image.EncodeToPNG()
                 );
             }
             finally

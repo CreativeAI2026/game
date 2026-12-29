@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.Assertions;
-using UnityEngine.Serialization;
+using UnityEngine.Pool;
 
 namespace CreativeAI.Gameplay
 {
@@ -27,14 +27,25 @@ namespace CreativeAI.Gameplay
         [Tooltip(
             "つがえた矢が通る点（弓Prefab内の空GO。弓の中央の矢を乗せる位置に置く）。矢は弦からこの点へ向く。矢の上方向はこの点の上(緑の軸)"
         )]
-        [FormerlySerializedAs("_arrowNockPoint")]
         [SerializeField]
         private Transform _arrowRestPoint;
 
         [Header("矢の設定")]
-        [Tooltip("矢の飛翔速度 (m/s)。矢の Prefab はシーンの ArrowPool に設定する")]
+        [Tooltip("矢の飛翔速度 (m/s)")]
         [SerializeField]
         private float _arrowSpeed = 50f;
+
+        [Tooltip("矢の Prefab（ArrowProjectile コンポーネントが必要）")]
+        [SerializeField]
+        private ArrowProjectile _arrowPrefab;
+
+        [Tooltip("矢のプールの初期容量")]
+        [SerializeField]
+        private int _defaultCapacity = 5;
+
+        [Tooltip("回収した矢を保持する最大数")]
+        [SerializeField]
+        private int _maxSize = 20;
 
         [Tooltip("クロスヘアーRaycastの最大距離 (m)")]
         [SerializeField]
@@ -55,6 +66,7 @@ namespace CreativeAI.Gameplay
         private Camera _mainCamera;
         private BowState _currentState;
         private GameObject _nockedArrow;
+        private IObjectPool<ArrowProjectile> _arrowPool;
         private BowStringPull _stringPull;
         private int _upperBodyLayer;
 
@@ -69,7 +81,6 @@ namespace CreativeAI.Gameplay
         /// <summary>矢をつがえ終わり、発射できる状態か。</summary>
         public bool IsArrowNocked { get; private set; }
 
-        /// <summary>構えている(引いている)最中か。</summary>
         /// <summary>
         /// 矢が発射された瞬間に発火する静的イベント。
         /// BowZoomController などが購読して発射演出を行う。
@@ -110,13 +121,23 @@ namespace CreativeAI.Gameplay
             Assert.IsNotNull(_arrowRestPoint, $"{name}: _arrowRestPoint が未設定です");
 
             _stringPull = new BowStringPull(_stringNockBone);
+
+            Assert.IsNotNull(_arrowPrefab, $"{name}: _arrowPrefab が未設定です");
+            _arrowPool = new ObjectPool<ArrowProjectile>(
+                createFunc: CreateArrow,
+                actionOnGet: OnGetArrow,
+                actionOnRelease: OnReleaseArrow,
+                actionOnDestroy: OnDestroyArrow,
+                collectionCheck: true,
+                defaultCapacity: _defaultCapacity,
+                maxSize: _maxSize
+            );
         }
 
         private void Start()
         {
             _mainCamera = Camera.main;
             Assert.IsNotNull(_mainCamera, $"{name}: MainCamera タグのカメラが見つかりません");
-            Assert.IsNotNull(ArrowPool.Instance, $"{name}: シーンに ArrowPool がありません");
         }
 
         private void OnEnable()
@@ -198,13 +219,37 @@ namespace CreativeAI.Gameplay
         /// <summary>矢を持っているか(手元・つがえ済みのどちらでも)。</summary>
         public bool HasArrow => _nockedArrow != null;
 
+        private ArrowProjectile CreateArrow()
+        {
+            ArrowProjectile arrow = Instantiate(_arrowPrefab);
+            arrow.SetPool(_arrowPool);
+            return arrow;
+        }
+
+        private void OnGetArrow(ArrowProjectile arrow)
+        {
+            arrow.ResetForHold();
+            arrow.gameObject.SetActive(true);
+        }
+
+        private void OnReleaseArrow(ArrowProjectile arrow)
+        {
+            arrow.transform.SetParent(null);
+            arrow.gameObject.SetActive(false);
+        }
+
+        private void OnDestroyArrow(ArrowProjectile arrow)
+        {
+            Destroy(arrow.gameObject);
+        }
+
         /// <summary>引き手に矢を出す(GenerateArrow イベント)。既に持っていれば何もしない。</summary>
         public void GenerateArrow()
         {
             if (_nockedArrow != null)
                 return;
 
-            ArrowProjectile arrow = ArrowPool.Instance.Get();
+            ArrowProjectile arrow = _arrowPool.Get();
             arrow.transform.SetParent(_arrowHandHoldPoint);
             arrow.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             _nockedArrow = arrow.gameObject;

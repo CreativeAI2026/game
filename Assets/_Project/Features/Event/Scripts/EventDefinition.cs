@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace CreativeAI.Gameplay
 {
@@ -22,7 +21,7 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private int _nextProgress;
 
-        // 既定値(Progress / false)が従来のイベントの挙動と同じになるよう、足したフィールドは 0 / false を従来側にしている。
+        // 既定は「進行度で1回きり・終了で進行度を進める・入ったら自動で発火」。
         [SerializeField]
         private EventRepeat _repeat;
 
@@ -32,11 +31,33 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private EventActivation _activation;
 
+        /// <summary>イベントの ID(events.json の id)。</summary>
         public string Id => _id;
+
+        private string _seenKey;
+        private string _seenKeyId;
+
+        /// <summary>このイベントの完了を記録するフラグのキー。</summary>
+        public string SeenKey
+        {
+            get
+            {
+                if (_seenKey == null || _seenKeyId != _id)
+                {
+                    _seenKeyId = _id;
+                    _seenKey = ProgressFlags.Seen(_id);
+                }
+                return _seenKey;
+            }
+        }
 
         /// <summary>何をきっかけに発火するか。</summary>
         public EventActivation Activation => _activation;
+
+        /// <summary>発火条件(すべて満たすと発火できる)。</summary>
         public IReadOnlyList<EventCondition> Conditions => _conditions;
+
+        /// <summary>再生するステップを並び順に。</summary>
         public IReadOnlyList<EventStep> Steps => _steps;
 
         /// <summary>何回発火するか。</summary>
@@ -52,7 +73,7 @@ namespace CreativeAI.Gameplay
         /// 全条件を満たす(AND)と発火可。条件が空なら常に満たす。
         /// <see cref="EventRepeat.Once"/> のイベントは、見終えた印(<see cref="ProgressFlags.Seen"/>)があると満たさない。
         /// <paramref name="hasItem"/> は hasItem 条件用(itemKey→大事なもの所持か)。未指定なら
-        /// hasItem 条件は不成立扱い(progress/flag のみのイベントは従来どおり)。
+        /// hasItem 条件は不成立扱い(progress/flag だけのイベントは所持品が無くても判定できる)。
         /// </summary>
         public bool ConditionsMet(
             int progress,
@@ -60,10 +81,7 @@ namespace CreativeAI.Gameplay
             Func<string, bool> hasItem = null
         )
         {
-            if (
-                _repeat == EventRepeat.Once
-                && !string.IsNullOrEmpty(getFlag?.Invoke(ProgressFlags.Seen(_id)))
-            )
+            if (_repeat == EventRepeat.Once && !string.IsNullOrEmpty(getFlag?.Invoke(SeenKey)))
                 return false;
             if (_conditions == null)
                 return true;
@@ -113,7 +131,7 @@ namespace CreativeAI.Gameplay
     /// <summary>イベントを何がきっかけに発火するか。</summary>
     public enum EventActivation
     {
-        /// <summary>トリガーに入ったら自動で(従来どおり)。</summary>
+        /// <summary>トリガーに入ったら自動で。</summary>
         Auto,
 
         /// <summary>近づいてキー([E])を押したら。</summary>
@@ -123,7 +141,7 @@ namespace CreativeAI.Gameplay
     /// <summary>イベントが何回発火するか。</summary>
     public enum EventRepeat
     {
-        /// <summary>進行度で1回きり(従来どおり。終了で進行度が進み、条件を外れる)。</summary>
+        /// <summary>進行度で1回きり(終了で進行度が進み、条件を外れる)。</summary>
         Progress,
 
         /// <summary>1回だけ。見終えた印をセーブされるフラグに残し、二度と発火しない。進行度は任意。</summary>
@@ -133,16 +151,34 @@ namespace CreativeAI.Gameplay
         Always,
     }
 
+    /// <summary>会話ステップの種類。種類によって <see cref="EventStep"/> の使うフィールドが変わる。</summary>
     public enum StepKind
     {
+        /// <summary>台詞を1つ出す。</summary>
         Line,
+
+        /// <summary>選択肢を出し、選んだ値をフラグに書く。</summary>
         Choice,
+
+        /// <summary>アイテムを渡す。</summary>
         GiveItem,
+
+        /// <summary>武器を渡す。</summary>
         GiveWeapon,
+
+        /// <summary>戦闘を始め、終わるまで待つ。</summary>
         Battle,
+
+        /// <summary>演出コマンドを実行する。</summary>
         Command,
+
+        /// <summary>フラグの値か大事なものの所持で、飛び先のステップを選ぶ。</summary>
         Branch,
+
+        /// <summary>指定したステップへ飛ぶ。</summary>
         Jump,
+
+        /// <summary>フラグに値を書く。</summary>
         SetFlag,
 
         /// <summary>持ち物から1つ選んで使わせ、正解なら進む。やめる・間違えて終了ではイベントを打ち切る。</summary>
@@ -175,6 +211,7 @@ namespace CreativeAI.Gameplay
         public int Count => _count;
     }
 
+    /// <summary>branch ステップの分岐先1つ(フラグの値 + その値のときの飛び先)。</summary>
     [Serializable]
     public sealed class EventBranchCase
     {
@@ -183,9 +220,14 @@ namespace CreativeAI.Gameplay
 
         [SerializeField]
         private int _target;
+
+        /// <summary>この分岐先を選ぶフラグの値。</summary>
         public string Value => _value;
+
+        /// <summary>飛び先のステップの位置。</summary>
         public int Target => _target;
 
+        /// <summary>分岐先を作る。</summary>
         public EventBranchCase(string value, int target)
         {
             _value = value;
@@ -250,7 +292,6 @@ namespace CreativeAI.Gameplay
         private string _weaponKey; // giveWeapon(剣/弓/鎌/ハンマー = sword/bow/scythe/hammer)
 
         [SerializeField]
-        [FormerlySerializedAs("_arenaId")]
         private string _encounterId; // battle: 呼ぶ BattleEncounter の名前(events.json の arena)
 
         [SerializeField]
@@ -412,8 +453,7 @@ namespace CreativeAI.Gameplay
             new() { _kind = StepKind.Battle, _encounterId = encounterId };
 
         /// <summary>
-        /// 会話UIの演出コマンド1つ(window.hide / portrait.left.hide / wait など)。
-        /// 実行は IDialogueView.RunCommand → ConversationPanel の演出コマンドルータ。
+        /// command ステップ1つ(window.hide / player.moveTo / wait など)。振り分けは EventPlayer が行う。
         /// </summary>
         public static EventStep Command(string command, string arg = null) =>
             new()

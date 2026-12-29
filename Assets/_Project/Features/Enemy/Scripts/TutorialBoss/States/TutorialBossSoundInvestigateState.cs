@@ -198,7 +198,7 @@ namespace CreativeAI.Gameplay
         {
             // 音源に到達。光の中にいれば既にUpdateで追跡へ移っている。
             // 光の外でも、すぐ近くで遮蔽物なく見通せる位置にいれば気づいて交戦に入る。
-            // 以前は距離だけで攻撃していたため、壁の向こうや背後の見えていないプレイヤーにも攻撃していた
+            // 距離だけで攻撃すると、壁の向こうや背後の見えていないプレイヤーにも攻撃してしまう
             if (boss.Perception.IsPlayerTracked())
             {
                 boss.SetAlerted(true);

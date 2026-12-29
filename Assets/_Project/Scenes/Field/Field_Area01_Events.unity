@@ -157,6 +157,7 @@ Transform:
   - {fileID: 111559102}
   - {fileID: 111557761}
   - {fileID: 111557781}
+  - {fileID: 111557791}
   - {fileID: 111557801}
   - {fileID: 111557811}
   - {fileID: 111557821}
@@ -247,6 +248,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557710
 GameObject:
   m_ObjectHideFlags: 0
@@ -317,6 +319,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557720
 GameObject:
   m_ObjectHideFlags: 0
@@ -344,7 +347,7 @@ Transform:
   m_GameObject: {fileID: 111557720}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -602, y: -40.8, z: 59}
+  m_LocalPosition: {x: -602, y: -40.8, z: 49}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -369,7 +372,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 5, y: 5, z: 5}
+  m_Size: {x: 4, y: 5, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &111557724
 MonoBehaviour:
@@ -387,6 +390,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557730
 GameObject:
   m_ObjectHideFlags: 0
@@ -457,6 +461,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557740
 GameObject:
   m_ObjectHideFlags: 0
@@ -520,13 +525,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 111557740}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a56586cdac5543269b931c89ed799761, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CreativeAI.Core::CreativeAI.Core.EventTrigger
-  _event: {fileID: 11400000, guid: 12218a7fb275f1a4991636aab603b97e, type: 2}
+  m_Script: {fileID: 11500000, guid: 03578ee935ef4daf8bdea6c88714af77, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventInteractor
   _playerTag: Player
+  _event: {fileID: 11400000, guid: 12218a7fb275f1a4991636aab603b97e, type: 2}
+  _label: "調べる"
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557760
 GameObject:
   m_ObjectHideFlags: 0
@@ -597,6 +604,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557780
 GameObject:
   m_ObjectHideFlags: 0
@@ -667,6 +675,78 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
+--- !u!1 &111557790
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 111557791}
+  - component: {fileID: 111557793}
+  - component: {fileID: 111557794}
+  m_Layer: 0
+  m_Name: Event_9_BattleJellyfish
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &111557791
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 111557790}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -152, y: -11.3, z: 92}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 111557608}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &111557793
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 111557790}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 8, y: 5, z: 8}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &111557794
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 111557790}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a56586cdac5543269b931c89ed799761, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CreativeAI.Core::CreativeAI.Core.EventTrigger
+  _event: {fileID: 11400000, guid: 3e721015d4280d163b54794a536d3550, type: 2}
+  _playerTag: Player
+  _showPin: 1
+  _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557800
 GameObject:
   m_ObjectHideFlags: 0
@@ -737,6 +817,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557810
 GameObject:
   m_ObjectHideFlags: 0
@@ -747,7 +828,6 @@ GameObject:
   m_Component:
   - component: {fileID: 111557811}
   - component: {fileID: 111557813}
-  - component: {fileID: 111557814}
   - component: {fileID: 111557815}
   m_Layer: 0
   m_Name: Event_11_AgainStrangeHead
@@ -792,22 +872,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 10, y: 8, z: 6}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &111557814
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 111557810}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a56586cdac5543269b931c89ed799761, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CreativeAI.Core::CreativeAI.Core.EventTrigger
-  _event: {fileID: 11400000, guid: a245fd8feaf71c1d5447fbb70596f7ef, type: 2}
-  _playerTag: Player
-  _showPin: 1
-  _pinPoint: {fileID: 0}
 --- !u!114 &111557815
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -823,6 +887,9 @@ MonoBehaviour:
   _playerTag: Player
   _event: {fileID: 11400000, guid: a245fd8feaf71c1d5447fbb70596f7ef, type: 2}
   _label: "\u6249\u3092\u8ABF\u3079\u308B"
+  _showPin: 1
+  _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557820
 GameObject:
   m_ObjectHideFlags: 0
@@ -850,7 +917,7 @@ Transform:
   m_GameObject: {fileID: 111557820}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 137.45, y: -41.51, z: -4.01}
+  m_LocalPosition: {x: 157.45, y: -41.51, z: -4.01}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -893,6 +960,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557830
 GameObject:
   m_ObjectHideFlags: 0
@@ -920,7 +988,7 @@ Transform:
   m_GameObject: {fileID: 111557830}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 131.9, y: -24.8, z: 229.02}
+  m_LocalPosition: {x: 151.9, y: -24.8, z: 229.02}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -963,6 +1031,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557840
 GameObject:
   m_ObjectHideFlags: 0
@@ -1033,6 +1102,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557850
 GameObject:
   m_ObjectHideFlags: 0
@@ -1103,6 +1173,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557860
 GameObject:
   m_ObjectHideFlags: 0
@@ -1173,6 +1244,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557870
 GameObject:
   m_ObjectHideFlags: 0
@@ -1243,6 +1315,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557880
 GameObject:
   m_ObjectHideFlags: 0
@@ -1313,6 +1386,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557890
 GameObject:
   m_ObjectHideFlags: 0
@@ -1383,6 +1457,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557900
 GameObject:
   m_ObjectHideFlags: 0
@@ -1410,7 +1485,7 @@ Transform:
   m_GameObject: {fileID: 111557900}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 96.2, y: -24.8, z: 242.4}
+  m_LocalPosition: {x: 116.2, y: -24.8, z: 242.4}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1453,6 +1528,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111557910
 GameObject:
   m_ObjectHideFlags: 0
@@ -1463,7 +1539,6 @@ GameObject:
   m_Component:
   - component: {fileID: 111557911}
   - component: {fileID: 111557913}
-  - component: {fileID: 111557914}
   - component: {fileID: 111557915}
   m_Layer: 0
   m_Name: Event_21_End
@@ -1481,7 +1556,7 @@ Transform:
   m_GameObject: {fileID: 111557910}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 177, y: -24.8, z: 248}
+  m_LocalPosition: {x: 197, y: -24.8, z: 248}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1508,7 +1583,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 6, y: 8, z: 10}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &111557914
+--- !u!114 &111557915
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1524,21 +1599,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
---- !u!114 &111557915
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 111557910}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 03578ee935ef4daf8bdea6c88714af77, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.EventInteractor
-  _playerTag: Player
-  _event: {fileID: 11400000, guid: 88757027336331f4e8800461ccdc539a, type: 2}
-  _label: "\u6249\u3092\u8ABF\u3079\u308B"
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111558000
 GameObject:
   m_ObjectHideFlags: 0
@@ -1609,6 +1670,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111558020
 GameObject:
   m_ObjectHideFlags: 0
@@ -1679,6 +1741,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111558030
 GameObject:
   m_ObjectHideFlags: 0
@@ -1749,6 +1812,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111558040
 GameObject:
   m_ObjectHideFlags: 0
@@ -1819,6 +1883,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 1
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &111559001
 GameObject:
   m_ObjectHideFlags: 0
@@ -1934,6 +1999,7 @@ MonoBehaviour:
   _playerTag: Player
   _showPin: 0
   _pinPoint: {fileID: 0}
+  _pinCharacter: {fileID: 0}
 --- !u!1 &793821106
 GameObject:
   m_ObjectHideFlags: 0

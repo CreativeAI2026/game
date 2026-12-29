@@ -161,6 +161,81 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void Interactor_OnceEventThatKeepsProgress_ShowsPin()
+        {
+            Object.DestroyImmediate(_event);
+            _event = EventDefinition.Create(
+                "tutorial",
+                null,
+                System.Array.Empty<EventStep>(),
+                0,
+                EventRepeat.Once,
+                advancesProgress: false,
+                activation: EventActivation.Interact
+            );
+            AddInteractor();
+
+            _interactor.RefreshPin();
+
+            Assert.IsTrue(
+                _interactor.PinVisible,
+                "進行度を進めなくても、1回だけの話は先へ進めるのでピンを出す"
+            );
+        }
+
+        [Test]
+        public void Interactor_OnceEvent_PinAndPromptDisappearAfterSeen()
+        {
+            Object.DestroyImmediate(_event);
+            _event = EventDefinition.Create(
+                "once",
+                null,
+                System.Array.Empty<EventStep>(),
+                0,
+                EventRepeat.Once,
+                advancesProgress: false,
+                activation: EventActivation.Interact
+            );
+            AddInteractor();
+            TestPlayer.Enter(_interactor);
+            _interactor.RefreshPin();
+            TestReflection.Invoke(_interactor, "Update");
+            Assert.IsTrue(_interactor.PinVisible);
+            Assert.IsTrue(InteractPromptService.Highlighted);
+
+            SessionState.Current.Progress.SetFlag(_event.SeenKey, ProgressFlags.SeenValue);
+            _interactor.RefreshPin();
+            TestReflection.Invoke(_interactor, "Update");
+            Assert.IsFalse(_interactor.PinVisible);
+            Assert.IsFalse(InteractPromptService.Highlighted);
+        }
+
+        [Test]
+        public void Interactor_OnceEvent_RefreshPinDoesNotAllocateAfterWarmup()
+        {
+            Object.DestroyImmediate(_event);
+            _event = EventDefinition.Create(
+                "once",
+                null,
+                System.Array.Empty<EventStep>(),
+                0,
+                EventRepeat.Once,
+                advancesProgress: false,
+                activation: EventActivation.Interact
+            );
+            AddInteractor();
+            for (int i = 0; i < 100; i++)
+                _interactor.RefreshPin();
+
+            long before = System.GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 1000; i++)
+                _interactor.RefreshPin();
+            long allocated = System.GC.GetAllocatedBytesForCurrentThread() - before;
+
+            Assert.AreEqual(0, allocated);
+        }
+
+        [Test]
         public void Interactor_ConditionsNotMet_DoesNotShowPin()
         {
             Object.DestroyImmediate(_event);
@@ -176,22 +251,6 @@ namespace CreativeAI.Tests.EditMode
             _interactor.RefreshPin();
 
             Assert.IsFalse(_interactor.PinVisible);
-        }
-
-        [Test]
-        public void Interactor_YieldsToASiblingTriggerThatShowsAPin()
-        {
-            var trigger = _interactorGo.AddComponent<EventTrigger>();
-            TestReflection.SetField(trigger, "_showPin", true);
-            AddInteractor();
-            TestReflection.Invoke(_interactor, "Awake");
-
-            _interactor.RefreshPin();
-
-            Assert.IsFalse(
-                _interactor.PinVisible,
-                "同じ場所の EventTrigger が出すので二重に出さない"
-            );
         }
     }
 }

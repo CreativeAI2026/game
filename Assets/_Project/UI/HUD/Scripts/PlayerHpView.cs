@@ -78,6 +78,8 @@ namespace CreativeAI.UI
 
         // 未生成の間は null
         private PlayerStatus _playerStatus;
+        private CanvasGroup _group;
+        private GameModeManager _gameMode;
 
         // プレビュー解除時・設定変更時に描き直すため保持する
         private float _actualHp;
@@ -111,6 +113,7 @@ namespace CreativeAI.UI
 
         private void Awake()
         {
+            _group = ResidentUIVisibility.GetOrAddGroup(gameObject);
             _ekgOriginalImageType = _ekgImage.type;
 
             // 共有マテリアルを直接書き換えるとアセットが汚れ、Play 開始時にテクスチャが黒くなる
@@ -124,13 +127,25 @@ namespace CreativeAI.UI
         {
             PlayerRegistry.Changed += Bind;
             Bind(PlayerRegistry.Current);
+
+            // 会話中は隠す(隠している間も購読は生き続けるよう CanvasGroup で隠す)。会話の battle ステップ中は出す
+            _gameMode = SessionState.Current?.GameMode;
+            if (_gameMode != null)
+                _gameMode.Changed += ApplyVisibility;
+            ApplyVisibility();
         }
 
         private void OnDisable()
         {
             PlayerRegistry.Changed -= Bind;
             Bind(null);
+            if (_gameMode != null)
+                _gameMode.Changed -= ApplyVisibility;
+            _gameMode = null;
         }
+
+        private void ApplyVisibility() =>
+            _group.SetShown(GameModeManager.Current != GameMode.Dialogue);
 
         private void Bind(PlayerController player)
         {

@@ -179,11 +179,9 @@ namespace CreativeAI.UI
 
         private void KillTweens()
         {
+            // 出入りのアニメーションはこの Sequence 1本にまとめている
             _sequence?.Kill();
             _sequence = null;
-            DOTween.Kill(Root);
-            RootRect.DOKill();
-            _canvasGroup.DOKill();
         }
     }
 }

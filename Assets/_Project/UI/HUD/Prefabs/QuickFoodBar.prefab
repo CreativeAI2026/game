@@ -254,7 +254,6 @@ MonoBehaviour:
   _image: {fileID: 2223704953360761615}
   _fitRect: {fileID: 0}
   _fillRatio: 0.9
-  _emptyAlpha: 0
 --- !u!114 &7994108168212412794
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -274,7 +273,6 @@ MonoBehaviour:
   _itemWithCountSprite: {fileID: 21300000, guid: dd6097617ebaade439cb900fefdb6f65, type: 3}
   _itemSetSelectedSprite: {fileID: 0}
   _itemWithCountSelectedSprite: {fileID: 0}
-  _customSelectedSprite: {fileID: 0}
   _role: 1
 --- !u!114 &5865920083399750121
 MonoBehaviour:
@@ -543,7 +541,6 @@ MonoBehaviour:
   _image: {fileID: 7869472944723682453}
   _fitRect: {fileID: 0}
   _fillRatio: 0.9
-  _emptyAlpha: 0
 --- !u!114 &153979705258152058
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -563,7 +560,6 @@ MonoBehaviour:
   _itemWithCountSprite: {fileID: 21300000, guid: dd6097617ebaade439cb900fefdb6f65, type: 3}
   _itemSetSelectedSprite: {fileID: 0}
   _itemWithCountSelectedSprite: {fileID: 0}
-  _customSelectedSprite: {fileID: 0}
   _role: 1
 --- !u!114 &5321646688176686904
 MonoBehaviour:
@@ -2349,7 +2345,6 @@ MonoBehaviour:
   _image: {fileID: 542365835007300948}
   _fitRect: {fileID: 0}
   _fillRatio: 0.9
-  _emptyAlpha: 0
 --- !u!114 &6417742696781714016
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2369,7 +2364,6 @@ MonoBehaviour:
   _itemWithCountSprite: {fileID: 21300000, guid: dd6097617ebaade439cb900fefdb6f65, type: 3}
   _itemSetSelectedSprite: {fileID: 0}
   _itemWithCountSelectedSprite: {fileID: 0}
-  _customSelectedSprite: {fileID: 0}
   _role: 1
 --- !u!114 &7367644296938805180
 MonoBehaviour:

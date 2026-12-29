@@ -80,6 +80,7 @@ namespace CreativeAI.UI
         private int _layoutVersion;
 
         private WeaponManager _weaponManager;
+        private GameModeManager _gameMode;
 
         private void Start()
         {
@@ -106,6 +107,10 @@ namespace CreativeAI.UI
                 _weaponManager.SelectionChanged += HandleWeaponSwitched;
                 _weaponManager.OwnedChanged += HandleOwnedChanged;
             }
+            // 会話中は隠す。会話の battle ステップ中は出す
+            _gameMode = SessionState.Current?.GameMode;
+            if (_gameMode != null)
+                _gameMode.Changed += ApplyVisibility;
             // Start より先に来ても効くよう、購読と同時に現状を反映する
             ApplyVisibility();
         }
@@ -118,6 +123,9 @@ namespace CreativeAI.UI
                 _weaponManager.OwnedChanged -= HandleOwnedChanged;
             }
             _weaponManager = null;
+            if (_gameMode != null)
+                _gameMode.Changed -= ApplyVisibility;
+            _gameMode = null;
         }
 
         private void HandleOwnedChanged()
@@ -135,7 +143,11 @@ namespace CreativeAI.UI
         // SetActive で止めると購読が切れて戻れないので、CanvasGroup で隠す
         private void ApplyVisibility()
         {
-            _group.SetShown(_weaponManager != null && _weaponManager.Owned.Count > 0);
+            _group.SetShown(
+                _weaponManager != null
+                    && _weaponManager.Owned.Count > 0
+                    && GameModeManager.Current != GameMode.Dialogue
+            );
         }
 
         // 武器1本につき1枚、雛形からパネルを作る。Start で1回だけ呼ぶ

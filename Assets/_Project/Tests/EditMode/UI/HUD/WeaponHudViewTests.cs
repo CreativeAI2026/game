@@ -6,8 +6,8 @@ using UnityEngine;
 namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
-    /// 武器切替UIの出し分けの検証(モードではなく武器の所持本数で決める)。
-    /// 0本=非表示 / 1本以上=表示。
+    /// 武器切替UIの出し分けの検証(武器の所持本数と、会話中かどうかで決める)。
+    /// 0本=非表示 / 1本以上=表示。会話中は隠す。
     /// GameObject ごと止めると WeaponManager の購読が切れるため CanvasGroup で出し入れする。
     /// </summary>
     public class WeaponHudViewTests
@@ -54,6 +54,19 @@ namespace CreativeAI.Tests.EditMode
             _weapons.GiveWeapon("sword");
 
             Assert.IsTrue(IsShown, "1本でも入手すると表示される");
+        }
+
+        [Test]
+        public void DuringDialogue_IsHiddenEvenWithWeapons_ThenShownAgain()
+        {
+            _weapons.GiveWeapon("sword");
+            Assert.IsTrue(IsShown);
+
+            _residents.Session().GameMode.TryStartDialogue();
+            Assert.IsFalse(IsShown, "会話中は隠す");
+
+            _residents.Session().GameMode.EndDialogue();
+            Assert.IsTrue(IsShown, "会話が終わったら戻る");
         }
 
         [Test]

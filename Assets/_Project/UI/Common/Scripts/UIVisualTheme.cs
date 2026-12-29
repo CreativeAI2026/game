@@ -11,7 +11,10 @@ namespace CreativeAI.UI
         /// <summary>控えめな文字(押せないボタンの文字など)。</summary>
         public static readonly Color Muted = new Color32(178, 187, 225, 255);
 
-        /// <summary>金色のボタンの上の文字。</summary>
+        /// <summary>実行するボタン(使用する・セーブする など)と、選んでいる階のボタン。</summary>
+        public static readonly Color Action = new Color32(178, 187, 225, 255);
+
+        /// <summary><see cref="Action"/> の色のボタンの上の文字。</summary>
         public static readonly Color ActionInk = new Color32(48, 34, 13, 255);
 
         /// <summary>選んでいないタブ。</summary>
@@ -19,5 +22,8 @@ namespace CreativeAI.UI
 
         /// <summary>選んでいるタブ(選んでいないタブより少し明るい)。</summary>
         public static readonly Color SelectedTab = new Color32(42, 64, 82, 255);
+
+        /// <summary>目的地と、話を先へ進める操作の黄色(ピンの矢印・金色の操作プロンプト)。</summary>
+        public static readonly Color Guide = new(1f, 0.8f, 0.15f, 1f);
     }
 }

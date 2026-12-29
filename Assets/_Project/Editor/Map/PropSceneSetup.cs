@@ -11,7 +11,7 @@ namespace CreativeAI.EditorTools
 {
     /// <summary>
     /// 小物シーンを畳まずに遊べるよう、`Field_Area01` に <see cref="AdditiveScenes"/> を置いて小物シーンを全部宣言し、
-    /// Build Settings に登録する(名前で読むので未登録だと読めない)。統合(MergeIntoMapScene)は使わない運用。
+    /// Build Settings に登録する(名前で読むので未登録だと読めない)。
     /// </summary>
     public static class PropSceneSetup
     {

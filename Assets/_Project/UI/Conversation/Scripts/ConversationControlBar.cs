@@ -15,11 +15,16 @@ namespace CreativeAI.UI
         private ConversationControlButton[] _controls;
         private bool _idleDimmed;
 
-        private void Awake() => CacheView();
+        private void Awake()
+        {
+            _rect = transform as RectTransform;
+            _controls = GetComponentsInChildren<ConversationControlButton>(true);
+        }
 
         private void OnEnable()
         {
-            CacheView();
+            if (_rect != null)
+                _basePosition = _rect.anchoredPosition;
             _enabledAt = Time.unscaledTime;
             _lastInteractionAt = _enabledAt;
             SetIdleDimmed(false);
@@ -50,20 +55,11 @@ namespace CreativeAI.UI
             SetIdleDimmed(false);
         }
 
-        private void CacheView()
-        {
-            _rect = transform as RectTransform;
-            if (_rect != null)
-                _basePosition = _rect.anchoredPosition;
-            _controls = GetComponentsInChildren<ConversationControlButton>(true);
-        }
-
         private void SetIdleDimmed(bool dimmed)
         {
-            if (_idleDimmed == dimmed && _controls != null)
+            if (_idleDimmed == dimmed)
                 return;
             _idleDimmed = dimmed;
-            _controls ??= GetComponentsInChildren<ConversationControlButton>(true);
             foreach (var control in _controls)
                 if (control != null)
                     control.SetIdleDimmed(dimmed);

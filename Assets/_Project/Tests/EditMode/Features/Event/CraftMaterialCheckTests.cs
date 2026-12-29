@@ -6,7 +6,8 @@ using UnityEngine;
 namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
-    /// 合成の素材が足りているかを調べる command craft.checkMaterials の検証(足りない素材だけをフラグに書く)。
+    /// 調合の素材が足りているかを調べる command craft.checkMaterials の検証。
+    /// 足りない素材だけをフラグに書く。
     /// </summary>
     public class CraftMaterialCheckTests
     {

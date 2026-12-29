@@ -89,8 +89,8 @@ namespace CreativeAI.Gameplay
         public static string ToDisplayName(this ItemCategory category) =>
             category switch
             {
-                ItemCategory.Equipment => "装備品",
-                ItemCategory.Food => "食材",
+                ItemCategory.Equipment => "装備",
+                ItemCategory.Food => "食べ物",
                 ItemCategory.Important => "大事なもの",
                 _ => "",
             };

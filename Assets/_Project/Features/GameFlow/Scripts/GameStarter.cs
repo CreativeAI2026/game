@@ -81,8 +81,8 @@ namespace CreativeAI.Gameplay
             var cameraRig = Object.FindAnyObjectByType<CameraRig>();
             if (cameraRig != null)
                 Object.Destroy(cameraRig.gameObject);
-            if (UIManager.Instance != null)
-                Object.Destroy(UIManager.Instance.gameObject);
+            if (UIRoot.Instance != null)
+                Object.Destroy(UIRoot.Instance.gameObject);
             SessionState.End();
             // プレイ中はカーソルを固定しているので、タイトルのボタンを押せるように戻す。
             Cursor.lockState = CursorLockMode.None;
@@ -91,8 +91,8 @@ namespace CreativeAI.Gameplay
         // 常駐 UI はタイトルの上に出てしまうので、暗転が降りている間は隠し、読み込みが終わったらここで戻す。
         private static void ShowUi()
         {
-            if (UIManager.Instance != null)
-                UIManager.Instance.SetVisible(true);
+            if (UIRoot.Instance != null)
+                UIRoot.Instance.SetVisible(true);
         }
 
         // はじめからの開始位置。専用の目印(new_game)があればそこ、無いシーンでは start に置く。
@@ -124,8 +124,8 @@ namespace CreativeAI.Gameplay
             config = ResidentBootstrapConfig.Load();
             SessionState.Begin();
             GameSession.EnsureResidents(config != null ? config.UiRootPrefab : null);
-            if (UIManager.Instance != null)
-                UIManager.Instance.SetVisible(false);
+            if (UIRoot.Instance != null)
+                UIRoot.Instance.SetVisible(false);
             return true;
         }
 

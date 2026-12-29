@@ -4,7 +4,7 @@ using UnityEngine;
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// 触手の特殊攻撃（LineRenderer で5本）。狙いはサイン波＋ノイズでうねらせつつターゲットを向き続け、射出で一気に直線伸展して先端付近の複数点を OverlapSphere 判定する。
+    /// 触手の特殊攻撃（WireBone を伸ばす）。狙いはサイン波＋ノイズでうねらせつつターゲットを向き続け、射出で一気に直線伸展して先端の移動を掃引して当たりを判定する。
     /// ヒットで CapturedState へ。外れたら伸ばしきり→引っ込め後、クリップを再生しきってから WatchState へ（その間 Agent は停止）。
     /// </summary>
     public sealed class TutorialBossSpecialAttackState : TutorialBossBaseState
@@ -225,7 +225,7 @@ namespace CreativeAI.Gameplay
         /// <summary>
         /// 腕の連鎖に「しなり」（ラグ・波・ドループ）を適用する。
         /// 伸長はワイヤー先端の既存計算（ApplyWireTransform）が担うため、ここでは0を渡して
-        /// 見た目のしなりだけを乗せる。これによりリーチと当たり判定は従来どおり保たれる。
+        /// 見た目のしなりだけを乗せる。これによりリーチと当たり判定はしなりの影響を受けない。
         /// </summary>
         private void ApplyWireChainFlex()
         {
@@ -366,8 +366,7 @@ namespace CreativeAI.Gameplay
 
         /// <summary>
         /// ワイヤーを戻し終えた後、クリップの残りを再生しきるのを待つフェーズへ移る。
-        /// 以前はここで即座にWatchへ遷移し、Exitでアニメーションを強制的にLocomotionへ
-        /// 切り替えていたため、空振り時にモーションが途中で途切れていた。
+        /// ここで即座に Watch へ移ると、空振り時にモーションが途中で途切れるため。
         /// </summary>
         private void StartFinishPhase()
         {

@@ -20,6 +20,7 @@ namespace CreativeAI.EditorTools
         public const char Void = ' '; // 床が無いマス
         public const float Cell = 4f; // 1マスの一辺(u)
         const char Landing = '='; // 折り返し階段の踊り場。上の階との中間の高さの台
+        const char Slope = 'S'; // 講堂の坂。床は張らず、本文の「講堂（…）」の段々床で上の階へ繋ぐ
 
         const float FloorSlabThickness = 0.4f;
         const float FloorPatternSize = 6f; // 床の柄(絨毯のテクスチャ)1 枚が覆う実寸(u)。1 タイル 1u で 1 マスに 4×4 枚
@@ -76,7 +77,6 @@ namespace CreativeAI.EditorTools
                 16f,
                 Kit.Lab,
                 perimeter: false,
-                // 研究棟ごと東へ 28 マス(+112u)寄せて、Area01 3F とつなぐ橋を 28 マス短縮した(-222 → -110)。
                 rulerAnchor: new Vector2(-110f, 226f),
                 ceilingFloors: new[] { "2F", "3F" }
             ),
@@ -91,13 +91,12 @@ namespace CreativeAI.EditorTools
         // 外周に開ける出入口。隣の建物へつながる開口で、外周壁をこの階の床の高さから上だけ抜く。
         const char Exit = 'X';
 
-        // エレベータ。階をまたぐ縦穴で、モデルは小物として手で置く
+        // エレベータ。階をまたぐ縦穴で、モデルは Field_Area01 の Elevators の下に手で置く
         const char Elevator = 'Z';
 
         // 外周に置く開かない自動ドア。`X` と同じく外周壁を開け、連続する `Y` ごとに1枚の自動ドアで塞ぐ。
         // モデルの実寸(枠・袖のガラス込みの幅と高さ)。横は連なりの長さに合わせ、縦は開口の高さに合わせて置く。
-        // glb は元の 3.6 × 2.6 から扉・袖だけを縦に伸ばして(上の無目と検知センサー・扉のステッカーの大きさはそのまま)
-        // 3.6 × 3.7 にしてある。2マス(8u)の扉が 1階(8u)ほぼいっぱいの高さになる縦横比で、縦の倍率はほぼ横と同じに収まる
+        // 3.6 × 3.7 は、2マス(8u)の扉が 1階(8u)ほぼいっぱいの高さになる縦横比で、縦の倍率がほぼ横と同じに収まる
         const char AutoDoor = 'Y';
         const string AutoDoorAsset = "Structure/AutomaticDoor.glb";
         const float AutoDoorWidth = 3.6f;
@@ -124,7 +123,7 @@ namespace CreativeAI.EditorTools
         // `&` は格子の壁(研究棟)。`$` と同じ線状の壁として列にまとめ、モデルだけ記号ごとに替える
         const char Glass = '$';
         const char Lattice = '&';
-        internal const char Fence = '-'; // 柵。ガラスと同じく列にまとめ、縁へ寄せ、角で継ぐ
+        const char Fence = '-'; // 柵。ガラスと同じく列にまとめ、縁へ寄せ、角で継ぐ
         const float GlassColliderThickness = 0.4f;
         const float GlassPanelDepth = 0.14f; // モデルの厚み(袖壁を作る幅の計算に使う)
         const float GlassSlabClearance = 0.05f; // 床板へ埋めるガラスの上端を上の階の床面から下げる量(ちらつき防止)
@@ -178,7 +177,7 @@ namespace CreativeAI.EditorTools
             }
         }
 
-        internal static bool IsDoor(char c) => Doors.Any(d => d.Symbol == c);
+        static bool IsDoor(char c) => Doors.Any(d => d.Symbol == c);
 
         /// <summary>
         /// 扉が乗っている板の壁の記号。壁の向きに沿った隣のマスから取り、無ければ `$`
@@ -197,7 +196,7 @@ namespace CreativeAI.EditorTools
         }
 
         /// <summary>線状の板の壁(`$` ガラス / `&` 格子)か。</summary>
-        internal static bool IsPanel(char c) => c == Glass || c == Lattice;
+        static bool IsPanel(char c) => c == Glass || c == Lattice;
 
         readonly struct FloorDef
         {
@@ -285,7 +284,7 @@ namespace CreativeAI.EditorTools
             // 折り返し階段(`=` を挟んだ下半分・上半分の組)を丸ごと置き換える1体のモデル。null なら半分ずつ Stairs を置く
             public FoldingStairsModel? FoldingStairs;
 
-            // 透明なガラス `$`。旧階高ぴったり(9.6u)で作ってある。格子は縦2・横2
+            // 透明なガラス `$`。高さ 9.6u で作ってある。格子は縦2・横2
             static readonly (char, string[], float) GlassPanel = (
                 Glass,
                 new[] { "Structure/GlassWall_Wide.glb" },
@@ -526,6 +525,45 @@ namespace CreativeAI.EditorTools
             return mask;
         }
 
+        /// <summary>ガラス・柵・扉の、真上から見た線の1区間。位置は階の原点(マス[0, 0] の中心)からの XZ。</summary>
+        public readonly struct LineSegment
+        {
+            /// <summary>区間の種類とマスの位置を表す名前。生成するオブジェクトの名前にも使う。</summary>
+            public string Name { get; }
+
+            /// <summary>区間のあるマスの行。</summary>
+            public int Row { get; }
+
+            /// <summary>区間のあるマスの列。</summary>
+            public int Col { get; }
+
+            /// <summary>東西に延びる線なら true、南北なら false。</summary>
+            public bool Horizontal { get; }
+
+            /// <summary>線の真ん中(x = 東西, y = 南北)。</summary>
+            public Vector2 Center { get; }
+
+            /// <summary>線の長さ。</summary>
+            public float Length { get; }
+
+            internal LineSegment(
+                string kind,
+                int row,
+                int col,
+                bool horizontal,
+                Vector2 center,
+                float length
+            )
+            {
+                Name = $"{kind}_{row}_{col}";
+                Row = row;
+                Col = col;
+                Horizontal = horizontal;
+                Center = center;
+                Length = length;
+            }
+        }
+
         /// <summary>図を別の形(ミニマップなど)で使う側に渡す、1つの階の図。</summary>
         public sealed class FloorPlan
         {
@@ -538,30 +576,55 @@ namespace CreativeAI.EditorTools
             /// <summary>マス[row 0, col 0] の中心のワールド座標(Y は床面の高さ)。col は +X、row は +Z へ進む。</summary>
             public Vector3 Origin { get; }
 
-            /// <summary>図の文字([row, col])。</summary>
+            /// <summary>図の文字([row, col])。外周のガラスは壁と同じ `#` にしてある。</summary>
             public char[,] Grid { get; }
 
-            /// <summary>床のあるマス。階段の吹き抜けは false。</summary>
+            /// <summary>外周のガラスのマス。壁と同じく1マスまるごとの厚みがある。</summary>
+            public bool[,] PerimeterGlass { get; }
+
+            /// <summary>裏がすぐ厚い壁のガラス・格子のマス。壁との間は埋まっていて、ガラスの面から奥は壁と同じ。</summary>
+            public bool[,] WallBackedGlass { get; }
+
+            /// <summary>床のあるマス。階段の吹き抜けと、床を張らない柵・吹き抜けに立つガラスのマスは false。</summary>
             public bool[,] HasFloor { get; }
 
             /// <summary>この階から上る階段(この階の図でのマス範囲と、上る向き)。</summary>
             public IReadOnlyList<(RectInt Cells, Vector2Int Up)> Stairs { get; }
+
+            /// <summary>ガラスの線(外周のガラスは含まない)。</summary>
+            public IReadOnlyList<LineSegment> Glass { get; }
+
+            /// <summary>柵の線。</summary>
+            public IReadOnlyList<LineSegment> Fences { get; }
+
+            /// <summary>扉の線。</summary>
+            public IReadOnlyList<LineSegment> Doors { get; }
 
             internal FloorPlan(
                 string building,
                 string floor,
                 Vector3 origin,
                 char[,] grid,
+                bool[,] perimeterGlass,
+                bool[,] wallBackedGlass,
                 bool[,] hasFloor,
-                IReadOnlyList<(RectInt, Vector2Int)> stairs
+                IReadOnlyList<(RectInt, Vector2Int)> stairs,
+                IReadOnlyList<LineSegment> glass,
+                IReadOnlyList<LineSegment> fences,
+                IReadOnlyList<LineSegment> doors
             )
             {
                 Building = building;
                 Floor = floor;
                 Origin = origin;
                 Grid = grid;
+                PerimeterGlass = perimeterGlass;
+                WallBackedGlass = wallBackedGlass;
                 HasFloor = hasFloor;
                 Stairs = stairs;
+                Glass = glass;
+                Fences = fences;
+                Doors = doors;
             }
         }
 
@@ -581,6 +644,13 @@ namespace CreativeAI.EditorTools
                     map.StairDirs,
                     map.Building.Name
                 );
+                var perimeter = PerimeterMasks(map.Building, map.Floors, map.Grids);
+                var perimeterGlass = SealPerimeterGlass(map.Grids, perimeter);
+                var floorMasks = map
+                    .Grids.Select((grid, f) => FloorMask(grid, stairCells, f))
+                    .ToArray();
+                var glass = PlanGlass(map.Floors, map.Grids, floorMasks, map.FaceSides);
+                var (fences, narrow) = PlanFences(map.Building, map.Floors, map.Grids, floorMasks);
                 for (var f = 0; f < map.Floors.Length; f++)
                 {
                     var stairs = stairCells
@@ -609,8 +679,16 @@ namespace CreativeAI.EditorTools
                             map.Floors[f].Name,
                             map.Floors[f].Origin,
                             map.Grids[f],
-                            FloorMask(map.Grids[f], stairCells, f),
-                            stairs
+                            perimeterGlass[f],
+                            WallBackedGlassMask(map.Grids[f], glass[f]),
+                            WithoutFreestandingGlass(map.Grids[f], floorMasks[f], glass[f]),
+                            stairs,
+                            GlassSegments(map.Grids[f], glass[f], fences[f], map.FaceSides[f])
+                                .ToList(),
+                            FenceSegments(map.Grids[f], fences[f], narrow[f], floorMasks[f])
+                                .ToList(),
+                            DoorSegments(map.Grids[f], perimeter[f], glass[f], map.FaceSides[f])
+                                .ToList()
                         )
                     );
                 }
@@ -627,6 +705,38 @@ namespace CreativeAI.EditorTools
             public List<char[,]> FloorColors; // 階ごと。```floor が無い階は null
             public Dictionary<char, StairDir> StairDirs; // 本文で向きを指定した階段(上る向き)
             public List<Dictionary<(bool Horizontal, int Line), int>> FaceSides; // 階ごと。本文で揃える面を指定した壁の線(+1 / -1)
+            public List<List<AuditoriumDef>> Auditoriums; // 階ごと。本文で指定した段々床(講堂)
+        }
+
+        /// <summary>本文で指定した段々床(講堂)。この階から直上の階まで等間隔の段で繋ぐ。</summary>
+        readonly struct AuditoriumDef
+        {
+            public readonly int ColMin;
+            public readonly int ColMax;
+            public readonly int RowMin;
+            public readonly int RowMax;
+            public readonly StairDir Up;
+            public readonly int Steps;
+            public readonly char FloorColor;
+
+            public AuditoriumDef(
+                int colMin,
+                int colMax,
+                int rowMin,
+                int rowMax,
+                StairDir up,
+                int steps,
+                char floorColor
+            )
+            {
+                ColMin = colMin;
+                ColMax = colMax;
+                RowMin = rowMin;
+                RowMax = rowMax;
+                Up = up;
+                Steps = steps;
+                FloorColor = floorColor;
+            }
         }
 
         /// <summary>
@@ -738,6 +848,7 @@ namespace CreativeAI.EditorTools
             var rowPattern = new Regex(@"^\s*(-?\d+)\|(.*)$");
             // 本文の指定は、その後に続く図(```text)の階に効く(各階の見出しの下・図の前に書く)
             var faceSides = new List<Dictionary<(bool Horizontal, int Line), int>>();
+            var auditoriums = new List<List<AuditoriumDef>>();
 
             foreach (var raw in File.ReadAllLines(path))
             {
@@ -747,7 +858,10 @@ namespace CreativeAI.EditorTools
                 {
                     while (faceSides.Count <= maps.Count)
                         faceSides.Add(new Dictionary<(bool Horizontal, int Line), int>());
+                    while (auditoriums.Count <= maps.Count)
+                        auditoriums.Add(new List<AuditoriumDef>());
                     ReadFaceSide(line, faceSides[maps.Count], b, path);
+                    ReadAuditorium(line, auditoriums[maps.Count], b);
                 }
                 if (current == null && (fence == "```text" || fence == "```floor"))
                 {
@@ -768,7 +882,7 @@ namespace CreativeAI.EditorTools
                         else
                         {
                             // 直前に読んだ階の図(maps.Count - 1)に紐付ける。
-                            // すでに埋まっている場合(末尾にまとめて書いた旧形式)は空いている最小の階へ入れる。
+                            // すでに埋まっている場合(末尾にまとめて書いた図)は空いている最小の階へ入れる。
                             var idx = maps.Count - 1;
                             if (idx < 0 || colors.ContainsKey(idx))
                             {
@@ -822,6 +936,18 @@ namespace CreativeAI.EditorTools
                             );
                     if (colors.TryGetValue(f, out var sc))
                         colors[f] = sc.ToDictionary(kv => kv.Key - minRow, kv => kv.Value);
+                    if (f < auditoriums.Count)
+                        auditoriums[f] = auditoriums[f]
+                            .Select(a => new AuditoriumDef(
+                                a.ColMin,
+                                a.ColMax,
+                                a.RowMin - minRow,
+                                a.RowMax - minRow,
+                                a.Up,
+                                a.Steps,
+                                a.FloorColor
+                            ))
+                            .ToList();
                     var def = b.Floors[f];
                     floors[f] = new FloorDef(
                         def.Name,
@@ -830,6 +956,11 @@ namespace CreativeAI.EditorTools
                     );
                 }
                 var grid = ToGrid(maps[f], $"{b.Name} {b.Floors[f].Name}");
+                ClearSlopeCells(
+                    grid,
+                    f < auditoriums.Count ? auditoriums[f] : new List<AuditoriumDef>(),
+                    $"{b.Name} {b.Floors[f].Name}"
+                );
                 grids.Add(grid);
                 floorColors.Add(colors.TryGetValue(f, out var fc) ? ToGrid(fc, null) : null);
                 Debug.Log(
@@ -852,6 +983,10 @@ namespace CreativeAI.EditorTools
                             ? faceSides[f]
                             : new Dictionary<(bool Horizontal, int Line), int>()
                     )
+                    .ToList(),
+                Auditoriums = Enumerable
+                    .Range(0, b.Floors.Length)
+                    .Select(f => f < auditoriums.Count ? auditoriums[f] : new List<AuditoriumDef>())
                     .ToList(),
             };
         }
@@ -985,6 +1120,7 @@ namespace CreativeAI.EditorTools
                 FaceSides = grids
                     .Select(_ => new Dictionary<(bool Horizontal, int Line), int>())
                     .ToList(),
+                Auditoriums = grids.Select(_ => new List<AuditoriumDef>()).ToList(),
             };
         }
 
@@ -1021,6 +1157,55 @@ namespace CreativeAI.EditorTools
             }
         }
 
+        static readonly Regex AuditoriumPattern = new(
+            @"講堂\s*[（(]\s*col\s*(\d+)\s*[〜～~-]\s*(\d+)\s*/"
+                + @"\s*row\s*(-?\d+)\s*[〜～~-]\s*(-?\d+)\s*[）)]"
+                + @"\s*は\s*([←→↑↓])\s*へ\s*(\d+)\s*段"
+                + @"(?:\s*[（(]\s*床\s*[:：]\s*([A-Z])\s*[）)])?"
+        );
+
+        /// <summary>
+        /// 本文の「講堂（col 94〜103 / row 9〜25）は ↑ へ 20 段（床: C）」を読む。
+        /// 矢印は上る向き。床の記号は省略でき、省略時は既定の床材を使う。
+        /// </summary>
+        static void ReadAuditorium(string line, List<AuditoriumDef> into, Building b)
+        {
+            foreach (Match m in AuditoriumPattern.Matches(line))
+            {
+                var c0 = int.Parse(m.Groups[1].Value);
+                var c1 = int.Parse(m.Groups[2].Value);
+                var r0 = int.Parse(m.Groups[3].Value);
+                var r1 = int.Parse(m.Groups[4].Value);
+                var up = m.Groups[5].Value switch
+                {
+                    "↑" => StairDir.North,
+                    "↓" => StairDir.South,
+                    "→" => StairDir.East,
+                    _ => StairDir.West,
+                };
+                var steps = int.Parse(m.Groups[6].Value);
+                var color = m.Groups[7].Success ? m.Groups[7].Value[0] : '\0';
+                if (steps <= 0)
+                {
+                    Debug.LogWarning(
+                        $"[MapLayoutBuilder] {b.Name}: 「{m.Value}」の段数が 0 以下です。無視します。"
+                    );
+                    continue;
+                }
+                into.Add(
+                    new AuditoriumDef(
+                        Mathf.Min(c0, c1),
+                        Mathf.Max(c0, c1),
+                        Mathf.Min(r0, r1),
+                        Mathf.Max(r0, r1),
+                        up,
+                        steps,
+                        color
+                    )
+                );
+            }
+        }
+
         /// <summary>
         /// 本文の「階段(e)は ← の方向」「階段(f, g)は ↓ の方向」から階段の向きを読む。矢印は**下る向き**なので、
         /// 上る向きはその逆。書いていない階段は図の描き方から向きを決める(<see cref="CollectStairs"/>)。
@@ -1047,6 +1232,82 @@ namespace CreativeAI.EditorTools
                 }
             }
             return result;
+        }
+
+        /// <summary>
+        /// 図の `S`(講堂の坂)のマスを床の無いマスにする。坂そのものは本文の「講堂（…）は ↑ へ 20 段」で作るので、
+        /// 平らな床を重ねない。`S` の範囲が本文の講堂の範囲と食い違うときは警告する。
+        /// 講堂の脇(上る向きと直交する側)が一列まるごとガラス・格子のときは、段をその列まで広げる。
+        /// ガラスはマスの端に立つので、広げないとガラスと段の間に床の無い 1 マスぶんの隙間が残り、下の階まで抜ける。
+        /// </summary>
+        static void ClearSlopeCells(char[,] grid, List<AuditoriumDef> auditoriums, string where)
+        {
+            var rows = grid.GetLength(0);
+            var cols = grid.GetLength(1);
+            var slopes = new List<Vector2Int>();
+            for (var r = 0; r < rows; r++)
+            for (var c = 0; c < cols; c++)
+                if (grid[r, c] == Slope)
+                {
+                    slopes.Add(new Vector2Int(c, r));
+                    grid[r, c] = Void;
+                }
+
+            bool Inside(AuditoriumDef a, int c, int r) =>
+                c >= a.ColMin && c <= a.ColMax && r >= a.RowMin && r <= a.RowMax;
+
+            var outside = slopes.Count(p => !auditoriums.Any(a => Inside(a, p.x, p.y)));
+            if (outside > 0)
+                Debug.LogWarning(
+                    $"[MapLayoutBuilder] {where}: 坂 `S` のうち {outside} マスが本文の講堂の範囲の外です。"
+                        + "坂は本文の範囲で作るので、図と本文を揃えてください。"
+                );
+            if (slopes.Count > 0)
+                foreach (var a in auditoriums)
+                {
+                    var area = (a.ColMax - a.ColMin + 1) * (a.RowMax - a.RowMin + 1);
+                    var covered = slopes.Count(p => Inside(a, p.x, p.y));
+                    if (covered != area)
+                        Debug.LogWarning(
+                            $"[MapLayoutBuilder] {where}: 講堂（col {a.ColMin}〜{a.ColMax} / row {a.RowMin}〜{a.RowMax}）"
+                                + $"の {area - covered} マスが図で `S` になっていません。"
+                        );
+                }
+
+            bool AllPanels(int r0, int r1, int c0, int c1)
+            {
+                if (r0 < 0 || c0 < 0 || r1 >= rows || c1 >= cols)
+                    return false;
+                for (var r = r0; r <= r1; r++)
+                for (var c = c0; c <= c1; c++)
+                    if (!IsPanel(grid[r, c]))
+                        return false;
+                return true;
+            }
+
+            for (var i = 0; i < auditoriums.Count; i++)
+            {
+                var a = auditoriums[i];
+                int c0 = a.ColMin,
+                    c1 = a.ColMax,
+                    r0 = a.RowMin,
+                    r1 = a.RowMax;
+                if (a.Up is StairDir.North or StairDir.South)
+                {
+                    if (AllPanels(r0, r1, c0 - 1, c0 - 1))
+                        c0--;
+                    if (AllPanels(r0, r1, c1 + 1, c1 + 1))
+                        c1++;
+                }
+                else
+                {
+                    if (AllPanels(r0 - 1, r0 - 1, c0, c1))
+                        r0--;
+                    if (AllPanels(r1 + 1, r1 + 1, c0, c1))
+                        r1++;
+                }
+                auditoriums[i] = new AuditoriumDef(c0, c1, r0, r1, a.Up, a.Steps, a.FloorColor);
+            }
         }
 
         /// <summary>行番号 → 文字列 の表を、足りない所を「床なし」で埋めた矩形にする。</summary>
@@ -1196,11 +1457,9 @@ namespace CreativeAI.EditorTools
             var worldRows = main.Max(f => rowOffsets[f] + grids[f].GetLength(0));
             var worldCols = mainGrids.Max(g => g.GetLength(1));
             var covered = BuildCoveredMask(mainGrids, mainOffsets, worldRows, worldCols);
-            var perimeterMask = b.Perimeter
-                ? BuildPerimeterMask(covered, worldRows, worldCols)
-                : new bool[worldRows, worldCols];
-            bool OnPerimeter(int f, int r, int c) =>
-                !floors[f].Detached && perimeterMask[r + rowOffsets[f], c];
+            var perimeterMask = BuildPerimeterMask(covered, worldRows, worldCols);
+            var perimeterMasks = PerimeterMasks(b, floors, grids);
+            bool OnPerimeter(int f, int r, int c) => perimeterMasks[f][r, c];
             if (b.Perimeter)
             {
                 // 外周のガラスは枠とガラス板を箱で組む。枠の色はほかの `$` とそろえるため `$` のモデルの材質を使い、
@@ -1241,14 +1500,7 @@ namespace CreativeAI.EditorTools
                 );
                 // 外周のガラスは外周壁と一緒に作ったので、階ごとの薄いガラスの列からは外す
                 // (外周壁の一部として `#` と同じ扱いにする。向き・寄せの判定でも壁として見える)
-                foreach (var f in main)
-                {
-                    var g = grids[f];
-                    for (var r = 0; r < g.GetLength(0); r++)
-                    for (var c = 0; c < g.GetLength(1); c++)
-                        if (IsPanel(g[r, c]) && OnPerimeter(f, r, c))
-                            g[r, c] = '#';
-                }
+                SealPerimeterGlass(grids, perimeterMasks);
                 CreateRoof(
                     buildingRoot.transform,
                     b,
@@ -1263,50 +1515,10 @@ namespace CreativeAI.EditorTools
                 if (b.CeilingFloors.Contains(floors[f].Name))
                     CreateFloorCeiling(floorRoots[f], b, floors, grids, stairCells, f, wallMat);
 
-            // 床のマスクと、ガラス・柵の列は**先に全階ぶん**作る。寄せ量(EdgeOffset)を
-            // 階をまたいで揃えるため ── 同じ列のガラスが階によって 2u ずれると、
-            // 建物としては1枚の面のはずのものが食い違って見える。
-            var floorMasks = new bool[floors.Length][,];
-            var fenceLayouts = new LineLayout[floors.Length];
-            var glassLayouts = new LineLayout[floors.Length];
-            for (var f = 0; f < floors.Length; f++)
-            {
-                var g = grids[f];
-                var nr = g.GetLength(0);
-                var nc = g.GetLength(1);
-
-                var mask = FloorMask(g, stairCells, f);
-                floorMasks[f] = mask;
-                fenceLayouts[f] = LineLayout.Build(g, mask, nr, nc, ch => ch == Fence);
-                glassLayouts[f] = LineLayout.Build(g, mask, nr, nc, IsPanel);
-            }
-            // 上下の階が真上に重なる建物は横の列も同じ世界行なので揃える
-            // (離れの階は揃えに加えない。加えると本棟の列の寄せ量が変わりうる)
-            AlignAcrossFloors(
-                main.Select(f => glassLayouts[f]).ToArray(),
-                "ガラス",
-                IsStacked(mainFloors)
-            );
-            AlignAcrossFloors(
-                main.Select(f => fenceLayouts[f]).ToArray(),
-                "柵",
-                IsStacked(mainFloors)
-            );
-            // 床を張らず、歩ける床の縁に沿って立てる柵の列(階ごと)
-            var narrowFences = new HashSet<int>[floors.Length];
-            for (var f = 0; f < floors.Length; f++)
-            {
-                FlushToCorridor(glassLayouts[f], grids[f], floorMasks[f]);
-                ApplyFaceSides(glassLayouts[f], map.FaceSides[f]);
-                narrowFences[f] = b.Perimeter
-                    ? NarrowToWalkway(
-                        fenceLayouts[f],
-                        grids[f],
-                        floorMasks[f],
-                        $"{b.Name} {floors[f].Name}"
-                    )
-                    : new HashSet<int>();
-            }
+            var floorMasks = grids.Select((grid, f) => FloorMask(grid, stairCells, f)).ToArray();
+            var glassLayouts = PlanGlass(floors, grids, floorMasks, map.FaceSides);
+            // ガラスの寄せは柵のマスの床が残っている前提で決めるので、柵はその後に決める
+            var (fenceLayouts, narrowFences) = PlanFences(b, floors, grids, floorMasks);
 
             for (var f = 0; f < floors.Length; f++)
             {
@@ -1317,13 +1529,15 @@ namespace CreativeAI.EditorTools
                 var floorMask = floorMasks[f];
                 var where = $"{b.Name} {floors[f].Name}";
 
-                // 外周壁(`OnPerimeter` の `#`)は全階を貫く1枚の壁なので、その中に床板を置くと壁面と重なってチラつく
+                // 外周壁(`OnPerimeter` の `#`)は全階を貫く1枚の壁なので、その中に床板を置くと壁面と重なってチラつく。
+                // 両側に床が無い孤立したガラス壁(`$` など)も、吹き抜けに床板が浮くので除く
+                var floorCells = WithoutFreestandingGlass(grid, floorMask, glassLayouts[f]);
                 var floorBoxMask = new bool[rows, cols];
                 for (var r = 0; r < rows; r++)
                 for (var c = 0; c < cols; c++)
                 {
                     var perimeterWall = OnPerimeter(f, r, c) && grid[r, c] == '#';
-                    floorBoxMask[r, c] = floorMask[r, c] && !perimeterWall;
+                    floorBoxMask[r, c] = floorCells[r, c] && !perimeterWall;
                 }
 
                 var floorGroup = NewGroup("Floor", parent);
@@ -1403,6 +1617,25 @@ namespace CreativeAI.EditorTools
                 if (!floors[f].Detached)
                     floorStorey = aboveY - floors[f].Origin.y;
                 var floorWallHeight = floorStorey - FloorSlabThickness;
+
+                for (var i = 0; i < map.Auditoriums[f].Count; i++)
+                {
+                    var aud = map.Auditoriums[f][i];
+                    var audMat = floorMat;
+                    if (
+                        aud.FloorColor != '\0'
+                        && floorColorMats.TryGetValue(aud.FloorColor, out var colorMat)
+                    )
+                        audMat = colorMat;
+                    CreateAuditorium(
+                        floorGroup,
+                        $"Auditorium_{i}",
+                        aud,
+                        floorStorey,
+                        audMat,
+                        wallMat
+                    );
+                }
 
                 // 外周壁のある建物の最上階は、`#` とガラス・扉の周りを外周壁の上端まで伸ばす(上に床が無いので床板ぶんも縮めない)
                 // 最上階は本棟の階で決める(離れの階は外周壁の外の話なので普通の高さ)
@@ -1550,35 +1783,16 @@ namespace CreativeAI.EditorTools
 
                 if (handrail != null)
                 {
-                    var fenceLayout = fenceLayouts[f];
                     var fenceGroup = NewGroup("Fences", parent);
-                    for (var i = 0; i < fenceLayout.Runs.Count; i++)
-                    {
-                        if (narrowFences[f].Contains(i))
-                        {
-                            CreateFenceAlongFloor(
-                                fenceGroup,
-                                handrail,
-                                kit.HandrailScale,
-                                grid,
-                                fenceLayout,
-                                i,
-                                floorMask
-                            );
-                            continue;
-                        }
-                        CreateFence(
-                            fenceGroup,
-                            handrail,
-                            kit.HandrailScale,
+                    foreach (
+                        var segment in FenceSegments(
                             grid,
-                            rows,
-                            cols,
-                            fenceLayout,
-                            i,
+                            fenceLayouts[f],
+                            narrowFences[f],
                             floorMask
-                        );
-                    }
+                        )
+                    )
+                        CreateHandrail(fenceGroup, handrail, kit.HandrailScale, segment);
                 }
 
                 // ガラス壁: 見た目は1マス1枚の等倍、当たりは run ごとの薄い箱
@@ -1595,6 +1809,7 @@ namespace CreativeAI.EditorTools
                             cols,
                             glassLayout,
                             fenceLayouts[f],
+                            map.FaceSides[f],
                             i,
                             wallMat,
                             OpeningWallHeightAt,
@@ -1634,14 +1849,7 @@ namespace CreativeAI.EditorTools
                         doorGlassMat,
                         glass,
                         PanelAlong(grid, rows, cols, r, c, eastWest),
-                        BetweenSolidWalls(grid, rows, cols, r, c, eastWest)
-                            ? SolidWallDoorOffset(
-                                map.FaceSides[f]
-                                    .TryGetValue((eastWest, eastWest ? r : c), out var side)
-                                    ? side > 0
-                                    : facesPositive
-                            )
-                            : WallOffsetAt(glassLayout, rows, cols, r, c, eastWest),
+                        DoorOffset(grid, rows, cols, glassLayout, map.FaceSides[f], r, c, eastWest),
                         OpeningWallHeightAt(r, c),
                         TiersAt(r, c)
                     );
@@ -2357,7 +2565,8 @@ namespace CreativeAI.EditorTools
             // 扉の両脇は方立、扉の上端は無目で受ける)。厚い外周壁の塊が扉の上に残ると、黒いガラス面の中で
             // そこだけ柱が立ったように浮くため
             glassCells = new Dictionary<Vector2Int, PerimeterGlass>(glassCells);
-            var glassDoorTops = new Dictionary<Vector2Int, float>(); // ガラス面の扉のマス → 扉の上端(外周壁のローカル)
+            // ガラス面の開口(自動ドア・出入口) → 上端(外周壁のローカル)と通行可否
+            var glassDoorTops = new Dictionary<Vector2Int, (float Top, bool Passable)>();
             var autoDoorTops = new Dictionary<Vector2Int, float>();
             var autoDoorPrefab =
                 autoDoors.Count > 0
@@ -2391,8 +2600,34 @@ namespace CreativeAI.EditorTools
                     if (!glass.HasValue)
                         continue;
                     glassCells[cell] = glass.Value;
-                    glassDoorTops[cell] = doorBottom + doorHeight;
+                    glassDoorTops[cell] = (doorBottom + doorHeight, false);
                     exits.Remove(cell); // 扉の上下はガラス面のほうで埋める
+                }
+            }
+
+            // 出入口 `X` も、両脇に同じ階から始まる外周ガラスがあればガラス面の通行可能な開口として組み込む
+            var exitByFloor = new Dictionary<float, bool[,]>();
+            foreach (var (cell, floorY) in exits)
+            {
+                if (!exitByFloor.TryGetValue(floorY, out var mask))
+                    exitByFloor[floorY] = mask = new bool[worldRows, worldCols];
+                mask[cell.y, cell.x] = true;
+            }
+            foreach (var (floorY, mask) in exitByFloor)
+            foreach (var rect in MergeRects(mask, worldRows, worldCols))
+            {
+                var glass = GlassBesideDoor(rect, glassCells, floorY);
+                if (!glass.HasValue)
+                    continue;
+                var openBottom = floorY - bottomY;
+                var openHeight = GlassTierHeight(glass.Value, topY) - PerimeterFrameWidth * 0.5f;
+                for (var r = rect.yMin; r < rect.yMax; r++)
+                for (var c = rect.xMin; c < rect.xMax; c++)
+                {
+                    var cell = new Vector2Int(c, r);
+                    glassCells[cell] = glass.Value;
+                    glassDoorTops[cell] = (openBottom + openHeight, true);
+                    exits.Remove(cell);
                 }
             }
 
@@ -2466,7 +2701,7 @@ namespace CreativeAI.EditorTools
 
         /// <summary>
         /// 自動ドア(<paramref name="door"/>、外周の座標)の連なりの両端の先に、同じ階の床から始まる外周のガラスがあれば
-        /// その高さの範囲を返す(扉をそのガラス面に組み込む)。無ければ null(従来どおり外周壁に開口を開ける)。
+        /// その高さの範囲を返す(扉をそのガラス面に組み込む)。無ければ null(外周壁に開口を開ける)。
         /// </summary>
         static PerimeterGlass? GlassBesideDoor(
             RectInt door,
@@ -2567,7 +2802,7 @@ namespace CreativeAI.EditorTools
         static void CreatePerimeterGlass(
             Transform parent,
             Dictionary<Vector2Int, PerimeterGlass> cells,
-            Dictionary<Vector2Int, float> doorTops, // ガラス面に組み込んだ自動ドアのマス → 扉の上端(親のローカル)
+            Dictionary<Vector2Int, (float Top, bool Passable)> doorTops, // ガラス面の開口 → 上端と通行可否
             bool[,] perimeter,
             float bottomY,
             float topY,
@@ -2627,21 +2862,25 @@ namespace CreativeAI.EditorTools
                     if (e < along.Count && along[e] == along[e - 1] + 1)
                         continue;
 
-                    // この面に組み込む自動ドア。連続する扉のマスごとに1つの開口
-                    var openings = new List<(float From, float To, float Top)>();
+                    // この面に組み込む自動ドア・出入口。連続するマスごとに1つの開口
+                    var openings = new List<(float From, float To, float Top, bool Passable)>();
                     for (var i = s; i < e; i++)
                     {
                         var cell = line.Key.eastWest
                             ? new Vector2Int(along[i], line.Key.Line)
                             : new Vector2Int(line.Key.Line, along[i]);
-                        if (!doorTops.TryGetValue(cell, out var doorTop))
+                        if (!doorTops.TryGetValue(cell, out var door))
                             continue;
                         var lo = Cell * along[i] - Cell * 0.5f;
                         var hi = Cell * along[i] + Cell * 0.5f;
-                        if (openings.Count > 0 && Mathf.Abs(openings[^1].To - lo) < 0.01f)
-                            openings[^1] = (openings[^1].From, hi, openings[^1].Top);
+                        if (
+                            openings.Count > 0
+                            && Mathf.Abs(openings[^1].To - lo) < 0.01f
+                            && openings[^1].Passable == door.Passable
+                        )
+                            openings[^1] = (openings[^1].From, hi, openings[^1].Top, door.Passable);
                         else
-                            openings.Add((lo, hi, doorTop));
+                            openings.Add((lo, hi, door.Top, door.Passable));
                     }
 
                     CreateGlassFacade(
@@ -2678,12 +2917,11 @@ namespace CreativeAI.EditorTools
             float to,
             float bottom,
             float top,
-            List<(float From, float To, float Top)> openings,
+            List<(float From, float To, float Top, bool Passable)> openings,
             Material frameMat,
             Material paneMat
         )
         {
-            var length = to - from;
             var height = top - bottom;
             var name = eastWest
                 ? $"PerimeterGlass_{from:0}_{line:0}"
@@ -2808,14 +3046,35 @@ namespace CreativeAI.EditorTools
                 );
             }
 
-            var collider = new GameObject("Collider");
-            collider.transform.SetParent(facade, false);
-            collider.transform.localPosition = eastWest
-                ? new Vector3((from + to) * 0.5f, bottom + height * 0.5f, line)
-                : new Vector3(line, bottom + height * 0.5f, (from + to) * 0.5f);
-            collider.AddComponent<BoxCollider>().size = eastWest
-                ? new Vector3(length, height, Cell)
-                : new Vector3(Cell, height, length);
+            void AddColliderBox(string colName, float a0, float a1, float y0, float y1)
+            {
+                if (a1 - a0 < 0.01f || y1 - y0 < 0.01f)
+                    return;
+                var go = new GameObject(colName);
+                go.transform.SetParent(facade, false);
+                go.transform.localPosition = eastWest
+                    ? new Vector3((a0 + a1) * 0.5f, (y0 + y1) * 0.5f, line)
+                    : new Vector3(line, (y0 + y1) * 0.5f, (a0 + a1) * 0.5f);
+                go.AddComponent<BoxCollider>().size = eastWest
+                    ? new Vector3(a1 - a0, y1 - y0, Cell)
+                    : new Vector3(Cell, y1 - y0, a1 - a0);
+            }
+
+            var passables = openings.Where(o => o.Passable).OrderBy(o => o.From).ToList();
+            if (passables.Count == 0)
+            {
+                AddColliderBox("Collider", from, to, bottom, top);
+                return;
+            }
+            var cursor = from;
+            for (var i = 0; i < passables.Count; i++)
+            {
+                var o = passables[i];
+                AddColliderBox($"Collider_{i}", cursor, o.From, bottom, top);
+                AddColliderBox($"ColliderAbove_{i}", o.From, o.To, o.Top, top);
+                cursor = o.To;
+            }
+            AddColliderBox($"Collider_{passables.Count}", cursor, to, bottom, top);
         }
 
         static GameObject CreateBox(
@@ -2911,6 +3170,179 @@ namespace CreativeAI.EditorTools
             go.GetComponent<MeshRenderer>().sharedMaterials = new[] { mat, undersideMat };
         }
 
+        /// <summary>床のマスクから、吹き抜けに立つガラス(<see cref="FreestandingGlassMask"/>)のマスを除いた写しを返す。</summary>
+        static bool[,] WithoutFreestandingGlass(char[,] grid, bool[,] floorMask, LineLayout layout)
+        {
+            var freestanding = FreestandingGlassMask(grid, floorMask, layout);
+            var result = (bool[,])floorMask.Clone();
+            for (var r = 0; r < result.GetLength(0); r++)
+            for (var c = 0; c < result.GetLength(1); c++)
+                result[r, c] &= !freestanding[r, c];
+            return result;
+        }
+
+        /// <summary>
+        /// 直交方向の両隣に床が無い孤立したガラス壁(`$` など)のマスを返す。
+        /// 吹き抜けに面する縦ガラスの下に 4u 幅の床板が浮くのを防ぐため、床板の生成マスクから除く。
+        /// </summary>
+        static bool[,] FreestandingGlassMask(char[,] grid, bool[,] floorMask, LineLayout layout)
+        {
+            var rows = grid.GetLength(0);
+            var cols = grid.GetLength(1);
+            var mask = new bool[rows, cols];
+
+            bool HasSideFloor(int r, int c, bool checkMask) =>
+                r >= 0
+                && c >= 0
+                && r < rows
+                && c < cols
+                && floorMask[r, c]
+                && (!checkMask || !mask[r, c]);
+
+            // 1回目で両隣が床なしの孤立ガラスを拾い、2回目で外周ガラスが孤立ガラスだけに接する角も除く
+            for (var pass = 0; pass < 2; pass++)
+            {
+                var checkMask = pass > 0;
+                for (var r = 0; r < rows; r++)
+                for (var c = 0; c < cols; c++)
+                {
+                    if (!IsPanel(grid[r, c]) || !floorMask[r, c] || mask[r, c])
+                        continue;
+                    var idx = layout.RunOfCell[r, c];
+                    if (idx < 0)
+                        continue;
+                    var dr = layout.Horizontals[idx] ? 1 : 0;
+                    var dc = layout.Horizontals[idx] ? 0 : 1;
+                    if (
+                        !HasSideFloor(r - dr, c - dc, checkMask)
+                        && !HasSideFloor(r + dr, c + dc, checkMask)
+                    )
+                        mask[r, c] = true;
+                }
+            }
+            return mask;
+        }
+
+        /// <summary>
+        /// 講堂の段々床(棚田状)と当たりを作る。各段は上面に床材、蹴上げと裏面に壁材を貼る。
+        /// 各段の箱はこの階の床板の下面(-FloorSlabThickness)まで伸ばし、底の平らな1つの塊に見せる
+        /// (段の厚みだけだと、横や下の階から見たとき段の裏がのこぎり状に宙に浮いて見えるため)。
+        /// 段の上は平らな当たりのまま残し、各段の手前にだけ短いスロープ当たりを置いて
+        /// StepOffset(0.25u) を超える蹴上げでも滑らかに昇降できるようにする。
+        /// </summary>
+        static void CreateAuditorium(
+            Transform parent,
+            string name,
+            AuditoriumDef def,
+            float rise,
+            Material floorMat,
+            Material undersideMat
+        )
+        {
+            if (def.Steps <= 0 || rise <= 0.01f)
+                return;
+
+            var minX = Cell * (def.ColMin - 0.5f);
+            var maxX = Cell * (def.ColMax + 0.5f);
+            var minZ = Cell * (def.RowMin - 0.5f);
+            var maxZ = Cell * (def.RowMax + 0.5f);
+            var cx = (minX + maxX) * 0.5f;
+            var cz = (minZ + maxZ) * 0.5f;
+            var sx = maxX - minX;
+            var sz = maxZ - minZ;
+
+            var yaw = def.Up switch
+            {
+                StairDir.North => 0f,
+                StairDir.East => 90f,
+                StairDir.South => 180f,
+                _ => 270f,
+            };
+            var eastWest = def.Up is StairDir.East or StairDir.West;
+            var width = eastWest ? sz : sx;
+            var run = eastWest ? sx : sz;
+            var basePos = def.Up switch
+            {
+                StairDir.North => new Vector3(cx, 0f, minZ),
+                StairDir.South => new Vector3(cx, 0f, maxZ),
+                StairDir.East => new Vector3(minX, 0f, cz),
+                _ => new Vector3(maxX, 0f, cz),
+            };
+            var heading = Quaternion.Euler(0f, yaw, 0f);
+
+            var root = new GameObject(name);
+            root.transform.SetParent(parent, false);
+            root.transform.SetLocalPositionAndRotation(basePos, heading);
+
+            var tread = run / def.Steps;
+            var stepRise = rise / def.Steps;
+            // CharacterController の SlopeLimit(45°)・NavMesh 上限より十分緩い約 35° の短いスロープ
+            var rampRun = Mathf.Min(tread * 0.4f, stepRise * 1.4f);
+            var rampLen = Mathf.Sqrt(rampRun * rampRun + stepRise * stepRise);
+            var rampPitch = -Mathf.Atan2(stepRise, rampRun) * Mathf.Rad2Deg;
+
+            for (var k = 0; k < def.Steps; k++)
+            {
+                var topY = (k + 1) * stepRise;
+                var stepHeight = topY + FloorSlabThickness;
+                CreateAuditoriumStep(
+                    root.transform,
+                    $"Step_{k:00}",
+                    $"{name}_Step_{k:00}",
+                    new Vector3(0f, topY - stepHeight * 0.5f, (k + 0.5f) * tread),
+                    new Vector3(width, stepHeight, tread),
+                    floorMat,
+                    undersideMat
+                );
+
+                var rampGo = new GameObject($"Ramp_{k:00}");
+                rampGo.transform.SetParent(root.transform, false);
+                rampGo.transform.SetLocalPositionAndRotation(
+                    new Vector3(0f, (k + 0.5f) * stepRise + RampLift, k * tread - rampRun * 0.5f),
+                    Quaternion.Euler(rampPitch, 0f, 0f)
+                );
+                var ramp = rampGo.AddComponent<BoxCollider>();
+                ramp.center = new Vector3(0f, -FloorSlabThickness * 0.5f, 0f);
+                ramp.size = new Vector3(width, FloorSlabThickness, rampLen);
+            }
+        }
+
+        /// <summary>講堂の1段ぶんの箱を作り、上面に床材・側面と裏面に壁材を貼る。</summary>
+        static void CreateAuditoriumStep(
+            Transform parent,
+            string name,
+            string meshName,
+            Vector3 localPosition,
+            Vector3 localScale,
+            Material floorMat,
+            Material undersideMat
+        )
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPosition;
+            go.transform.localScale = localScale;
+
+            var filter = go.GetComponent<MeshFilter>();
+            var mesh = Object.Instantiate(filter.sharedMesh);
+            mesh.name = meshName;
+            var vertices = mesh.vertices;
+            var normals = mesh.normals;
+            var uv = new Vector2[vertices.Length];
+            for (var i = 0; i < vertices.Length; i++)
+                uv[i] = WorldUV(
+                    go.transform.TransformPoint(vertices[i]),
+                    go.transform.TransformDirection(normals[i]),
+                    FloorPatternSize
+                );
+            mesh.uv = uv;
+            mesh.RecalculateTangents();
+            SplitUnderside(mesh);
+            filter.sharedMesh = mesh;
+            go.GetComponent<MeshRenderer>().sharedMaterials = new[] { floorMat, undersideMat };
+        }
+
         /// <summary>
         /// 上面(床の柄を貼る面)以外の三角形(裏面と側面)を 2 つ目のサブメッシュへ分ける。
         /// </summary>
@@ -2945,23 +3377,34 @@ namespace CreativeAI.EditorTools
             return uv / patternSize;
         }
 
+        /// <summary>1つの階の柵の線。床を張らない列(<paramref name="narrow"/>)は歩ける床の縁に、ほかは列ごとに引く。</summary>
+        static IEnumerable<LineSegment> FenceSegments(
+            char[,] grid,
+            LineLayout layout,
+            HashSet<int> narrow,
+            bool[,] hasFloor
+        ) =>
+            Enumerable
+                .Range(0, layout.Runs.Count)
+                .SelectMany(i =>
+                    narrow.Contains(i)
+                        ? FloorEdgeFenceSegments(grid, layout, i, hasFloor)
+                        : FenceRunSegments(grid, layout, i, hasFloor)
+                );
+
         /// <summary>
         /// 柵。ガラス壁と同じ扱いで、床の縁に接している列は<b>縁へ寄せ</b>、
         /// 直角に折れる角は<b>相手の列の面まで届く柵</b>で継ぐ(継がないと角が 2〜4u 空く)。
-        /// 長さはマス数ぶんに引き伸ばす(手すりは繰り返しの造形なので伸ばしても破綻しない)。
         /// </summary>
-        static void CreateFence(
-            Transform parent,
-            GameObject prefab,
-            float scale,
+        static IEnumerable<LineSegment> FenceRunSegments(
             char[,] grid,
-            int rows,
-            int cols,
             LineLayout layout,
             int runIndex,
             bool[,] hasFloor
         )
         {
+            var rows = grid.GetLength(0);
+            var cols = grid.GetLength(1);
             var run = layout.Runs[runIndex];
             var horizontal = layout.Horizontals[runIndex];
             var offset = layout.Offsets[runIndex];
@@ -2993,17 +3436,15 @@ namespace CreativeAI.EditorTools
                 // マス単位に切って全部同じ縮尺(4 / 6.09)で置けば、どこも同じ見た目になる。
                 var along = (from + to) * 0.5f;
                 if (to - from > 0.01f)
-                    CreateHandrail(
-                        parent,
-                        prefab,
-                        scale,
-                        $"Handrail_{row}_{col}",
-                        new Vector3(
+                    yield return new LineSegment(
+                        "Handrail",
+                        row,
+                        col,
+                        horizontal,
+                        new Vector2(
                             Cell * col + (horizontal ? along : offset),
-                            0f,
                             Cell * row + (horizontal ? offset : along)
                         ),
-                        horizontal,
                         to - from
                     );
 
@@ -3029,15 +3470,14 @@ namespace CreativeAI.EditorTools
                         || PerpendicularRun(layout, grid, rows, cols, row, col, horizontal) >= 0
                     )
                         continue;
-                    CreateHandrail(
-                        parent,
-                        prefab,
-                        scale,
-                        $"HandrailEnd_{row}_{col}",
-                        horizontal
-                            ? new Vector3(Cell * (col + end * 0.5f), 0f, Cell * row)
-                            : new Vector3(Cell * col, 0f, Cell * (row + end * 0.5f)),
+                    yield return new LineSegment(
+                        "HandrailEnd",
+                        row,
+                        col,
                         !horizontal,
+                        horizontal
+                            ? new Vector2(Cell * (col + end * 0.5f), Cell * row)
+                            : new Vector2(Cell * col, Cell * (row + end * 0.5f)),
                         Cell
                     );
                 }
@@ -3059,15 +3499,14 @@ namespace CreativeAI.EditorTools
                         continue;
                     var mid = (start + end) * 0.5f;
                     var otherOffset = layout.Offsets[other];
-                    CreateHandrail(
-                        parent,
-                        prefab,
-                        scale,
-                        $"HandrailCorner_{row}_{col}",
-                        horizontal
-                            ? new Vector3(Cell * col + otherOffset, 0f, mid)
-                            : new Vector3(mid, 0f, Cell * row + otherOffset),
+                    yield return new LineSegment(
+                        "HandrailCorner",
+                        row,
+                        col,
                         !horizontal,
+                        horizontal
+                            ? new Vector2(Cell * col + otherOffset, mid)
+                            : new Vector2(mid, Cell * row + otherOffset),
                         span
                     );
                 }
@@ -3097,6 +3536,22 @@ namespace CreativeAI.EditorTools
             }
             return -1;
         }
+
+        static void CreateHandrail(
+            Transform parent,
+            GameObject prefab,
+            float scale,
+            LineSegment segment
+        ) =>
+            CreateHandrail(
+                parent,
+                prefab,
+                scale,
+                segment.Name,
+                new Vector3(segment.Center.x, 0f, segment.Center.y),
+                segment.Horizontal,
+                segment.Length
+            );
 
         static void CreateHandrail(
             Transform parent,
@@ -3181,7 +3636,7 @@ namespace CreativeAI.EditorTools
         /// 図の上でそのマスを通る壁の線が東西向きか。左右が壁なら東西、そうでなく上下が壁なら南北。
         /// 図の外は壁扱い(外周に接する扉・ガラスも向きが決まる)。
         /// </summary>
-        internal static bool IsEastWest(char[,] grid, int rows, int cols, int r, int c)
+        static bool IsEastWest(char[,] grid, int rows, int cols, int r, int c)
         {
             bool WallLike(int y, int x)
             {
@@ -3194,6 +3649,52 @@ namespace CreativeAI.EditorTools
             if (WallLike(r, c - 1) && WallLike(r, c + 1))
                 return true;
             return !(WallLike(r - 1, c) && WallLike(r + 1, c));
+        }
+
+        /// <summary>
+        /// 1マスだけのガラス・柵の向き(東西なら true)。上下だけが柵につながる 1 マスの柵は縦。
+        /// 柵で左右の片側だけが吹き抜け(床なし)・上下は両方床ありなら、吹き抜けの縁に沿うよう縦にする。
+        /// </summary>
+        static bool SingleCellIsHorizontal(
+            char[,] grid,
+            bool[,] hasFloor,
+            int rows,
+            int cols,
+            int r,
+            int c
+        )
+        {
+            if (JoinsFencesVertically(grid, rows, cols, r, c))
+                return false;
+            if (grid[r, c] == Fence)
+            {
+                bool FloorAt(int y, int x) =>
+                    y >= 0 && x >= 0 && y < rows && x < cols && hasFloor[y, x];
+                var verticalDrop =
+                    FloorAt(r - 1, c)
+                    && FloorAt(r + 1, c)
+                    && FloorAt(r, c - 1) != FloorAt(r, c + 1);
+                if (verticalDrop)
+                    return false;
+            }
+            if (IsPanel(grid[r, c]))
+            {
+                bool WallLike(int y, int x)
+                {
+                    if (y < 0 || x < 0 || y >= rows || x >= cols)
+                        return true;
+                    var ch = grid[y, x];
+                    return ch == '#' || IsPanel(ch) || IsDoor(ch);
+                }
+
+                if (
+                    !WallLike(r, c - 1)
+                    && !WallLike(r, c + 1)
+                    && (WallLike(r - 1, c) || WallLike(r + 1, c))
+                )
+                    return false;
+            }
+            return IsEastWest(grid, rows, cols, r, c);
         }
 
         /// <summary>左右に柵が無く、上下の両方が柵につながっている柵のマスか。</summary>
@@ -3247,13 +3748,11 @@ namespace CreativeAI.EditorTools
                 for (var i = 0; i < runs.Count; i++)
                 {
                     var run = runs[i];
-                    // 1マスだけの列は線の向きが決まらないので、周りの壁から向きを取る。
-                    // 上下だけが柵につながる1マスの柵(横の柵どうしを継ぐ所)は縦
+                    // 1マスだけの列は線の向きが決まらないので、周りの壁や吹き抜けから向きを取る
                     horizontals[i] =
                         run.Length > 1
                             ? run.Horizontal
-                            : !JoinsFencesVertically(grid, rows, cols, run.Row, run.Col)
-                                && IsEastWest(grid, rows, cols, run.Row, run.Col);
+                            : SingleCellIsHorizontal(grid, hasFloor, rows, cols, run.Row, run.Col);
                     offsets[i] = MapLayoutBuilder.EdgeOffset(
                         hasFloor,
                         rows,
@@ -3275,7 +3774,7 @@ namespace CreativeAI.EditorTools
         /// ガラス・柵の寄せ量を、列番号をキーに階をまたいで揃える(真上から見て同じ線に乗せる)。
         /// 横の列は <paramref name="alignRows"/> のときだけ揃える(Area01 は階ごとに Z 原点が 10マスずれ、
         /// 同じ世界行でも別の壁のことが多い。上下の階が真上に重なる建物なら行番号がそのまま世界の行)。
-        /// 扉は <see cref="WallOffsetAt"/> で壁の面に追従する。同じ列で逆向きの寄せが要求されたら揃えずに警告する。
+        /// 扉は <see cref="DoorOffset"/> で壁の面に追従する。同じ列で逆向きの寄せが要求されたら揃えずに警告する。
         /// </summary>
         static void AlignAcrossFloors(LineLayout[] layouts, string what, bool alignRows)
         {
@@ -3370,6 +3869,151 @@ namespace CreativeAI.EditorTools
             return (voidMinus, voidPlus);
         }
 
+        /// <summary>階ごとに、建物の外周のマスを求める。外周壁の無い建物と離れの階は全部 false。</summary>
+        static bool[][,] PerimeterMasks(Building building, FloorDef[] floors, List<char[,]> grids)
+        {
+            var masks = grids.Select(g => new bool[g.GetLength(0), g.GetLength(1)]).ToArray();
+            if (!building.Perimeter)
+                return masks;
+
+            var main = Enumerable.Range(0, floors.Length).Where(f => !floors[f].Detached).ToArray();
+            var mainGrids = main.Select(f => grids[f]).ToList();
+            var offsets = WorldRowOffsets(main.Select(f => floors[f]).ToArray());
+            var worldRows = mainGrids.Select((g, i) => offsets[i] + g.GetLength(0)).Max();
+            var worldCols = mainGrids.Max(g => g.GetLength(1));
+            var ring = BuildPerimeterMask(
+                BuildCoveredMask(mainGrids, offsets, worldRows, worldCols),
+                worldRows,
+                worldCols
+            );
+            for (var i = 0; i < main.Length; i++)
+            {
+                var mask = masks[main[i]];
+                for (var r = 0; r < mask.GetLength(0); r++)
+                for (var c = 0; c < mask.GetLength(1); c++)
+                    mask[r, c] = ring[r + offsets[i], c];
+            }
+            return masks;
+        }
+
+        /// <summary>
+        /// 外周のガラスのマスを図の上で `#` に置き換え、置き換えたマスを階ごとに返す。
+        /// 外周のガラスは壁と同じ1マスの厚みなので、薄いガラスの列に入れず、向き・寄せの判定でも壁として扱う。
+        /// </summary>
+        static bool[][,] SealPerimeterGlass(List<char[,]> grids, bool[][,] perimeter)
+        {
+            var replaced = new bool[grids.Count][,];
+            for (var f = 0; f < grids.Count; f++)
+            {
+                var grid = grids[f];
+                replaced[f] = new bool[grid.GetLength(0), grid.GetLength(1)];
+                for (var r = 0; r < grid.GetLength(0); r++)
+                for (var c = 0; c < grid.GetLength(1); c++)
+                {
+                    if (!IsPanel(grid[r, c]) || !perimeter[f][r, c])
+                        continue;
+                    replaced[f][r, c] = true;
+                    grid[r, c] = '#';
+                }
+            }
+            return replaced;
+        }
+
+        /// <summary>
+        /// 全階のガラスの列と寄せ量を決める。寄せ量は**全階ぶんまとめて**決める ── 同じ列のガラスが階によって
+        /// 2u ずれると、建物としては1枚の面のはずのものが食い違って見える。
+        /// </summary>
+        static LineLayout[] PlanGlass(
+            FloorDef[] floors,
+            List<char[,]> grids,
+            bool[][,] floorMasks,
+            List<Dictionary<(bool Horizontal, int Line), int>> faceSides
+        )
+        {
+            var layouts = BuildAlignedLayouts(floors, grids, floorMasks, IsPanel, "ガラス");
+            for (var f = 0; f < floors.Length; f++)
+            {
+                FlushToCorridor(layouts[f], grids[f], floorMasks[f]);
+                ApplyFaceSides(layouts[f], faceSides[f]);
+            }
+            return layouts;
+        }
+
+        /// <summary>
+        /// 全階の列を求め、寄せ量を階をまたいで揃える。上下の階が真上に重なる建物は横の列も同じ世界行なので揃える
+        /// (離れの階は揃えに加えない。加えると本棟の列の寄せ量が変わりうる)。
+        /// </summary>
+        static LineLayout[] BuildAlignedLayouts(
+            FloorDef[] floors,
+            List<char[,]> grids,
+            bool[][,] floorMasks,
+            System.Func<char, bool> match,
+            string what
+        )
+        {
+            var layouts = grids
+                .Select(
+                    (g, f) =>
+                        LineLayout.Build(g, floorMasks[f], g.GetLength(0), g.GetLength(1), match)
+                )
+                .ToArray();
+            var main = Enumerable.Range(0, floors.Length).Where(f => !floors[f].Detached).ToArray();
+            AlignAcrossFloors(
+                main.Select(f => layouts[f]).ToArray(),
+                what,
+                IsStacked(main.Select(f => floors[f]).ToArray())
+            );
+            return layouts;
+        }
+
+        /// <summary>
+        /// 全階の柵の列と、そのうち床を張らず歩ける床の縁に沿って立てる列(階ごと)を決める。
+        /// <paramref name="floorMasks"/> からは、床を張らない柵のマスの床を消す。マップの生成とミニマップの両方で使う。
+        /// </summary>
+        static (LineLayout[] Layouts, HashSet<int>[] Narrow) PlanFences(
+            Building building,
+            FloorDef[] floors,
+            List<char[,]> grids,
+            bool[][,] floorMasks
+        )
+        {
+            var layouts = BuildAlignedLayouts(floors, grids, floorMasks, ch => ch == Fence, "柵");
+            var narrow = new HashSet<int>[floors.Length];
+            for (var f = 0; f < floors.Length; f++)
+                narrow[f] = building.Perimeter
+                    ? NarrowToWalkway(
+                        layouts[f],
+                        grids[f],
+                        floorMasks[f],
+                        $"{building.Name} {floors[f].Name}"
+                    )
+                    : new HashSet<int>();
+            return (layouts, narrow);
+        }
+
+        /// <summary>
+        /// 床を張らない柵のマスで、柵を立てる辺の向き(歩ける床に接する辺)。
+        /// 壁・ガラスとの境目には要らない。床のある柵は、その柵が自分で縁に立つので除く。
+        /// </summary>
+        static IEnumerable<(int Row, int Col)> FenceEdges(
+            char[,] grid,
+            bool[,] hasFloor,
+            int row,
+            int col
+        )
+        {
+            foreach (var (dr, dc) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+            {
+                var r = row + dr;
+                var c = col + dc;
+                if (r < 0 || c < 0 || r >= grid.GetLength(0) || c >= grid.GetLength(1))
+                    continue;
+                var ch = grid[r, c];
+                if (hasFloor[r, c] && ch != '#' && ch != Fence && !IsPanel(ch))
+                    yield return (dr, dc);
+            }
+        }
+
         /// <summary>
         /// 次の柵は、柵のマスに床を張らず、歩ける床との境目に立てる。外側の縁に立てると、柵のマスのぶん(片側 4u)だけ
         /// 通路が図の `.` より広くなるため。対象の列の番号を返し、<paramref name="hasFloor"/> から柵のマスの床を消す。
@@ -3409,7 +4053,7 @@ namespace CreativeAI.EditorTools
                     r += stepR;
                     c += stepC;
                 }
-                return At(r, c) == '#';
+                return At(r, c) == '#' || IsPanel(At(r, c));
             }
 
             // 歩ける床を何マスか挟んで(挟まなくてもよい)、柵の無い縦穴に面しているか
@@ -3585,23 +4229,61 @@ namespace CreativeAI.EditorTools
                     if (!betweenNarrow && !(wallStart && narrowEnd) && !(wallEnd && narrowStart))
                         continue;
                     var side = voidMinus ? 1 : -1;
-                    var twoWide = 0;
+                    var narrowCells = 0;
                     for (var k = 0; k < run.Length; k++)
                     {
                         var r = run.Row + dr * k;
                         var c = run.Col + dc * k;
-                        if (
-                            At(r + dc * side, c + dr * side) == '.'
-                            && At(r + dc * side * 2, c + dr * side * 2) == '.'
-                            && At(r + dc * side * 3, c + dr * side * 3) is '#' or Fence or Void
-                        )
-                            twoWide++;
+                        var first = At(r + dc * side, c + dr * side);
+                        if (first is Fence or Void)
+                        {
+                            narrowCells++;
+                            continue;
+                        }
+                        if (first != '.' || At(r + dc * side * 2, c + dr * side * 2) != '.')
+                            continue;
+                        var d3 = At(r + dc * side * 3, c + dr * side * 3);
+                        var d4 = At(r + dc * side * 4, c + dr * side * 4);
+                        var blocked3 = d3 is '#' or Fence or Void;
+                        var blocked4 = d3 == '.' && d4 is '#' or Fence or Void;
+                        if (blocked3 || blocked4)
+                            narrowCells++;
                     }
-                    if (twoWide * 2 <= run.Length)
+                    if (narrowCells * 2 <= run.Length)
                         continue;
                     layout.Offsets[i] = side * Cell * 0.5f;
                     narrow.Add(i);
                     addedNarrow = true;
+                }
+            }
+
+            // 通路の縁の柵の端のマスが、床を張る柵(広い床の縁の柵)の列と直角に接し、その列が通路の続く側の縁へ
+            // 寄っているときは、端のマスを広い床の縁の柵の続きとして床を残す。床を消すと、角のマスだけ床が抜けて
+            // 柵が広い床の側へ折れ込み、広い床から穴へ落ちられる(5F の広間から東の建物へ渡る通路の入口など)
+            var keepFloor = new HashSet<Vector2Int>();
+            foreach (var i in narrow)
+            {
+                var run = layout.Runs[i];
+                if (run.Length < 2)
+                    continue;
+                var horizontal = layout.Horizontals[i];
+                var dr = horizontal ? 0 : 1;
+                var dc = horizontal ? 1 : 0;
+                foreach (var k in new[] { 0, run.Length - 1 })
+                {
+                    var r = run.Row + dr * k;
+                    var c = run.Col + dc * k;
+                    var inward = k == 0 ? 1 : -1; // 端から列の内側(通路が続く側)への向き
+                    var wide = WideCornerRun(layout, grid, narrow, r, c, horizontal);
+                    if (wide < 0)
+                        continue;
+                    var offset = layout.Offsets[wide];
+                    if (Mathf.Abs(offset) < 0.01f || (int)Mathf.Sign(offset) != inward)
+                        continue;
+                    keepFloor.Add(new Vector2Int(c, r));
+                    Debug.Log(
+                        $"[MapLayoutBuilder] {where}: row {r} col {c} の柵は、広い床の縁の柵の続きとして床を残します。"
+                    );
                 }
             }
 
@@ -3611,8 +4293,12 @@ namespace CreativeAI.EditorTools
                 var run = layout.Runs[i];
                 var horizontal = layout.Horizontals[i];
                 for (var k = 0; k < run.Length; k++)
-                    hasFloor[run.Row + (horizontal ? 0 : k), run.Col + (horizontal ? k : 0)] =
-                        false;
+                {
+                    var r = run.Row + (horizontal ? 0 : k);
+                    var c = run.Col + (horizontal ? k : 0);
+                    if (!keepFloor.Contains(new Vector2Int(c, r)))
+                        hasFloor[r, c] = false;
+                }
                 Debug.Log(
                     $"[MapLayoutBuilder] {where}: row {run.Row} col {run.Col} からの柵({run.Length} マス)を通路の縁に揃えました。"
                 );
@@ -3621,13 +4307,28 @@ namespace CreativeAI.EditorTools
         }
 
         /// <summary>
-        /// 床を張らない柵のマス(<see cref="NarrowToWalkway"/>)の柵。マスの四辺のうち、歩ける床に接する辺に1本ずつ立てる
-        /// (曲がり角は2辺に立つので、継ぎ足しは要らない)。
+        /// 通路の縁の柵のマスと直角に接する、床を張る柵(<paramref name="narrow"/> に入っていない列)の列の番号(無ければ -1)。
         /// </summary>
-        static void CreateFenceAlongFloor(
-            Transform parent,
-            GameObject prefab,
-            float scale,
+        static int WideCornerRun(
+            LineLayout layout,
+            char[,] grid,
+            HashSet<int> narrow,
+            int row,
+            int col,
+            bool horizontal
+        )
+        {
+            var rows = grid.GetLength(0);
+            var cols = grid.GetLength(1);
+            var other = PerpendicularRun(layout, grid, rows, cols, row, col, horizontal);
+            return other >= 0 && !narrow.Contains(other) ? other : -1;
+        }
+
+        /// <summary>
+        /// 床を張らない柵のマス(<see cref="NarrowToWalkway"/>)の柵。マスの四辺のうち、歩ける床に接する辺に1本ずつ立てる
+        /// (曲がり角は2辺に立つので、継ぎ足しは要らない)。床を残した角のマスは、接する広い床の縁の柵の続きを1本立てる。
+        /// </summary>
+        static IEnumerable<LineSegment> FloorEdgeFenceSegments(
             char[,] grid,
             LineLayout layout,
             int runIndex,
@@ -3641,32 +4342,50 @@ namespace CreativeAI.EditorTools
             {
                 var row = run.Row + (layout.Horizontals[runIndex] ? 0 : i);
                 var col = run.Col + (layout.Horizontals[runIndex] ? i : 0);
-                foreach (var (dr, dc) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                if (hasFloor[row, col])
                 {
-                    var r = row + dr;
-                    var c = col + dc;
-                    if (r < 0 || c < 0 || r >= rows || c >= cols || !hasFloor[r, c])
+                    // 床を残した角のマス(NarrowToWalkway の keepFloor)。接する広い床の縁の柵と同じ線に立てる
+                    var wide = PerpendicularRun(
+                        layout,
+                        grid,
+                        rows,
+                        cols,
+                        row,
+                        col,
+                        layout.Horizontals[runIndex]
+                    );
+                    if (wide < 0)
                         continue;
-                    // 壁との境目には要らない。床のある柵は、その柵が自分で縁に立つ
-                    if (grid[r, c] == '#' || grid[r, c] == Fence)
-                        continue;
-                    CreateHandrail(
-                        parent,
-                        prefab,
-                        scale,
-                        $"Handrail_{row}_{col}",
-                        new Vector3(Cell * (col + dc * 0.5f), 0f, Cell * (row + dr * 0.5f)),
-                        dr != 0,
+                    var wideHorizontal = layout.Horizontals[wide];
+                    var offset = layout.Offsets[wide];
+                    yield return new LineSegment(
+                        "Handrail",
+                        row,
+                        col,
+                        wideHorizontal,
+                        wideHorizontal
+                            ? new Vector2(Cell * col, Cell * row + offset)
+                            : new Vector2(Cell * col + offset, Cell * row),
                         Cell
                     );
+                    continue;
                 }
+                foreach (var (dr, dc) in FenceEdges(grid, hasFloor, row, col))
+                    yield return new LineSegment(
+                        "Handrail",
+                        row,
+                        col,
+                        dr != 0,
+                        new Vector2(Cell * (col + dc * 0.5f), Cell * (row + dr * 0.5f)),
+                        Cell
+                    );
             }
         }
 
         /// <summary>
         /// 両側に床があって中心に立つガラスを、廊下側(歩ける床が広い側)の `#` の面へ寄せる。
         /// 中心のままだと 4u 厚の `#` に対して薄い板が 2u 引っ込み、壁の面がそろわない。
-        /// 階をまたいだ揃えの後に行う(揃えは縁への寄せだけを対象にしたいので)。扉は <see cref="WallOffsetAt"/> で追従する。
+        /// 階をまたいだ揃えの後に行う(揃えは縁への寄せだけを対象にしたいので)。扉は <see cref="DoorOffset"/> で追従する。
         /// </summary>
         static void FlushToCorridor(LineLayout layout, char[,] grid, bool[,] hasFloor)
         {
@@ -3700,32 +4419,60 @@ namespace CreativeAI.EditorTools
             }
         }
 
-        /// <summary>
-        /// ガラス壁。1マス × 階高のモデルを等倍で1枚ずつ置き(引き伸ばすと歪む)、床の縁に接していれば縁へ寄せる。
-        /// 当たりは列全体で1つの薄い箱(4u厚だとガラスの2u手前で止まる)。
-        /// 高さはマスごとに決める(上に床があるマスと吹き抜けのマスが1列に混ざることがある)。
-        /// </summary>
-        static void CreateGlassWall(
-            Transform parent,
-            GlassParts glass,
+        /// <summary>片側の面へ寄せたガラスの列のうち、反対側の隣が `#` のマス(壁との間は袖壁で埋まる)を返す。</summary>
+        static bool[,] WallBackedGlassMask(char[,] grid, LineLayout layout)
+        {
+            var rows = grid.GetLength(0);
+            var cols = grid.GetLength(1);
+            var mask = new bool[rows, cols];
+            for (var r = 0; r < rows; r++)
+            for (var c = 0; c < cols; c++)
+            {
+                var run = layout.RunOfCell[r, c];
+                if (run < 0 || Mathf.Approximately(layout.Offsets[run], 0f))
+                    continue;
+                var back = layout.Offsets[run] > 0f ? -1 : 1;
+                var br = r + (layout.Horizontals[run] ? back : 0);
+                var bc = c + (layout.Horizontals[run] ? 0 : back);
+                mask[r, c] = br >= 0 && bc >= 0 && br < rows && bc < cols && grid[br, bc] == '#';
+            }
+            return mask;
+        }
+
+        /// <summary>1つの階のガラスの線(1マス1枚の板と、角の継ぎ)。</summary>
+        static IEnumerable<LineSegment> GlassSegments(
             char[,] grid,
-            int rows,
-            int cols,
             LineLayout layout,
             LineLayout fences,
-            int runIndex,
-            Material wallMat,
-            System.Func<int, int, float> heightAt,
-            System.Func<int, int, (int Count, float Height)> tiersAt
+            Dictionary<(bool Horizontal, int Line), int> faceSides
         )
         {
+            for (var i = 0; i < layout.Runs.Count; i++)
+            {
+                var (first, last) = GlassRunEnds(grid, layout, fences, i);
+                foreach (var segment in GlassPanelSegments(layout, i, first, last))
+                    yield return segment;
+                foreach (var segment in GlassCornerSegments(grid, layout, faceSides, i))
+                    yield return segment;
+            }
+        }
+
+        /// <summary>
+        /// ガラスの列の両端の位置(端のマスの中心から、列に沿った向き)。端のマスが直交するガラス・柵の角になって
+        /// いるときは、相手の面で止める。マスの端まで置くと、相手が縁へ寄っているぶん角の外へはみ出す(最大1マス)。
+        /// </summary>
+        static (float First, float Last) GlassRunEnds(
+            char[,] grid,
+            LineLayout layout,
+            LineLayout fences,
+            int runIndex
+        )
+        {
+            var rows = grid.GetLength(0);
+            var cols = grid.GetLength(1);
             var run = layout.Runs[runIndex];
             var horizontal = layout.Horizontals[runIndex];
-            var offset = layout.Offsets[runIndex];
-            var yaw = horizontal ? 0f : 90f;
 
-            // 列の端のマスが直交する壁・柵の角になっているときは、相手の面で止める(マス中心からの位置)。
-            // マスの端まで置くと、相手が縁へ寄っているぶん角の外へはみ出す(最大1マス)
             float EndLine(int row, int col, float whenFree)
             {
                 foreach (var side in new[] { -1, 1 })
@@ -3746,18 +4493,28 @@ namespace CreativeAI.EditorTools
                 }
                 return whenFree;
             }
-            var first = run.Length > 1 ? EndLine(run.Row, run.Col, -Cell * 0.5f) : -Cell * 0.5f;
+
+            if (run.Length == 1)
+                return (-Cell * 0.5f, Cell * 0.5f);
             var lastRow = run.Row + (horizontal ? 0 : run.Length - 1);
             var lastCol = run.Col + (horizontal ? run.Length - 1 : 0);
-            var last = run.Length > 1 ? EndLine(lastRow, lastCol, Cell * 0.5f) : Cell * 0.5f;
+            return (
+                EndLine(run.Row, run.Col, -Cell * 0.5f),
+                EndLine(lastRow, lastCol, Cell * 0.5f)
+            );
+        }
 
-            Vector3 Place(int row, int col, float along) =>
-                new Vector3(
-                    Cell * col + (horizontal ? 0f : offset),
-                    0f,
-                    Cell * row + (horizontal ? offset : 0f)
-                ) + (horizontal ? new Vector3(along, 0f, 0f) : new Vector3(0f, 0f, along));
-
+        /// <summary>ガラスの列の、1マス1枚の板の線。</summary>
+        static IEnumerable<LineSegment> GlassPanelSegments(
+            LineLayout layout,
+            int runIndex,
+            float first,
+            float last
+        )
+        {
+            var run = layout.Runs[runIndex];
+            var horizontal = layout.Horizontals[runIndex];
+            var offset = layout.Offsets[runIndex];
             for (var i = 0; i < run.Length; i++)
             {
                 var row = run.Row + (horizontal ? 0 : i);
@@ -3766,21 +4523,177 @@ namespace CreativeAI.EditorTools
                 var to = i == run.Length - 1 ? last : Cell * 0.5f;
                 if (to - from < 0.01f)
                     continue;
-                var (prefab, modelHeight) = glass.Pick(grid[row, col], row, col);
-                if (prefab == null)
-                    continue;
-                // 端で止めたぶん板の幅(モデルのローカル X)を縮める
-                CreatePanelTiers(
-                    parent,
-                    $"GlassWall_{row}_{col}",
-                    prefab,
-                    modelHeight,
-                    tiersAt(row, col),
-                    Place(row, col, (from + to) * 0.5f),
-                    Quaternion.Euler(0f, yaw, 0f),
-                    (to - from) / Cell
+                var along = (from + to) * 0.5f;
+                yield return new LineSegment(
+                    "GlassWall",
+                    row,
+                    col,
+                    horizontal,
+                    new Vector2(
+                        Cell * col + (horizontal ? along : offset),
+                        Cell * row + (horizontal ? offset : along)
+                    ),
+                    to - from
                 );
             }
+        }
+
+        /// <summary>
+        /// ガラスが直角に折れる角を継ぐ線。相手の列の面まで届くガラスを1枚足して、縦の面と横の面の先端を突き合わせる
+        /// (塞ぐと角だけ不透明になる)。直角に並ぶ扉の脇も、扉の周りはガラスで埋めるので扉の面まで継ぐ。
+        /// </summary>
+        static IEnumerable<LineSegment> GlassCornerSegments(
+            char[,] grid,
+            LineLayout layout,
+            Dictionary<(bool Horizontal, int Line), int> faceSides,
+            int runIndex
+        )
+        {
+            var rows = grid.GetLength(0);
+            var cols = grid.GetLength(1);
+            var run = layout.Runs[runIndex];
+            var horizontal = layout.Horizontals[runIndex];
+            for (var i = 0; i < run.Length; i++)
+            {
+                var row = run.Row + (horizontal ? 0 : i);
+                var col = run.Col + (horizontal ? i : 0);
+                foreach (var side in new[] { -1, 1 })
+                {
+                    var nr = row + (horizontal ? side : 0);
+                    var nc = col + (horizontal ? 0 : side);
+                    if (nr < 0 || nc < 0 || nr >= rows || nc >= cols)
+                        continue;
+
+                    // この板の面から、隣のマスとの境界まで
+                    var start = (horizontal ? Cell * row : Cell * col) + layout.Offsets[runIndex];
+                    var end = (horizontal ? Cell * row : Cell * col) + side * Cell * 0.5f;
+                    var span = Mathf.Abs(end - start);
+                    if (span < 0.01f)
+                        continue;
+
+                    float otherOffset;
+                    if (IsPanel(grid[nr, nc]))
+                    {
+                        var other = layout.RunOfCell[nr, nc];
+                        if (other < 0 || layout.Horizontals[other] == horizontal)
+                            continue;
+                        otherOffset = layout.Offsets[other];
+                    }
+                    else if (IsDoor(grid[nr, nc]))
+                    {
+                        var doorHorizontal = IsEastWest(grid, rows, cols, nr, nc);
+                        if (doorHorizontal == horizontal)
+                            continue;
+                        otherOffset = DoorOffset(
+                            grid,
+                            rows,
+                            cols,
+                            layout,
+                            faceSides,
+                            nr,
+                            nc,
+                            doorHorizontal
+                        );
+                    }
+                    else
+                        continue;
+
+                    var mid = (start + end) * 0.5f;
+                    yield return new LineSegment(
+                        "GlassCorner",
+                        row,
+                        col,
+                        !horizontal,
+                        horizontal
+                            ? new Vector2(Cell * col + otherOffset, mid)
+                            : new Vector2(mid, Cell * row + otherOffset),
+                        span
+                    );
+                }
+            }
+        }
+
+        /// <summary>1つの階の扉の線(1マスの長さ)。外周の扉は壁に埋まって見えないので除く。</summary>
+        static IEnumerable<LineSegment> DoorSegments(
+            char[,] grid,
+            bool[,] perimeter,
+            LineLayout glass,
+            Dictionary<(bool Horizontal, int Line), int> faceSides
+        )
+        {
+            var rows = grid.GetLength(0);
+            var cols = grid.GetLength(1);
+            for (var r = 0; r < rows; r++)
+            for (var c = 0; c < cols; c++)
+            {
+                if (!IsDoor(grid[r, c]) || perimeter[r, c])
+                    continue;
+                var horizontal = IsEastWest(grid, rows, cols, r, c);
+                var offset = DoorOffset(grid, rows, cols, glass, faceSides, r, c, horizontal);
+                yield return new LineSegment(
+                    "Door",
+                    r,
+                    c,
+                    horizontal,
+                    new Vector2(
+                        Cell * c + (horizontal ? 0f : offset),
+                        Cell * r + (horizontal ? offset : 0f)
+                    ),
+                    Cell
+                );
+            }
+        }
+
+        /// <summary>
+        /// ガラス壁。1マス × 階高のモデルを等倍で1枚ずつ置き(引き伸ばすと歪む)、床の縁に接していれば縁へ寄せる。
+        /// 当たりは列全体で1つの薄い箱(4u厚だとガラスの2u手前で止まる)。
+        /// 高さはマスごとに決める(上に床があるマスと吹き抜けのマスが1列に混ざることがある)。
+        /// </summary>
+        static void CreateGlassWall(
+            Transform parent,
+            GlassParts glass,
+            char[,] grid,
+            int rows,
+            int cols,
+            LineLayout layout,
+            LineLayout fences,
+            Dictionary<(bool Horizontal, int Line), int> faceSides,
+            int runIndex,
+            Material wallMat,
+            System.Func<int, int, float> heightAt,
+            System.Func<int, int, (int Count, float Height)> tiersAt
+        )
+        {
+            var run = layout.Runs[runIndex];
+            var horizontal = layout.Horizontals[runIndex];
+            var offset = layout.Offsets[runIndex];
+
+            var (first, last) = GlassRunEnds(grid, layout, fences, runIndex);
+
+            Vector3 Place(int row, int col, float along) =>
+                new Vector3(
+                    Cell * col + (horizontal ? 0f : offset),
+                    0f,
+                    Cell * row + (horizontal ? offset : 0f)
+                ) + (horizontal ? new Vector3(along, 0f, 0f) : new Vector3(0f, 0f, along));
+
+            foreach (var segment in GlassPanelSegments(layout, runIndex, first, last))
+                CreateGlassPanel(
+                    parent,
+                    glass,
+                    grid[segment.Row, segment.Col],
+                    segment,
+                    tiersAt(segment.Row, segment.Col)
+                );
+            foreach (var segment in GlassCornerSegments(grid, layout, faceSides, runIndex))
+                CreateGlassCorner(
+                    parent,
+                    glass,
+                    grid[segment.Row, segment.Col],
+                    segment,
+                    heightAt(segment.Row, segment.Col),
+                    tiersAt(segment.Row, segment.Col)
+                );
 
             for (var i = 0; i < run.Length; i++)
             {
@@ -3801,53 +4714,12 @@ namespace CreativeAI.EditorTools
                     var span = Mathf.Abs(end - start);
                     if (span < 0.01f)
                         continue;
-                    var mid = (start + end) * 0.5f;
 
                     var neighbour = grid[nr, nc];
-                    if (IsPanel(neighbour))
-                    {
-                        // ガラスが直角に折れる角。相手の列の面まで届くガラスを1枚足して、
-                        // 縦の面と横の面の先端を突き合わせる(塞ぐと角だけ不透明になる)。
-                        var other = layout.RunOfCell[nr, nc];
-                        if (other >= 0 && layout.Horizontals[other] != horizontal)
-                            CreateGlassCorner(
-                                parent,
-                                glass,
-                                grid[row, col],
-                                row,
-                                col,
-                                horizontal,
-                                mid,
-                                span,
-                                layout.Offsets[other],
-                                wallHeight,
-                                tiersAt(row, col)
-                            );
-                        continue;
-                    }
-                    if (IsDoor(neighbour))
-                    {
-                        // 直角に並ぶ扉の脇。扉の周りはガラスで埋めるので、袖壁で塞がず扉の面までガラスで継ぐ
-                        var doorHorizontal = IsEastWest(grid, rows, cols, nr, nc);
-                        if (doorHorizontal != horizontal)
-                        {
-                            CreateGlassCorner(
-                                parent,
-                                glass,
-                                grid[row, col],
-                                row,
-                                col,
-                                horizontal,
-                                mid,
-                                span,
-                                WallOffsetAt(layout, rows, cols, nr, nc, doorHorizontal),
-                                wallHeight,
-                                tiersAt(row, col)
-                            );
-                            continue;
-                        }
-                    }
-                    if (neighbour != '#' && !IsDoor(neighbour))
+                    var wallOrDoor =
+                        neighbour == '#'
+                        || IsDoor(neighbour) && IsEastWest(grid, rows, cols, nr, nc) == horizontal;
+                    if (!wallOrDoor) // ガラスと、直角に並ぶ扉へはガラスで継ぐ(GlassCornerSegments)
                         continue;
 
                     // 厚い壁・扉に突き当たる側は見通す必要がないので袖壁で塞ぐ。
@@ -3906,13 +4778,14 @@ namespace CreativeAI.EditorTools
         /// 扉のマスが乗る壁(ガラス/柵の列)の寄せ量。扉も壁と同じ面へずらさないと 2u 食い違って隙間が空く。
         /// 壁の向きに沿った隣のマスから列の寄せ量をもらう。
         /// </summary>
-        static float WallOffsetAt(
+        static bool TryWallOffsetAt(
             LineLayout layout,
             int rows,
             int cols,
             int row,
             int col,
-            bool horizontal
+            bool horizontal,
+            out float offset
         )
         {
             foreach (var side in new[] { -1, 1 })
@@ -3924,9 +4797,48 @@ namespace CreativeAI.EditorTools
                 var idx = layout.RunOfCell[r, c];
                 if (idx < 0 || layout.Horizontals[idx] != horizontal)
                     continue;
-                return layout.Offsets[idx];
+                offset = layout.Offsets[idx];
+                return true;
             }
-            return 0f;
+            offset = 0f;
+            return false;
+        }
+
+        /// <summary>
+        /// 扉の板を置く位置(マス中心から壁と直交する向きへの寄せ量)。
+        /// `#` に挟まれた扉は本文の面揃えか廊下側の面、ガラスの列に乗る扉はその列と同じ面に置く。
+        /// どちらでもなく片側だけ `#` の扉(直角に折れたガラスの角と `#` の間など)は、
+        /// 本文の面揃えがあればその面、無ければ `#` に挟まれた扉と同じく廊下側の面に揃える
+        /// (中心のままだと隣の `#` の面より 2u 引っ込んで見える)。
+        /// </summary>
+        static float DoorOffset(
+            char[,] grid,
+            int rows,
+            int cols,
+            LineLayout glassLayout,
+            Dictionary<(bool Horizontal, int Line), int> faceSides,
+            int row,
+            int col,
+            bool horizontal
+        )
+        {
+            var hasFace = faceSides.TryGetValue((horizontal, horizontal ? row : col), out var face);
+            if (BetweenSolidWalls(grid, rows, cols, row, col, horizontal))
+                return SolidWallDoorOffset(
+                    hasFace ? face > 0 : FacesPositive(grid, rows, cols, row, col, horizontal)
+                );
+            if (TryWallOffsetAt(glassLayout, rows, cols, row, col, horizontal, out var offset))
+                return offset;
+            if (hasFace)
+                return SolidWallDoorOffset(face > 0);
+            bool IsWallAt(int r, int c) =>
+                r >= 0 && c >= 0 && r < rows && c < cols && grid[r, c] == '#';
+            var nextToWall = horizontal
+                ? IsWallAt(row, col - 1) || IsWallAt(row, col + 1)
+                : IsWallAt(row - 1, col) || IsWallAt(row + 1, col);
+            return nextToWall
+                ? SolidWallDoorOffset(FacesPositive(grid, rows, cols, row, col, horizontal))
+                : 0f;
         }
 
         /// <summary>
@@ -4039,9 +4951,11 @@ namespace CreativeAI.EditorTools
                         min,
                         max
                     );
+                // 垂れ壁のガラス上端は隣のガラス壁の段積み上端(tiers)に揃え、上階に床板が無い箇所の隙間を防ぐ
+                var glassTop = tiers.Count * tiers.Height;
                 Clip("GlassL", new Vector2(-half, 0f), new Vector2(minX, height));
                 Clip("GlassR", new Vector2(maxX, 0f), new Vector2(half, height));
-                Clip("GlassTop", new Vector2(-half, height), new Vector2(half, wallHeight));
+                Clip("GlassTop", new Vector2(-half, height), new Vector2(half, glassTop));
             }
 
             void Fill(string name, Vector3 center, Vector3 size)
@@ -4216,47 +5130,49 @@ namespace CreativeAI.EditorTools
             Transform parent,
             GlassParts glass,
             char symbol,
-            int row,
-            int col,
-            bool horizontal,
-            float mid,
-            float span,
-            float otherOffset,
+            LineSegment segment,
             float wallHeight,
             (int Count, float Height) tiers
         )
         {
-            // 継ぐのは「隣の列の面」なので、向きはこの列と直角になり、
-            // 面の位置(直交方向)は隣の列のずらし量に合わせる。
-            float yaw = horizontal ? 90f : 0f;
-            var center = horizontal
-                ? new Vector3(Cell * col + otherOffset, 0f, mid)
-                : new Vector3(mid, 0f, Cell * row + otherOffset);
+            CreateGlassPanel(parent, glass, symbol, segment, tiers);
 
-            var (prefab, modelHeight) = glass.Pick(symbol, row, col);
-            if (prefab != null)
-            {
-                // 板の幅方向(モデルのローカル X)を継ぐ長さに合わせる
-                CreatePanelTiers(
-                    parent,
-                    $"GlassCorner_{row}_{col}",
-                    prefab,
-                    modelHeight,
-                    tiers,
-                    center,
-                    Quaternion.Euler(0f, yaw, 0f),
-                    span / Cell
-                );
-            }
-
-            var collider = new GameObject($"GlassCornerCollider_{row}_{col}");
+            var collider = new GameObject($"GlassCornerCollider_{segment.Row}_{segment.Col}");
             collider.transform.SetParent(parent, false);
             var colliderHeight = wallHeight + FloorSlabThickness;
-            collider.transform.localPosition = center + new Vector3(0f, colliderHeight * 0.5f, 0f);
+            collider.transform.localPosition = new Vector3(
+                segment.Center.x,
+                colliderHeight * 0.5f,
+                segment.Center.y
+            );
             var box = collider.AddComponent<BoxCollider>();
-            box.size = horizontal
-                ? new Vector3(GlassColliderThickness, colliderHeight, span)
-                : new Vector3(span, colliderHeight, GlassColliderThickness);
+            box.size = segment.Horizontal
+                ? new Vector3(segment.Length, colliderHeight, GlassColliderThickness)
+                : new Vector3(GlassColliderThickness, colliderHeight, segment.Length);
+        }
+
+        /// <summary>ガラスの線の1区間に板を置く。板の幅(モデルのローカル X)は区間の長さに合わせる。</summary>
+        static void CreateGlassPanel(
+            Transform parent,
+            GlassParts glass,
+            char symbol,
+            LineSegment segment,
+            (int Count, float Height) tiers
+        )
+        {
+            var (prefab, modelHeight) = glass.Pick(symbol, segment.Row, segment.Col);
+            if (prefab == null)
+                return;
+            CreatePanelTiers(
+                parent,
+                segment.Name,
+                prefab,
+                modelHeight,
+                tiers,
+                new Vector3(segment.Center.x, 0f, segment.Center.y),
+                Quaternion.Euler(0f, segment.Horizontal ? 0f : 90f, 0f),
+                segment.Length / Cell
+            );
         }
 
         /// <summary>

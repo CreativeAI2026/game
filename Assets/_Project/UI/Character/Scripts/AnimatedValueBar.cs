@@ -37,12 +37,14 @@ namespace CreativeAI.UI
             KillTween();
         }
 
+        /// <summary>current / maximum の割合までバーを伸び縮みさせる。</summary>
         public void SetValue(float current, float maximum, bool animate = true)
         {
             _normalizedValue = maximum > 0f ? Mathf.Clamp01(current / maximum) : 0f;
-            AnimateTo(_normalizedValue, animate ? _changeDuration : 0f, Ease.OutCubic);
+            AnimateTo(_normalizedValue, animate ? _changeDuration : 0f);
         }
 
+        /// <summary>画面を開いたときに、空から今の値までバーを伸ばす。</summary>
         public void PlayOpenAnimation()
         {
             if (_fill == null)
@@ -58,7 +60,7 @@ namespace CreativeAI.UI
             _tween = sequence.OnComplete(() => _tween = null);
         }
 
-        private void AnimateTo(float target, float duration, Ease ease)
+        private void AnimateTo(float target, float duration)
         {
             if (_fill == null)
                 return;
@@ -72,7 +74,7 @@ namespace CreativeAI.UI
 
             _tween = _fill
                 .DOScaleX(target, duration)
-                .SetEase(ease)
+                .SetEase(Ease.OutCubic)
                 .SetUpdate(true)
                 .SetTarget(this)
                 .OnComplete(() => _tween = null);

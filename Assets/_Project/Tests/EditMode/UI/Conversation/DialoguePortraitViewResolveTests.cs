@@ -26,6 +26,8 @@ namespace CreativeAI.Tests.EditMode
             TestReflection.SetField(_hero, "_side", DialoguePortraitSide.Right);
             TestReflection.SetField(_hero, "_themeColor", Color.red);
             TestReflection.SetField(_hero, "_portraitOffset", new Vector2(3f, 4f));
+            TestReflection.SetField(_hero, "_floatAmplitude", 12f);
+            TestReflection.SetField(_hero, "_floatPeriod", 2.5f);
             TestReflection.SetField(
                 _hero,
                 "_expressions",
@@ -66,6 +68,8 @@ namespace CreativeAI.Tests.EditMode
             Assert.AreEqual("主人公", resolved.DisplayName);
             Assert.AreEqual(Color.red, resolved.ThemeColor);
             Assert.AreEqual(new Vector2(3f, 4f), resolved.Offset);
+            Assert.AreEqual(12f, resolved.FloatAmplitude);
+            Assert.AreEqual(2.5f, resolved.FloatPeriod);
         }
 
         [Test]
@@ -98,6 +102,7 @@ namespace CreativeAI.Tests.EditMode
             Assert.AreEqual(DialoguePortraitSide.Left, resolved.Side);
             Assert.AreEqual(string.Empty, resolved.DisplayName);
             Assert.AreEqual(Vector2.zero, resolved.Offset);
+            Assert.AreEqual(0f, resolved.FloatAmplitude);
             Assert.IsNull(resolved.TypingSound);
         }
 

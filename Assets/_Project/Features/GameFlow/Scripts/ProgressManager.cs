@@ -6,8 +6,7 @@ namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// コードから読み書きするフラグのキー(events.json の flag 条件と同じ文字列)。
-    /// ここに足したら、documents リポジトリの ScenarioReference.md の「コードが立てるフラグ」の表にも足す
-    /// (シナリオを書く人は、その表でしかこのキーを知れない)。
+    /// ここに足したら、シナリオを書く人にもキーを伝える(シナリオ側からはこのコードが見えない)。
     /// </summary>
     public static class ProgressFlags
     {
@@ -65,11 +64,11 @@ namespace CreativeAI.Gameplay
             Changed?.Invoke();
         }
 
-        /// <summary>choice で書いた分岐結果を読む。未設定キーは空文字を返す。</summary>
+        /// <summary>フラグを読む。未設定キーは空文字を返す。</summary>
         public string GetFlag(string key) =>
             key != null && _flags.TryGetValue(key, out var value) ? value : string.Empty;
 
-        /// <summary>choice ステップで進行側(EventPlayer)がフラグを書く。</summary>
+        /// <summary>フラグを書く(会話イベントの choice / setFlag・見終えた印・調合・素材の確認など)。</summary>
         public void SetFlag(string key, string value)
         {
             if (string.IsNullOrEmpty(key))

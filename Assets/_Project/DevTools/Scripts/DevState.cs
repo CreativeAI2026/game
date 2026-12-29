@@ -6,10 +6,27 @@ using UnityEngine.AI;
 
 namespace CreativeAI.DevTools
 {
+    /// <summary>開発用の開始位置の決め方(Dev State ウィンドウで選ぶ)。</summary>
+    public enum DevSpawnMode
+    {
+        /// <summary>シーンの既定の開始位置(SpawnPoint)。</summary>
+        SceneDefault,
+
+        /// <summary>イベントのトリガーの中(Play するとすぐ始まる)。踏むと始まるイベントだけ。</summary>
+        EventPosition,
+
+        /// <summary>イベントのそば(トリガーのすぐ外・話しかけられる所)で、その方を向く。</summary>
+        Beside,
+
+        /// <summary>自分で決めた位置。</summary>
+        Custom,
+    }
+
     /// <summary>
-    /// 開発用: フィールドを直接 Play したときに始める状態(進行度・フラグ・大事なもの・武器・HP)。
+    /// 開発用: フィールドを直接 Play したときに始める状態(進行度・フラグ・大事なもの・武器・開始位置)。
     /// <c>dev_state.json</c> に書き、<see cref="FieldDevBootstrap"/> が読んで反映する。
     /// イベント配置の確認で「この進行度・この分岐・この鍵や武器を持った状態」から始めるためのもの。
+    /// HP は満タン、選んでいる武器は持っている武器の先頭で始まる。
     /// </summary>
     [Serializable]
     public sealed class DevState
@@ -27,6 +44,9 @@ namespace CreativeAI.DevTools
         public static string ResolvePath() =>
             System.IO.File.Exists(LocalAssetPath) ? LocalAssetPath : AssetPath;
 
+        /// <summary>この状態を作ったイベントの ID(Dev State ウィンドウが選んだイベントを覚えておく。空なら手書き)。</summary>
+        public string eventId = string.Empty;
+
         public int progress;
         public FlagEntry[] flags = Array.Empty<FlagEntry>();
         public string[] importantItems = Array.Empty<string>();
@@ -34,14 +54,8 @@ namespace CreativeAI.DevTools
         /// <summary>持たせる武器のキー(sword / bow / scythe / hammer)。</summary>
         public string[] weapons = Array.Empty<string>();
 
-        /// <summary>選んでおく武器のキー。空や未所持なら持っている武器の先頭。</summary>
-        public string selectedWeapon = string.Empty;
-
-        /// <summary>開始時の HP(必須)。最大HPを超える値は最大HPに丸める。書き忘れは負のまま残り <see cref="HasHp"/> で弾く。</summary>
-        public float hp = -1f;
-
-        /// <summary>hp が書かれているか。JsonUtility は省略を区別できないので負の既定値で見分ける。</summary>
-        public bool HasHp => hp >= 0f;
+        /// <summary>開始位置の決め方(ウィンドウ用。反映には <see cref="useSpawn"/> と位置・向きを使う)。</summary>
+        public DevSpawnMode spawnMode = DevSpawnMode.SceneDefault;
 
         /// <summary>true なら、開始位置を <see cref="spawnPosition"/> / <see cref="spawnYaw"/> で上書きする。</summary>
         public bool useSpawn;
@@ -110,17 +124,11 @@ namespace CreativeAI.DevTools
             }
         }
 
-        /// <summary>
-        /// 武器と HP を反映する。武器はプレイの状態の WeaponManager、HP はプレイヤーリグの PlayerStatus。無ければその分は何もしない。
-        /// 武器を先に入れて最大HPを確定させてから HP を丸める(LoadService の復元と同じ順)。
-        /// </summary>
-        public void ApplyPlayer(WeaponManager weaponManager, PlayerStatus status)
+        /// <summary>武器を持たせ、先頭の武器を選ぶ。WeaponManager が無ければ何もしない。</summary>
+        public void ApplyWeapons(WeaponManager weaponManager)
         {
             if (weaponManager != null)
-                weaponManager.RestoreWeapons(weapons ?? Array.Empty<string>(), selectedWeapon);
-
-            if (status != null && HasHp)
-                status.RestoreHp(hp);
+                weaponManager.RestoreWeapons(weapons ?? Array.Empty<string>(), null);
         }
     }
 }

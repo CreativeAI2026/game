@@ -31,6 +31,12 @@ namespace CreativeAI.Tests.EditMode
                 Action<string> onSelected
             ) => Done();
 
+            public IEnumerator ShowPrompt(
+                string question,
+                IReadOnlyList<ChoiceOption> options,
+                Action<string> onSelected
+            ) => Done();
+
             public IEnumerator ShowItemPicker(string prompt, Action<string> onPicked) => Done();
 
             public IEnumerator ShowItemGet(string itemKey, string message) => Done();
@@ -55,7 +61,7 @@ namespace CreativeAI.Tests.EditMode
         private ProgressManager _pm;
         private GameModeManager _gmm;
         private InventoryManager _inventory;
-        private UIManager _ui;
+        private UIRoot _ui;
         private EventTrigger _trigger;
         private Collider _playerCollider;
         private RecordingView _player;
@@ -66,13 +72,14 @@ namespace CreativeAI.Tests.EditMode
             _pm = _residents.Session().Progress;
             _gmm = _residents.Session().GameMode;
             _inventory = _residents.Session().Inventory;
-            _ui = _residents.AddUIManager();
+            _ui = _residents.AddUIRoot();
 
             _player = new RecordingView();
             TestReflection.SetField(_ui, "_dialogueView", _player);
 
             _triggerGo = new GameObject("Trigger", typeof(BoxCollider));
             _trigger = _triggerGo.AddComponent<EventTrigger>();
+            TestReflection.Invoke(_trigger, "Awake"); // EditMode では Awake が走らない
 
             _playerGo = new GameObject("Player", typeof(BoxCollider)) { tag = "Player" };
             _playerCollider = _playerGo.GetComponent<Collider>();

@@ -181,8 +181,8 @@ namespace CreativeAI.Gameplay
         }
 
         /// <summary>
-        /// 踏み込む長さ。プレイヤーが狙いの距離（Attack1StrikeDistance）に来るのに足りない分だけ踏み込み、
-        /// 上限（Attack1MaxStepIn）と「体が触れる距離＋余裕」より近づかない長さで止める。
+        /// 踏み込む長さ。プレイヤーが狙いの距離（NormalAttack.StrikeDistance）に来るのに足りない分だけ踏み込み、
+        /// 上限（NormalAttack.MaxStepIn）と「体が触れる距離＋余裕」より近づかない長さで止める。
         /// </summary>
         private float PlanStepInDistance()
         {

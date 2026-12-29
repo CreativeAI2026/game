@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    /// <summary>会話UIの実体。<see cref="UIManager"/> が子から見つけて EventPlayer に渡す。</summary>
+    /// <summary>会話UIの実体。<see cref="UIRoot"/> が子から見つけて EventPlayer に渡す。</summary>
     public sealed class ConversationPanel : MonoBehaviour, IDialogueView
     {
         /// <summary>正体を隠している間の名前の色。会話画面とログで共通にする。</summary>
@@ -122,7 +122,8 @@ namespace CreativeAI.UI
                 SetWindowHidden,
                 FindBackground,
                 _endingCaption,
-                GameStarter.ReturnToTitle
+                _rewards,
+                FindItemIcon
             );
             _chrome.BindLineText(_nameText, _bodyText);
             _chrome.SetAutoMode(IsAutoMode);
@@ -178,24 +179,53 @@ namespace CreativeAI.UI
         /// <summary>1行を立ち絵付きで表示し、タイプライター送出後にプレイヤーの送り入力を待つ。</summary>
         public IEnumerator ShowLine(string speaker, string portrait, string text)
         {
-            _rewards.HideAll();
+            var parsed = DialogueMarkupParser.Parse(text);
+            yield return PlayLine(speaker, portrait, parsed, addToHistory: true);
+            yield return WaitForAdvance(
+                parsed.HasAutoAdvance ? parsed.AutoAdvanceSeconds : (float?)null
+            );
+        }
+
+        // 1行を出し、本文を送り終えるまで待つ(送り入力は待たない)
+        private IEnumerator PlayLine(
+            string speaker,
+            string portrait,
+            ParsedDialogueText parsed,
+            bool addToHistory
+        )
+        {
+            _rewards.HideUnpinned(); // item.show の話題のアイテムは、台詞を送っても残す
             State = ConversationState.Entering;
             _chrome.PrepareLineText();
             yield return ShowAnimated();
             _choices.SetActive(false);
-            yield return PrepareLine(speaker, portrait, text);
-
-            yield return TypeBody(text ?? string.Empty);
-            var parsed = DialogueMarkupParser.Parse(text);
-            yield return WaitForAdvance(
-                parsed.HasAutoAdvance ? parsed.AutoAdvanceSeconds : (float?)null
-            );
+            yield return PrepareLine(speaker, portrait, parsed, addToHistory);
+            yield return TypeBody(parsed);
         }
 
         /// <summary>選択肢を提示し、選ばれた値を <paramref name="onSelected"/> で返す。</summary>
         public IEnumerator ShowChoice(
             IReadOnlyList<ChoiceOption> options,
             Action<string> onSelected
+        ) => PickChoice(options, onSelected, addToHistory: true);
+
+        /// <summary>質問を出したまま選択肢を提示し、選ばれた値を <paramref name="onSelected"/> で返す。ログには残さない。</summary>
+        public IEnumerator ShowPrompt(
+            string question,
+            IReadOnlyList<ChoiceOption> options,
+            Action<string> onSelected
+        )
+        {
+            var parsed = DialogueMarkupParser.Parse(question);
+            yield return PlayLine(null, null, parsed, addToHistory: false);
+            _skipLineRequested = false; // 文字送りを飛ばした入力を、次の会話へ持ち越さない
+            yield return PickChoice(options, onSelected, addToHistory: false);
+        }
+
+        private IEnumerator PickChoice(
+            IReadOnlyList<ChoiceOption> options,
+            Action<string> onSelected,
+            bool addToHistory
         )
         {
             _rewards.HideAll();
@@ -218,7 +248,7 @@ namespace CreativeAI.UI
             );
             if (hasPicked)
             {
-                if (_historyPanel != null)
+                if (addToHistory && _historyPanel != null)
                     _historyPanel.AddChoiceEntry(options, pickedText);
                 BlockAdvanceInput(0.15f);
             }
@@ -239,7 +269,7 @@ namespace CreativeAI.UI
             yield return null;
 
             var inventory = SessionState.Current?.Inventory;
-            var entries = inventory != null ? inventory.GetUsableItemCounts() : null;
+            var entries = inventory != null ? inventory.GetImportantItemCounts() : null;
 
             bool hasPicked = false;
             string picked = null;
@@ -269,8 +299,8 @@ namespace CreativeAI.UI
             onPicked?.Invoke(picked);
         }
 
-        /// <summary>受け取ったアイテムの画像を表示し、送り入力まで待って片付ける。</summary>
-        public IEnumerator ShowItemGet(Sprite sprite = null, string acquiredMessage = null)
+        // 受け取ったアイテムの画像を表示し、送り入力まで待って片付ける
+        private IEnumerator PlayItemGet(Sprite sprite, string acquiredMessage)
         {
             _rewards.HideAll();
             State = ConversationState.Entering;
@@ -286,11 +316,8 @@ namespace CreativeAI.UI
             _rewards.HideItem();
         }
 
-        /// <summary>受け取った武器の3Dモデルを表示し、送り入力まで待って片付ける。</summary>
-        public IEnumerator ShowWeaponGet(
-            GameObject modelPrefab = null,
-            string acquiredMessage = null
-        )
+        // 受け取った武器の3Dモデルを表示し、送り入力まで待って片付ける
+        private IEnumerator PlayWeaponGet(GameObject modelPrefab, string acquiredMessage)
         {
             _rewards.HideAll();
             State = ConversationState.Entering;
@@ -313,8 +340,13 @@ namespace CreativeAI.UI
             yield break;
         }
 
-        // 立ち絵・名前・本文の見た目を1行分そろえ、ログへの記録をする
-        private IEnumerator PrepareLine(string speaker, string portrait, string text)
+        // 立ち絵・名前・本文の見た目を1行分そろえ、必要ならログへ記録する
+        private IEnumerator PrepareLine(
+            string speaker,
+            string portrait,
+            ParsedDialogueText parsed,
+            bool addToHistory
+        )
         {
             bool narration = string.IsNullOrEmpty(portrait);
             var resolved = _portraits.Resolve(portrait);
@@ -336,10 +368,10 @@ namespace CreativeAI.UI
             _bodyText.alignment = TextAlignmentOptions.MidlineLeft;
             _chrome.PlayLineTextEntrance(showName); // 名前欄の出し入れもここでする
 
-            if (_historyPanel != null)
+            if (addToHistory && _historyPanel != null)
                 _historyPanel.AddEntry(
                     displayName,
-                    DialogueMarkupParser.Parse(text).Text,
+                    parsed.Text,
                     resolved.Icon,
                     resolved.ThemeColor,
                     portraitObscured
@@ -365,10 +397,11 @@ namespace CreativeAI.UI
         )
         {
             bool hasMessage = !string.IsNullOrWhiteSpace(message);
-            PrepareRewardText(hasMessage ? message : null, weapon);
+            var parsed = hasMessage ? DialogueMarkupParser.Parse(message) : null;
+            PrepareRewardText(parsed, weapon);
             Coroutine entrance = StartCoroutine(animateIn);
             if (hasMessage)
-                yield return TypeBody(message);
+                yield return TypeBody(parsed);
             yield return entrance;
 
             yield return WaitForAdvance(); // AUTO中も表示時間を確保してから次へ進む
@@ -380,7 +413,7 @@ namespace CreativeAI.UI
         }
 
         // 入手メッセージは名前なし(地の文と同じ背景)・中央寄せで出し、履歴にも入手として残す
-        private void PrepareRewardText(string message, bool weapon)
+        private void PrepareRewardText(ParsedDialogueText message, bool weapon)
         {
             SetWindowSprite(true);
             _chrome.PrepareLineText();
@@ -393,10 +426,10 @@ namespace CreativeAI.UI
             _currentTypingSound = _typingSound;
             _chrome.PlayLineTextEntrance(false);
             if (_historyPanel != null)
-                _historyPanel.AddRewardEntry(DialogueMarkupParser.Parse(message).Text, weapon);
+                _historyPanel.AddRewardEntry(message.Text, weapon);
         }
 
-        private IEnumerator TypeBody(string text)
+        private IEnumerator TypeBody(ParsedDialogueText text)
         {
             State = ConversationState.Typing;
             _chrome.StopBounce();
@@ -574,6 +607,14 @@ namespace CreativeAI.UI
             return null;
         }
 
+        // item.show のキーから、ItemData の画像を引く。
+        private static Sprite FindItemIcon(string itemKey)
+        {
+            var data =
+                ItemCatalog.Instance != null ? ItemCatalog.Instance.GetItemByKey(itemKey) : null;
+            return data != null ? data.icon : null;
+        }
+
         /// <summary>giveItem ステップの入手演出。message 省略時は「〜を手に入れた。」を名前から組み立てる。</summary>
         public IEnumerator ShowItemGet(string itemKey, string message)
         {
@@ -584,7 +625,7 @@ namespace CreativeAI.UI
                 : data != null && !string.IsNullOrEmpty(data.itemName)
                     ? $"{data.itemName}を手に入れた。"
                 : null;
-            yield return ShowItemGet(data != null ? data.icon : null, body);
+            yield return PlayItemGet(data != null ? data.icon : null, body);
         }
 
         /// <summary>giveWeapon ステップの入手演出。weaponKey から武器モデルを引いて見せる。</summary>
@@ -592,7 +633,7 @@ namespace CreativeAI.UI
         {
             var data =
                 WeaponCatalog.Instance != null ? WeaponCatalog.Instance.Find(weaponKey) : null;
-            yield return ShowWeaponGet(data != null ? data.modelPrefab : null, message);
+            yield return PlayWeaponGet(data != null ? data.modelPrefab : null, message);
         }
 
         /// <summary>command ステップの演出コマンド。知らないコマンドは警告して飛ばす。</summary>

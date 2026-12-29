@@ -10,7 +10,7 @@ namespace CreativeAI.UI
     public sealed class HudIconBarView : MonoBehaviour
     {
         [SerializeField]
-        private UIManager _ui;
+        private UIRoot _ui;
 
         [SerializeField]
         private Button _characterButton;
@@ -32,11 +32,11 @@ namespace CreativeAI.UI
         private void Awake()
         {
             if (_ui == null)
-                _ui = GetComponentInParent<UIManager>(true);
+                _ui = GetComponentInParent<UIRoot>(true);
 
-            Bind(_characterButton, UIManager.UIId.Character);
-            Bind(_inventoryButton, UIManager.UIId.Inventory);
-            Bind(_saveButton, UIManager.UIId.Save);
+            Bind(_characterButton, UIRoot.UIId.Character);
+            Bind(_inventoryButton, UIRoot.UIId.Inventory);
+            Bind(_saveButton, UIRoot.UIId.Save);
         }
 
         private void OnEnable()
@@ -81,22 +81,22 @@ namespace CreativeAI.UI
             }
         }
 
-        private void Bind(Button button, UIManager.UIId id)
+        private void Bind(Button button, UIRoot.UIId id)
         {
             if (_ui == null)
                 return;
             button.onClick.AddListener(() => _ui.Toggle(id));
         }
 
-        private void OnCharacterPressed() => ToggleByKey(UIManager.UIId.Character);
+        private void OnCharacterPressed() => ToggleByKey(UIRoot.UIId.Character);
 
-        private void OnInventoryPressed() => ToggleByKey(UIManager.UIId.Inventory);
+        private void OnInventoryPressed() => ToggleByKey(UIRoot.UIId.Inventory);
 
-        private void OnSavePressed() => ToggleByKey(UIManager.UIId.Save);
+        private void OnSavePressed() => ToggleByKey(UIRoot.UIId.Save);
 
-        private void OnMapPressed() => ToggleByKey(UIManager.UIId.Map);
+        private void OnMapPressed() => ToggleByKey(UIRoot.UIId.Map);
 
-        private void ToggleByKey(UIManager.UIId id)
+        private void ToggleByKey(UIRoot.UIId id)
         {
             if (_shown && _ui != null)
                 _ui.Toggle(id);

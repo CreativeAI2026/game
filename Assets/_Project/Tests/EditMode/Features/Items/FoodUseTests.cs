@@ -84,6 +84,56 @@ namespace CreativeAI.Tests.EditMode
             Assert.AreEqual(600f, _status.CurrentHp, 1e-2f, "最大HP1000 の 50% = 500 回復");
         }
 
+        [TestCase(1)]
+        [TestCase(2)]
+        public void TryEat_FullHp_DoesNotConsumeFood(int count)
+        {
+            var apple = MakeFood(3001);
+            _inv.AddItem(apple, count);
+            var stack = StackOf(apple);
+            Assert.IsTrue(_inv.QuickFood.Set(0, stack));
+            _status.RestoreHp(_status.CurrentMaxHp);
+
+            Assert.IsFalse(FoodUse.TryEat(_status, stack));
+
+            Assert.AreEqual(count, stack.Count);
+            Assert.AreSame(stack, StackOf(apple));
+            Assert.AreSame(stack, _inv.QuickFood.GetSlots()[0]);
+            Assert.AreEqual(_status.CurrentMaxHp, _status.CurrentHp);
+        }
+
+        [Test]
+        public void TryEat_AboveMaxHp_DoesNotConsumeFood()
+        {
+            var apple = MakeFood(3001);
+            _inv.AddItem(apple, 1);
+            var stack = StackOf(apple);
+            _status.RestoreHp(_status.CurrentMaxHp);
+            TestReflection.SetField(
+                _status,
+                "<CurrentHp>k__BackingField",
+                _status.CurrentMaxHp + 1f
+            );
+
+            Assert.IsFalse(FoodUse.TryEat(_status, stack));
+
+            Assert.AreEqual(1, stack.Count);
+            Assert.AreSame(stack, StackOf(apple));
+        }
+
+        [Test]
+        public void TryEat_SlightlyBelowMaxHp_ConsumesAndClampsToMax()
+        {
+            var apple = MakeFood(3001);
+            _inv.AddItem(apple, 2);
+            _status.RestoreHp(_status.CurrentMaxHp - 0.01f);
+
+            Assert.IsTrue(FoodUse.TryEat(_status, StackOf(apple)));
+
+            Assert.AreEqual(1, StackOf(apple).Count);
+            Assert.AreEqual(_status.CurrentMaxHp, _status.CurrentHp);
+        }
+
         [Test]
         public void TryEat_DoesNotOverheal()
         {

@@ -34,7 +34,7 @@ namespace CreativeAI.Gameplay
         {
             if (_boss.PlayerCollider == null || _boss.EnemyCollider == null)
             {
-                // 体格が取れない場合は高さで攻撃を封じない（従来どおり距離だけで選ばせる）
+                // 体格が取れない場合は高さで攻撃を封じない（距離だけで選ばせる）
                 return true;
             }
 

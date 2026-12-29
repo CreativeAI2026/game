@@ -15,7 +15,7 @@ namespace CreativeAI.UI
         private static readonly int IdTexId = Shader.PropertyToID("_IdTex");
 
         private MinimapLayout.Level _level;
-        private float _stepSpacing = 0.9f;
+        private float _stepSpacing;
         private Material _instance; // 階ごとに ID 画像が違うので、階ごとに持つ
 
         /// <summary>描く階を決める。<paramref name="template"/> を複製して、この階のテクスチャを付ける。</summary>
@@ -54,10 +54,7 @@ namespace CreativeAI.UI
         {
             if (_instance == null)
                 return;
-            if (Application.isPlaying)
-                Destroy(_instance);
-            else
-                DestroyImmediate(_instance);
+            Destroy(_instance);
             _instance = null;
         }
 
@@ -70,7 +67,7 @@ namespace CreativeAI.UI
             rectTransform.anchoredPosition = _level.FieldRect.min;
         }
 
-        /// <summary>テクスチャの中の距離を、画面のピクセルへなめらかに写す。</summary>
+        /// <summary>描いている階の距離フィールドのテクスチャ。階が無ければ null。</summary>
         public override Texture mainTexture => _level != null ? _level.Field : null;
 
         protected override void OnEnable()

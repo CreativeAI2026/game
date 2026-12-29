@@ -40,7 +40,7 @@ namespace CreativeAI.Gameplay
             );
         }
 
-        // --- 攻撃系。関数名は既存の Slash1〜3.anim に設定済みのもの(旧 AnimationEventReceiver)を引き継いでいる ---
+        // --- 攻撃系。関数名は Slash1〜3.anim のアニメーションイベントに設定済みの名前と合わせている ---
 
         public void TriggerEnableHitbox(AnimationEvent evt) =>
             RelayToWeapon(WeaponAnimationEventType.HitboxOn, evt);

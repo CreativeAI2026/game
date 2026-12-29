@@ -236,5 +236,28 @@ namespace CreativeAI.Tests.EditMode
 
             Assert.IsNull(BossBattleRegistry.Current);
         }
+
+        [Test]
+        public void ClearByName_AfterTheBattle_HidesTheDefeatedEnemy()
+        {
+            // 倒れた敵は数秒残るので、決着後の場面に映らないようイベントから片付ける。
+            _encounter.StartFromEvent();
+            DefeatEnemy();
+
+            BattleEncounter.ClearByName("test_encounter");
+
+            Assert.IsFalse(_enemy.activeSelf);
+        }
+
+        [Test]
+        public void ClearByName_UnknownName_OnlyWarns()
+        {
+            _encounter.StartFromEvent();
+            LogAssert.Expect(LogType.Warning, new Regex("no_such_encounter"));
+
+            BattleEncounter.ClearByName("no_such_encounter");
+
+            Assert.IsTrue(_enemy.activeSelf);
+        }
     }
 }

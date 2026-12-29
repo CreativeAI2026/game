@@ -4,7 +4,8 @@ using NUnit.Framework;
 namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
-    /// TutorialBoss の向き直りの補間(TutorialBossBaseState.TurnBlend)が、FPS によらず同じ速さになるかの検証。
+    /// チュートリアルボスの向き直りが、FPS によらず同じ速さになるかの検証。
+    /// 補間は TutorialBossBaseState.TurnBlend。
     /// </summary>
     public class TutorialBossTurnBlendTests
     {

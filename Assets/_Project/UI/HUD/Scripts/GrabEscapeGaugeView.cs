@@ -52,10 +52,7 @@ namespace CreativeAI.UI
                 );
             }
 
-            if (!TryGetComponent(out _canvasGroup))
-            {
-                _canvasGroup = gameObject.AddComponent<CanvasGroup>();
-            }
+            _canvasGroup = ResidentUIVisibility.GetOrAddGroup(gameObject);
 
             SetVisible(false);
 
@@ -135,9 +132,7 @@ namespace CreativeAI.UI
         private void SetVisible(bool visible)
         {
             _isVisible = visible;
-            _canvasGroup.alpha = visible ? 1f : 0f;
-            _canvasGroup.blocksRaycasts = visible;
-            _canvasGroup.interactable = visible;
+            _canvasGroup.SetShown(visible);
         }
 
         private void RefreshLabel()

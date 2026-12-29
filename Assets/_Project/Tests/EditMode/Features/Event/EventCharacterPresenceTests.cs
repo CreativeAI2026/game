@@ -93,11 +93,11 @@ namespace CreativeAI.Tests.EditMode
             StartUnrelatedEvent();
             Assert.IsTrue(VisibleAt(10));
 
-            EventWorldCommands.Run(EventCharacterPresence.HideCommand, _root.name, _progress);
+            EventWorldCommands.Run(EventCharacterCommands.HideCommand, _root.name, _progress);
             Assert.IsFalse(_model.activeSelf, "command を実行した時点で消える");
             Assert.IsFalse(VisibleAt(10), "次のフレームでも消えたまま");
 
-            EventWorldCommands.Run(EventCharacterPresence.ShowCommand, _root.name, _progress);
+            EventWorldCommands.Run(EventCharacterCommands.ShowCommand, _root.name, _progress);
             Assert.IsTrue(_model.activeSelf, "command を実行した時点で出る");
             Assert.IsTrue(VisibleAt(10));
         }
@@ -108,7 +108,7 @@ namespace CreativeAI.Tests.EditMode
             TestReflection.Invoke(_presence, "Awake");
             var player = StartUnrelatedEvent();
 
-            EventWorldCommands.Run(EventCharacterPresence.HideCommand, _root.name, _progress);
+            EventWorldCommands.Run(EventCharacterCommands.HideCommand, _root.name, _progress);
             Assert.IsFalse(VisibleAt(10));
 
             player.Abort();
@@ -158,8 +158,8 @@ namespace CreativeAI.Tests.EditMode
             );
 
             EventWorldCommands.Run(
-                EventCharacterPresence.MoveToCommand,
-                _root.name + EventCharacterPresence.MoveToSeparator + "p1",
+                EventCharacterCommands.MoveToCommand,
+                _root.name + EventCharacterCommands.Separator + "p1",
                 _progress
             );
             var moved = _root.transform;
@@ -177,8 +177,8 @@ namespace CreativeAI.Tests.EditMode
 
             LogAssert.Expect(LogType.Warning, new Regex("SpawnPoint"));
             EventWorldCommands.Run(
-                EventCharacterPresence.MoveToCommand,
-                _root.name + EventCharacterPresence.MoveToSeparator + "nowhere",
+                EventCharacterCommands.MoveToCommand,
+                _root.name + EventCharacterCommands.Separator + "nowhere",
                 _progress
             );
 
@@ -284,6 +284,207 @@ namespace CreativeAI.Tests.EditMode
             TestReflection.Invoke(_presence, "Update");
 
             Assert.IsFalse(_model.activeSelf);
+        }
+
+        [Test]
+        public void BesidePose_PlacesDiagonallyAheadAndAboveThePlayerAndFacesThePlayer()
+        {
+            EventCharacterCommands.BesidePose(
+                new Vector3(2f, 0f, 3f),
+                Quaternion.Euler(0f, 90f, 0f),
+                out var position,
+                out var rotation
+            );
+
+            // 右(+x)を向いたプレイヤーから見て、右は -z、前は +x。
+            var expected = new Vector3(
+                2f + EventCharacterCommands.BesideOffset.z,
+                EventCharacterCommands.BesideOffset.y,
+                3f - EventCharacterCommands.BesideOffset.x
+            );
+            Assert.AreEqual(0f, Vector3.Distance(expected, position), 0.001f);
+            // 向きは水平のまま(高さは見ない)。
+            var toPlayer = new Vector3(2f - position.x, 0f, 3f - position.z).normalized;
+            Assert.AreEqual(1f, Vector3.Dot(rotation * Vector3.forward, toPlayer), 0.001f);
+        }
+
+        [Test]
+        public void HideDuringBattle_HidesOnlyWhileFighting()
+        {
+            TestReflection.SetField(_presence, "_hideDuringBattle", true);
+            Assert.IsTrue(VisibleAt(9));
+
+            var mode = _residents.Session().GameMode;
+            Assert.IsTrue(mode.TryStartBattle());
+            TestReflection.Invoke(_presence, "Update");
+            Assert.IsFalse(_model.activeSelf, "戦闘中は隠す");
+
+            mode.EndBattle();
+            TestReflection.Invoke(_presence, "Update");
+            Assert.IsTrue(_model.activeSelf, "戦闘が終わったら戻る");
+        }
+
+        [Test]
+        public void WithoutHideDuringBattle_StaysShownWhileFighting()
+        {
+            Assert.IsTrue(VisibleAt(9));
+
+            Assert.IsTrue(_residents.Session().GameMode.TryStartBattle());
+            TestReflection.Invoke(_presence, "Update");
+
+            Assert.IsTrue(_model.activeSelf);
+        }
+
+        [Test]
+        public void AppearBesideCommand_ShowsOnlyWhileTheEventPlays()
+        {
+            TestReflection.Invoke(_presence, "Awake");
+            var player = TestPlayer.Create();
+            var playing = StartUnrelatedEvent();
+            Assert.IsFalse(VisibleAt(8), "進行度では出ない");
+
+            EventWorldCommands.Run(
+                EventCharacterCommands.AppearBesideCommand,
+                _root.name,
+                _progress
+            );
+            var shownDuringEvent = _model.activeSelf;
+            playing.Abort();
+            TestReflection.Invoke(_presence, "Update");
+            var shownAfterEvent = _model.activeSelf;
+            TestPlayer.Destroy(player);
+
+            Assert.IsTrue(shownDuringEvent);
+            Assert.IsFalse(shownAfterEvent, "イベントが終わったら消える");
+        }
+
+        [Test]
+        public void OnlyByCommand_IsHiddenByProgressAndShowsOnlyWhileAppeared()
+        {
+            TestReflection.SetField(_presence, "_onlyByCommand", true);
+            TestReflection.Invoke(_presence, "Awake");
+            var point = new GameObject("Point", typeof(SpawnPoint));
+            TestReflection.SetField(point.GetComponent<SpawnPoint>(), "_id", "p_only");
+            var playing = StartUnrelatedEvent();
+            var shownByProgress = VisibleAt(10);
+
+            EventWorldCommands.Run(
+                EventCharacterCommands.AppearAtCommand,
+                $"{_root.name}:p_only",
+                _progress
+            );
+            var shownDuringEvent = _model.activeSelf;
+            playing.Abort();
+            TestReflection.Invoke(_presence, "Update");
+            var shownAfterEvent = _model.activeSelf;
+            Object.DestroyImmediate(point);
+
+            Assert.IsFalse(shownByProgress, "出す進行度の範囲でも、進行度では出ない");
+            Assert.IsTrue(shownDuringEvent, "appearAt で出したイベントの間は出る");
+            Assert.IsFalse(shownAfterEvent, "イベントが終わったら消える");
+        }
+
+        [Test]
+        public void AppearAtCommand_ReturnsTheCharacterHomeWhenTheEventEnds()
+        {
+            _root.transform.position = new Vector3(1f, 0f, 2f);
+            TestReflection.Invoke(_presence, "Awake");
+            var point = new GameObject("Point", typeof(SpawnPoint));
+            point.transform.position = new Vector3(10f, 0f, 20f);
+            TestReflection.SetField(point.GetComponent<SpawnPoint>(), "_id", "p_home");
+            try
+            {
+                var playing = StartUnrelatedEvent();
+                EventWorldCommands.Run(
+                    EventCharacterCommands.AppearAtCommand,
+                    $"{_root.name}:p_home",
+                    _progress
+                );
+                var duringEvent = _root.transform.position;
+
+                playing.Abort();
+                TestReflection.Invoke(_presence, "Update");
+
+                Assert.AreEqual(new Vector3(10f, 0f, 20f), duringEvent);
+                Assert.AreEqual(
+                    new Vector3(1f, 0f, 2f),
+                    _root.transform.position,
+                    "イベントで動かした位置を、終わったら元の場所へ戻す"
+                );
+            }
+            finally
+            {
+                Object.DestroyImmediate(point);
+            }
+        }
+
+        [Test]
+        public void AppearBesideCommand_WithoutPlayer_WarnsAndStaysHidden()
+        {
+            TestReflection.Invoke(_presence, "Awake");
+            StartUnrelatedEvent();
+
+            LogAssert.Expect(LogType.Warning, new Regex("プレイヤー"));
+            EventWorldCommands.Run(
+                EventCharacterCommands.AppearBesideCommand,
+                _root.name,
+                _progress
+            );
+
+            Assert.IsFalse(_model.activeSelf);
+        }
+
+        [Test]
+        public void HideCommand_HidesACharacterThatAppeared()
+        {
+            TestReflection.Invoke(_presence, "Awake");
+            var player = TestPlayer.Create();
+            StartUnrelatedEvent();
+            EventWorldCommands.Run(
+                EventCharacterCommands.AppearBesideCommand,
+                _root.name,
+                _progress
+            );
+
+            EventWorldCommands.Run(EventCharacterCommands.HideCommand, _root.name, _progress);
+            var hidden = !_model.activeSelf;
+            TestPlayer.Destroy(player);
+
+            Assert.IsTrue(hidden);
+        }
+
+        [Test]
+        public void AnyShownNear_ShownAndNear_IsTrue()
+        {
+            TestReflection.SetField(_presence, "_characterId", "Haribote");
+            TestReflection.Invoke(_presence, "Awake");
+            _model.SetActive(true);
+
+            Assert.IsTrue(
+                EventCharacterPresence.AnyShownNear(new[] { "Haribote" }, Vector3.right * 3f, 10f)
+            );
+        }
+
+        [Test]
+        public void AnyShownNear_HiddenFarOrOtherCharacter_IsFalse()
+        {
+            TestReflection.SetField(_presence, "_characterId", "Haribote");
+            TestReflection.Invoke(_presence, "Awake");
+
+            _model.SetActive(false);
+            Assert.IsFalse(
+                EventCharacterPresence.AnyShownNear(new[] { "Haribote" }, Vector3.zero, 10f),
+                "隠れている"
+            );
+            _model.SetActive(true);
+            Assert.IsFalse(
+                EventCharacterPresence.AnyShownNear(new[] { "Haribote" }, Vector3.right * 30f, 10f),
+                "遠い"
+            );
+            Assert.IsFalse(
+                EventCharacterPresence.AnyShownNear(new[] { "Sumire" }, Vector3.zero, 10f),
+                "別の人物"
+            );
         }
     }
 }

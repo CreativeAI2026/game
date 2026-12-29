@@ -206,6 +206,84 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void SeenKey_TracksEventIdChangesAndReusesTheString()
+        {
+            var def = EventDefinition.Create("first");
+            try
+            {
+                string key = def.SeenKey;
+                Assert.AreEqual("seen.first", key);
+                Assert.AreSame(key, def.SeenKey);
+                TestReflection.SetField(def, "_id", "second");
+                Assert.AreEqual("seen.second", def.SeenKey);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(def);
+            }
+        }
+
+        [Test]
+        public void Availability_UsesCurrentSessionAfterRestart()
+        {
+            var def = EventDefinition.Create(
+                "session_test",
+                Array.Empty<EventCondition>(),
+                Array.Empty<EventStep>(),
+                0,
+                EventRepeat.Once,
+                advancesProgress: false
+            );
+            try
+            {
+                var first = SessionState.Begin();
+                first.Progress.SetFlag(def.SeenKey, ProgressFlags.SeenValue);
+                Assert.IsFalse(EventAvailability.IsMet(def));
+
+                SessionState.Begin();
+                Assert.IsTrue(EventAvailability.IsMet(def));
+                SessionState.End();
+                Assert.IsFalse(EventAvailability.IsMet(def));
+            }
+            finally
+            {
+                SessionState.End();
+                UnityEngine.Object.DestroyImmediate(def);
+            }
+        }
+
+        [Test]
+        public void Availability_OnceCondition_DoesNotAllocateAfterWarmup()
+        {
+            var def = EventDefinition.Create(
+                "allocation_test",
+                Array.Empty<EventCondition>(),
+                Array.Empty<EventStep>(),
+                0,
+                EventRepeat.Once,
+                advancesProgress: false
+            );
+            try
+            {
+                SessionState.Begin();
+                for (int i = 0; i < 100; i++)
+                    EventAvailability.IsMet(def);
+
+                long before = GC.GetAllocatedBytesForCurrentThread();
+                for (int i = 0; i < 1000; i++)
+                    EventAvailability.IsMet(def);
+                long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+                Assert.AreEqual(0, allocated);
+            }
+            finally
+            {
+                SessionState.End();
+                UnityEngine.Object.DestroyImmediate(def);
+            }
+        }
+
+        [Test]
         public void ConditionsMet_EmptyConditions_IsInvalidData_FallsBackToTrue()
         {
             // conditions は必須で progress を必ず1つ含むため、

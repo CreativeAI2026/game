@@ -14,7 +14,7 @@ namespace CreativeAI.Tests.EditMode
         private readonly TestResidents _residents = new();
         private GameModeManager _gmm;
         private GameObject _rootGo;
-        private UIManager _router;
+        private UIRoot _uiRoot;
         private GameObject _panel;
         private GameObject _barGo;
         private QuickFoodBarView _bar;
@@ -26,10 +26,10 @@ namespace CreativeAI.Tests.EditMode
             _gmm = _residents.Session().GameMode;
 
             _rootGo = new GameObject("UIRoot");
-            _router = _rootGo.AddComponent<UIManager>();
+            _uiRoot = _rootGo.AddComponent<UIRoot>();
             _panel = new GameObject("InventoryUI");
-            TestReflection.SetField(_router, "_inventoryUI", _panel);
-            TestReflection.Invoke(_router, "Awake"); // パネル登録 + 全閉じ
+            TestReflection.SetField(_uiRoot, "_inventoryUI", _panel);
+            TestReflection.Invoke(_uiRoot, "Awake"); // パネル登録 + 全閉じ
 
             _barGo = new GameObject("QuickFoodBar");
             _barGo.transform.SetParent(_rootGo.transform);
@@ -103,7 +103,7 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void WhenAPanelIsOpen_IsHidden()
         {
-            _router.Open(UIManager.UIId.Inventory);
+            _uiRoot.Open(UIRoot.UIId.Inventory);
 
             Assert.IsFalse(Visible(), "インベ等を開いている間は隠す");
         }
@@ -111,10 +111,10 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void AfterClosingPanels_IsShownAgain()
         {
-            _router.Open(UIManager.UIId.Inventory);
+            _uiRoot.Open(UIRoot.UIId.Inventory);
             Assert.IsFalse(Visible());
 
-            _router.CloseAll();
+            _uiRoot.CloseAll();
 
             Assert.IsTrue(Visible());
         }

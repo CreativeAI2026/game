@@ -11,27 +11,24 @@ namespace CreativeAI.UI
     internal sealed class MapFloorList
     {
         private const float HoverBrighten = 0.12f; // マウスを乗せたとき、ボタンを白へ寄せる割合
-        private const float CursorSize = 22f; // 三角のカーソルの大きさ(px)
-        private const float CursorGap = 4f; // カーソルと、ずれたボタンの左端のすき間(px)
+        private static readonly Vector2 PinMarkSize = new(18f, 24f); // ピンの印の大きさ(px)。地図のピンと同じ縦横比
 
         /// <summary>階ボタン一覧の色・動きの設定。</summary>
         public struct Style
         {
-            public Color ButtonColor;
-            public Color SelectedColor;
-            public Color CursorColor;
             public Color PinColor;
             public Color HereColor;
             public float SelectedPopOut; // 選んでいる階のボタンを、左へずらす幅(px)
-            public float SlideSpeed; // ボタンのスライドとカーソルの上下の速さ
+            public float SlideSpeed; // ボタンのスライドの速さ
             public float BuildingGap; // 建物が替わるところに足す、区切りの高さ(px)
         }
 
         private sealed class FloorButton
         {
             public Button Button;
+            public TMP_Text Label;
             public RectTransform Slot; // レイアウトグループが並べる枠。ボタンはこの中で左右に動かす
-            public int Level;
+            public int Level; // 階を代表する番号(MinimapLayout.FloorOf)
             public float Offset; // ボタンの今の横のずれ(px。左が負)
             public float Hover; // マウスを乗せている度合い(0〜1。なめらかに変わる)
             public GameObject PinMark;
@@ -39,12 +36,12 @@ namespace CreativeAI.UI
         }
 
         private readonly List<FloorButton> _buttons = new();
+        private readonly MinimapLayout _layout;
         private readonly Style _style;
         private readonly Func<RectTransform, Vector2, bool> _isPointerOver;
         private readonly Action<int> _select;
-        private readonly bool[] _levelHasPin;
+        private readonly bool[] _floorHasPin;
         private readonly RectTransform _root; // 階ボタンの枠を並べる親
-        private readonly RectTransform _cursor; // 選んでいる階の左に出す右向きの三角
         private bool _snap; // 開いた直後は、動かさずに最終位置へ置く
 
         /// <param name="template">階ボタンの型。親が並べる枠になる</param>
@@ -56,16 +53,17 @@ namespace CreativeAI.UI
             Action<int> select
         )
         {
+            _layout = layout;
             _style = style;
             _isPointerOver = isPointerOver;
             _select = select;
-            _levelHasPin = new bool[layout.Levels.Count];
+            _floorHasPin = new bool[layout.Levels.Count];
             _root = (RectTransform)template.transform.parent;
 
             var templateLayout = template.GetComponent<LayoutElement>();
             var slotHeight = templateLayout != null ? templateLayout.preferredHeight : 60f;
             string previousBuilding = null;
-            foreach (var index in SortedLevels(layout))
+            foreach (var index in SortedFloors(layout))
             {
                 var level = layout.Levels[index];
                 if (previousBuilding != null && level.BuildingId != previousBuilding)
@@ -73,20 +71,6 @@ namespace CreativeAI.UI
                 previousBuilding = level.BuildingId;
                 _buttons.Add(CreateButton(template, slotHeight, level, index));
             }
-
-            // カーソルはレイアウトの対象にしない(並べ方に含めると、ボタンの間に空きができる)
-            _cursor = (RectTransform)
-                CreateIcon(
-                    _root,
-                    "Cursor",
-                    MinimapIconGraphic.IconShape.Arrow,
-                    style.CursorColor,
-                    0.5f,
-                    0f,
-                    CursorSize,
-                    -90f // 矢じりは上向きなので、右向きに回す
-                ).transform;
-            _cursor.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
         }
 
         /// <summary>次の更新で、アニメーションせずに最終位置へ置く。</summary>
@@ -95,18 +79,18 @@ namespace CreativeAI.UI
         /// <summary>画面上の点が階ボタンの並びの上にあるか。</summary>
         public bool IsOver(Vector2 screenPoint) => _isPointerOver(_root, screenPoint);
 
-        /// <summary>ピンのある階のボタンに黄色い丸、プレイヤーがいる階のボタンに矢印の印を出す。</summary>
-        public void UpdateMarks(MapPinIconPool pins, int playerLevel)
+        /// <summary>ピンのある階のボタンに地図と同じピン、プレイヤーがいる階のボタンに矢印の印を出す。</summary>
+        public void UpdateMarks(MapPinIconPool pins, int playerFloor)
         {
-            pins.MarkLevelsWithPins(_levelHasPin);
+            pins.MarkFloorsWithPins(_layout, _floorHasPin);
             foreach (var button in _buttons)
             {
-                button.PinMark.SetActive(_levelHasPin[button.Level]);
-                button.HereMark.SetActive(button.Level == playerLevel);
+                button.PinMark.SetActive(_floorHasPin[button.Level]);
+                button.HereMark.SetActive(button.Level == playerFloor);
             }
         }
 
-        /// <summary>選んでいる階のボタンを左へずらし、カーソルをその階へ動かす。ゲームの時間が止まっていても動く。</summary>
+        /// <summary>選んでいる階のボタンを左へずらす。ゲームの時間が止まっていても動く。</summary>
         public void Animate(int shownLevel)
         {
             if (_snap)
@@ -119,19 +103,17 @@ namespace CreativeAI.UI
             var overList = hasPointer && IsOver(pointer);
             HandleInput(shownLevel, overList ? mouse.scroll.ReadValue().y : 0f);
 
-            FloorButton selected = null;
             foreach (var floor in _buttons)
             {
                 var isSelected = floor.Level == shownLevel;
-                if (isSelected)
-                    selected = floor;
                 var hovered = overList && _isPointerOver(floor.Slot, pointer);
                 floor.Hover = Mathf.Lerp(floor.Hover, hovered ? 1f : 0f, blend);
                 floor.Button.image.color = Color.Lerp(
-                    isSelected ? _style.SelectedColor : _style.ButtonColor,
+                    isSelected ? UIVisualTheme.Action : UIVisualTheme.Tab,
                     Color.white,
                     HoverBrighten * floor.Hover
                 );
+                floor.Label.color = isSelected ? UIVisualTheme.ActionInk : UIVisualTheme.Ink;
                 floor.Offset = Mathf.Lerp(
                     floor.Offset,
                     isSelected ? -_style.SelectedPopOut : 0f,
@@ -143,17 +125,6 @@ namespace CreativeAI.UI
                 );
             }
 
-            _cursor.gameObject.SetActive(selected != null);
-            if (selected != null)
-            {
-                var slot = selected.Slot;
-                var left = _root.InverseTransformPoint(
-                    slot.TransformPoint(new Vector3(slot.rect.xMin, slot.rect.center.y, 0f))
-                );
-                var x = left.x - _style.SelectedPopOut - CursorGap - CursorSize * 0.5f;
-                var y = _snap ? left.y : Mathf.Lerp(_cursor.localPosition.y, left.y, blend);
-                _cursor.localPosition = new Vector3(x, y, 0f);
-            }
             _snap = false;
         }
 
@@ -176,8 +147,8 @@ namespace CreativeAI.UI
                 _select(_buttons[next].Level);
         }
 
-        // 建物ごと(図の順)に、上の階を上に並べる
-        private static List<int> SortedLevels(MinimapLayout layout)
+        // 建物ごと(図の順)に、上の階を上に並べる。1つの階と見なす階は代表だけを入れる
+        private static List<int> SortedFloors(MinimapLayout layout)
         {
             var levels = layout.Levels;
             int FirstIndexOf(string buildingId)
@@ -190,7 +161,8 @@ namespace CreativeAI.UI
 
             var order = new List<int>();
             for (var i = 0; i < levels.Count; i++)
-                order.Add(i);
+                if (layout.FloorOf(i) == i)
+                    order.Add(i);
             order.Sort(
                 (a, b) =>
                 {
@@ -228,21 +200,23 @@ namespace CreativeAI.UI
             buttonRect.anchorMax = Vector2.one;
             buttonRect.offsetMin = Vector2.zero;
             buttonRect.offsetMax = Vector2.zero;
-            button.GetComponentInChildren<TMP_Text>().text = ButtonLabel(level);
+            var label = button.GetComponentInChildren<TMP_Text>();
+            label.text = ButtonLabel(level);
             button.onClick.AddListener(() => _select(index));
             return new FloorButton
             {
                 Button = button,
+                Label = label,
                 Slot = slot,
                 Level = index,
                 PinMark = CreateIcon(
                     button.transform,
                     "PinMark",
-                    MinimapIconGraphic.IconShape.Dot,
+                    MinimapIconGraphic.IconShape.Pin,
                     _style.PinColor,
                     1f,
                     -20f,
-                    24f
+                    PinMarkSize
                 ),
                 HereMark = CreateIcon(
                     button.transform,
@@ -251,7 +225,7 @@ namespace CreativeAI.UI
                     _style.HereColor,
                     1f,
                     -47f,
-                    22f
+                    new Vector2(22f, 22f)
                 ),
             };
         }
@@ -292,8 +266,7 @@ namespace CreativeAI.UI
             Color color,
             float anchorX,
             float centerX,
-            float size,
-            float rotation = 0f
+            Vector2 size
         )
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(MinimapIconGraphic));
@@ -304,10 +277,9 @@ namespace CreativeAI.UI
             var rect = icon.rectTransform;
             rect.SetParent(parent, false);
             rect.anchorMin = rect.anchorMax = new Vector2(anchorX, 0.5f);
-            rect.pivot = new Vector2(0.5f, 0.5f); // 回しても中心が動かないようにする
+            rect.pivot = new Vector2(0.5f, 0.5f);
             rect.anchoredPosition = new Vector2(centerX, 0f);
-            rect.sizeDelta = new Vector2(size, size);
-            rect.localRotation = Quaternion.Euler(0f, 0f, rotation);
+            rect.sizeDelta = size;
             go.SetActive(false);
             return go;
         }

@@ -90,16 +90,16 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void BattleStarts_ClosesOpenPanel()
         {
-            var routerGo = new GameObject("UIManager");
+            var uiRootGo = new GameObject("UIRoot");
             var panel = new GameObject("InventoryUI");
-            var router = routerGo.AddComponent<UIManager>();
+            var uiRoot = uiRootGo.AddComponent<UIRoot>();
             try
             {
-                TestReflection.SetField(router, "_inventoryUI", panel);
-                TestReflection.Invoke(router, "Awake");
-                TestReflection.Invoke(router, "OnEnable");
-                TestReflection.SetField(_bar, "_ui", router);
-                router.Open(UIManager.UIId.Inventory);
+                TestReflection.SetField(uiRoot, "_inventoryUI", panel);
+                TestReflection.Invoke(uiRoot, "Awake");
+                TestReflection.Invoke(uiRoot, "OnEnable");
+                TestReflection.SetField(_bar, "_ui", uiRoot);
+                uiRoot.Open(UIRoot.UIId.Inventory);
 
                 _gmm.TryStartBattle();
 
@@ -107,9 +107,9 @@ namespace CreativeAI.Tests.EditMode
             }
             finally
             {
-                TestReflection.Invoke(router, "OnDisable");
+                TestReflection.Invoke(uiRoot, "OnDisable");
                 Object.DestroyImmediate(panel);
-                Object.DestroyImmediate(routerGo);
+                Object.DestroyImmediate(uiRootGo);
             }
         }
 
@@ -147,22 +147,22 @@ namespace CreativeAI.Tests.EditMode
         }
 
         // キー(PlayerUIInput のイベント)で開閉する。購読先の選び方ではなく、押されたときの判定を検証する。
-        private void WithRouter(System.Action<UIManager, GameObject> body)
+        private void WithRouter(System.Action<UIRoot, GameObject> body)
         {
-            var routerGo = new GameObject("UIManager");
+            var uiRootGo = new GameObject("UIRoot");
             var panel = new GameObject("InventoryUI");
             try
             {
-                var router = routerGo.AddComponent<UIManager>();
-                TestReflection.SetField(router, "_inventoryUI", panel);
-                TestReflection.Invoke(router, "Awake");
-                TestReflection.SetField(_bar, "_ui", router);
-                body(router, panel);
+                var uiRoot = uiRootGo.AddComponent<UIRoot>();
+                TestReflection.SetField(uiRoot, "_inventoryUI", panel);
+                TestReflection.Invoke(uiRoot, "Awake");
+                TestReflection.SetField(_bar, "_ui", uiRoot);
+                body(uiRoot, panel);
             }
             finally
             {
                 Object.DestroyImmediate(panel);
-                Object.DestroyImmediate(routerGo);
+                Object.DestroyImmediate(uiRootGo);
             }
         }
 
@@ -185,9 +185,9 @@ namespace CreativeAI.Tests.EditMode
         public void CancelKey_ClosesOpenPanel()
         {
             WithRouter(
-                (router, panel) =>
+                (uiRoot, panel) =>
                 {
-                    router.Open(UIManager.UIId.Inventory);
+                    uiRoot.Open(UIRoot.UIId.Inventory);
 
                     TestReflection.Invoke(_bar, "OnCancelPressed");
 

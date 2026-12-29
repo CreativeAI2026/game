@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace CreativeAI.UI
 {
-    // 描画データだけを写す。Animator・コライダー・スクリプトは複製しない。
+    /// <summary>描画データだけを写す。Animator・コライダー・スクリプトは複製しない。</summary>
     [RequireComponent(typeof(RawImage))]
     public sealed class ModelPreview
         : MonoBehaviour,
@@ -110,7 +110,7 @@ namespace CreativeAI.UI
             _camera.clearFlags = CameraClearFlags.SolidColor;
             _camera.backgroundColor = Color.clear;
             _camera.orthographic = true;
-            _camera.nearClipPlane = .01f;
+            _camera.nearClipPlane = 0.01f;
             _camera.farClipPlane = 100;
             var data = _camera.GetUniversalAdditionalCameraData();
             data.renderPostProcessing = false;

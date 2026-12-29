@@ -1,10 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
 using CreativeAI.Gameplay;
-using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -22,19 +19,13 @@ namespace CreativeAI.UI
             Equipment,
         }
 
-        /// <summary>持ち物の絞り込みタブ1つ分。</summary>
-        [Serializable]
-        private struct FilterTab
+        // 詳細欄のボタンで行うこと
+        private enum DetailAction
         {
-            [SerializeField]
-            private TabButton _button;
-
-            [SerializeField]
-            [Tooltip("そのカテゴリの所持数")]
-            private TMP_Text _count;
-
-            public readonly TabButton Button => _button;
-            public readonly TMP_Text Count => _count;
+            None,
+            Assign,
+            RemoveQuick,
+            RemoveEquipment,
         }
 
         [Header("部品")]
@@ -43,7 +34,7 @@ namespace CreativeAI.UI
 
         [SerializeField]
         [Tooltip("並び順 = 食材、装備")]
-        private FilterTab[] _filterTabs = Array.Empty<FilterTab>();
+        private TabButton[] _filterTabs = Array.Empty<TabButton>();
 
         [SerializeField]
         private LoadoutAssignmentSlotView[] _quickSlots = Array.Empty<LoadoutAssignmentSlotView>();
@@ -53,7 +44,7 @@ namespace CreativeAI.UI
             Array.Empty<LoadoutAssignmentSlotView>();
 
         [SerializeField]
-        private LoadoutDetailView _detail;
+        private ItemActionDetailView _detail;
 
         [SerializeField]
         private LoadoutDropErrorFeedback _dropErrorFeedback;
@@ -72,15 +63,12 @@ namespace CreativeAI.UI
 
         private Filter _filter;
         private ItemStack _selectedStack;
+        private DetailAction _detailAction; // 詳細欄のボタンで今行うこと
         private Coroutine _refreshRoutine;
-        private InventoryManager _subscribedInventoryManager;
-        private QuickFoodSlots _subscribedQuickFood;
-        private EquipmentSlots _subscribedEquipment;
+        private InventoryManager _boundInventory; // 変化を購読している持ち物(クイック枠・装備枠もこれの一部)
 
         private InventoryManager ActiveInventoryManager =>
-            _subscribedInventoryManager != null
-                ? _subscribedInventoryManager
-                : SessionState.Current?.Inventory;
+            _boundInventory ?? SessionState.Current?.Inventory;
 
         private void Awake()
         {
@@ -131,7 +119,7 @@ namespace CreativeAI.UI
                 int index = i;
                 UnityAction action = () => SelectFilter(index);
                 _filterActions.Add(action);
-                _filterTabs[i].Button.Button.onClick.AddListener(action);
+                _filterTabs[i].Button.onClick.AddListener(action);
             }
 
             foreach (LoadoutAssignmentSlotView slot in _slots.QuickSlots)
@@ -162,7 +150,7 @@ namespace CreativeAI.UI
         private void UnbindUIEvents()
         {
             for (int i = 0; i < _filterTabs.Length && i < _filterActions.Count; i++)
-                _filterTabs[i].Button.Button.onClick.RemoveListener(_filterActions[i]);
+                _filterTabs[i].Button.onClick.RemoveListener(_filterActions[i]);
             _filterActions.Clear();
             foreach (LoadoutAssignmentSlotView slot in _slots.QuickSlots)
             {
@@ -202,57 +190,29 @@ namespace CreativeAI.UI
 
         private void OnItemDragEnded() => RefreshSlotAvailability(_selectedStack?.Data);
 
+        // 開いた時点でプレイが始まっていないこともあるので、次のフレームにも呼んで付け直す
         private void BindDataEvents()
         {
-            InventoryManager manager = SessionState.Current?.Inventory;
-            if (_subscribedInventoryManager != manager)
-            {
-                UnbindInventoryEvents();
-                _subscribedInventoryManager = manager;
-                if (_subscribedInventoryManager != null)
-                    _subscribedInventoryManager.Changed += OnInventoryChanged;
-            }
-
-            var quickFood = manager?.QuickFood;
-            if (_subscribedQuickFood != quickFood)
-            {
-                if (_subscribedQuickFood != null)
-                    _subscribedQuickFood.Changed -= OnQuickFoodChanged;
-                _subscribedQuickFood = quickFood;
-                if (_subscribedQuickFood != null)
-                    _subscribedQuickFood.Changed += OnQuickFoodChanged;
-            }
-
-            var equipment = manager?.Equipment;
-            if (_subscribedEquipment != equipment)
-            {
-                if (_subscribedEquipment != null)
-                    _subscribedEquipment.Changed -= OnEquipmentChanged;
-                _subscribedEquipment = equipment;
-                if (_subscribedEquipment != null)
-                    _subscribedEquipment.Changed += OnEquipmentChanged;
-            }
+            var inventory = SessionState.Current?.Inventory;
+            if (inventory == _boundInventory)
+                return;
+            UnbindDataEvents();
+            if (inventory == null)
+                return;
+            _boundInventory = inventory;
+            inventory.Changed += OnInventoryChanged;
+            inventory.QuickFood.Changed += OnQuickFoodChanged;
+            inventory.Equipment.Changed += OnEquipmentChanged;
         }
 
         private void UnbindDataEvents()
         {
-            UnbindInventoryEvents();
-            if (_subscribedQuickFood != null)
-                _subscribedQuickFood.Changed -= OnQuickFoodChanged;
-            _subscribedQuickFood = null;
-
-            if (_subscribedEquipment != null)
-                _subscribedEquipment.Changed -= OnEquipmentChanged;
-            _subscribedEquipment = null;
-        }
-
-        private void UnbindInventoryEvents()
-        {
-            if (_subscribedInventoryManager == null)
+            if (_boundInventory == null)
                 return;
-
-            _subscribedInventoryManager.Changed -= OnInventoryChanged;
-            _subscribedInventoryManager = null;
+            _boundInventory.Changed -= OnInventoryChanged;
+            _boundInventory.QuickFood.Changed -= OnQuickFoodChanged;
+            _boundInventory.Equipment.Changed -= OnEquipmentChanged;
+            _boundInventory = null;
         }
 
         private IEnumerator RefreshNextFrame()
@@ -359,38 +319,7 @@ namespace CreativeAI.UI
         private void RefreshTabVisuals()
         {
             for (int i = 0; i < _filterTabs.Length; i++)
-                _filterTabs[i].Button.SetSelected(i == (int)_filter);
-
-            RefreshFilterCounts();
-        }
-
-        private void RefreshFilterCounts()
-        {
-            InventoryManager inventoryManager = ActiveInventoryManager;
-            IReadOnlyList<ItemStack> items =
-                inventoryManager != null ? inventoryManager.GetAllItems() : null;
-            int quickCount = 0;
-            int equipmentCount = 0;
-
-            if (items != null)
-            {
-                foreach (ItemStack stack in items)
-                {
-                    switch (GetCategory(stack))
-                    {
-                        case ItemCategory.Food:
-                            quickCount++;
-                            break;
-                        case ItemCategory.Equipment:
-                            equipmentCount++;
-                            break;
-                    }
-                }
-            }
-
-            int[] counts = { quickCount, equipmentCount };
-            for (int i = 0; i < _filterTabs.Length && i < counts.Length; i++)
-                _filterTabs[i].Count.text = counts[i].ToString(CultureInfo.InvariantCulture);
+                _filterTabs[i].SetSelected(i == (int)_filter);
         }
 
         private void RefreshInventory(ItemListView.ScrollRefreshMode scrollMode) =>
@@ -400,22 +329,10 @@ namespace CreativeAI.UI
         {
             InventoryManager inventoryManager = ActiveInventoryManager;
             return inventoryManager != null
-                ? inventoryManager.GetAllItems().Where(IsVisibleInCurrentFilter).ToList()
+                ? inventoryManager.GetItemsByCategory(
+                    _filter == Filter.Quick ? ItemCategory.Food : ItemCategory.Equipment
+                )
                 : null;
-        }
-
-        private bool IsVisibleInCurrentFilter(ItemStack stack)
-        {
-            ItemData data = stack?.Data;
-            if (data == null)
-                return false;
-
-            return _filter switch
-            {
-                Filter.Quick => data.category == ItemCategory.Food,
-                Filter.Equipment => data.category == ItemCategory.Equipment,
-                _ => false,
-            };
         }
 
         private void OnInventorySlotClicked(ItemStack stack)
@@ -423,14 +340,11 @@ namespace CreativeAI.UI
             if (stack?.Data == null)
                 return;
 
-            if (
-                _selectedStack == stack
-                && _detail.CurrentAction == LoadoutDetailView.ButtonAction.Assign
-            )
+            if (_selectedStack == stack && _detailAction == DetailAction.Assign)
                 return;
 
             _selectedStack = stack;
-            ShowDetail(stack, LoadoutDetailView.ButtonAction.Assign);
+            ShowDetail(stack, DetailAction.Assign);
             _slots.SelectTargetFor(stack.Data.category);
         }
 
@@ -447,24 +361,16 @@ namespace CreativeAI.UI
         }
 
         private void OnQuickSlotClicked(LoadoutAssignmentSlotView slot) =>
-            OnAssignmentSlotClicked(
-                slot,
-                ItemCategory.Food,
-                LoadoutDetailView.ButtonAction.RemoveQuick
-            );
+            OnAssignmentSlotClicked(slot, ItemCategory.Food, DetailAction.RemoveQuick);
 
         private void OnEquipmentSlotClicked(LoadoutAssignmentSlotView slot) =>
-            OnAssignmentSlotClicked(
-                slot,
-                ItemCategory.Equipment,
-                LoadoutDetailView.ButtonAction.RemoveEquipment
-            );
+            OnAssignmentSlotClicked(slot, ItemCategory.Equipment, DetailAction.RemoveEquipment);
 
         // 中身があればその詳細(外す)、空なら選んでいる同じ種類のアイテムの詳細(入れる)を出す。
         private void OnAssignmentSlotClicked(
             LoadoutAssignmentSlotView slot,
             ItemCategory category,
-            LoadoutDetailView.ButtonAction removeAction
+            DetailAction removeAction
         )
         {
             if (category == ItemCategory.Food)
@@ -475,17 +381,17 @@ namespace CreativeAI.UI
 
             if (slot.Stack != null)
             {
-                if (_selectedStack == slot.Stack && _detail.CurrentAction == removeAction)
+                if (_selectedStack == slot.Stack && _detailAction == removeAction)
                     return;
 
                 SelectStack(slot.Stack, removeAction);
             }
             else if (GetCategory(_selectedStack) == category)
             {
-                if (_detail.CurrentAction == LoadoutDetailView.ButtonAction.Assign)
+                if (_detailAction == DetailAction.Assign)
                     return;
 
-                ShowDetail(_selectedStack, LoadoutDetailView.ButtonAction.Assign);
+                ShowDetail(_selectedStack, DetailAction.Assign);
             }
             else
             {
@@ -541,7 +447,7 @@ namespace CreativeAI.UI
             if (payload.Origin == ItemSlotDragOrigin.Quick)
             {
                 if (_slots.SwapQuick(payload.SlotIndex, targetIndex))
-                    SelectStack(payload.Stack, LoadoutDetailView.ButtonAction.RemoveQuick);
+                    SelectStack(payload.Stack, DetailAction.RemoveQuick);
                 return;
             }
 
@@ -564,7 +470,7 @@ namespace CreativeAI.UI
             if (payload.Origin == ItemSlotDragOrigin.Equipment)
             {
                 if (_slots.SwapEquipment(payload.SlotIndex, targetIndex))
-                    SelectStack(payload.Stack, LoadoutDetailView.ButtonAction.RemoveEquipment);
+                    SelectStack(payload.Stack, DetailAction.RemoveEquipment);
                 return;
             }
 
@@ -576,7 +482,7 @@ namespace CreativeAI.UI
             _inventory.SelectItem(payload.Stack);
         }
 
-        private void SelectStack(ItemStack stack, LoadoutDetailView.ButtonAction action)
+        private void SelectStack(ItemStack stack, DetailAction action)
         {
             _selectedStack = stack;
             _inventory.SelectItem(stack);
@@ -592,15 +498,15 @@ namespace CreativeAI.UI
 
         private void ExecuteDetailAction()
         {
-            switch (_detail.CurrentAction)
+            switch (_detailAction)
             {
-                case LoadoutDetailView.ButtonAction.Assign:
+                case DetailAction.Assign:
                     AssignSelectedStack();
                     break;
-                case LoadoutDetailView.ButtonAction.RemoveQuick:
+                case DetailAction.RemoveQuick:
                     RemoveQuickItem();
                     break;
-                case LoadoutDetailView.ButtonAction.RemoveEquipment:
+                case DetailAction.RemoveEquipment:
                     RemoveEquipment();
                     break;
             }
@@ -620,7 +526,7 @@ namespace CreativeAI.UI
         private void AssignQuickItem()
         {
             if (_slots.AssignQuick(_selectedStack))
-                ShowDetail(_selectedStack, LoadoutDetailView.ButtonAction.RemoveQuick);
+                ShowDetail(_selectedStack, DetailAction.RemoveQuick);
         }
 
         private void AssignEquipment()
@@ -629,7 +535,7 @@ namespace CreativeAI.UI
                 return;
 
             GameSounds.Play(s => s.Equip, this);
-            ShowDetail(_selectedStack, LoadoutDetailView.ButtonAction.RemoveEquipment);
+            ShowDetail(_selectedStack, DetailAction.RemoveEquipment);
         }
 
         private void RemoveQuickItem()
@@ -657,7 +563,7 @@ namespace CreativeAI.UI
             _inventory.ClearSelection();
         }
 
-        private void ShowDetail(ItemStack stack, LoadoutDetailView.ButtonAction action)
+        private void ShowDetail(ItemStack stack, DetailAction action)
         {
             ItemData item = stack?.Data;
             if (item == null)
@@ -666,12 +572,21 @@ namespace CreativeAI.UI
                 return;
             }
 
-            _detail.Show(stack, action);
+            _detailAction = action;
+            _detail.Show(stack, ActionLabel(action, item));
             RefreshSlotAvailability(item);
+        }
+
+        private static string ActionLabel(DetailAction action, ItemData item)
+        {
+            if (action != DetailAction.Assign)
+                return "解除";
+            return item.category == ItemCategory.Food ? "登録" : "装備";
         }
 
         private void ShowEmptyDetail(bool replayText = false)
         {
+            _detailAction = DetailAction.None;
             _detail.ShowEmpty(replayText);
             RefreshSlotAvailability(null);
         }
@@ -701,7 +616,6 @@ namespace CreativeAI.UI
 
         private void OnInventoryChanged()
         {
-            RefreshTabVisuals();
             RefreshInventory(ItemListView.ScrollRefreshMode.KeepPosition);
             _slots.RefreshQuick();
             _slots.RefreshEquipment();

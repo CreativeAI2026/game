@@ -4,6 +4,9 @@ using UnityEngine;
 
 namespace CreativeAI.UI
 {
+    /// <summary>
+    /// キャラクター画面のプレイヤーと武器の 3D プレビューに、今のプレイヤーの姿と選んだ武器を映す。
+    /// </summary>
     public sealed class CharacterPreviewView : MonoBehaviour
     {
         [SerializeField]
@@ -41,12 +44,20 @@ namespace CreativeAI.UI
         private float _nextRefresh;
         private bool _dirty;
         private CharacterPreviewPose _posedModel;
+
+        /// <summary>プレビューが攻撃の動きを流しているか。</summary>
         public bool PreviewIsAttacking => _posedModel != null && _posedModel.IsAttacking;
+
+        /// <summary>プレビューが何かの動きを流しているか。</summary>
         public bool PreviewIsAnimating => _posedModel != null && _posedModel.IsAnimating;
 
         /// <summary>プレビューでいま流している攻撃クリップ。攻撃していなければ null。</summary>
         public AnimationClip PreviewAttackClip => _posedModel?.AttackClip;
+
+        /// <summary>プレビューで流している動きの経過時間。</summary>
         public double PreviewAnimationTime => _posedModel != null ? _posedModel.AnimationTime : 0;
+
+        /// <summary>プレビューのキャラクターに持たせている武器。</summary>
         public WeaponData PreviewWeapon => _posedModel != null ? _posedModel.Weapon : null;
 
         private void OnEnable()
@@ -120,9 +131,7 @@ namespace CreativeAI.UI
                 source = _playerWeapons.GetWeaponObject(data);
             _weaponPreview.SetSources(
                 source != null ? source.transform : null,
-                source != null
-                    ? VisibleRenderers(source.transform, true)
-                    : System.Array.Empty<Renderer>()
+                source != null ? VisibleRenderers(source.transform) : System.Array.Empty<Renderer>()
             );
         }
 
@@ -182,10 +191,8 @@ namespace CreativeAI.UI
             );
         }
 
-        private static IEnumerable<Renderer> VisibleRenderers(
-            Transform root,
-            bool includeInactiveRoot
-        )
+        // root から下で、途中に非表示のものがない Renderer。root 自身が非表示かは見ない。
+        private static IEnumerable<Renderer> VisibleRenderers(Transform root)
         {
             foreach (var renderer in root.GetComponentsInChildren<Renderer>(true))
             {
@@ -193,11 +200,7 @@ namespace CreativeAI.UI
                 for (var current = renderer.transform; current != null; current = current.parent)
                 {
                     if (current == root)
-                    {
-                        if (!includeInactiveRoot && !current.gameObject.activeSelf)
-                            visible = false;
                         break;
-                    }
                     if (!current.gameObject.activeSelf)
                     {
                         visible = false;

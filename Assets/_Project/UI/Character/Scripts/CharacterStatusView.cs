@@ -45,17 +45,13 @@ namespace CreativeAI.UI
 
         private TextTypewriter _typewriter;
 
-        private void Awake()
-        {
-            _typewriter = new TextTypewriter(this);
-        }
+        private TextTypewriter Typewriter => _typewriter ??= new TextTypewriter(this);
 
         private void OnEnable()
         {
             // 画面はプレイヤーが出たあとに開くので、開くたびに今のプレイヤーを見る
             var player = PlayerRegistry.Current;
             _playerStatus = player != null ? player.GetComponent<PlayerStatus>() : null;
-            _typewriter ??= new TextTypewriter(this);
             Subscribe();
             RefreshAll(false, _animateTextOnOpen);
             if (_hpBar != null)
@@ -123,8 +119,7 @@ namespace CreativeAI.UI
 
         private void PlayText(TMP_Text text, string value, int rowIndex, bool animate)
         {
-            _typewriter ??= new TextTypewriter(this);
-            _typewriter.Play(
+            Typewriter.Play(
                 text,
                 value,
                 _textStartDelay + _rowDelay * rowIndex,

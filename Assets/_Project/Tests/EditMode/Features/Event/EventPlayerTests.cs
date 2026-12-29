@@ -24,8 +24,12 @@ namespace CreativeAI.Tests.EditMode
             // 台詞・ウィンドウを閉じる・戦闘の順序を見るための記録(戦闘は FakeEventBattle が書き込む)。
             public readonly List<string> Timeline = new();
 
+            // 台詞を出している間に、話している人として載っていた立ち絵。
+            public readonly List<string> SpeakingPortraits = new();
+
             public IEnumerator ShowLine(string speaker, string portrait, string text)
             {
+                SpeakingPortraits.Add(EventSpeech.CurrentPortrait);
                 Lines.Add(text);
                 Timeline.Add(text);
                 yield break;
@@ -53,6 +57,15 @@ namespace CreativeAI.Tests.EditMode
             public readonly List<string> ItemGets = new();
             public readonly List<string> WeaponGets = new();
             public readonly List<string> Commands = new();
+
+            public IEnumerator ShowPrompt(
+                string question,
+                IReadOnlyList<ChoiceOption> options,
+                Action<string> onSelected
+            )
+            {
+                yield break;
+            }
 
             public IEnumerator ShowItemPicker(string prompt, Action<string> onPicked)
             {
@@ -154,6 +167,22 @@ namespace CreativeAI.Tests.EditMode
                 },
                 6
             );
+
+        [Test]
+        public void Play_Line_MarksTheSpeakerOnlyWhileTheLineIsShown()
+        {
+            var ev = EventDefinition.Create(
+                "talk",
+                new[] { EventCondition.Progress(0) },
+                new[] { EventStep.Line(null, "aoi_normal", "よう") },
+                1
+            );
+
+            Drive(_player.Play(ev));
+
+            CollectionAssert.AreEqual(new[] { "aoi_normal" }, _view.SpeakingPortraits);
+            Assert.IsNull(EventSpeech.CurrentPortrait);
+        }
 
         [Test]
         public void Play_GiveItemWithoutInventory_WarnsButStillShowsPresentation()
@@ -533,7 +562,7 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
-        public void Play_CommandStep_RoutesToDialogueView()
+        public void Play_CommandStep_RoutesStageCommandsToDialogueView_AndWaitsWithoutIt()
         {
             var ev = EventDefinition.Create(
                 "shaken",
@@ -542,7 +571,7 @@ namespace CreativeAI.Tests.EditMode
                 {
                     EventStep.Line("主人公", "aoi_surprised", "地面が揺れた。"),
                     EventStep.Command("portrait.left.hide"),
-                    EventStep.Command("wait", "0.5"),
+                    EventStep.Command("wait", "0"),
                     EventStep.Line("主人公", "aoi_normal", "…収まったか。"),
                 },
                 nextProgress: 6
@@ -550,7 +579,35 @@ namespace CreativeAI.Tests.EditMode
 
             Drive(_player.Play(ev));
 
-            CollectionAssert.AreEqual(new[] { "portrait.left.hide", "wait:0.5" }, _view.Commands);
+            CollectionAssert.AreEqual(new[] { "portrait.left.hide" }, _view.Commands);
+            Assert.AreEqual(6, _pm.Progress);
+        }
+
+        [Test]
+        public void Play_GameTitleCommand_AsksToReturnToTitle_WithoutTheDialogueView()
+        {
+            int calls = 0;
+            _player = new EventPlayer(
+                _pm,
+                view: _view,
+                flow: new EventFlowCommands(() =>
+                {
+                    calls++;
+                    return false;
+                })
+            );
+            var ev = EventDefinition.Create(
+                "ending",
+                new[] { EventCondition.Progress(0) },
+                new[] { EventStep.Command("game.title") },
+                nextProgress: 6
+            );
+            LogAssert.Expect(LogType.Warning, new Regex("タイトルへ戻れなかった"));
+
+            Drive(_player.Play(ev));
+
+            Assert.AreEqual(1, calls);
+            CollectionAssert.IsEmpty(_view.Commands);
         }
 
         [Test]

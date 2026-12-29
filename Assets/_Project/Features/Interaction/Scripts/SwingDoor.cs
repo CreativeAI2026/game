@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
-using UnityEngine.Serialization;
 
 namespace CreativeAI.Gameplay
 {
@@ -14,19 +13,19 @@ namespace CreativeAI.Gameplay
     [DisallowMultipleComponent]
     public sealed class SwingDoor : MonoBehaviour
     {
+        /// <summary>扉板を子から探すときの名前(glb のノード名)。</summary>
         public const string DefaultLeafName = "Leaf";
-        private const float DefaultOpenAngle = 90f;
 
         [Tooltip("動く扉板。未設定なら子から \"Leaf\" を名前で探す。")]
         [SerializeField]
         private Transform _leaf;
 
-        [Tooltip("開き切ったときの角度(度)。0 なら 90°。")]
-        [SerializeField, Range(0f, 180f)]
-        private float _openAngle = DefaultOpenAngle;
+        [Tooltip("開き切ったときの角度(度)。")]
+        [SerializeField, Range(1f, 180f)]
+        private float _openAngle = 90f;
 
         [Tooltip("ON で蝶番を +X 側(制御パネルと反対側)に付ける。")]
-        [SerializeField, FormerlySerializedAs("_slideToPositiveX")]
+        [SerializeField]
         private bool _hingeAtPositiveX = true;
 
         [Tooltip("ON で +Z 側(廊下側)へ開く。OFF なら -Z 側(室内側)へ押し開ける。")]
@@ -58,6 +57,13 @@ namespace CreativeAI.Gameplay
         /// 閉まる動きは待たずに次のステップへ進む。すでに閉まっていれば何もしない。
         /// </summary>
         public const string CloseCommand = "door.close";
+
+        /// <summary>
+        /// 扉(arg)を開ける、イベントの command 名。鍵が開いた瞬間に開けて見せるとき用で、解錠と開く音も鳴らす。
+        /// arg は扉の GameObject 名か、同じ名前の扉が他の階にもあるときは階層のパス(例: Map/Lab/2F/Doors/Door_R_48_66)。
+        /// 開く動きは待たずに次のステップへ進む。すでに開いていれば何もしない。
+        /// </summary>
+        public const string OpenCommand = "door.open";
 
         // シーン上の扉。イベントが名前で指すために、Awake から OnDestroy の間だけ載せる。
         private static readonly List<SwingDoor> Doors = new();
@@ -114,16 +120,36 @@ namespace CreativeAI.Gameplay
         /// <summary>名前で指した扉を閉じる。見つからなければ警告するだけで何もしない。</summary>
         public static void CloseByName(string doorName)
         {
-            Doors.RemoveAll(d => d == null); // 破棄済みの扉(OnDestroy が呼ばれなかった場合)を除く
-            var door = Doors.Find(d => d.name == doorName);
-            if (door == null)
-            {
-                Debug.LogWarning(
-                    $"[SwingDoor] {CloseCommand} の扉 '{doorName}' が見つかりません。扉の GameObject 名を確認してください。"
-                );
+            var found = Find(doorName, CloseCommand);
+            if (found != null)
+                found.Close();
+        }
+
+        /// <summary>名前(またはパス)で指した扉を、解錠と開く音つきで開ける。見つからなければ警告するだけ。</summary>
+        public static void OpenByName(string door)
+        {
+            var found = Find(door, OpenCommand);
+            if (found == null || found.IsOpen)
                 return;
-            }
-            door.Close();
+            found.Open();
+            var at = found.transform.position;
+            GameSounds.PlayAt(s => s.DoorUnlock, at, found);
+            GameSounds.PlayAt(s => s.DoorOpen, at, found);
+        }
+
+        // 名前で扉を探す。「/」を含めば階層のパス(DoorInteractor.PathOf)で探す。
+        private static SwingDoor Find(string door, string command)
+        {
+            Doors.RemoveAll(d => d == null); // 破棄済みの扉(OnDestroy が呼ばれなかった場合)を除く
+            var byPath = door != null && door.Contains('/');
+            var found = Doors.Find(d =>
+                byPath ? DoorInteractor.PathOf(d.transform) == door : d.name == door
+            );
+            if (found == null)
+                Debug.LogWarning(
+                    $"[SwingDoor] {command} の扉 '{door}' が見つかりません。扉の GameObject 名(またはパス)を確認してください。"
+                );
+            return found;
         }
 
         private void Awake()
@@ -151,11 +177,9 @@ namespace CreativeAI.Gameplay
                 _doorwaySize = max - min;
             }
 
-            // 後から足した項目は既存シーンだと 0 で読まれるので既定値へ戻す
-            float angle = _openAngle > 0f ? _openAngle : DefaultOpenAngle;
             // Y 軸まわりの正の回転は +X を -Z へ向ける。蝶番から見た扉板の向き(±X)を、開く側(±Z)へ回す。
             float sign = (_hingeAtPositiveX ? -1f : 1f) * (_openTowardPositiveZ ? -1f : 1f);
-            _signedAngle = sign * angle;
+            _signedAngle = sign * _openAngle;
             _ready = true;
             // 閉じて止まっている間は Update を回さない(開け閉めの指示で動かし始める)
             enabled = false;
@@ -244,12 +268,16 @@ namespace CreativeAI.Gameplay
             _enemyBlock.enabled = block;
         }
 
+        /// <summary>開いていれば閉じ、閉じていれば開ける。</summary>
         public void Toggle() => SetOpen(!IsOpen);
 
+        /// <summary>開ける。</summary>
         public void Open() => SetOpen(true);
 
+        /// <summary>閉じる。</summary>
         public void Close() => SetOpen(false);
 
+        /// <summary>開ける/閉じる指示を出す。扉板は <see cref="Step"/> で少しずつ動く。扉板が見つからない扉では何もしない。</summary>
         public void SetOpen(bool open)
         {
             if (!_ready)

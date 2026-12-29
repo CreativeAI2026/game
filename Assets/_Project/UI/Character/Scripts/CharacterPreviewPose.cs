@@ -7,7 +7,7 @@ using UnityEngine.Playables;
 
 namespace CreativeAI.UI
 {
-    // 独立した描画用リグ。自前の Animator と PlayableGraph だけで姿勢を動かす。
+    /// <summary>独立した描画用リグ。自前の Animator と PlayableGraph だけで姿勢を動かす。</summary>
     internal sealed class CharacterPreviewPose : IDisposable
     {
         private readonly Dictionary<Transform, Transform> _transforms = new();
@@ -20,6 +20,11 @@ namespace CreativeAI.UI
         > _standing = new();
         private readonly AnimationClip _unarmedIdle;
         private readonly AnimationClip _weaponIdle;
+        private readonly GameObject _root;
+        private readonly List<Material> _materials = new();
+        private readonly List<Renderer> _weaponRenderers = new();
+        private readonly MaterialPropertyBlock _block = new();
+        private GameObject _weapon;
         private PlayableGraph _idleGraph;
         private Animator _previewAnimator;
         private AnimationMixerPlayable _mixer;
@@ -63,16 +68,15 @@ namespace CreativeAI.UI
         }
 
         /// <summary>待機から攻撃を1回流す。<paramref name="followUp"/> があれば <paramref name="clip"/> の直後に続ける。</summary>
-        public bool PlayAttack(AnimationClip clip, AnimationClip followUp = null)
+        public void PlayAttack(AnimationClip clip, AnimationClip followUp = null)
         {
             if (!IsAnimating || IsAttacking || clip == null || clip.length <= 0)
-                return false;
+                return;
             ConnectAttack(clip);
             _followUp = followUp;
             _attackElapsed = 0;
             _attackDuration = clip.length + (followUp != null ? followUp.length : 0);
             _mixer.SetInputWeight(1, 0);
-            return true;
         }
 
         private void ConnectAttack(AnimationClip clip)
@@ -151,11 +155,6 @@ namespace CreativeAI.UI
             _idleGraph.Evaluate(0);
         }
 
-        private GameObject _weapon;
-        private readonly GameObject _root;
-        private readonly List<Material> _materials = new();
-        private readonly List<Renderer> _weaponRenderers = new();
-        private readonly MaterialPropertyBlock _block = new();
         public Transform Root => _root.transform;
         public PlayerModel Source => _source;
 

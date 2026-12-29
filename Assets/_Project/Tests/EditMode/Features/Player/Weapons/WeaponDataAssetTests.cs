@@ -29,7 +29,6 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void Keys_MatchScenarioCatalog()
         {
-            // キーは events.json の weaponKey(documents/ScenarioCatalog.md「武器カタログ」)とセーブで使う
             string[] keys = { "sword", "bow", "scythe", "hammer" };
             for (int i = 0; i < Names.Length; i++)
                 Assert.AreEqual(keys[i], LoadRequired(Names[i]).key, Names[i]);

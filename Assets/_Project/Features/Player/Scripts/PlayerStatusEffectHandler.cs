@@ -10,7 +10,7 @@ namespace CreativeAI.Gameplay
     ///
     /// 【毒（Poison）の仕様】
     /// - ApplyPoison() で毒を付与する。
-    /// - 毒中は poisonTickInterval 秒ごとに PlayerStatus.TakeDamage(suppressFlinch: true) を呼ぶ。
+    /// - 毒中は ApplyPoison() で渡した間隔ごとに PlayerStatus.TakeDamage(suppressFlinch: true) を呼ぶ。
     /// - 毒中に再度 ApplyPoison() を呼ぶとタイマーをリセットする（重ね掛けは延長扱い）。
     ///   毒のエリアなどが定期的に呼べば、エリア内にいる限り毒が続く。
     /// - IsPoisoned プロパティと PoisonChanged イベントで UI 等と連携できる。

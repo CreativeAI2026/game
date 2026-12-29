@@ -8,7 +8,7 @@ namespace CreativeAI.DevTools
     /// 開発用シーンを Title を経由せず直接 Play したとき、プレイの状態(SessionState)と UIRoot を
     /// Title と同じ手順(GameSession)で生成する開発用ブートストラップ。Title 経由なら何もしない(冪等)。
     /// Field シーン側に常駐のコピーを持たせないためのもの。直接 Play 時は所持品にテスト品を積み、
-    /// <c>dev_state.json</c>(<see cref="DevState"/>)があればその進行度・フラグ・大事なもの・武器・HP で始める。
+    /// <c>dev_state.json</c>(<see cref="DevState"/>)があればその進行度・フラグ・大事なもの・武器・開始位置で始める。
     /// シーンに直接置いたプレイヤーが Awake で常駐を読むので、シーン内のどれよりも先に Awake する。
     /// </summary>
     [DefaultExecutionOrder(-1000)]
@@ -92,19 +92,13 @@ namespace CreativeAI.DevTools
             _devState?.Apply(SessionState.Current.Progress, SessionState.Current.Inventory);
         }
 
-        // 武器・HP はリグ側の部品が持つ。PlayerStatus.Start が HP を満タンに戻すので、1フレーム待ってから入れる。
+        // 武器は、リグの初期化(Start)が済んでから入れる(1フレーム待つ)。
         private IEnumerator Start()
         {
             if (_devState == null)
                 yield break;
             yield return null;
-
-            var player = GameObject.FindWithTag("Player");
-            if (player != null)
-                _devState.ApplyPlayer(
-                    SessionState.Current?.Weapons,
-                    player.GetComponentInChildren<PlayerStatus>()
-                );
+            _devState.ApplyWeapons(SessionState.Current?.Weapons);
         }
 
         // 開発用: dev_state.json を読む(イベント配置の確認用)。ファイルを読むのはエディタだけ。
@@ -129,16 +123,8 @@ namespace CreativeAI.DevTools
             }
             if (state == null)
                 return null;
-            if (!state.HasHp)
-            {
-                Debug.LogError(
-                    $"[FieldDevBootstrap] {path} に hp がありません(必須)。この状態は反映しません。"
-                );
-                return null;
-            }
-            Debug.Log(
-                $"[FieldDevBootstrap] {path} の状態で開始(進行度 {state.progress}, HP {state.hp})"
-            );
+            var from = string.IsNullOrEmpty(state.eventId) ? "" : $"「{state.eventId}」の直前, ";
+            Debug.Log($"[FieldDevBootstrap] {path} の状態で開始({from}進行度 {state.progress})");
             return state;
 #else
             return null;

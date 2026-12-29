@@ -12,8 +12,6 @@ namespace CreativeAI.UI
     [RequireComponent(typeof(Button), typeof(Image))]
     public sealed class QuickFoodSlot : BaseItemSlot, IPointerClickHandler
     {
-        private const float EmptyIconAlpha = 0f;
-
         [SerializeField]
         [Tooltip("空のときに出すもの")]
         private GameObject _emptyObject;
@@ -35,8 +33,6 @@ namespace CreativeAI.UI
 
         protected override void Refresh()
         {
-            if (IconView != null)
-                IconView.SetEmptyAlpha(EmptyIconAlpha);
             base.Refresh();
             if (_emptyObject != null)
                 _emptyObject.SetActive(_item == null || _item.icon == null);

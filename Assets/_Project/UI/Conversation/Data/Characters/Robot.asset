@@ -15,8 +15,13 @@ MonoBehaviour:
   _displayName: ハリボテ
   _side: 1
   _themeColor: {r: 0.35, g: 0.9, b: 1, a: 1}
+  _floatAmplitude: 12
+  _floatPeriod: 3
   _expressions:
   - PortraitKey: haribote_normal
+    Sprite: {fileID: 21300000, guid: 62f4360e0d8ceb24381ca11609dc0ab1, type: 3}
+    Icon: {fileID: 21300000, guid: 10900000000000000000000000000001, type: 3}
+  - PortraitKey: haribote_happy
     Sprite: {fileID: 21300000, guid: 62f4360e0d8ceb24381ca11609dc0ab1, type: 3}
     Icon: {fileID: 21300000, guid: 10900000000000000000000000000001, type: 3}
   - PortraitKey: haribote_thinking

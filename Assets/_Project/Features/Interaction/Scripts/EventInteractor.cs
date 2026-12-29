@@ -7,7 +7,6 @@ namespace CreativeAI.Gameplay
     /// 近接判定とプロンプトは <see cref="ProximityInteractor"/> が受け持ち、発火条件は <see cref="EventTrigger"/> と同じ
     /// <see cref="EventAvailability"/> で見る。1回きりのイベントは、見終えるとプロンプトごと出なくなる。
     /// 再生は持っている <see cref="EventPlayer"/> を自身のコルーチンとして回し、無効になったら打ち切る。
-    /// 戦闘(battle)は名前でボスシーンの BattleEncounter を呼ぶので、このクラスに敵の配線は要らない。
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class EventInteractor : ProximityInteractor
@@ -20,7 +19,7 @@ namespace CreativeAI.Gameplay
         private string _label = "調べる";
 
         [Tooltip(
-            "オンにすると、発火できる間だけマップピンを出す。進行度を進めないイベント(何度でも調べられるものなど)では出さない。"
+            "オンにすると、発火できる間だけマップピンを出す。何度でも調べられるイベントでは出さない。"
         )]
         [SerializeField]
         private bool _showPin = true;
@@ -33,6 +32,12 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private EventCharacterPresence _pinCharacter;
 
+        [Tooltip(
+            "発火できる間だけ出す見た目(任意)。拾えるもののキラキラなど。拾い終えたり、まだ拾えなかったりする間は隠す。"
+        )]
+        [SerializeField]
+        private GameObject _shownWhileAvailable;
+
         private readonly EventPlayer _player = new();
         private readonly EventPinHolder _pin = new();
 
@@ -41,25 +46,36 @@ namespace CreativeAI.Gameplay
 
         protected override bool HasTarget => EventAvailability.IsMet(_event);
 
-        // 同じ場所の EventTrigger がピンを出す設定なら、そちらに任せる(二重に出さない)。
-        private EventTrigger _pinTrigger;
+        // 話を先へ進めるイベント(進行度を進めるもの、または1回だけのもの)。ピンとプロンプトの色の両方がこれで決まる。
+        private bool AdvancesStory =>
+            _event != null && (_event.AdvancesProgress || _event.Repeat == EventRepeat.Once);
 
-        private void Awake() => TryGetComponent(out _pinTrigger);
+        protected override bool HighlightsPrompt => AdvancesStory;
 
         // 進行度やフラグが変わる通知が無い条件もあるので、毎フレーム見直す(生成は出るときの1回だけ)。
-        private void LateUpdate() => RefreshPin();
+        private void LateUpdate()
+        {
+            RefreshPin();
+            RefreshVisual();
+        }
 
-        /// <summary>ピンを出す/消す。「ピンあり」で、イベントの発火条件を満たしている間だけ、進行度を進めるイベントのときに限って出す。</summary>
+        // 発火できる間だけ見た目を出す(変わったときだけ切り替える)。
+        // 再生中にアイテムや武器を渡したら、会話の途中でも拾った扱いで消す。
+        private void RefreshVisual()
+        {
+            if (_shownWhileAvailable == null)
+                return;
+            var shown = HasTarget && !(_player.IsPlaying && _player.HasHandedOver);
+            if (_shownWhileAvailable.activeSelf != shown)
+                _shownWhileAvailable.SetActive(shown);
+        }
+
+        /// <summary>
+        /// ピンを出す/消す。「ピンあり」で、イベントの発火条件を満たしている間だけ、話を先へ進めるイベント
+        /// (進行度を進めるもの、または進行度を進めなくても1回だけのもの)に限って出す。何度でも調べられるものには出さない。
+        /// </summary>
         public void RefreshPin() =>
-            _pin.Refresh(
-                _showPin
-                    && HasTarget
-                    && _event.AdvancesProgress
-                    && (_pinTrigger == null || !_pinTrigger.ShowsPin),
-                this,
-                _pinPoint,
-                _pinCharacter
-            );
+            _pin.Refresh(_showPin && HasTarget && AdvancesStory, this, _pinPoint, _pinCharacter);
 
         protected override string ActionLabel => _label;
 

@@ -113,6 +113,34 @@ namespace CreativeAI.UI
                     result.Add(level);
         }
 
+        /// <summary>
+        /// 階を代表する番号。床面の高さも階の名前も同じ別の建物の階(渡り廊下でつながる 3F など)は1つの階と見なし、
+        /// 一覧で最初のものの番号を返す。<paramref name="index"/> が -1(階なし)なら -1。
+        /// </summary>
+        public int FloorOf(int index)
+        {
+            if (index < 0)
+                return -1;
+            for (var i = 0; i < index; i++)
+                if (IsSameFloor(_levels[i], _levels[index]))
+                    return i;
+            return index;
+        }
+
+        /// <summary><paramref name="index"/> の階と1つの階と見なす階(自分を含む)を全部集める。</summary>
+        public void LevelsOnFloor(int index, List<Level> result)
+        {
+            result.Clear();
+            if (index < 0)
+                return;
+            foreach (var level in _levels)
+                if (IsSameFloor(level, _levels[index]))
+                    result.Add(level);
+        }
+
+        private static bool IsSameFloor(Level a, Level b) =>
+            a.Label == b.Label && Mathf.Approximately(a.Height, b.Height);
+
         private static float DistanceTo(Rect rect, Vector2 point)
         {
             var dx = Mathf.Max(rect.xMin - point.x, 0f, point.x - rect.xMax);

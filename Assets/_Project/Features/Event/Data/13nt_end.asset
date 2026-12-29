@@ -91,7 +91,7 @@ MonoBehaviour:
     _encounterId: 
     _message: 
     _command: camera.fix
-    _arg: 13nt_shot
+    _arg: 13nt_talk_shot
     _cases: []
     _thenTarget: 0
     _elseTarget: 0
@@ -3080,7 +3080,7 @@ MonoBehaviour:
     _usedText: 
     _cancelText: 
   - _kind: 0
-    _speaker: "\u84C4\u97F3\u6A5F\u306E\u7D33\u58EB"
+    _speaker: "\u84C4\u97F3\u6A5F"
     _portrait: 
     _text: "\u300C\u2026\u2026\u2026\u2026\u2026\u3067\u3059\u304C\u306D\u3001\u30A2\u30AA\u30A4\u3055\u3093\u3002\u300D"
     _flagKey: 
@@ -3103,7 +3103,7 @@ MonoBehaviour:
     _usedText: 
     _cancelText: 
   - _kind: 0
-    _speaker: "\u84C4\u97F3\u6A5F\u306E\u7D33\u58EB"
+    _speaker: "\u84C4\u97F3\u6A5F"
     _portrait: 
     _text: "\u300C\u79C1\u306F\u3001\u30C6\u30BB\u30A6\u30B9\u306E\u8239\u3092\u2015\u2015\u2015\u2015\u3002\u300D"
     _flagKey: 
@@ -3126,7 +3126,7 @@ MonoBehaviour:
     _usedText: 
     _cancelText: 
   - _kind: 0
-    _speaker: "\u84C4\u97F3\u6A5F\u306E\u7D33\u58EB"
+    _speaker: "\u84C4\u97F3\u6A5F"
     _portrait: 
     _text: "\u300C\u5225\u306E\u8239\u3060\u3068\u306F\u601D\u3048\u306A\u3044\u306E\u3067\u3059\u3002\u300D"
     _flagKey: 

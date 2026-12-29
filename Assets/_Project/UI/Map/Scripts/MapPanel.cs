@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using CreativeAI.Gameplay;
 using TMPro;
 using UnityEngine;
@@ -45,22 +46,13 @@ namespace CreativeAI.UI
         [SerializeField, Range(0.5f, 1f), Tooltip("階全体を収めるとき、表示範囲のどれだけを使うか")]
         private float _fitRatio = 0.94f;
 
-        [SerializeField, Range(0f, 1f), Tooltip("別の階を見ているときのプレイヤーの不透明度")]
+        [SerializeField, Range(0f, 1f), Tooltip("見ている階とは別の階にあるピンの不透明度")]
         private float _otherFloorAlpha = 0.35f;
-
-        [SerializeField]
-        private Color _floorButtonColor = new(0.12f, 0.15f, 0.2f, 0.95f);
-
-        [SerializeField]
-        private Color _floorButtonSelectedColor = new(0.2f, 0.42f, 0.66f, 1f);
 
         [SerializeField, Tooltip("選んでいる階のボタンを、左へずらす幅(px)")]
         private float _selectedPopOut = 14f;
 
-        [SerializeField, Tooltip("選んでいる階の左に出す、三角のカーソルの色")]
-        private Color _cursorColor = new(1f, 0.82f, 0.25f, 1f);
-
-        [SerializeField, Tooltip("ボタンのスライドとカーソルの上下の速さ(大きいほど速い)")]
+        [SerializeField, Tooltip("ボタンのスライドの速さ(大きいほど速い)")]
         private float _slideSpeed = 16f;
 
         [SerializeField, Tooltip("建物が替わるところに足す、区切りの高さ(px)")]
@@ -87,15 +79,15 @@ namespace CreativeAI.UI
 
         private const float PinHoverRadius = 18f; // px
 
-        private readonly MinimapLayout.Level[] _shown = new MinimapLayout.Level[1];
+        private readonly List<MinimapLayout.Level> _shown = new(); // 見せている階(1つの階と見なす別の建物の階も含む)
         private Canvas _rootCanvas;
         private MapPanZoom _view;
         private MapFloorList _floorList;
         private MapPinTooltip _tooltip;
         private MapPinIconPool _pins;
         private Transform _player;
-        private Graphic _playerGraphic;
-        private int _levelIndex = -1;
+        private int _floorIndex = -1; // 見せている階を代表する番号(MinimapLayout.FloorOf)
+        private Rect _bounds; // 見せている階全体の範囲
         private bool _opening; // 開いた直後(拡大を戻すだけでフェードしない)
         private bool _dragging;
         private CanvasGroup _viewGroup;
@@ -103,7 +95,6 @@ namespace CreativeAI.UI
 
         private void Awake()
         {
-            _playerGraphic = _playerIcon.GetComponent<Graphic>();
             var canvas = GetComponentInParent<Canvas>();
             _rootCanvas = canvas != null ? canvas.rootCanvas : null;
             _view = new MapPanZoom(_fitRatio, _maxZoom);
@@ -115,17 +106,14 @@ namespace CreativeAI.UI
                 _floorButtonTemplate,
                 new MapFloorList.Style
                 {
-                    ButtonColor = _floorButtonColor,
-                    SelectedColor = _floorButtonSelectedColor,
-                    CursorColor = _cursorColor,
                     PinColor = _pinTemplate.color,
-                    HereColor = _playerGraphic.color,
+                    HereColor = _playerIcon.GetComponent<Graphic>().color,
                     SelectedPopOut = _selectedPopOut,
                     SlideSpeed = _slideSpeed,
                     BuildingGap = _buildingGap,
                 },
                 IsPointerOver,
-                ShowLevel
+                ShowFloor
             );
             _tooltip = new MapPinTooltip((RectTransform)transform, _floorTitle.font);
         }
@@ -139,9 +127,9 @@ namespace CreativeAI.UI
             _floorList.SnapNextUpdate();
 
             if (_player != null)
-                ShowLevel(_layout.FindLevel(_player.position));
+                ShowFloor(PlayerFloor);
             else
-                ShowLevel(_layout.Levels.Count > 0 ? 0 : -1);
+                ShowFloor(_layout.Levels.Count > 0 ? 0 : -1);
         }
 
         private void OnDisable()
@@ -150,7 +138,7 @@ namespace CreativeAI.UI
             PlayerRegistry.Changed -= Bind;
         }
 
-        // UIManager はパネルのオン・オフの通知を受けるので、ここで閉じてよい
+        // UIRoot はパネルのオン・オフの通知を受けるので、ここで閉じてよい
         private void Close() => gameObject.SetActive(false);
 
         private void Bind(PlayerController player) =>
@@ -158,7 +146,7 @@ namespace CreativeAI.UI
 
         private void LateUpdate()
         {
-            if (_levelIndex < 0)
+            if (_floorIndex < 0)
                 return;
             Fit(); // 画面の大きさが変わっても収まるよう毎回合わせる
             HandleZoomInput();
@@ -167,14 +155,15 @@ namespace CreativeAI.UI
             content.anchoredPosition = -_view.Center * _view.PixelsPerUnit;
             UpdatePlayer();
             _pins.Refresh(_layout, this, _otherFloorAlpha);
-            _floorList.UpdateMarks(_pins, PlayerLevel);
-            _floorList.Animate(_levelIndex);
+            _floorList.UpdateMarks(_pins, PlayerFloor);
+            _floorList.Animate(_floorIndex);
             UpdateFade();
             UpdatePinTooltip();
             _opening = false;
         }
 
-        private int PlayerLevel => _player != null ? _layout.FindLevel(_player.position) : -1;
+        private int PlayerFloor =>
+            _player != null ? _layout.FloorOf(_layout.FindLevel(_player.position)) : -1;
 
         // 階を替えた直後は地図を薄くして戻す
         private void UpdateFade()
@@ -219,7 +208,7 @@ namespace CreativeAI.UI
         /// <summary>ドラッグした分だけ地図を動かす。</summary>
         public void OnDrag(PointerEventData eventData)
         {
-            if (!_dragging || _levelIndex < 0)
+            if (!_dragging || _floorIndex < 0)
                 return;
             var scale = _rootCanvas != null ? _rootCanvas.scaleFactor : 1f;
             _view.Drag(eventData.delta / scale);
@@ -276,35 +265,41 @@ namespace CreativeAI.UI
             _tooltip.Hide();
         }
 
-        private void ShowLevel(int index)
+        private void ShowFloor(int index)
         {
-            if (index == _levelIndex && !_opening)
+            if (index == _floorIndex && !_opening)
                 return;
-            _levelIndex = index;
+            _floorIndex = index;
             _view.Reset();
             _fadeTime = _opening ? _fadeSeconds : 0f;
             if (_opening)
                 _viewGroup.alpha = 1f; // 前回の途中で閉じても、薄いまま開かない
-            var level = index >= 0 ? _layout.Levels[index] : null;
-            _shown[0] = level;
-            _map.Show(level != null ? _shown : null);
-            if (level == null)
+            _layout.LevelsOnFloor(index, _shown);
+            _map.Show(_shown);
+            if (_shown.Count == 0)
                 return;
 
+            _bounds = _shown[0].Bounds;
+            foreach (var level in _shown)
+                _bounds = Rect.MinMaxRect(
+                    Mathf.Min(_bounds.xMin, level.Bounds.xMin),
+                    Mathf.Min(_bounds.yMin, level.Bounds.yMin),
+                    Mathf.Max(_bounds.xMax, level.Bounds.xMax),
+                    Mathf.Max(_bounds.yMax, level.Bounds.yMax)
+                );
             Fit();
-            _floorTitle.text = level.Title;
+            _floorTitle.text = _shown[0].Title;
         }
 
-        private void Fit() => _view.Fit(_layout.Levels[_levelIndex].Bounds, _viewport.rect.size);
+        private void Fit() => _view.Fit(_bounds, _viewport.rect.size);
 
         private void UpdatePlayer()
         {
-            if (_player == null)
-            {
-                _playerIcon.gameObject.SetActive(false);
+            // 別の階を見ているときは出さない(いる階は、階ボタンの印で分かる)
+            bool isShown = _player != null && PlayerFloor == _floorIndex;
+            _playerIcon.gameObject.SetActive(isShown);
+            if (!isShown)
                 return;
-            }
-            _playerIcon.gameObject.SetActive(true);
             var position = _player.position;
             _playerIcon.anchoredPosition = _view.ToViewport(position);
             var forward = _player.forward;
@@ -313,21 +308,11 @@ namespace CreativeAI.UI
                 0f,
                 -Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg
             );
-            SetAlpha(
-                _playerGraphic,
-                _layout.FindLevel(position) == _levelIndex ? 1f : _otherFloorAlpha
-            );
         }
 
         Vector2 MapPinIconPool.IPlacement.ToIconPosition(Vector3 world) => _view.ToViewport(world);
 
-        bool MapPinIconPool.IPlacement.IsShownLevel(int levelIndex) => levelIndex == _levelIndex;
-
-        private static void SetAlpha(Graphic graphic, float alpha)
-        {
-            var tint = graphic.color;
-            tint.a = alpha;
-            graphic.color = tint;
-        }
+        bool MapPinIconPool.IPlacement.IsShownLevel(int levelIndex) =>
+            _layout.FloorOf(levelIndex) == _floorIndex;
     }
 }

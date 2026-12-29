@@ -20,7 +20,7 @@ namespace CreativeAI.Gameplay
         private string _playerTag = "Player";
 
         [Tooltip(
-            "オンにすると、発火できる間だけマップピン(横に回って浮く2D画像)を出し、発火したら消す。"
+            "オンにすると、発火できる間だけマップピン(カメラの方を向いて浮くしずく形の画像)を出し、発火したら消す。"
         )]
         [SerializeField]
         private bool _showPin;
@@ -38,6 +38,7 @@ namespace CreativeAI.Gameplay
         private EventCharacterPresence _pinCharacter;
 
         private readonly EventPinHolder _pin = new();
+        private Collider _collider;
         private Collider _playerInside; // トリガー内に居るプレイヤー(居なければ null)
         private bool _recheckPending; // 次フレームで条件を見直す
         private ProgressManager _progress;
@@ -51,6 +52,8 @@ namespace CreativeAI.Gameplay
                 col.isTrigger = true;
         }
 
+        private void Awake() => _collider = GetComponent<Collider>();
+
         private void OnValidate()
         {
             var col = GetComponent<Collider>();
@@ -59,12 +62,7 @@ namespace CreativeAI.Gameplay
                     $"[EventTrigger] '{name}': Collider の Is Trigger がオフです。オンにしないと発火しません。",
                     this
                 );
-            // interact のイベントでも、同じ場所の EventInteractor が発火するならピン出し用に置いてよい。
-            if (
-                _event != null
-                && _event.Activation != EventActivation.Auto
-                && !TryGetComponent(out EventInteractor _)
-            )
+            if (_event != null && _event.Activation != EventActivation.Auto)
                 Debug.LogWarning(
                     $"[EventTrigger] '{name}': イベント '{_event.Id}' は activation が interact です。"
                         + " 入っても発火しません。EventInteractor に付け替えてください。",
@@ -88,7 +86,7 @@ namespace CreativeAI.Gameplay
             // 再生中のまま消える(セーブ再開でシーンを読み直す等)と、続きを流さず進行度も進めずに打ち切る。
             StopAllCoroutines();
             _player.Abort();
-            HidePin();
+            _pin.Hide();
             if (_gameMode != null)
                 _gameMode.Changed -= OnModeChanged;
             _gameMode = null;
@@ -151,13 +149,10 @@ namespace CreativeAI.Gameplay
             var gone =
                 !_playerInside.enabled
                 || !_playerInside.gameObject.activeInHierarchy
-                || !GetComponent<Collider>().bounds.Intersects(_playerInside.bounds);
+                || !_collider.bounds.Intersects(_playerInside.bounds);
             if (gone)
                 _playerInside = null;
         }
-
-        /// <summary>ピンを出す設定か(いま出ているかではなく、設定)。</summary>
-        public bool ShowsPin => _showPin;
 
         /// <summary>ピンが出ているか。</summary>
         public bool PinVisible => _pin.Visible;
@@ -168,13 +163,9 @@ namespace CreativeAI.Gameplay
         /// </summary>
         public void RefreshPin()
         {
-            var shouldShow = _showPin && _event != null && ConditionsMet();
+            var shouldShow = _showPin && EventAvailability.IsMet(_event);
             _pin.Refresh(shouldShow, this, _pinPoint, _pinCharacter);
         }
-
-        private void HidePin() => _pin.Hide();
-
-        private bool ConditionsMet() => EventAvailability.IsMet(_event);
 
         private void TryFire()
         {
@@ -186,19 +177,10 @@ namespace CreativeAI.Gameplay
             if (EventPlayer.Playing != null || !GameModeManager.PlayerCanAct)
                 return;
 
-            var progress = SessionState.Current?.Progress;
-            if (progress == null)
-            {
-                Debug.LogWarning(
-                    $"[EventTrigger] '{name}': プレイの状態(SessionState)が無いため条件評価不可 (event={_event.Id})."
-                );
-                return;
-            }
-
-            if (!ConditionsMet())
+            if (!EventAvailability.IsMet(_event))
                 return;
 
-            HidePin();
+            _pin.Hide();
             StartCoroutine(_player.Play(_event));
         }
     }

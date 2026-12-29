@@ -16,7 +16,7 @@ namespace CreativeAI.Gameplay
         private const float Scale = 0.6f; // 画像の拡大率。小さいマークにする
         private const float FullSizeDistance = 10f; // これより遠いと、画面上の大きさを保つよう拡大する
         private const float BobAmplitude = 0.1f;
-        private const float BobHertz = 0.6f;
+        private const float BobPeriod = 1f / 0.6f; // 1 往復にかかる秒数
         private const float FadeSeconds = 0.25f; // 出入りの透明度が変わりきるまで
 
         private static readonly List<MapPin> s_active = new();
@@ -72,7 +72,8 @@ namespace CreativeAI.Gameplay
                 if (followVisible)
                     _basePosition = head;
             }
-            Shown = followVisible && !IsBusy();
+            // 会話・戦闘・メニューの最中は、画面の邪魔になるので隠す。
+            Shown = followVisible && GameModeManager.PlayerCanAct;
             UpdateFade();
             if (Shown || _alpha > 0f)
                 Bob(); // 消える間も浮かせて、止まって見えないようにする
@@ -91,8 +92,8 @@ namespace CreativeAI.Gameplay
 
         private void Bob()
         {
-            var offset = Mathf.Sin(Time.time * BobHertz * Mathf.PI * 2f) * BobAmplitude;
-            transform.position = _basePosition + Vector3.up * offset;
+            transform.position =
+                _basePosition + Vector3.up * FloatingBob.Offset(Time.time, BobAmplitude, BobPeriod);
         }
 
         // 出し入れで急に現れたり消えたりしないよう、画像を透明度で出し入れする。
@@ -113,12 +114,6 @@ namespace CreativeAI.Gameplay
                 Destroy(gameObject);
             else
                 DestroyImmediate(gameObject);
-        }
-
-        // 会話・戦闘・メニューの最中は、画面の邪魔になるので隠す。
-        private static bool IsBusy()
-        {
-            return !GameModeManager.PlayerCanAct;
         }
 
         /// <summary>指定位置にピンを作る。画像が無ければ null。</summary>
