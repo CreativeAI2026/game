@@ -389,6 +389,9 @@ namespace CreativeAI.Gameplay
             _appearEffects.Clear();
             for (int i = 0; i < _activeCount; i++)
             {
+                // シーンを閉じる時は、的がボスより先に消えていることがある
+                if (_targets[i] == null)
+                    continue;
                 _targets[i].Deactivate();
                 _targets[i].gameObject.SetActive(false);
             }

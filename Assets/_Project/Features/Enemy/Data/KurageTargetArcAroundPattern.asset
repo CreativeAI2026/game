@@ -16,6 +16,8 @@ MonoBehaviour:
   _arcWidth: 360
   _arcCenterOffset: 0
   _slotJitter: 0.3
-  _radiusRange: {x: 9, y: 13}
-  _heightRange: {x: -1, y: 6}
-  _yawSpeed: 8
+  _radiusRange: {x: 9, y: 15}
+  _heightRange: {x: -1, y: 8}
+  _yawSpeed: 30
+  _riseHeight: 0
+  _riseSeconds: 16

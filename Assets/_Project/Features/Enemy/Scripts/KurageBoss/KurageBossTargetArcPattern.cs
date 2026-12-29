@@ -8,7 +8,7 @@ namespace CreativeAI.Gameplay
     /// 弧の真ん中はプレイヤーのいる向きを基準にする。弧の幅を 360 にすれば全周に出る。
     ///
     /// 弧を的の数で等分した枠に1つずつ置き、枠の中で位置をずらすので、毎回位置が変わっても的どうしは近づきすぎない。
-    /// 半径と高さも的ごとにばらつかせる。
+    /// 半径と高さも的ごとにばらつかせる。昇る高さを決めれば、回りながら頭上へ昇っていく。
     /// </summary>
     [CreateAssetMenu(
         fileName = "KurageTargetArcPattern",
@@ -21,10 +21,10 @@ namespace CreativeAI.Gameplay
         private int _count = 5;
 
         [Tooltip(
-            "的を並べる弧の幅（度）。360 で全周。プレイヤー側の半周なら 180（ボスの体の陰に出ると矢が体に当たって届かないため）"
+            "的を並べる弧の幅（度）。基本は 360（全周）。的当ての間は矢がボスの体をすり抜けるので、裏側の的にも当たる"
         )]
         [SerializeField, Range(1f, 360f)]
-        private float _arcWidth = 180f;
+        private float _arcWidth = 360f;
 
         [Tooltip(
             "弧の真ん中を、ボスから見たプレイヤーの向きからずらす角度（度）。0 でプレイヤー側の真ん中"
@@ -42,7 +42,7 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private Vector2 _radiusRange = new Vector2(9f, 13f);
 
-        [Tooltip("ボスの中心からの高さの範囲（m）。x:最小、y:最大")]
+        [Tooltip("ボスの中心からの、出た時の高さの範囲（m）。x:最小、y:最大")]
         [SerializeField]
         private Vector2 _heightRange = new Vector2(-1f, 6f);
 
@@ -51,6 +51,16 @@ namespace CreativeAI.Gameplay
         )]
         [SerializeField, Min(0f)]
         private float _yawSpeed = 8f;
+
+        [Tooltip("出てから昇る高さ（m）。0 で高さを変えない")]
+        [SerializeField, Min(0f)]
+        private float _riseHeight;
+
+        [Tooltip(
+            "昇り切るまでの時間（秒）。的当ての予兆＋制限時間に合わせると、時間切れの時に頭上へ着く"
+        )]
+        [SerializeField, Min(0.1f)]
+        private float _riseSeconds = 16f;
 
         public override IReadOnlyList<KurageBossTargetOrbit> Build(float toPlayerYaw)
         {
@@ -68,7 +78,9 @@ namespace CreativeAI.Gameplay
                         Random.Range(_radiusRange.x, _radiusRange.y),
                         Random.Range(_heightRange.x, _heightRange.y),
                         yaw,
-                        yawSpeed
+                        yawSpeed,
+                        _riseHeight,
+                        _riseSeconds
                     )
                 );
             }
@@ -81,22 +93,9 @@ namespace CreativeAI.Gameplay
             Gizmos.color = new Color(1f, 0.6f, 0.1f);
             DrawCircle(center + Vector3.up * _heightRange.x, _radiusRange.x);
             DrawCircle(center + Vector3.up * _heightRange.x, _radiusRange.y);
-            DrawCircle(center + Vector3.up * _heightRange.y, _radiusRange.x);
-            DrawCircle(center + Vector3.up * _heightRange.y, _radiusRange.y);
-        }
-
-        private static void DrawCircle(Vector3 center, float radius)
-        {
-            // 円を描く時の分割数。見た目の滑らかさだけに使う
-            const int segments = 48;
-            Vector3 previous = center + Vector3.forward * radius;
-            for (int i = 1; i <= segments; i++)
-            {
-                float yaw = 2f * Mathf.PI * i / segments;
-                Vector3 next = center + new Vector3(Mathf.Sin(yaw), 0f, Mathf.Cos(yaw)) * radius;
-                Gizmos.DrawLine(previous, next);
-                previous = next;
-            }
+            float top = _heightRange.y + _riseHeight;
+            DrawCircle(center + Vector3.up * top, _radiusRange.x);
+            DrawCircle(center + Vector3.up * top, _radiusRange.y);
         }
     }
 }

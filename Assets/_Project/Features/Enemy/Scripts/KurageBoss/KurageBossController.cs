@@ -137,6 +137,9 @@ namespace CreativeAI.Gameplay
         /// <summary>今の攻撃が終わった後に、もう1回攻撃を続けるか。</summary>
         private bool _followUpPending;
 
+        // 次に攻撃を選ぶ時に、抽選せず的当てを出すか
+        private bool _targetAttackReserved;
+
         private EnemyHpPhaseTracker _phase;
 
         private KurageBossPhaseSettings CurrentPhase => _phaseSettings[_phase.CurrentPhaseIndex];
@@ -276,11 +279,23 @@ namespace CreativeAI.Gameplay
             ChangeState(new KurageBossOrbitState(this));
         }
 
+        /// <summary>
+        /// 次に攻撃を選ぶ時に、抽選とクールダウンに関係なく的当てを出すよう予約する。
+        /// 張る番のバリアがあれば、バリアの後に回る。それまでに抽選で的当てが出た時も、予約は使ったことにする。
+        /// </summary>
+        public void ReserveTargetAttack() => _targetAttackReserved = true;
+
         /// <summary>周回を終えた時に呼ぶ。2連続にするかを抽選し、使える攻撃の中から重みで選んで始める。</summary>
         public void StartNextAttack()
         {
             if (TryRaiseBarrier())
                 return;
+
+            if (_targetAttackReserved)
+            {
+                StartTargetAttack();
+                return;
+            }
 
             bool canTentacle = Time.time >= _nextTentacleTime;
             bool canRing = Time.time >= _nextRingTime && Halo.IsOnHead;
@@ -376,15 +391,21 @@ namespace CreativeAI.Gameplay
             }
             if (picked == 3)
             {
-                _nextTargetTime = Time.time + _targetCooldown;
-                // 的当ての後は続けない（長い攻撃なので、続けると周回の間が無くなる）
-                _followUpPending = false;
-                _attackHistory.Record(KurageBossAttackKind.Targets);
-                ChangeState(new KurageBossTargetVolleyState(this));
+                StartTargetAttack();
                 return;
             }
             _attackHistory.Record(KurageBossAttackKind.Stab);
             ChangeState(new KurageBossStabState(this));
+        }
+
+        private void StartTargetAttack()
+        {
+            _targetAttackReserved = false;
+            _nextTargetTime = Time.time + _targetCooldown;
+            // 的当ての後は続けない（長い攻撃なので、続けると周回の間が無くなる）
+            _followUpPending = false;
+            _attackHistory.Record(KurageBossAttackKind.Targets);
+            ChangeState(new KurageBossTargetVolleyState(this));
         }
 
         /// <summary>直前に続けて出した攻撃ほど重みを下げる。2回続いた攻撃は0にする。</summary>

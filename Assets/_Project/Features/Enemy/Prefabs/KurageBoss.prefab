@@ -10051,6 +10051,8 @@ MonoBehaviour:
   _patterns:
   - {fileID: 11400000, guid: 24273e0cd5bf3df4daebc6b91bc9431e, type: 2}
   - {fileID: 11400000, guid: 89b9ed7aca99096418e6f92c2ee0f12f, type: 2}
+  - {fileID: 11400000, guid: 1ba26a569f41490fa3aa1cfe07aed367, type: 2}
+  - {fileID: 11400000, guid: 82095ce06181af4488294883378676e0, type: 2}
   _appearEffect: {fileID: 2909739732612567669, guid: 127af6876bb26774bb0cb55aaaedd898, type: 3}
   _auraEffect: {fileID: 4514105366100651900}
   _centerHeight: 6

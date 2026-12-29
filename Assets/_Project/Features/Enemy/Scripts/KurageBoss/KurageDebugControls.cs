@@ -17,7 +17,7 @@ namespace CreativeAI.Gameplay
         private const float ReferenceHeight = 720f;
 
         // 高さ ReferenceHeight の画面での表示位置。左上のHPバーとその下のバフアイコン(下端がおよそ y=110)より下に置く
-        private static readonly Rect PanelRect = new Rect(10f, 118f, 640f, 172f);
+        private static readonly Rect PanelRect = new Rect(10f, 118f, 640f, 194f);
         private static readonly Color PanelBackground = new Color(0f, 0f, 0f, 0.7f);
 
         [Tooltip("操作するクラゲボス。未設定ならシーンから探す")]
@@ -41,6 +41,10 @@ namespace CreativeAI.Gameplay
         private bool _visible;
         private int _timeScaleIndex;
         private string _lastAction = "";
+
+        // F8 で出す的当ての出し方の番号（ボスに並べた順）。RandomTargetPattern なら本番と同じくランダム
+        private const int RandomTargetPattern = -1;
+        private int _targetPatternIndex = RandomTargetPattern;
         private PlayerStatus _playerStatus;
 
         // GUIStyle は保存できる型なので、付けないとエディタの再読み込みで空のスタイルが入り、下の ??= で作られなくなる
@@ -108,7 +112,9 @@ namespace CreativeAI.Gameplay
             if (keyboard.digit8Key.wasPressedThisFrame)
                 StartAttack(KurageBossAttackKind.Ring, null, "わっか");
             if (keyboard.f8Key.wasPressedThisFrame)
-                StartAttack(KurageBossAttackKind.Targets, null, "的当て");
+                StartTargets();
+            if (keyboard.f12Key.wasPressedThisFrame)
+                SelectNextTargetPattern();
             if (keyboard.f11Key.wasPressedThisFrame)
                 StartAttack(KurageBossAttackKind.Barrier, null, "バリア");
             if (keyboard.digit9Key.wasPressedThisFrame)
@@ -170,13 +176,48 @@ namespace CreativeAI.Gameplay
             _lastAction = $"{label}: ボスにこの出し方が登録されていません";
         }
 
+        /// <summary>的当ての出し方を、ランダム → 並べた順 → ランダム と切り替える。</summary>
+        private void SelectNextTargetPattern()
+        {
+            _targetPatternIndex++;
+            if (_targetPatternIndex >= _boss.TargetAttack.Patterns.Count)
+                _targetPatternIndex = RandomTargetPattern;
+            _lastAction = $"的当ての種類: {TargetPatternLabel}";
+        }
+
+        private KurageBossTargetPattern SelectedTargetPattern =>
+            _targetPatternIndex == RandomTargetPattern
+                ? null
+                : _boss.TargetAttack.Patterns[_targetPatternIndex];
+
+        private string TargetPatternLabel =>
+            SelectedTargetPattern == null ? "ランダム" : SelectedTargetPattern.name;
+
+        private void StartTargets()
+        {
+            // 続けて見比べられるよう、的が出ている間は片付けて出し直す。
+            // 光の弾の間は、爆発のダメージが途中で新しい的当てを終わらせてしまうので待つ
+            if (_boss.TargetAttack.IsActive && !_boss.TargetAttack.IsDropping)
+                _boss.TargetAttack.Cancel();
+
+            bool started = _boss.TryStartAttack(
+                KurageBossAttackKind.Targets,
+                targetPattern: SelectedTargetPattern
+            );
+            ReportStart(started, $"的当て({TargetPatternLabel})");
+        }
+
         private void StartAttack(
             KurageBossAttackKind attack,
             KurageBossTentaclePattern pattern,
             string label
         )
         {
-            bool started = _boss.TryStartAttack(attack, pattern);
+            ReportStart(_boss.TryStartAttack(attack, pattern), label);
+        }
+
+        private void ReportStart(bool started, string label)
+        {
             _lastAction = started
                 ? $"{label} を出した"
                 : $"{label}: 今は出せません(倒れている・締めている・わっかが頭上に無い・的が残っている)";
@@ -223,7 +264,8 @@ namespace CreativeAI.Gameplay
                 + $"自動の攻撃: {(_boss.AutoAttacks ? "ON" : "OFF")}   速さ: x{Time.timeScale}   "
                 + $"HPを減らさない: {(_keepPlayerHpFull ? "ON" : "OFF")}{(_playerStatus != null && _playerStatus.IsDead ? " (倒れている)" : "")}\n"
                 + "4: 突き   5: 触手(追いかける)   6: 触手(囲む)   7: 触手(ランダム)\n"
-                + "8: わっか   F8: 的当て   F11: バリア\n"
+                + "8: わっか   F11: バリア\n"
+                + $"F8: 的当て(出ている間は出し直す)   F12: 種類の切替 → {TargetPatternLabel}\n"
                 + "9: 自動の攻撃 ON/OFF   0: 速さ切替   -: HPを減らさない ON/OFF\n"
                 + _lastAction;
             // 背景の赤い画面でも読めるよう、暗い下地を敷いて白い文字で書く

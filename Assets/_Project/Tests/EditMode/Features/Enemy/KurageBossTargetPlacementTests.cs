@@ -7,7 +7,7 @@ using UnityEngine;
 namespace CreativeAI.Tests.EditMode
 {
     /// <summary>
-    /// クラゲの的当てで、的がボスの周りの決めた範囲に離れて並び、一定の向きに回るかの確認。
+    /// クラゲの的当てで、的がボスの周りの決めた範囲に離れて並び、一定の向きに回る・昇るかの確認。
     /// </summary>
     public sealed class KurageBossTargetPlacementTests
     {
@@ -118,7 +118,40 @@ namespace CreativeAI.Tests.EditMode
             }
         }
 
-        private KurageBossTargetArcPattern CreatePattern(int count, float arcWidth, float jitter)
+        [Test]
+        public void Orbit_RisesOneWay_AndStaysAtTheTop()
+        {
+            var orbit = new KurageBossTargetOrbit(10f, -3f, 0f, 12f, 7f, 16f);
+
+            Assert.AreEqual(-3f, orbit.PositionAt(Vector3.zero, 0f).y, Tolerance);
+            Assert.AreEqual(0.5f, orbit.PositionAt(Vector3.zero, 8f).y, Tolerance);
+            Assert.AreEqual(4f, orbit.PositionAt(Vector3.zero, 16f).y, Tolerance);
+            Assert.AreEqual(4f, orbit.PositionAt(Vector3.zero, 20f).y, Tolerance);
+        }
+
+        [Test]
+        public void ArcPattern_WithRise_RaisesEveryTargetByTheSameHeight()
+        {
+            KurageBossTargetArcPattern pattern = CreatePattern(
+                count: 5,
+                arcWidth: 360f,
+                jitter: 0.3f,
+                riseHeight: 7f
+            );
+
+            foreach (KurageBossTargetOrbit orbit in pattern.Build(0f))
+            {
+                float start = orbit.PositionAt(Vector3.zero, 0f).y;
+                Assert.AreEqual(start + 7f, orbit.PositionAt(Vector3.zero, 16f).y, Tolerance);
+            }
+        }
+
+        private KurageBossTargetArcPattern CreatePattern(
+            int count,
+            float arcWidth,
+            float jitter,
+            float riseHeight = 0f
+        )
         {
             var pattern = ScriptableObject.CreateInstance<KurageBossTargetArcPattern>();
             _created.Add(pattern);
@@ -129,6 +162,8 @@ namespace CreativeAI.Tests.EditMode
             serialized.FindProperty("_radiusRange").vector2Value = new Vector2(9f, 13f);
             serialized.FindProperty("_heightRange").vector2Value = new Vector2(-1f, 6f);
             serialized.FindProperty("_yawSpeed").floatValue = 8f;
+            serialized.FindProperty("_riseHeight").floatValue = riseHeight;
+            serialized.FindProperty("_riseSeconds").floatValue = 16f;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return pattern;
         }

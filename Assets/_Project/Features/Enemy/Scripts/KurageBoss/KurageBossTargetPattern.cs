@@ -19,5 +19,20 @@ namespace CreativeAI.Gameplay
         /// <summary>水平の向き（XZ）を <see cref="KurageBossTargetOrbit.StartYaw"/> と同じ測り方の角度（度）にする。</summary>
         public static float YawOf(Vector3 direction) =>
             Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
+
+        /// <summary>Scene ビューに水平の円を描く。</summary>
+        protected static void DrawCircle(Vector3 center, float radius)
+        {
+            // 円を描く時の分割数。見た目の滑らかさだけに使う
+            const int segments = 48;
+            Vector3 previous = center + Vector3.forward * radius;
+            for (int i = 1; i <= segments; i++)
+            {
+                float yaw = 2f * Mathf.PI * i / segments;
+                Vector3 next = center + new Vector3(Mathf.Sin(yaw), 0f, Mathf.Cos(yaw)) * radius;
+                Gizmos.DrawLine(previous, next);
+                previous = next;
+            }
+        }
     }
 }
