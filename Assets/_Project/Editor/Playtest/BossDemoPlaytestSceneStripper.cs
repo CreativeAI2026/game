@@ -1,5 +1,6 @@
 using CreativeAI.DevTools;
 using CreativeAI.Gameplay;
+using CreativeAI.VisualTeam;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -9,7 +10,7 @@ using UnityEngine.SceneManagement;
 namespace CreativeAI.EditorTools
 {
     /// <summary>
-    /// ボス体験用ビルド(<see cref="BossDemoPlaytestBuild"/>)の最中だけ、ビルドに入るシーンのコピーからデバッグ用の部品を外す。
+    /// ボス体験用ビルド(<see cref="BossDemoPlaytestBuild"/>)の最中だけ、ビルドに入るシーンのコピーからデバッグ用の部品と Web カメラの取得を外す。
     /// 元のシーン・プレハブは変えないので、エディターではこれまでどおりデバッグできる。
     /// 焦り度の検知(PanicDetector)とボスの追い込みは残し、記録(CSV)と表示パネルだけを外す。
     /// </summary>
@@ -30,6 +31,8 @@ namespace CreativeAI.EditorTools
             Strip<KurageDebugControls>(scene, removeGameObject: false);
             // 体験用ビルドに無いシーンへ飛ぶデバッグ用のキー
             Strip<DebugSceneJumpInput>(scene, removeGameObject: false);
+            // 一般公開するので、遊ぶ人の Web カメラは使わない(映像が無い間、表情の推定は行われない)
+            Strip<WebCamRecorder>(scene, removeGameObject: true);
         }
 
         private static void Strip<T>(Scene scene, bool removeGameObject)
