@@ -46,6 +46,6 @@ MonoBehaviour:
       _scale: 3
     - _model: {fileID: 6878645866508033392, guid: 1db9f9374462cda41868af5e346f0220, type: 3}
       _scale: 3
-    _minCount: 6
-    _maxCount: 10
+    _minCount: 18
+    _maxCount: 22
   _blockMaterial: {fileID: 2100000, guid: 0a91e074d690247558f21d80a8b2b0cd, type: 2}

@@ -5,6 +5,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using static CreativeAI.Gameplay.PanicUiFactory;
 
 namespace CreativeAI.Gameplay
 {
@@ -47,8 +48,6 @@ namespace CreativeAI.Gameplay
         private static readonly Vector2 ChoiceImageSize = new Vector2(280f, 158f);
 
         private static readonly Color PanelColor = new Color(0f, 0f, 0f, 0.95f);
-        private static readonly Color ButtonColor = new Color(0.22f, 0.22f, 0.26f, 1f);
-        private static readonly Color TextColor = new Color(0.95f, 0.95f, 0.95f, 1f);
         private static readonly Color TimelineColor = new Color(0.4f, 0.4f, 0.45f, 1f);
         private static readonly Color MarkerColor = new Color(0.95f, 0.25f, 0.2f, 1f);
         private static readonly Color MissingImageColor = new Color(0.15f, 0.15f, 0.15f, 1f);
@@ -461,17 +460,7 @@ namespace CreativeAI.Gameplay
 
         private void BuildCanvas()
         {
-            _canvasObject = new GameObject("PanicReviewCanvas");
-            _canvasObject.hideFlags = HideFlags.DontSave;
-            _canvasObject.transform.SetParent(transform, false);
-
-            var canvas = _canvasObject.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = SortingOrder;
-            var scaler = _canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            _canvasObject.AddComponent<GraphicRaycaster>();
+            _canvasObject = CreateCanvas(transform, "PanicReviewCanvas", SortingOrder);
 
             Image background = CreateImage(_canvasObject.transform, "Background", PanelColor);
             Stretch(background.rectTransform);
@@ -558,75 +547,6 @@ namespace CreativeAI.Gameplay
 
             _playhead = CreateImage(_timeline, "Playhead", TextColor).rectTransform;
             _playhead.sizeDelta = new Vector2(6f, 24f);
-        }
-
-        private static Image CreateImage(Transform parent, string objectName, Color color)
-        {
-            var imageObject = new GameObject(objectName, typeof(RectTransform));
-            imageObject.transform.SetParent(parent, false);
-            var image = imageObject.AddComponent<Image>();
-            image.color = color;
-            return image;
-        }
-
-        private static TextMeshProUGUI CreateText(
-            Transform parent,
-            string objectName,
-            string content,
-            float fontSize,
-            Vector2 position,
-            Vector2 size
-        )
-        {
-            var textObject = new GameObject(objectName, typeof(RectTransform));
-            textObject.transform.SetParent(parent, false);
-            var text = textObject.AddComponent<TextMeshProUGUI>();
-            // 既定フォント（TMP Settings）は日本語を含む NotoSansJP なので、フォントは指定しない
-            text.text = content;
-            text.fontSize = fontSize;
-            text.color = TextColor;
-            text.alignment = TextAlignmentOptions.Center;
-            text.raycastTarget = false;
-            text.rectTransform.anchoredPosition = position;
-            text.rectTransform.sizeDelta = size;
-            return text;
-        }
-
-        private static GameObject CreateButton(
-            Transform parent,
-            string label,
-            Vector2 position,
-            UnityEngine.Events.UnityAction onClick,
-            Vector2? size = null,
-            float fontSize = 30f
-        )
-        {
-            Image image = CreateImage(parent, label, ButtonColor);
-            image.rectTransform.anchoredPosition = position;
-            image.rectTransform.sizeDelta = size ?? new Vector2(420f, 80f);
-
-            var button = image.gameObject.AddComponent<Button>();
-            button.targetGraphic = image;
-            button.onClick.AddListener(onClick);
-
-            TextMeshProUGUI text = CreateText(
-                image.transform,
-                "Label",
-                label,
-                fontSize,
-                Vector2.zero,
-                image.rectTransform.sizeDelta
-            );
-            Stretch(text.rectTransform);
-            return image.gameObject;
-        }
-
-        private static void Stretch(RectTransform rect)
-        {
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
         }
     }
 }

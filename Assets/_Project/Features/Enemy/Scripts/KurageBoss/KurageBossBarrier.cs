@@ -22,7 +22,10 @@ namespace CreativeAI.Gameplay
     [RequireComponent(typeof(EnemyStatus))]
     [RequireComponent(typeof(KurageBossSounds))]
     [RequireComponent(typeof(KurageBossOrbitMover))]
-    public sealed class KurageBossBarrier : MonoBehaviour, IPlayerAttackGuard
+    public sealed class KurageBossBarrier
+        : MonoBehaviour,
+            IPlayerAttackGuard,
+            IKurageBossEnergyBallShooter
     {
         [Header("見た目")]
         [Tooltip(

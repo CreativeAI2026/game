@@ -420,8 +420,8 @@ namespace CreativeAI.Gameplay
         private static string Format(float value) =>
             value.ToString("0.###", CultureInfo.InvariantCulture);
 
-        // 名前にカンマや引用符が入っても列がずれないよう、CSV の規則で囲む
-        private static string EscapeCell(string value)
+        /// <summary>カンマや引用符・改行が入っても列がずれないよう、CSV の規則で囲む。</summary>
+        public static string EscapeCell(string value)
         {
             if (value.IndexOfAny(new[] { ',', '"', '\n', '\r' }) < 0)
                 return value;

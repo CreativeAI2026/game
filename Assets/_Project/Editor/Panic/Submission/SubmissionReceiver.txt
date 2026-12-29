@@ -1,0 +1,102 @@
+// プレイ記録の受付口（Google Apps Script）。
+// Unity の「焦り度検証用ビルドの送信先」ウィンドウからコピーすると、合言葉が入った状態になる。
+// ゲームから届いた zip を、このスクリプトの持ち主のドライブへ、参加者 ID ごとのフォルダに分けて保存する。
+
+const PASSPHRASE = '__PASSPHRASE__';
+const ROOT_FOLDER_NAME = 'PlayTest_記録';
+
+// 合言葉が漏れても、大きなファイルや大量のファイルでドライブを埋められないようにする上限
+const MAX_PART_BYTES = 12 * 1024 * 1024;
+const MAX_TOTAL_BYTES = 8 * 1024 * 1024 * 1024;
+
+const KEY_ROOT_ID = 'rootFolderId';
+const KEY_TOTAL_BYTES = 'totalBytes';
+const LOCK_WAIT_MS = 30 * 1000;
+
+/** 最初に1回、エディターから実行する。ドライブを使う許可を出し、保存先のフォルダを作る。 */
+function setup() {
+  console.log('保存先: ' + getRootFolder().getUrl());
+}
+
+/** ブラウザで URL を開いた時の表示。記録の受け取りには使わない。 */
+function doGet() {
+  return ContentService.createTextOutput('受付口は動いています。接続の確認は Unity のウィンドウから行ってください。');
+}
+
+function doPost(e) {
+  let result;
+  try {
+    result = receive(JSON.parse(e.postData.contents));
+  } catch (error) {
+    // ドライブの一時的な失敗など。ゲーム側が少し待って送り直す
+    result = { ok: false, fatal: false, bytes: 0, error: String(error) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(
+    ContentService.MimeType.JSON
+  );
+}
+
+function receive(request) {
+  if (request.passphrase !== PASSPHRASE) return refuse('合言葉が違います');
+  if (!/^[0-9A-F]{6}$/.test(request.participantId)) return refuse('参加者 ID の形が違います');
+  if (!/^[0-9A-Za-z_]+\.zip$/.test(request.fileName)) return refuse('ファイル名の形が違います');
+
+  const bytes = Utilities.base64Decode(request.data);
+  if (bytes.length > MAX_PART_BYTES) return refuse('1回の大きさの上限を超えています');
+
+  // 接続の確認。保存はせず、届いた大きさだけを返す
+  if (request.isTest) {
+    getRootFolder().getName();
+    return accept(bytes.length);
+  }
+
+  const folder = prepareFolder(request.participantId, bytes.length);
+  if (folder === null) return refuse('保存する量の上限を超えています');
+
+  // 返事だけが届かずに送り直された分は、二重に保存しない
+  const existing = folder.getFilesByName(request.fileName);
+  while (existing.hasNext()) {
+    if (existing.next().getSize() === bytes.length) return accept(bytes.length);
+  }
+
+  folder.createFile(Utilities.newBlob(bytes, 'application/zip', request.fileName));
+  return accept(bytes.length);
+}
+
+/** 量の上限を確かめてから、参加者のフォルダを返す（無ければ作る）。上限を超えるなら null。 */
+function prepareFolder(participantId, addedBytes) {
+  // 同時に届いた時に、フォルダが2つできたり合計を数え損ねたりしないよう、1つずつ通す
+  const lock = LockService.getScriptLock();
+  lock.waitLock(LOCK_WAIT_MS);
+  try {
+    const properties = PropertiesService.getScriptProperties();
+    const total = Number(properties.getProperty(KEY_TOTAL_BYTES) || 0) + addedBytes;
+    if (total > MAX_TOTAL_BYTES) return null;
+    properties.setProperty(KEY_TOTAL_BYTES, String(total));
+
+    const root = getRootFolder();
+    const found = root.getFoldersByName(participantId);
+    return found.hasNext() ? found.next() : root.createFolder(participantId);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function getRootFolder() {
+  const properties = PropertiesService.getScriptProperties();
+  const id = properties.getProperty(KEY_ROOT_ID);
+  if (id) return DriveApp.getFolderById(id);
+
+  const folder = DriveApp.createFolder(ROOT_FOLDER_NAME);
+  properties.setProperty(KEY_ROOT_ID, folder.getId());
+  return folder;
+}
+
+function accept(bytes) {
+  return { ok: true, fatal: false, bytes: bytes, error: '' };
+}
+
+// 送り直しても通らない断り方。ゲーム側はすぐに手動の提出へ切り替える
+function refuse(message) {
+  return { ok: false, fatal: true, bytes: 0, error: message };
+}

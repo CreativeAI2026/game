@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: KurageDecoyPortal
+  m_Shader: {fileID: 4800000, guid: f1ee5dbc70b667e4a951a71b6a71ee2f, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _ArmCount: 3
+    - _CoreSize: 0.07
+    - _Darken: 0.27
+    - _EdgeFade: 0.01
+    - _EdgeSoftness: 0.06
+    - _FadeAmount: 0.2
+    - _GhostOffset: 0.14
+    - _NebulaScale: 3
+    - _Opacity: 1
+    - _PortalWobble: 0.09
+    - _PortalWobbleSpeed: 0.8
+    - _RimWidth: 0.03
+    - _RotationSpeed: 0.8
+    - _StarDensity: 28
+    - _Twist: 2.5
+    m_Colors:
+    - _ArmColor: {r: 0.27169973, g: 0.66518503, b: 1.1266588, a: 1}
+    - _CoreColor: {r: 1.370351, g: 1.2023792, b: 1.0442749, a: 1}
+    - _NebulaColor: {r: 0.66518503, g: 0.2209163, b: 0.85430574, a: 1}
+    - _RimColor: {r: 0.85430574, g: 0.66518503, b: 1.4310232, a: 1}
+    - _SpaceColor: {r: 0.061008476, g: 0.03876, b: 0.15170363, a: 1}
+    - _StarColor: {r: 1.2381744, g: 1.2381744, b: 1.370351, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

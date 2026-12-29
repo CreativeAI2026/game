@@ -10,13 +10,13 @@ namespace CreativeAI.Gameplay
     /// 本物の HP の段階が変わった時（EnemyHpPhaseTracker の段階が進んだ時）に1回出す。
     ///
     /// 1回の流れ:
-    ///   1. 戦闘曲を緊迫曲へ切り替え（この演出の間だけ）、本物は必ず煙に消える（演出の間に本物が普段どおり襲ってくると、幻影が意味を成さないため）
+    ///   1. 戦闘曲を緊迫曲へ切り替え、画面全体をじわじわ赤くし（どちらもこの演出の間だけ）、本物は必ず煙に消える（演出の間に本物が普段どおり襲ってくると、幻影が意味を成さないため）
     ///   2. 決めた時間のあいだ、数秒おきに数体ずつ、マップ内のどこか（プレイヤーから離れた、歩いて来られる場所）の煙の柱から
     ///      幻影が透けた状態で現れ、全力でプレイヤーへ走り込む（波）
     ///   3. 幻影はダメージを与えず、プレイヤーに触れたら、そのまま突き抜けながら透けて消え、画面に薬を使ったような効果を出す
     ///   4. 本物は決めた回数（最低3回）、波に混じって煙から走り込んで斬りかかり、振り終えたらまた煙に消え、次の波で別の場所から出てくる
     ///      （本物が出てこないと、ただの脅しになって意味を成さないため）。最後の1回の後は、消えずにそのまま戦う
-    ///   5. 決めた時間が過ぎ、本物が決めた回数出てきて、幻影がすべて消えたら終わり、戦闘曲へ戻す
+    ///   5. 決めた時間が過ぎ、本物が決めた回数出てきて、幻影がすべて消えたら終わり、戦闘曲へ戻して赤みを引かせる
     /// 幻影は殴っても消えない（当たった所が霧のように崩れて穴が開き、黒い霧が広がって、本物と違う音を出す。<see cref="IllusionHitFeedback"/>）。
     /// 各段階の時刻は焦り度ログに残し（<see cref="PanicStressorLog"/>）、演出の最中の場面を1つ振り返りに入れる。
     /// </summary>
@@ -41,6 +41,10 @@ namespace CreativeAI.Gameplay
         [Tooltip("幻影がプレイヤーに触れた時の、薬を使ったような画面の効果")]
         [SerializeField]
         private DrugScreenPulse _drugPulse;
+
+        [Tooltip("演出の間だけ、画面全体をじわじわ赤くする雰囲気")]
+        [SerializeField]
+        private PanicStressorAtmosphere _atmosphere;
 
         [Tooltip("突っ込んでくる幻影の Prefab")]
         [SerializeField]
@@ -134,6 +138,7 @@ namespace CreativeAI.Gameplay
                 $"{name}: 殴った時の見た目と音（_hitFeedback）が未設定です"
             );
             Assert.IsNotNull(_drugPulse, $"{name}: 画面の効果（_drugPulse）が未設定です");
+            Assert.IsNotNull(_atmosphere, $"{name}: 画面の赤み（_atmosphere）が未設定です");
             Assert.IsNotNull(_phantomPrefab, $"{name}: 幻影の Prefab が未設定です");
 
             if (!PanicVerificationFlow.IsRunning && !_playOutsideFlow)
@@ -202,6 +207,7 @@ namespace CreativeAI.Gameplay
             _isRealHidden = false;
             PanicStressorLog.Mark("突っ込む幻影:開始");
             _bossBgm.BeginTenseBgm(_tenseBgm, _bgmFadeSeconds);
+            _atmosphere.SetActive(true);
 
             yield return VanishRealForEvent();
 
@@ -378,6 +384,7 @@ namespace CreativeAI.Gameplay
                 _boss.EmergeFromSmoke(_boss.transform.position, _emergence.AppearFadeSeconds);
 
             _bossBgm.EndTenseBgm(_bgmFadeSeconds);
+            _atmosphere.SetActive(false);
             PanicStressorLog.Mark("突っ込む幻影:終了");
             IsRunning = false;
         }

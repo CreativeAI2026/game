@@ -9,14 +9,17 @@ namespace CreativeAI.Gameplay
     /// 焦り度ログ（PanicSessionLogger）の保存先を決める。
     ///
     /// エディター … プロジェクト直下の Logs/Panic（git 管理外）
-    /// ビルド     … 実行ファイルと同じフォルダの PlayLogs。テストする人がフォルダごと送れるようにするため。
+    /// ビルド     … 実行ファイル（macOS では .app）と同じフォルダの PlayLogs。テストする人がフォルダごと送れるようにするため。
     ///              書き込めない場所（Program Files など）に置かれた時だけ persistentDataPath/PlayLogs に切り替える。
     /// フォルダ名・ファイル名・説明文は遊ぶ人が目にするので、何を測っているかが分かる言葉（焦り度など）を使わない。
     /// </summary>
     public static class PanicLogLocation
     {
-        private const string BuildFolderName = "PlayLogs";
-        private const string GuideFileName = "ログの送り方.txt";
+        /// <summary>ビルドで記録を置くフォルダの名前。</summary>
+        public const string BuildFolderName = "PlayLogs";
+
+        /// <summary>保存先に置く、送り方の説明のファイル名。</summary>
+        public const string GuideFileName = "ログの送り方.txt";
 
         /// <summary>保存先のフォルダを決めて作る。どこにも書き込めなければ null。</summary>
         public static string PrepareDirectory()
@@ -27,9 +30,11 @@ namespace CreativeAI.Gameplay
             );
             return CanWrite(directory) ? directory : null;
 #else
-            // Windows のビルドでは dataPath が「実行ファイルのフォルダ/<名前>_Data」になるので、その親が実行ファイルのフォルダ
             string besideExecutable = Path.Combine(
-                Path.GetDirectoryName(Application.dataPath),
+                ExecutableFolder(
+                    Application.dataPath,
+                    Application.platform == RuntimePlatform.OSXPlayer
+                ),
                 BuildFolderName
             );
             if (CanWrite(besideExecutable))
@@ -38,6 +43,17 @@ namespace CreativeAI.Gameplay
             string fallback = Path.Combine(Application.persistentDataPath, BuildFolderName);
             return CanWrite(fallback) ? fallback : null;
 #endif
+        }
+
+        /// <summary>
+        /// 実行ファイルのあるフォルダを、ビルドの dataPath から求める。
+        /// Windows の dataPath は「フォルダ/名前_Data」、macOS は「フォルダ/名前.app/Contents」。
+        /// macOS で .app の中に置くと、遊ぶ人から見えず、アプリの署名も崩れるため、.app の隣にする。
+        /// </summary>
+        public static string ExecutableFolder(string dataPath, bool isMacPlayer)
+        {
+            string parent = Path.GetDirectoryName(dataPath);
+            return isMacPlayer ? Path.GetDirectoryName(parent) : parent;
         }
 
         /// <summary>保存先のフォルダに、テストする人向けの送り方の説明を置く（既にあれば書き直さない）。</summary>
@@ -49,6 +65,9 @@ namespace CreativeAI.Gameplay
 
             const string guide =
                 "プレイ記録の送り方\r\n"
+                + "\r\n"
+                + "最後の戦闘が終わると自動で送ります。「記録を送りました」と出たら、何もしなくて大丈夫です。\r\n"
+                + "自動で送れなかった時だけ、次の手順で提出してください。\r\n"
                 + "\r\n"
                 + "1. ゲームを終了してください（終了すると最後まで書き込まれます）。\r\n"
                 + "2. このフォルダ（PlayLogs）を丸ごと、案内された共有ドライブの自分用のフォルダへアップロードしてください。\r\n"

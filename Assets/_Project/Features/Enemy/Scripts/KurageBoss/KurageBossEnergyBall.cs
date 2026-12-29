@@ -112,7 +112,7 @@ namespace CreativeAI.Gameplay
         [SerializeField, Min(1f)]
         private float _maxTravelDistance = 80f;
 
-        private KurageBossBarrier _owner;
+        private IKurageBossEnergyBallShooter _owner;
         private KurageBossEnergyBallTarget _target;
         private Vector3 _portalBaseScale;
         private Vector3 _ballBaseScale;
@@ -136,9 +136,11 @@ namespace CreativeAI.Gameplay
         }
 
         /// <summary>ポータルを開いて予兆を始める。</summary>
+        /// <param name="owner">撃ち手。弾き返された弾はここへ向かう</param>
+        /// <param name="target">撃つ相手</param>
         /// <param name="portalPosition">ポータルを開く所（周回路の上）</param>
         public void Begin(
-            KurageBossBarrier owner,
+            IKurageBossEnergyBallShooter owner,
             KurageBossEnergyBallTarget target,
             Vector3 portalPosition
         )

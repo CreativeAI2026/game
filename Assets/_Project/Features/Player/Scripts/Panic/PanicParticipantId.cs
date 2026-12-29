@@ -12,7 +12,8 @@ namespace CreativeAI.Gameplay
     /// </summary>
     public static class PanicParticipantId
     {
-        private const string FileName = "participant_id.txt";
+        /// <summary>ID を保存するファイルの名前。</summary>
+        public const string FileName = "participant_id.txt";
 
         // 人数（十数人）に対して被らない長さ。16進6桁で約1600万通り
         private const int IdLength = 6;
