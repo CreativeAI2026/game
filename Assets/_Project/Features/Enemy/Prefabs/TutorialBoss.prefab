@@ -1979,7 +1979,7 @@ MonoBehaviour:
     _chance: 0.1
     _cooldown: 8
     _wireHitRadius: 1
-    _aimDuration: 1.5
+    _aimDuration: 0.87
     _shootDuration: 0.3
   _engagement:
     _watchDistanceMin: 7

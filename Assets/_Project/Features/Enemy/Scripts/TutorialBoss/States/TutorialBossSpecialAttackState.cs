@@ -41,8 +41,9 @@ namespace CreativeAI.Gameplay
         private const float KeepDuration = 0.5f; // 伸ばしきった状態でキープする時間
         private const float RetractDuration = 0.3f; // 引っ込むのにかかる時間
 
-        // AnimationEvent(OnSpecialAttackPoseReady)の取りこぼしで永久にAimのまま固まるのを防ぐ保険の倍率
-        private const float AimTimeoutMultiplier = 2f;
+        // AnimationEvent(OnSpecialAttackPoseReady)の取りこぼしで永久にAimのまま固まるのを防ぐ保険。
+        // 狙い時間のほかに振り上げと打ち出し（合わせて約1.3秒）があるので、それより長く取る（秒）
+        private const float AimTimeoutMargin = 3f;
 
         // クリップの再生完了待ちが何らかの理由で終わらない場合に打ち切る時間
         private const float FinishTimeout = 3f;
@@ -111,14 +112,16 @@ namespace CreativeAI.Gameplay
             // イベント未設定やトリガー取りこぼしで永久に固まるのを防ぐため保険のタイムアウトを持たせる
             if (_currentPhase == Phase.Aim)
             {
-                if (_timer >= boss.SpecialAttack.AimDuration * AimTimeoutMultiplier)
+                if (_timer >= boss.SpecialAttack.AimDuration + AimTimeoutMargin)
                 {
                     Debug.LogWarning(
                         "[TutorialBoss] OnSpecialAttackPoseReady が呼ばれませんでした。"
                             + "SpecialAttackクリップのAnimationEventを確認してください。タイムアウトで射出します。"
                     );
                     StartShootPhase();
+                    return;
                 }
+                PlayAimMotion();
                 return;
             }
 
@@ -223,6 +226,31 @@ namespace CreativeAI.Gameplay
         }
 
         /// <summary>
+        /// 構えて狙っている間だけ、狙い時間の長さになるようモーションの速さを変える。振り上げと打ち出しは元の速さのまま。
+        /// Animator はこの Update の後に同じ deltaTime で進むので、このフレームで進めたい量をそのまま速さにする。
+        /// </summary>
+        private void PlayAimMotion()
+        {
+            // イベントで追わせている間は、追跡用の速さ（KeepTrackingPlayer が掛ける）のまま再生する
+            if (boss.Animator == null || boss.IsEventPursuit || Time.deltaTime <= 0f)
+                return;
+
+            AnimatorStateInfo stateInfo = boss.Animator.GetCurrentAnimatorStateInfo(0);
+            // 前のモーションから移っている途中は、まだ振り上げなので元の速さでよい
+            if (stateInfo.shortNameHash != TutorialBossAnimatorParams.SpecialAttack)
+            {
+                boss.Animator.speed = 1f;
+                return;
+            }
+
+            // stateInfo.length は再生の速さで割った長さになるので、速さを掛けて元のモーションの長さに戻す
+            float clipLength = stateInfo.length * boss.Animator.speed;
+            float clipTime = stateInfo.normalizedTime * clipLength;
+            boss.Animator.speed =
+                boss.SpecialAttack.ClipAdvance(clipTime, Time.deltaTime) / Time.deltaTime;
+        }
+
+        /// <summary>
         /// 腕の連鎖に「しなり」（ラグ・波・ドループ）を適用する。
         /// 伸長はワイヤー先端の既存計算（ApplyWireTransform）が担うため、ここでは0を渡して
         /// 見た目のしなりだけを乗せる。これによりリーチと当たり判定はしなりの影響を受けない。
@@ -288,7 +316,9 @@ namespace CreativeAI.Gameplay
 
             FaceTowards(targetPos, 10f, minSqrDistance: 0.001f);
 
-            float aimProgress = Mathf.Clamp01(_timer / boss.SpecialAttack.AimDuration);
+            // 振り上げから狙い終わりにかけて、触手を伸ばしながら大きくうねらせていく
+            float aimEndTime = boss.SpecialAttack.ClipAimStart + boss.SpecialAttack.AimDuration;
+            float aimProgress = Mathf.Clamp01(_timer / aimEndTime);
             _currentLength = AimTentacleLength * aimProgress;
 
             // Aimフェーズ（ポーズ完了前）は強制上書き(ApplyWireTransform)を行わず、アニメーションの腕に追従させる
