@@ -16,6 +16,7 @@ namespace CreativeAI.Gameplay
         private readonly Dictionary<string, float> _secondsPerControlScheme =
             new Dictionary<string, float>();
         private float _recordedSeconds;
+        private readonly Dictionary<string, string> _notes = new Dictionary<string, string>();
 
         /// <summary>今フレームの操作機器と経過時間を足し込む。</summary>
         public void Tick(string controlScheme, float deltaTime)
@@ -26,7 +27,7 @@ namespace CreativeAI.Gameplay
         }
 
         /// <summary>情報を書き出す。記録の開始時と終了時に呼び、終了時の内容で上書きする。</summary>
-        public void Write(string path, string csvFileName, int markerCount, bool isFinished)
+        public void Write(string path, string csvFileName, bool isFinished)
         {
             var text = new StringBuilder();
             text.AppendLine($"記録ファイル: {csvFileName}");
@@ -37,7 +38,6 @@ namespace CreativeAI.Gameplay
                     : "記録終了: （記録中。ゲームを終了すると書き込まれる）"
             );
             text.AppendLine($"記録時間: {_recordedSeconds:F0} 秒");
-            text.AppendLine($"「焦った」の印の回数: {markerCount}");
             text.AppendLine($"ゲームの版: {Application.version}");
             text.AppendLine($"Unity: {Application.unityVersion}");
             text.AppendLine(
@@ -48,6 +48,17 @@ namespace CreativeAI.Gameplay
             foreach (KeyValuePair<string, float> pair in _secondsPerControlScheme)
             {
                 text.AppendLine($"  {pair.Key}: {pair.Value:F0} 秒");
+            }
+
+            // シーンを離れる時は、書いた側（ステージ・録画）が先に消えて項目を消すことがあるので、
+            // 一度書いた項目は手元に残し、最後の書き直しでも落とさない
+            foreach (KeyValuePair<string, string> note in PanicSessionNotes.All)
+            {
+                _notes[note.Key] = note.Value;
+            }
+            foreach (KeyValuePair<string, string> note in _notes)
+            {
+                text.AppendLine($"{note.Key}: {note.Value}");
             }
 
             try

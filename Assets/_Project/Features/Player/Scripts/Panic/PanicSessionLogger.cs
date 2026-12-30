@@ -10,22 +10,24 @@ namespace CreativeAI.Gameplay
 {
     /// <summary>
     /// 焦り度のしきい値・重みを実プレイから調整するため、各指標の値を一定間隔でCSVに記録する開発用コンポーネント。
-    /// データは他の人に渡したビルドで取るものなので、エディターでは初期状態で記録しない
-    /// （動作確認のたびにファイルが増えないように。記録したい時だけ「エディターでも記録する」をオンにする）。
-    /// Development Build では常に記録する。
+    /// 記録・録画・振り返りは「焦り度検証用ビルド」（PanicVerificationBuild が PANIC_VERIFICATION_BUILD を付けて書き出す）
+    /// でだけ動かす。エディターは遊ぶ環境（重さ・画面）が実際と違いすぎて検証にならず、ログも溜まるので、決して記録しない。
+    /// 他のビルド（ボス体験用・製品版）でも記録しない。
     ///
-    /// 保存先は <see cref="PanicLogLocation"/> が決める（ビルドでは実行ファイルと同じフォルダの PanicLogs）。
+    /// 保存先は <see cref="PanicLogLocation"/> が決める（ビルドでは実行ファイルと同じフォルダの PlayLogs）。
     /// 1回の起動ごとに CSV と情報ファイル（<see cref="PanicSessionInfo"/>）を1組。Excel で文字化けしないよう BOM 付き UTF-8 で書く。
-    /// 記録中は画面の隅に <see cref="PanicLogIndicator"/> で知らせる。
+    /// 記録中であることは画面に出さない（何を測っているかを遊ぶ人に伝えないため。表示しても遊ぶ人の役に立たない）。
     ///
     /// 行の種類（row_type 列）:
     ///   sample … 一定間隔の記録
     ///   signal … 指標が焦りの兆候を検知した瞬間（detail 列に指標名）
-    ///   marker … プレイヤーが「今焦った」と印を付けた瞬間（detail 列に通し番号）
     ///   level  … 焦りの段階が切り替わった瞬間（detail 列に新しい段階）
     ///   pressure … ボスの追い込みが始まった・終わった瞬間（detail 列に「開始:系統」または「終了:次の状態」）
     /// ボス（TutorialBossController）がいれば、焦りへのボスの反応（追い込みの状態・次の攻撃までの時間など）も列に記録する。
-    /// marker 行の前後でスコアがどう動いていたかを見て、取りこぼし・誤検知を調べる。
+    /// 最後の2列は、1フレームの時間（frame_ms）と録画のコマ数（recording_fps）。録画でゲームが重くなっていないかを後から確かめる。
+    ///
+    /// あわせて、戦闘中の録画（<see cref="PanicFrameRecorder"/>）、振り返る場面の候補（<see cref="PanicMomentRecorder"/>）、
+    /// 1戦ごとの振り返り（<see cref="PanicFightReview"/>）を付けて動かす。
     /// </summary>
     public class PanicSessionLogger : MonoBehaviour
     {
@@ -49,75 +51,49 @@ namespace CreativeAI.Gameplay
         private float _samplesPerSecond = 10f;
 
         [Tooltip(
-            "交戦中だけ sample 行を記録するか。false なら探索中も記録する（signal・marker 行は常に記録）"
+            "交戦中だけ sample 行を記録するか。false なら探索中も記録する（signal 行などは常に記録）"
         )]
         [SerializeField]
         private bool _recordOnlyInCombat = false;
 
         [Tooltip(
-            "「今焦った」の印を付けるキー。ゲームで使っていないキーにする。\n"
-                + "G は WASD に手を置いたまま押せる。F3 はノートPCだと Fn との同時押しが要ることがあるので予備"
+            "1戦ごとに（倒れた時・ボスを倒した時・やり直す時・終了する時）、場面の前後の録画を見せて\n"
+                + "「焦っていたか」と「一番焦った場面」を答えてもらうか"
         )]
         [SerializeField]
-        private Key[] _markerKeys = { Key.G, Key.F3 };
-
-        [Tooltip("マウスの側面ボタン（戻る・進む）でも印を付けられるようにするか。親指で押せる")]
-        [SerializeField]
-        private bool _markWithMouseSideButtons = true;
-
-        [Tooltip("パッドのセレクト（ビュー）ボタンでも印を付けられるようにするか")]
-        [SerializeField]
-        private bool _markWithGamepadSelect = true;
-
-#pragma warning disable CS0414 // エディタ専用(#if UNITY_EDITOR)でのみ読む。プレイヤービルドでは未使用になる
-        [Tooltip(
-            "エディターでの再生中も記録するか。ふだんはオフ（動作確認のたびにログが増えないように）。\n"
-                + "記録・振り返りの仕組みそのものを確かめる時だけオンにする"
-        )]
-        [SerializeField]
-        private bool _recordInEditor = false;
-#pragma warning restore CS0414
-
-        [Tooltip("記録中であることと保存先を、画面の右上に表示するか")]
-        [SerializeField]
-        private bool _showIndicator = true;
+        private bool _reviewAfterFight = true;
 
         [Tooltip(
-            "ゲームの終了時に、焦りと判定した場面を見せて「焦っていたか」を答えてもらうか（ビルドでのみ動く）。\n"
-                + "エディターでは、このコンポーネントの右クリックメニューから確認用に開ける"
+            "1戦の振り返りで見せる場面の数。検知の場面と基準の場面を半々にする（答える人の負担を抑えるため少なめに）"
         )]
-        [SerializeField]
-        private bool _reviewOnQuit = true;
-
-        [Tooltip("振り返りで見せる場面の最大数（答える人の負担を抑えるため）")]
         [SerializeField]
         [Min(1)]
-        private int _maxReviewMoments = 8;
+        private int _reviewMomentsPerFight = 6;
+
+        [Tooltip("戦闘中の画面の録画（振り返りで場面の前後を見せる・後から見返す）")]
+        [SerializeField]
+        private PanicRecordingSettings _recording = new PanicRecordingSettings();
 
         private PlayerStatus _playerStatus;
         private PanicMomentRecorder _momentRecorder;
-        private string _reviewPath;
-        private bool _hasReviewed;
+        private PanicFrameRecorder _frameRecorder;
+        private PanicFightReview _fightReview;
         private PlayerInput _playerInput;
-        private PanicLogIndicator _indicator;
         private PanicSessionInfo _info;
         private string _infoPath;
         private StreamWriter _writer;
         private float _nextSampleTime;
         private float _nextFlushTime;
-        private int _markerCount;
 
         /// <summary>記録中のファイルの絶対パス。記録していなければ null。</summary>
         public string FilePath { get; private set; }
 
-        /// <summary>この起動で記録するか。</summary>
-        private bool ShouldRecord
+        /// <summary>この起動で記録するか。焦り度検証用ビルドでだけ true（エディターでは決して記録しない）。</summary>
+        private static bool ShouldRecord
         {
             get
             {
-#if UNITY_EDITOR
-                return _recordInEditor;
-#elif DEVELOPMENT_BUILD
+#if PANIC_VERIFICATION_BUILD && !UNITY_EDITOR
                 return true;
 #else
                 return false;
@@ -129,7 +105,7 @@ namespace CreativeAI.Gameplay
         {
             if (!ShouldRecord)
             {
-                // 製品版ではファイルを作らない
+                // 焦り度検証用ビルド以外（エディター・他のビルド）ではファイルを作らない
                 enabled = false;
                 return;
             }
@@ -184,17 +160,18 @@ namespace CreativeAI.Gameplay
                 _boss.PanicPressure.PressureStarted += OnPressureStarted;
                 _boss.PanicPressure.PressureEnded += OnPressureEnded;
             }
+            PanicStressorLog.Marked += OnStressorMarked;
         }
 
         private void OnDestroy()
         {
+            PanicStressorLog.Marked -= OnStressorMarked;
             if (_boss != null && _boss.PanicPressure != null)
             {
                 _boss.PanicPressure.PressureStarted -= OnPressureStarted;
                 _boss.PanicPressure.PressureEnded -= OnPressureEnded;
             }
 
-            Application.wantsToQuit -= OnWantsToQuit;
             FinishInfo();
             _writer?.Dispose();
             _writer = null;
@@ -205,7 +182,7 @@ namespace CreativeAI.Gameplay
             if (_info == null)
                 return;
 
-            _info.Write(_infoPath, Path.GetFileName(FilePath), _markerCount, isFinished: true);
+            _info.Write(_infoPath, Path.GetFileName(FilePath), isFinished: true);
         }
 
         private string CurrentControlScheme =>
@@ -229,21 +206,19 @@ namespace CreativeAI.Gameplay
             WriteRow("pressure", $"終了:{_boss.PanicPressure.Mode.ToDisplayName()}");
         }
 
-        private void Update()
+        // 焦らせる演出の段階（演出の前後で行動を比べるため、変わった時刻を残す）
+        private void OnStressorMarked(string detail)
         {
             if (_writer == null)
                 return;
 
-            if (WasMarkerPressedThisFrame())
-            {
-                _markerCount++;
-                WriteRow("marker", _markerCount.ToString(CultureInfo.InvariantCulture));
-                Debug.Log($"[焦り度ログ] 印 #{_markerCount} を記録しました（{Time.time:F1}秒）");
-                if (_indicator != null)
-                {
-                    _indicator.NotifyMarker();
-                }
-            }
+            WriteRow("stressor", detail);
+        }
+
+        private void Update()
+        {
+            if (_writer == null)
+                return;
 
             _info.Tick(CurrentControlScheme, Time.unscaledDeltaTime);
 
@@ -261,54 +236,6 @@ namespace CreativeAI.Gameplay
             {
                 _nextFlushTime = Time.unscaledTime + FlushInterval;
                 _writer.Flush();
-            }
-        }
-
-        /// <summary>印のキー・マウスの側面ボタン・パッドのセレクトボタンのどれかが、このフレームに押されたか。</summary>
-        private bool WasMarkerPressedThisFrame()
-        {
-            var keyboard = Keyboard.current;
-            if (keyboard != null)
-            {
-                foreach (Key key in _markerKeys)
-                {
-                    if (keyboard[key].wasPressedThisFrame)
-                        return true;
-                }
-            }
-
-            var mouse = Mouse.current;
-            if (
-                _markWithMouseSideButtons
-                && mouse != null
-                && (mouse.backButton.wasPressedThisFrame || mouse.forwardButton.wasPressedThisFrame)
-            )
-            {
-                return true;
-            }
-
-            var gamepad = Gamepad.current;
-            return _markWithGamepadSelect
-                && gamepad != null
-                && gamepad.selectButton.wasPressedThisFrame;
-        }
-
-        /// <summary>記録中の表示に出す、印の付け方の説明。</summary>
-        private string MarkerInputLabel
-        {
-            get
-            {
-                var parts = new List<string>();
-                if (_markerKeys.Length > 0)
-                    parts.Add(
-                        string.Join(" か ", Array.ConvertAll(_markerKeys, k => k.ToString()))
-                            + " キー"
-                    );
-                if (_markWithMouseSideButtons)
-                    parts.Add("マウスの側面ボタン");
-                if (_markWithGamepadSelect)
-                    parts.Add("パッドのセレクトボタン");
-                return string.Join("・", parts);
             }
         }
 
@@ -338,7 +265,8 @@ namespace CreativeAI.Gameplay
                 return;
             }
 
-            string baseName = $"panic_{DateTime.Now:yyyyMMdd_HHmmss}";
+            // 遊ぶ人が送る時に目にするので、何を測っているかが分かる名前にしない
+            string baseName = $"play_{DateTime.Now:yyyyMMdd_HHmmss}";
             string path = Path.Combine(directory, baseName + ".csv");
 
             try
@@ -356,129 +284,53 @@ namespace CreativeAI.Gameplay
 
             FilePath = path;
             _writer.WriteLine(BuildHeader());
-            Debug.Log(
-                $"[焦り度ログ] 記録を開始しました: {path}（{MarkerInputLabel}で「今焦った」の印）"
-            );
+            Debug.Log($"[焦り度ログ] 記録を開始しました: {path}");
 
             PanicLogLocation.WriteGuide(directory);
+            PanicSessionNotes.Set("参加者ID", PanicParticipantId.GetOrCreate(directory));
             _info = new PanicSessionInfo();
             _infoPath = Path.Combine(directory, baseName + "_info.txt");
             // 強制終了で終了時の書き込みが失われても、開始時の情報は残るよう先に一度書く
-            _info.Write(_infoPath, Path.GetFileName(path), _markerCount, isFinished: false);
+            _info.Write(_infoPath, Path.GetFileName(path), isFinished: false);
 
-            if (_showIndicator)
+            StartRecorders(directory, baseName);
+        }
+
+        private void StartRecorders(string directory, string baseName)
+        {
+            if (_recording.Enabled)
             {
-                _indicator = gameObject.AddComponent<PanicLogIndicator>();
-                _indicator.hideFlags = HideFlags.DontSave;
-                _indicator.Show(directory, MarkerInputLabel);
+                _frameRecorder = gameObject.AddComponent<PanicFrameRecorder>();
+                _frameRecorder.hideFlags = HideFlags.DontSave;
+                _frameRecorder.Begin(_recording, _panicDetector, directory, baseName);
+            }
+            else
+            {
+                PanicSessionNotes.Set("録画", "しない設定");
             }
 
             _momentRecorder = gameObject.AddComponent<PanicMomentRecorder>();
             _momentRecorder.hideFlags = HideFlags.DontSave;
-            _momentRecorder.Begin(_panicDetector, _boss, directory, baseName);
-            _reviewPath = Path.Combine(directory, baseName + "_review.csv");
-
-            // エディターで再生を止める時に終了を止めてしまわないよう、終了時の振り返りはビルドでだけ使う
-            if (_reviewOnQuit && !Application.isEditor)
-            {
-                Application.wantsToQuit += OnWantsToQuit;
-            }
-        }
-
-        /// <summary>
-        /// ゲームを終了しようとした時に呼ばれる。振り返る場面があれば終了を一度止めて振り返りを出し、
-        /// 答え終わったら（または答えずに終了したら）改めて終了する。
-        /// </summary>
-        private bool OnWantsToQuit()
-        {
-            if (_hasReviewed || _momentRecorder.Moments.Count == 0)
-                return true;
-
-            OpenReview(() =>
-            {
-                _hasReviewed = true;
-                Application.Quit();
-            });
-            return false;
-        }
-
-        [ContextMenu("終了時の振り返りを表示（確認用・再生中のみ）")]
-        private void OpenReviewForCheck()
-        {
-            if (!Application.isPlaying || _momentRecorder == null)
-            {
-                Debug.LogWarning($"{name}: 振り返りの確認は、記録中の再生中に行ってください");
-                return;
-            }
-            if (_momentRecorder.Moments.Count == 0)
-            {
-                Debug.LogWarning($"{name}: まだ「焦り」と判定した場面がありません");
-                return;
-            }
-            OpenReview(null);
-        }
-
-        private void OpenReview(Action onFinished)
-        {
-            List<PanicMoment> moments = PanicReviewSelection.Select(
-                _momentRecorder.Moments,
-                _maxReviewMoments
+            _momentRecorder.Begin(
+                _panicDetector,
+                _frameRecorder,
+                Path.Combine(directory, baseName + "_moments.csv")
             );
 
-            // 振り返りの 1・2・3 キーで武器が切り替わらないよう、ゲームの操作を止めておく
-            bool wasInputActive = _playerInput != null && _playerInput.inputIsActive;
-            if (wasInputActive)
-                _playerInput.DeactivateInput();
+            if (!_reviewAfterFight)
+                return;
 
-            var panel = gameObject.AddComponent<PanicReviewPanel>();
-            panel.hideFlags = HideFlags.DontSave;
-            panel.Open(
-                moments,
-                AppendReviewAnswer,
-                () =>
-                {
-                    Destroy(panel);
-                    if (wasInputActive)
-                        _playerInput.ActivateInput();
-                    onFinished?.Invoke();
-                }
+            _fightReview = gameObject.AddComponent<PanicFightReview>();
+            _fightReview.hideFlags = HideFlags.DontSave;
+            _fightReview.Begin(
+                _momentRecorder,
+                _frameRecorder,
+                _playerStatus,
+                _playerInput,
+                Path.Combine(directory, baseName + "_review.csv"),
+                _reviewMomentsPerFight,
+                reviewOnQuit: true
             );
-        }
-
-        // 答えを1つずつ書き足す（途中で強制終了しても、答えた分は残るように）
-        private void AppendReviewAnswer(PanicMoment moment, string answer)
-        {
-            try
-            {
-                bool isNew = !File.Exists(_reviewPath);
-                using var writer = new StreamWriter(_reviewPath, true, new UTF8Encoding(true));
-                if (isNew)
-                {
-                    writer.WriteLine(
-                        "moment,time,category,main_signal,description,recent_event,panic_score,image,answer"
-                    );
-                }
-                writer.WriteLine(
-                    string.Join(
-                        ",",
-                        moment.Index.ToString(CultureInfo.InvariantCulture),
-                        Format(moment.Time),
-                        moment.Category.ToDisplayName(),
-                        moment.MainSignal,
-                        moment.Description,
-                        moment.RecentEvent,
-                        Format(moment.PanicScore),
-                        moment.ImageFileName,
-                        answer
-                    )
-                );
-            }
-            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
-            {
-                Debug.LogWarning(
-                    $"[焦り度ログ] 振り返りの答えを書けませんでした: {_reviewPath}\n{e.Message}"
-                );
-            }
         }
 
         private string BuildHeader()
@@ -500,7 +352,7 @@ namespace CreativeAI.Gameplay
                     .Append(signal.RawValueUnit);
             }
             header.Append(
-                ",boss_state,boss_pressure,boss_pressure_category,pressure_remaining,breather_remaining,next_attack_in,control_scheme"
+                ",boss_state,boss_pressure,boss_pressure_category,pressure_remaining,breather_remaining,next_attack_in,control_scheme,frame_ms,recording_fps"
             );
             return header.ToString();
         }
@@ -537,6 +389,11 @@ namespace CreativeAI.Gameplay
             }
             AppendBossColumns(row);
             row.Append(',').Append(EscapeCell(CurrentControlScheme));
+            row.Append(',').Append(Format(Time.unscaledDeltaTime * 1000f));
+            row.Append(',')
+                .Append(
+                    Format(_frameRecorder != null ? _frameRecorder.CurrentFramesPerSecond : 0f)
+                );
             _writer.WriteLine(row.ToString());
         }
 
@@ -563,8 +420,8 @@ namespace CreativeAI.Gameplay
         private static string Format(float value) =>
             value.ToString("0.###", CultureInfo.InvariantCulture);
 
-        // 名前にカンマや引用符が入っても列がずれないよう、CSV の規則で囲む
-        private static string EscapeCell(string value)
+        /// <summary>カンマや引用符・改行が入っても列がずれないよう、CSV の規則で囲む。</summary>
+        public static string EscapeCell(string value)
         {
             if (value.IndexOfAny(new[] { ',', '"', '\n', '\r' }) < 0)
                 return value;

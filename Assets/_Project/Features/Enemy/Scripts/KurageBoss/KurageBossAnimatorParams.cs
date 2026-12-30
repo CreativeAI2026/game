@@ -15,6 +15,17 @@ namespace CreativeAI.Gameplay
         public static readonly int Drill = Animator.StringToHash("Drill");
         public static readonly int Ring = Animator.StringToHash("Ring");
 
+        /// <summary>
+        /// 的当て・バリアの間、わっか投げの触手を掲げた所で止めた構えを取るか(Bool)。
+        /// バリアは的当ての構えのクリップを流用するため、同じ引数を立てる。
+        /// </summary>
+        public static readonly int TargetPose = Animator.StringToHash("TargetPose");
+
+        /// <summary>
+        /// 的を全部壊された（Trigger）。構えを解く時、これが立っていれば怯み、立っていなければ（時間切れで大技へ移った時）そのまま移動へ戻る。
+        /// </summary>
+        public static readonly int TargetsCleared = Animator.StringToHash("TargetsCleared");
+
         /// <summary>怯み・死亡。死亡はまだクリップが無く、ステートとパラメータだけ用意してある。</summary>
         public static readonly int Flinch = Animator.StringToHash("Flinch");
         public static readonly int Die = Animator.StringToHash("Die");

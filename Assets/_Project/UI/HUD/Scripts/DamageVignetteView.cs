@@ -65,7 +65,7 @@ namespace CreativeAI.UI
                 _status.Damaged += TriggerVignette;
         }
 
-        private void TriggerVignette()
+        private void TriggerVignette(bool isDamageOverTime)
         {
             CancelVignette();
 

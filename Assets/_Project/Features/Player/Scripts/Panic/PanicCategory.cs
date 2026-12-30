@@ -8,14 +8,11 @@ namespace CreativeAI.Gameplay
         /// <summary>逃げ腰（逃避・空間喪失）</summary>
         Avoidance,
 
-        /// <summary>防御崩れ（防御の連打・連続被弾）</summary>
+        /// <summary>防御崩れ（防御の連打・連続被弾・回復の連打）</summary>
         DefenseBreakdown,
 
         /// <summary>迷い（弓のキャンセル・照準のぶれ・武器の空回し）</summary>
         Indecision,
-
-        /// <summary>硬直（攻撃が来ているのに何もできない）</summary>
-        Freeze,
     }
 
     public static class PanicCategoryExtensions
@@ -27,7 +24,6 @@ namespace CreativeAI.Gameplay
                 PanicCategory.Avoidance => "逃げ腰",
                 PanicCategory.DefenseBreakdown => "防御崩れ",
                 PanicCategory.Indecision => "迷い",
-                PanicCategory.Freeze => "硬直",
                 _ => category.ToString(),
             };
     }

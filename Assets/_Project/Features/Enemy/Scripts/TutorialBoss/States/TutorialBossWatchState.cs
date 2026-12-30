@@ -17,8 +17,8 @@ namespace CreativeAI.Gameplay
         // プレイヤーが弓を構えている間は、より遠くまで「適正距離」とみなして距離を取る（間合いの外側に対する倍率）
         private const float WatchDistanceMaxScaleWhileAiming = 1.3f;
 
-        // 迷い・硬直の相手へ間合いを詰める時、間合いの内側（WatchDistanceMin）の何倍まで近づくか。
-        // 体同士が触れる距離より遠く、通常攻撃の射程には入る距離にする
+        // 迷いの相手へ間合いを詰める時、間合いの内側（WatchDistanceMin）の何倍まで近づくか。
+        // 内側が6mなら3.6m。体同士が触れる距離（中心間 約2m）より遠く、通常攻撃の射程（4m）には入る
         private const float CloseInMinDistanceScale = 0.6f;
 
         // 間合いの外側のこの倍率より離れたら「振り切られた」とみなし、歩きの様子見をやめて走って追う
@@ -194,7 +194,7 @@ namespace CreativeAI.Gameplay
             float tooFarDistance;
             if (boss.PanicPressure.ClosesIn)
             {
-                // 迷い・硬直で焦っている相手には、弓を構えられても下がらず、間合いの内側よりさらに詰めて考える時間を与えない
+                // 迷いで焦っている相手には、弓を構えられても下がらず、間合いの内側よりさらに詰めて考える時間を与えない
                 tooCloseDistance = boss.Engagement.WatchDistanceMin * CloseInMinDistanceScale;
                 tooFarDistance = boss.Engagement.WatchDistanceMin;
             }

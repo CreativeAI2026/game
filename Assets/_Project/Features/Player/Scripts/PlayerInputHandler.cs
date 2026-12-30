@@ -121,7 +121,7 @@ namespace CreativeAI.Gameplay
 
         /// <summary>
         /// subActionが新たに「押された」瞬間（trueへの変化）にのみ発火するイベント。
-        /// PanicDetectorが購読し、剣の防御連打の頻度を計測するために使用する。
+        /// PanicDetectorが購読し、剣の防御の押下が何かを防いだかを見るために使用する。
         /// </summary>
         public event Action SubActionPressed;
 
@@ -189,7 +189,6 @@ namespace CreativeAI.Gameplay
 
         /// <summary>
         /// 攻撃ボタンが押された瞬間に発火するイベント。
-        /// PanicDetectorが購読し、ボスの攻撃中にプレイヤーが何か操作したか（硬直していないか）を判定するために使用する。
         /// </summary>
         public event Action AttackPressed;
 

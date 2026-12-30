@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ab06b75414bd124196409701bff15c5, type: 3}
+  m_Name: KurageTentacleRandomWithDecoy
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.KurageTentacleWithDecoyPattern
+  _realPattern: {fileID: 11400000, guid: e638c914d8b508945bfdc2ff2cf2f70e, type: 2}
+  _decoyWave: {fileID: 11400000, guid: f67ad2e9855f1624bbe7d1310dcf5f6b, type: 2}
+  _decoyTiming: 0
+  _decoyWaveCount: 5
+  _decoyInterval: 1.5
+  _minSpacing: 2

@@ -15,7 +15,8 @@ namespace CreativeAI.Gameplay
     /// 壁際で斬られて怯むたびに値が消えると、いちばん追い詰められた場面ほど溜まらなくなるため。
     ///
     /// 除外するもの:
-    ///   - 交戦中の敵が遠い時（探索中に壁へ引っかかるのは焦りではない）
+    ///   - 交戦中の敵が遠く、攻撃もしていない時（探索中に壁へ引っかかるのは焦りではない）。
+    ///     敵が遠くても攻撃中なら数える（ステージの外から攻撃してくるクラゲの触手などに追い詰められる場面があるため）
     ///   - 敵の体へ向かって押しているだけの時（敵へ踏み込んでいるのは追い詰められているのではない）
     /// </summary>
     [Serializable]
@@ -27,8 +28,9 @@ namespace CreativeAI.Gameplay
         // 入力方向と敵方向がこの内積以上なら「敵へ向かって押している」とみなす（約60度以内）
         private const float TowardEnemyDot = 0.5f;
 
-        // 狭い場所で小刻みに位置を直しているだけの場合も含まれうるため中程度にする
-        private const float DefaultWeight = 0.5f;
+        // 裏付けの確信度は上の段（不安で衝突が増え、反対の結果が見つかっていない：Gotardi et al., 2019）。
+        // 逃避と同じく、この指標1つで「焦り」に届く高さにする
+        private const float DefaultWeight = 0.7f;
 
         [Tooltip("この秒数以上、動けない状態が続いたら満点")]
         [SerializeField]
@@ -42,7 +44,7 @@ namespace CreativeAI.Gameplay
         private float _stuckProgressRatio = 0.4f;
 
         [Tooltip(
-            "交戦中の敵がこの水平距離（m）以内にいる時だけ数える。ボスの様子見の間合い（最大9m）より広く、触手の射程程度にする"
+            "交戦中の敵がこの水平距離（m）以内にいる時は数える（それより遠くても、敵の攻撃中は数える）。ボスの様子見の間合い（最大9m）より広く、触手の射程程度にする"
         )]
         [SerializeField]
         private float _threatDistance = 15f;
@@ -90,7 +92,7 @@ namespace CreativeAI.Gameplay
             if (!context.IsInCombat || context.DesiredSpeed <= 0f)
                 return false;
 
-            if (context.EnemyDistance > _threatDistance)
+            if (context.EnemyDistance > _threatDistance && !context.IsEnemyAttacking)
                 return false;
 
             bool isPushingTowardEnemy =

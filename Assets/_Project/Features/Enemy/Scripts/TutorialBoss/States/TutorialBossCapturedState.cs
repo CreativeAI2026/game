@@ -114,10 +114,6 @@ namespace CreativeAI.Gameplay
             _phase = Phase.WaitBeforePull;
 
             boss.Sounds.PlayGrab();
-            if (boss.GrabCameraTarget != null)
-            {
-                GrabEscapeEvents.OnSetDamageCameraTarget?.Invoke(boss.GrabCameraTarget);
-            }
             GrabEscapeEvents.OnCameraPull?.Invoke();
 
             if (boss.WireBone != null)
@@ -158,7 +154,8 @@ namespace CreativeAI.Gameplay
                         // 電撃フェーズのカメラへ切り替える。
                         // 毎フレーム呼ぶと引き寄せカメラ(vcamPull)を即座に上書きしてしまうため、
                         // フェーズ遷移のこの一度だけ発火させる。
-                        GrabEscapeEvents.OnCameraDamage?.Invoke();
+                        // 掴んだ本人の注視点を渡す（偽物に掴まれたときに本物を映さないため）
+                        GrabEscapeEvents.OnCameraDamage?.Invoke(boss.GrabCameraTarget);
 
                         DevLog.Log("[TutorialBoss] Captured フェーズへ (電撃開始)");
                     }
@@ -364,7 +361,7 @@ namespace CreativeAI.Gameplay
             if (_playerStatus == null)
                 return;
             float damage = boss.Status.CurrentAttackPower * boss.Grab.DamageMultiplier;
-            _playerStatus.TakeDamage(damage, false);
+            _playerStatus.TakeDamage(damage, false, isDamageOverTime: true);
             DevLog.Log($"[TutorialBoss] 電撃ダメージ {damage} を付与");
         }
 

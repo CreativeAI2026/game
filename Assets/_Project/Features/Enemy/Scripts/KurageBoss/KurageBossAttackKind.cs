@@ -6,5 +6,7 @@ namespace CreativeAI.Gameplay
         Stab,
         Tentacles,
         Ring,
+        Targets,
+        Barrier,
     }
 }

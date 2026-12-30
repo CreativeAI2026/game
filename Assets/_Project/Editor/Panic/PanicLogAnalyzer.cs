@@ -16,7 +16,9 @@ namespace CreativeAI.EditorTools
         private const string PanicLevelName = "焦り";
         private const string TenseLevelName = "動揺";
 
+        // ボスの状態名。クラス名を TBoss* から TutorialBoss* に改名する前に集めたログも読むため、旧名も受け付ける
         private const string CapturedStateName = "TutorialBossCapturedState";
+        private const string LegacyCapturedStateName = "TBossCapturedState";
 
         // HP の割合がこれ以上下がったら被弾とみなす（記録の丸め誤差を除くため）
         private const float HitHpDropThreshold = 0.001f;
@@ -37,7 +39,11 @@ namespace CreativeAI.EditorTools
             return analysis;
         }
 
-        /// <summary>終了時の振り返りの答え（*_review.csv）を集計結果に加える。</summary>
+        /// <summary>
+        /// 振り返りの答え（*_review.csv）を集計結果に加える。
+        /// 以前の形式（終了時に「焦り」と判定した場面だけを聞いていた頃。question 列が無い）は、
+        /// すべて検知の場面への「焦っていたか」の答えとして読む。
+        /// </summary>
         public static void AddReviewAnswers(
             PanicLogAnalysis analysis,
             IEnumerable<PanicLogCsv> reviews
@@ -45,21 +51,41 @@ namespace CreativeAI.EditorTools
         {
             foreach (PanicLogCsv review in reviews)
             {
+                bool isOldFormat = !review.HasColumn("question");
                 foreach (string[] row in review.Rows)
                 {
                     analysis.ReviewAnswers.Add(
-                        new PanicLogReviewAnswer
-                        {
-                            FileName = review.FileName,
-                            Category = review.Get(row, "category"),
-                            MainSignal = review.Get(row, "main_signal"),
-                            RecentEvent = review.Get(row, "recent_event"),
-                            Answer = review.Get(row, "answer"),
-                        }
+                        isOldFormat ? ReadOldAnswer(review, row) : ReadAnswer(review, row)
                     );
                 }
             }
         }
+
+        private static PanicLogReviewAnswer ReadAnswer(PanicLogCsv review, string[] row)
+        {
+            string activeSignals = review.Get(row, "active_signals");
+            return new PanicLogReviewAnswer
+            {
+                FileName = review.FileName,
+                Question = review.Get(row, "question"),
+                Kind = review.Get(row, "kind"),
+                Signal = review.Get(row, "signal"),
+                ActiveSignals = string.IsNullOrEmpty(activeSignals)
+                    ? System.Array.Empty<string>()
+                    : activeSignals.Split('/'),
+                Answer = review.Get(row, "answer"),
+            };
+        }
+
+        private static PanicLogReviewAnswer ReadOldAnswer(PanicLogCsv review, string[] row) =>
+            new PanicLogReviewAnswer
+            {
+                FileName = review.FileName,
+                Question = PanicLogReviewAnswer.QuestionPanicked,
+                Kind = "検知",
+                Signal = review.Get(row, "main_signal"),
+                Answer = review.Get(row, "answer"),
+            };
 
         private static void AnalyzeFile(PanicLogCsv log, PanicLogAnalysis analysis)
         {
@@ -209,7 +235,7 @@ namespace CreativeAI.EditorTools
         {
             if (!wasInCombat)
                 return "交戦開始";
-            if (bossState == CapturedStateName && previousBossState != CapturedStateName)
+            if (IsCapturedState(bossState) && !IsCapturedState(previousBossState))
                 return "掴まれた";
             if (previousHp >= 0f && hp < previousHp - HitHpDropThreshold)
                 return "被弾";
@@ -221,12 +247,15 @@ namespace CreativeAI.EditorTools
         private static string AttackName(string bossState) =>
             bossState switch
             {
-                "TutorialBossNormalAttackState" => "通常攻撃",
-                "TutorialBossNormalAttack2State" => "鎌",
-                "TutorialBossSpecialAttackState" => "触手",
+                "TutorialBossNormalAttackState" or "TBossNormalAttackState" => "通常攻撃",
+                "TutorialBossNormalAttack2State" or "TBossNormalAttack2State" => "鎌",
+                "TutorialBossSpecialAttackState" or "TBossSpecialAttackState" => "触手",
                 "" => "種類不明",
                 _ => bossState,
             };
+
+        private static bool IsCapturedState(string bossState) =>
+            bossState == CapturedStateName || bossState == LegacyCapturedStateName;
 
         private static void AccumulateScene(
             PanicLogCsv log,

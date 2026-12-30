@@ -23,8 +23,9 @@ namespace CreativeAI.Gameplay
         // 判定ウィンドウ内のキャンセル時刻（古い順）
         private readonly Queue<float> _cancelTimes = new Queue<float>();
 
-        // 狙い直しのための意図的なキャンセルも含まれるため中程度にする
-        private const float DefaultWeight = 0.5f;
+        // 裏付けの確信度は下の段（迷うと動き出した行動を切り替える研究はあるが、焦りとの関係は測っておらず、
+        // 脅威でむしろ撃ちやすくなる研究もある）。狙い直しのための意図的なキャンセルも含むため、低い信頼度にする
+        private const float DefaultWeight = 0.3f;
 
         public AimCancelSignal()
             : base(DefaultWeight) { }

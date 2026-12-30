@@ -42,13 +42,15 @@ namespace CreativeAI.Gameplay
             switch (_phase)
             {
                 case Phase.Chase:
-                    float direction = boss.Mover.DirectionToward(
+                    // 障害物を避けて膨らんだ所からは突かないので、追いかける先も膨らんでいない所にし、
+                    // 追う時間が過ぎても膨らんだ所にいる間は出るまで追い続ける
+                    float direction = boss.Mover.DirectionTowardAttackable(
                         boss.Player.transform.position,
                         ChaseArriveDistance
                     );
                     boss.Mover.Move(direction, boss.Stab.ChaseSpeed);
                     FaceStage();
-                    if (_timer >= boss.Stab.ChaseDuration)
+                    if (_timer >= boss.Stab.ChaseDuration && !boss.Mover.IsInDetour)
                     {
                         _target = boss.Player.transform.position;
                         boss.StabReach.AimAt(_target);

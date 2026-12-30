@@ -114,7 +114,7 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void 交戦していなければ焦っていても追い込まない()
         {
-            TickFor(PanicLevel.Panic, PanicCategory.Freeze, 1f, isEngaged: false);
+            TickFor(PanicLevel.Panic, PanicCategory.DefenseBreakdown, 1f, isEngaged: false);
 
             Assert.That(_pressure.Mode, Is.EqualTo(TutorialBossPressureMode.None));
             Assert.That(_startedCount, Is.EqualTo(0));
@@ -127,7 +127,7 @@ namespace CreativeAI.Tests.EditMode
             float elapsed = 0f;
             while (_pressure.Mode != TutorialBossPressureMode.Breather && elapsed < 20f)
             {
-                _pressure.Tick(PanicLevel.Panic, PanicCategory.Freeze, true, Step);
+                _pressure.Tick(PanicLevel.Panic, PanicCategory.DefenseBreakdown, true, Step);
                 elapsed += Step;
             }
 
@@ -140,11 +140,11 @@ namespace CreativeAI.Tests.EditMode
             Assert.That(_pressure.AdjustDirectAssaultChance(0.35f), Is.EqualTo(0.35f));
 
             // 息継ぎ4秒の間は焦っていても追い込みを再開しない
-            TickFor(PanicLevel.Panic, PanicCategory.Freeze, 3.7f);
+            TickFor(PanicLevel.Panic, PanicCategory.DefenseBreakdown, 3.7f);
             Assert.That(_pressure.Mode, Is.EqualTo(TutorialBossPressureMode.Breather));
 
             // 息継ぎが明けたフレームの次から、その時の段階で判断し直す
-            TickFor(PanicLevel.Panic, PanicCategory.Freeze, 0.6f);
+            TickFor(PanicLevel.Panic, PanicCategory.DefenseBreakdown, 0.6f);
             Assert.That(_pressure.Mode, Is.EqualTo(TutorialBossPressureMode.Pressing));
             Assert.That(_startedCount, Is.EqualTo(2));
         }
@@ -205,7 +205,7 @@ namespace CreativeAI.Tests.EditMode
         [Test]
         public void 打ち切ると追い込みを終えて初期状態に戻る()
         {
-            TickFor(PanicLevel.Panic, PanicCategory.Freeze, 1f);
+            TickFor(PanicLevel.Panic, PanicCategory.DefenseBreakdown, 1f);
 
             _pressure.Reset();
 

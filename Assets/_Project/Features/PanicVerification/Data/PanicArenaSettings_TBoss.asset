@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e4bdee5d926194bbf2f7c8a2421257, type: 3}
+  m_Name: PanicArenaSettings_TBoss
+  m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.PanicArenaSettings
+  _minGap: 3.5
+  _edgeGap: 3.5
+  _keepClearRadius: 8
+  _bodyRadius: 1.25
+  _thinWalls:
+    _size: {x: 10, y: 6, z: 0.6}
+    _minCount: 2
+    _maxCount: 4
+  _pillars:
+    _size: {x: 2, y: 10, z: 2}
+    _minCount: 3
+    _maxCount: 5
+  _tallFurniture:
+    _candidates:
+    - _model: {fileID: 8771091787928289351, guid: 863271bfb99c1e241be84839ae17f425, type: 3}
+      _scale: 3
+    - _model: {fileID: -3333607827709654634, guid: b61c0a7e234256e408706378f910042a, type: 3}
+      _scale: 3
+    - _model: {fileID: 8771091787928289351, guid: 2dcb5360dd83cc540ad176f0245004a4, type: 3}
+      _scale: 3
+    _minCount: 2
+    _maxCount: 4
+  _lowFurniture:
+    _candidates:
+    - _model: {fileID: -218384324839387234, guid: 9cee4a74a0294de3a175358fb06a61f1, type: 3}
+      _scale: 3
+    - _model: {fileID: 8771091787928289351, guid: 06ff3cabe797d6a458c36619e506dd38, type: 3}
+      _scale: 3
+    - _model: {fileID: 8952395574386656658, guid: 87b7261a3a7cc463ea31b85818fb0b5b, type: 3}
+      _scale: 3
+    - _model: {fileID: -3039384146529542793, guid: 4802ae8bfd4b3484dad52f797745b19b, type: 3}
+      _scale: 3
+    - _model: {fileID: 8771091787928289351, guid: 31db8095a95bcb9479b1caa0c49341c7, type: 3}
+      _scale: 3
+    - _model: {fileID: 4415987352065968776, guid: 26db124ba5d2f494faa91ee2fabc9a1f, type: 3}
+      _scale: 3
+    - _model: {fileID: 3903590159252645942, guid: 0195c8dc4b1443ca999af1c88f60c847, type: 3}
+      _scale: 3
+    - _model: {fileID: 6878645866508033392, guid: 1db9f9374462cda41868af5e346f0220, type: 3}
+      _scale: 3
+    _minCount: 13
+    _maxCount: 21
+  _blockMaterial: {fileID: 2100000, guid: 0a91e074d690247558f21d80a8b2b0cd, type: 2}

@@ -20,6 +20,14 @@ namespace CreativeAI.Gameplay
     /// </summary>
     public sealed class TutorialBossPanicPressure
     {
+        // 焦り度検証用ビルド（PanicVerificationBuild）では追い込まない。
+        // 検知の結果でボスが強くなると、その影響が検証のデータ（本人の答え）に混ざるため
+#if PANIC_VERIFICATION_BUILD
+        private static readonly bool IsDisabled = true;
+#else
+        private static readonly bool IsDisabled = false;
+#endif
+
         private readonly TutorialBossPanicPressureSettings _settings;
 
         private float _pressureElapsed;
@@ -129,6 +137,9 @@ namespace CreativeAI.Gameplay
             float deltaTime
         )
         {
+            if (IsDisabled)
+                return;
+
             switch (Mode)
             {
                 case TutorialBossPressureMode.Breather:

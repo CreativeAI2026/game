@@ -5,12 +5,14 @@ using UnityEngine.Assertions;
 namespace CreativeAI.Gameplay
 {
     /// <summary>
-    /// クラゲボスの頭上のわっか(天使のわっか)を投げる攻撃の、わっか自体の動き。
-    /// 触手で掴む → 山なりで投げ上げる(落下地点を音で知らせる) → プレイヤーの胸の高さまで垂直に落ちる → その高さで少し待つ → 必ず半径を縮めて締める。
-    /// 降りた時に内側にいたプレイヤーは、待つ間は輪の外へ出られない。締めた時に内側にいれば拘束し、いなければ締めた形のまま少し待ってから頭上へ戻る。
+    /// クラゲボスの頭上のわっか(天使のわっか)を使う攻撃の、わっか自体の動き。
+    /// 触手で掴む → 放す瞬間にその場で光の粒へほどけて消える → 少し後にプレイヤーの頭上で形づくられる(場所はこの時のプレイヤーの位置で決め、以後は追わない)
+    /// → 避ける時間を待つ → プレイヤーの胸の高さまで下りる → その高さで少し待つ → 必ず半径を縮めて締める。
+    /// 下りた時に内側にいたプレイヤーは、待つ間は輪の外へ出られない。締めた時に内側にいれば拘束し、いなければ締めた形のまま少し待ってから溶けて消える。
+    /// 振りほどかれたら、その場ではじけて消える。消えた後は本体の頭上で形づくられて戻る。
     ///
     /// プレイヤーの拘束(操作の制限・レバガチャ・締め付けダメージ)は <see cref="KurageBossRingRestraint"/> の担当。
-    /// わっかは締めている間プレイヤーに付いて行き、振りほどかれたら広がってから頭上へ戻る。
+    /// 消える・現れる見た目(溶けるマテリアル・粒・オーラ)は <see cref="KurageBossHaloDissolveLook"/> の担当で、ここは割合と合図だけを出す。
     /// わっかのメッシュは原点が輪の中心に無いため、動かす間は輪の中心に置いた Pivot の子にして扱う。
     /// </summary>
     [RequireComponent(typeof(KurageBossSounds))]
@@ -20,15 +22,31 @@ namespace CreativeAI.Gameplay
         {
             OnHead,
             Held,
-            Rising,
-            Hovering,
-            Dropping,
+            Vanishing,
+            Hidden,
+            Forming,
+            Poised,
+            Lowering,
             ChestHover,
             Squeezing,
             Restraining,
             MissHold,
-            Breaking,
             Returning,
+        }
+
+        /// <summary>わっかが消える・現れる時の見せ方。</summary>
+        public enum DissolveMotion
+        {
+            None,
+
+            /// <summary>粒になり、上へゆらゆら散りながら溶けて消える。</summary>
+            Vanish,
+
+            /// <summary>振りほどかれて、粒が外へはじけて消える。</summary>
+            Burst,
+
+            /// <summary>周りから粒が集まって形づくられる。</summary>
+            Form,
         }
 
         [Header("参照")]
@@ -51,26 +69,43 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private Transform _bodyAnchor;
 
-        [Header("投げ上げ")]
-        [Tooltip("投げ上げの最高点の、落下地点からの高さ（m）")]
-        [SerializeField]
-        private float _apexHeight = 25f;
-
-        [Tooltip("投げてから最高点に届くまで（秒）")]
-        [SerializeField]
-        private float _riseDuration = 1.0f;
-
-        [Tooltip("最高点で止まっている時間（秒）。投げてから落ちるまでが避ける時間になる")]
-        [SerializeField]
-        private float _hoverDuration = 0.5f;
-
-        [Tooltip("最高点からプレイヤーの胸の高さまで落ちる時間（秒）")]
-        [SerializeField]
-        private float _dropDuration = 0.3f;
-
         [Tooltip("触手に掴まれている間、触手の先端へ寄っていく速さ。大きいほどぴったり付く")]
         [SerializeField]
         private float _gripFollowSharpness = 12f;
+
+        [Header("消える・現れる")]
+        [Tooltip("粒になって溶けて消えるまで（秒）")]
+        [SerializeField]
+        private float _vanishDuration = 0.8f;
+
+        [Tooltip("振りほどかれて、はじけて消えるまで（秒）")]
+        [SerializeField]
+        private float _burstDuration = 0.15f;
+
+        [Tooltip("放して消えてから、プレイヤーの頭上で形づくられ始めるまで（秒）")]
+        [SerializeField]
+        private float _hiddenBeforePlayerDuration = 0.4f;
+
+        [Tooltip("消えてから、本体の頭上で形づくられ始めるまで（秒）")]
+        [SerializeField]
+        private float _hiddenBeforeHeadDuration = 0.5f;
+
+        [Tooltip("粒が集まって形づくられるまで（秒）")]
+        [SerializeField]
+        private float _formDuration = 0.6f;
+
+        [Header("プレイヤーの頭上")]
+        [Tooltip("形づくる高さ。プレイヤーの足元からの高さ（m）。体の高さ(約3.8m)の1.5倍")]
+        [SerializeField]
+        private float _formHeight = 5.7f;
+
+        [Tooltip("形づくられてから下り始めるまで（秒）。避ける時間になる")]
+        [SerializeField]
+        private float _poiseDuration = 1.0f;
+
+        [Tooltip("頭上から胸の高さまで下りる時間（秒）")]
+        [SerializeField]
+        private float _lowerDuration = 0.3f;
 
         [Header("締め付け")]
         [Tooltip("締め付けた時の輪の半径（m）。プレイヤーの胴回りに合わせる")]
@@ -91,15 +126,11 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private float _squeezeDuration = 0.2f;
 
-        [Tooltip("捕まえられなかった時、締めた形のまま待ってから頭上へ戻るまで（秒）")]
+        [Tooltip("捕まえられなかった時、締めた形のまま待ってから溶けて消え始めるまで（秒）")]
         [SerializeField]
         private float _missHoldDuration = 0.5f;
 
-        [Tooltip("振りほどかれて広がる時間（秒）")]
-        [SerializeField]
-        private float _breakDuration = 0.25f;
-
-        [Tooltip("頭上へ戻る時間（秒）")]
+        [Tooltip("放す前に中断された(怯み等)時、触手の間から頭上へ戻る時間（秒）")]
         [SerializeField]
         private float _returnDuration = 1.0f;
 
@@ -119,6 +150,11 @@ namespace CreativeAI.Gameplay
         private float _fromRadius;
         private Transform _player;
         private CharacterController _playerBody;
+        private Func<Vector3> _pickLanding;
+
+        // 消えた後、本体の頭上で形づくるか(false ならプレイヤーの頭上)
+        private bool _formAtHead;
+        private float _dissolveFrom;
 
         // 輪の内側にいるか。胸の高さに降りた時に内側なら待つ間は外へ出さない。締め始めた時に内側なら拘束する
         private bool _playerInside;
@@ -133,7 +169,22 @@ namespace CreativeAI.Gameplay
         /// <summary>頭上へ戻り切った。</summary>
         public event Action ReturnedToHead;
 
+        /// <summary>わっかが消える・現れる見せ方を始めた。</summary>
+        public event Action<DissolveMotion> DissolveStarted;
+
         public bool IsOnHead => _phase == Phase.OnHead;
+
+        /// <summary>今の消える・現れる見せ方。消えも現れもしていない間は None。</summary>
+        public DissolveMotion Motion { get; private set; }
+
+        /// <summary>わっかの消えた割合。0 で全部見えていて、1 で全部消えている。</summary>
+        public float DissolveAmount { get; private set; }
+
+        /// <summary>粒が集まって形づくられるまで（秒）。</summary>
+        public float FormDuration => _formDuration;
+
+        /// <summary>頭上を離れている間の、輪の中心。形づくる間の粒はこれに付いて動く。</summary>
+        public Transform Center => _pivot;
 
         private void Awake()
         {
@@ -179,43 +230,68 @@ namespace CreativeAI.Gameplay
             EnterPhase(Phase.Held);
         }
 
-        /// <summary>落下地点へ向けて投げ上げる。掴む前に呼ばれた場合も頭上から投げる。</summary>
-        public void Throw(Vector3 landing, Transform player)
+        /// <summary>
+        /// 触手が放す。その場で粒になって消え、少し後にプレイヤーの頭上で形づくられる。掴む前に呼ばれた場合は頭上から消える。
+        /// </summary>
+        /// <param name="player">捕まえる相手</param>
+        /// <param name="pickLanding">形づくる時に呼び、その時の真下の地点(プレイヤーの足元をステージ内に収めた位置)を返す</param>
+        public void Release(Transform player, Func<Vector3> pickLanding)
         {
             if (_phase == Phase.OnHead)
                 DetachFromHead();
             else if (_phase != Phase.Held)
                 return;
 
-            _from = _pivot.position;
-            _landing = landing;
             _player = player;
             _playerBody = player != null ? player.GetComponent<CharacterController>() : null;
+            _pickLanding = pickLanding;
             _playerInside = false;
-            EnterPhase(Phase.Rising);
-
-            _sounds.PlayRingThrow(_from);
-            _sounds.PlayRingWarning(landing);
+            _formAtHead = false;
+            _sounds.PlayRingThrow(_pivot.position);
+            StartVanish(DissolveMotion.Vanish);
         }
 
-        /// <summary>締めているわっかを振りほどかれた。広がってから頭上へ戻る。</summary>
+        /// <summary>締めているわっかを振りほどかれた。その場ではじけて消え、本体の頭上で形づくられる。</summary>
         public void Break()
         {
             if (_phase is not (Phase.Squeezing or Phase.Restraining))
                 return;
-            _fromRadius = _halo.CurrentRadius;
-            EnterPhase(Phase.Breaking);
+            _formAtHead = true;
+            StartVanish(DissolveMotion.Burst);
             _sounds.PlayRingBreak(_pivot.position);
         }
 
-        /// <summary>今の場所から頭上へ戻す(攻撃の中断・プレイヤーが倒れた時など)。</summary>
+        /// <summary>
+        /// 頭上へ戻す(攻撃の中断・プレイヤーが倒れた時など)。放す前なら触手の間から戻し、放した後なら溶けて消えてから本体の頭上で形づくる。
+        /// </summary>
         public void ReturnToHead()
         {
-            if (_phase is Phase.OnHead or Phase.Returning)
-                return;
-            _from = _pivot.position;
-            _fromRadius = _halo.CurrentRadius;
-            EnterPhase(Phase.Returning);
+            switch (_phase)
+            {
+                case Phase.OnHead:
+                case Phase.Returning:
+                    return;
+
+                case Phase.Held:
+                    _from = _pivot.position;
+                    _fromRadius = _halo.CurrentRadius;
+                    EnterPhase(Phase.Returning);
+                    return;
+
+                case Phase.Vanishing:
+                case Phase.Hidden:
+                    // 消えている途中なので、現れる先だけを本体の頭上へ変える
+                    _formAtHead = true;
+                    return;
+
+                case Phase.Forming when _formAtHead:
+                    return;
+
+                default:
+                    _formAtHead = true;
+                    StartVanish(DissolveMotion.Vanish);
+                    return;
+            }
         }
 
         private void LateUpdate()
@@ -237,17 +313,29 @@ namespace CreativeAI.Gameplay
                     );
                     break;
 
-                case Phase.Rising:
-                    UpdateRising();
+                case Phase.Vanishing:
+                    UpdateVanishing();
                     break;
 
-                case Phase.Hovering:
-                    if (_timer >= _hoverDuration)
-                        EnterPhase(Phase.Dropping);
+                case Phase.Hidden:
+                    float hidden = _formAtHead
+                        ? _hiddenBeforeHeadDuration
+                        : _hiddenBeforePlayerDuration;
+                    if (_timer >= hidden)
+                        StartForm();
                     break;
 
-                case Phase.Dropping:
-                    UpdateDropping();
+                case Phase.Forming:
+                    UpdateForming();
+                    break;
+
+                case Phase.Poised:
+                    if (_timer >= _poiseDuration)
+                        EnterPhase(Phase.Lowering);
+                    break;
+
+                case Phase.Lowering:
+                    UpdateLowering();
                     break;
 
                 case Phase.ChestHover:
@@ -270,45 +358,80 @@ namespace CreativeAI.Gameplay
                     FollowPlayer();
                     break;
 
-                case Phase.Breaking:
-                    float spread = Mathf.Clamp01(_timer / _breakDuration);
-                    _halo.SetRadius(Mathf.Lerp(_fromRadius, _halo.OriginalRadius, spread));
-                    if (spread >= 1f)
-                        ReturnToHead();
-                    break;
-
                 case Phase.Returning:
                     UpdateReturning();
                     break;
             }
         }
 
-        private void UpdateRising()
+        /// <summary>今の場所で消え始める。現れかけの途中から消える時は、その時の割合から続ける。</summary>
+        private void StartVanish(DissolveMotion motion)
         {
-            float t = Mathf.Clamp01(_timer / _riseDuration);
-            Vector3 apex = _landing + Vector3.up * _apexHeight;
-
-            // 水平は一定の速さ、高さは上がるほど減速させて山なりに見せる
-            Vector3 position = Vector3.Lerp(_from, apex, t);
-            position.y = Mathf.Lerp(_from.y, apex.y, 1f - (1f - t) * (1f - t));
-            _pivot.position = position;
-
-            if (t >= 1f)
-                EnterPhase(Phase.Hovering);
+            _dissolveFrom = DissolveAmount;
+            Motion = motion;
+            EnterPhase(Phase.Vanishing);
+            DissolveStarted?.Invoke(motion);
         }
 
-        private void UpdateDropping()
+        private void UpdateVanishing()
         {
-            float t = Mathf.Clamp01(_timer / _dropDuration);
+            float duration = Motion == DissolveMotion.Burst ? _burstDuration : _vanishDuration;
+            float t = Mathf.Clamp01(_timer / duration);
+            DissolveAmount = Mathf.Lerp(_dissolveFrom, 1f, t);
+            if (t < 1f)
+                return;
+            Motion = DissolveMotion.None;
+            EnterPhase(Phase.Hidden);
+        }
+
+        /// <summary>消えている間に決めた場所(本体の頭上かプレイヤーの頭上)で、形づくり始める。</summary>
+        private void StartForm()
+        {
+            _halo.ResetRadius();
+            if (_formAtHead)
+            {
+                _pivot.position = HeadCenter;
+            }
+            else
+            {
+                // 場所はここで決めて以後は追わない(追い続けると避けられないため)
+                _landing = _pickLanding();
+                _pivot.position = _landing + Vector3.up * _formHeight;
+                _sounds.PlayRingWarning(_pivot.position);
+            }
+            Motion = DissolveMotion.Form;
+            EnterPhase(Phase.Forming);
+            DissolveStarted?.Invoke(DissolveMotion.Form);
+        }
+
+        private void UpdateForming()
+        {
+            float t = Mathf.Clamp01(_timer / _formDuration);
+            DissolveAmount = 1f - t;
+            if (_formAtHead)
+                _pivot.position = HeadCenter;
+            if (t < 1f)
+                return;
+
+            Motion = DissolveMotion.None;
+            if (_formAtHead)
+                AttachToHead();
+            else
+                EnterPhase(Phase.Poised);
+        }
+
+        private void UpdateLowering()
+        {
+            float t = Mathf.Clamp01(_timer / _lowerDuration);
             Vector3 position = _landing;
-            position.y = Mathf.Lerp(_landing.y + _apexHeight, _landing.y + _restraintHeight, t * t);
+            position.y = Mathf.Lerp(_landing.y + _formHeight, _landing.y + _restraintHeight, t * t);
             _pivot.position = position;
 
             if (t >= 1f)
                 ArriveAtChestHeight();
         }
 
-        /// <summary>胸の高さまで降りた。ここで内側にいたプレイヤーは、締めるまで輪の外へ出られない。</summary>
+        /// <summary>胸の高さまで下りた。ここで内側にいたプレイヤーは、締めるまで輪の外へ出られない。</summary>
         private void ArriveAtChestHeight()
         {
             _sounds.PlayRingLand(_pivot.position);
@@ -394,8 +517,7 @@ namespace CreativeAI.Gameplay
         private void UpdateReturning()
         {
             float t = Mathf.SmoothStep(0f, 1f, _timer / _returnDuration);
-            Vector3 head = _bodyAnchor.TransformPoint(_headCenterInAnchor);
-            _pivot.position = Vector3.Lerp(_from, head, t);
+            _pivot.position = Vector3.Lerp(_from, HeadCenter, t);
             _halo.SetRadius(Mathf.Lerp(_fromRadius, _halo.OriginalRadius, t));
 
             if (_timer >= _returnDuration)
@@ -415,10 +537,14 @@ namespace CreativeAI.Gameplay
             haloTransform.SetParent(_headParent, false);
             haloTransform.SetLocalPositionAndRotation(_headLocalPosition, _headLocalRotation);
             _halo.ResetRadius();
+            DissolveAmount = 0f;
+            Motion = DissolveMotion.None;
             EnterPhase(Phase.OnHead);
             FollowBody();
             ReturnedToHead?.Invoke();
         }
+
+        private Vector3 HeadCenter => _bodyAnchor.TransformPoint(_headCenterInAnchor);
 
         /// <summary>頭上にある間、本体(怯みで揺れる)に付いて行く。触手の根元がわっかから外れて見えないようにする。</summary>
         private void FollowBody()

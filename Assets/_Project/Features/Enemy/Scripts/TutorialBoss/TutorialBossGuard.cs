@@ -52,6 +52,15 @@ namespace CreativeAI.Gameplay
         /// </summary>
         public event Action<PlayerAttackKind, Vector3> Repelled;
 
+        /// <summary>
+        /// 幻影（焦り度検証用の偽物）か。幻影は、防御・はじき返しでは受け止めなかった攻撃も、ダメージを通さずに受け止める
+        /// （殴っても消えず、体力も減らず、怯みもしない）。
+        /// </summary>
+        public bool IsIllusion { get; set; }
+
+        /// <summary>幻影が、防御ではない当たりを受け止めた瞬間に呼ばれる。引数は当たった位置。偽物らしい見た目と音は通知先が出す。</summary>
+        public event Action<Vector3> IllusionHit;
+
         private void Awake()
         {
             _phase = GetComponent<EnemyHpPhaseTracker>();
@@ -78,6 +87,20 @@ namespace CreativeAI.Gameplay
 
         /// <inheritdoc/>
         public bool ReceivePlayerAttack(PlayerAttackKind kind, Vector3 hitPoint)
+        {
+            // 防御・はじき返しは本物と同じに働かせ、それでも通る当たりだけを幻影として受け止める
+            if (ReceiveAsGuard(kind, hitPoint))
+                return true;
+
+            if (!IsIllusion)
+                return false;
+
+            IllusionHit?.Invoke(hitPoint);
+            return true;
+        }
+
+        // 防御・はじき返しで受け止めたら true（本物のボスの受け止め方）
+        private bool ReceiveAsGuard(PlayerAttackKind kind, Vector3 hitPoint)
         {
             // ハンマーの範囲攻撃は武器の実体が当たっていないので、はじき返す相手として数えない
             if (kind != PlayerAttackKind.Slam)

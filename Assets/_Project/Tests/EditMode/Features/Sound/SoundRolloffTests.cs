@@ -50,5 +50,18 @@ namespace CreativeAI.Tests.EditMode
             Assert.Greater(atMax, 0f);
             Assert.Less(atMax, 1f);
         }
+
+        [Test]
+        public void ApplyTo_NotAudibleBeyondMax_IsSilentAtMaxDistance()
+        {
+            var source = _go.AddComponent<AudioSource>();
+            SoundRolloff.ApplyTo(source, FullVolumeRatio, audibleBeyondMaxDistance: false);
+            var curve = source.GetCustomCurve(AudioSourceCurveType.CustomRolloff);
+
+            Assert.AreEqual(1f, curve.Evaluate(FullVolumeRatio), 0.001f);
+            Assert.AreEqual(0f, curve.Evaluate(1f), 0.001f);
+            // 下限を残す型のカーブは変わらない
+            Assert.Greater(_curve.Evaluate(1f), 0f);
+        }
     }
 }

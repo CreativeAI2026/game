@@ -74,8 +74,9 @@ namespace CreativeAI.Gameplay
             FaceStage();
 
             _timer += Time.deltaTime;
-            // 自動の攻撃を止めている間(デバッグで1つずつ確かめる時)は回り続ける
-            if (_timer >= _duration && boss.AutoAttacks)
+            // 自動の攻撃を止めている間(デバッグで1つずつ確かめる時)は回り続ける。
+            // 障害物を避けて膨らんだ所からは攻撃しないので、時間が来ても膨らんだ所を抜けるまで回り続ける
+            if (_timer >= _duration && boss.AutoAttacks && !boss.Mover.IsInDetour)
                 boss.StartNextAttack();
         }
 

@@ -462,6 +462,10 @@ namespace CreativeAI.Gameplay
                 $"{name}: 腕全体の攻撃判定（armSweepHitbox）が未設定です"
             );
             Assert.IsNotNull(
+                grabCameraTarget,
+                $"{name}: 掴みのダメージカメラで追う位置（grabCameraTarget）が未設定です"
+            );
+            Assert.IsNotNull(
                 groundDragSparks,
                 $"{name}: 引きずりの火花（groundDragSparks）が未設定です"
             );
@@ -718,7 +722,7 @@ namespace CreativeAI.Gameplay
         /// プレイヤーが被弾した時に呼ばれる。このボスの攻撃・掴みによる被弾だけを、追い込みの歯止め（命中数）に数える。
         /// 掴み中の電撃は一定間隔の継続ダメージなので、掴み1回を1命中として数える。
         /// </summary>
-        private void OnPlayerDamaged()
+        private void OnPlayerDamaged(bool isDamageOverTime)
         {
             if (State is { IsCapturingPlayer: true })
             {
@@ -946,11 +950,17 @@ namespace CreativeAI.Gameplay
             }
         }
 
+        /// <summary>
+        /// プレイヤーを見失わないようにするか（焦り度検証用の演出の間だけ true にする）。
+        /// 演出の途中で見失って捜索・巡回へ移ると、追い込む演出が台無しになるため。
+        /// </summary>
+        public bool KeepsPlayerTracked { get; set; }
+
         public override void ForceFlinch()
         {
             base.ForceFlinch();
 
-            // はじき返しは短い反撃なので、途中で殴られても怯まずにやり切る
+            // はじき返しや煙に消える奇襲は、途中で殴られても怯まずにやり切る
             if (State is { IgnoresFlinch: true })
             {
                 return;
@@ -1022,7 +1032,7 @@ namespace CreativeAI.Gameplay
         public override void ForceParried()
         {
             base.ForceParried();
-            if (State is { IsDead: true })
+            if (State is { IsDead: true } or TBossSmokeAmbushState)
             {
                 return;
             }
@@ -1057,6 +1067,61 @@ namespace CreativeAI.Gameplay
         /// </summary>
         public bool TryStartRepelFollowUp() =>
             TryStartAttack(allowNormalAttack: false, ignoreCooldowns: true);
+
+        /// <summary>
+        /// 煙に消える奇襲を始める（焦り度検証用の演出から呼ぶ）。交戦中で、追跡・様子見・防御・捜索の間だけ始められる。
+        /// 攻撃・掴み・怯みの途中で消すと、振りや掴みが途切れて不自然になるため、その間は false を返して待たせる。
+        /// </summary>
+        public bool TryStartSmokeAmbush(
+            TBossSmokeFade fade,
+            float fadeOutDelay,
+            float fadeOutSeconds,
+            float maxHiddenSeconds
+        )
+        {
+            if (
+                !IsAlerted
+                || Player == null
+                || IsPlayerDead
+                || currentState
+                    is not (
+                        TutorialBossChaseState
+                        or TutorialBossWatchState
+                        or TutorialBossGuardState
+                        or TutorialBossGuardAdvanceState
+                        or TutorialBossSearchState
+                    )
+            )
+            {
+                return false;
+            }
+
+            ChangeState(
+                new TBossSmokeAmbushState(
+                    this,
+                    fade,
+                    fadeOutDelay,
+                    fadeOutSeconds,
+                    maxHiddenSeconds
+                )
+            );
+            return true;
+        }
+
+        /// <summary>煙に消える奇襲のステートの最中か（消えきる前も含む）。</summary>
+        public bool IsInSmokeAmbush => currentState is TBossSmokeAmbushState;
+
+        /// <summary>煙に消えている最中か。</summary>
+        public bool IsHiddenInSmoke => currentState is TBossSmokeAmbushState { IsHidden: true };
+
+        /// <summary>煙に消えている最中なら、指定した位置に透けた状態から現れて走り込む。消えていなければ何もしない。</summary>
+        public void EmergeFromSmoke(Vector3 position, float fadeInSeconds)
+        {
+            if (currentState is TBossSmokeAmbushState ambush)
+            {
+                ambush.Emerge(position, fadeInSeconds);
+            }
+        }
 
         private bool TryStartAttack(bool allowNormalAttack, bool ignoreCooldowns)
         {

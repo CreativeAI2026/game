@@ -13,6 +13,9 @@ namespace CreativeAI.Gameplay
     ///   背を向けて離れる          → 1.0（典型的な逃げ）
     ///   敵を向いたまま後ろへ下がる → <see cref="_backpedalFactor"/>（距離を取り直す冷静な後退も含まれる）
     ///   弓を構えたまま下がる      → 0（引き撃ちという正しい戦法）
+    ///
+    /// 交戦中の敵のどれかが当たる攻撃をしている間（<see cref="PanicContext.IsEnemyAttacking"/>）と、攻撃が終わってすぐの間は数えない。迫る攻撃から離れるのは焦っていなくても取る普通の動きで、
+    /// 脅威が迫っていない時（攻め込める隙がある時）に離れることを逃げとみなす（脅威の近さで逃げ方が変わることに基づく）。
     /// </summary>
     [Serializable]
     public class FlightSignal : PanicSignal
@@ -20,7 +23,8 @@ namespace CreativeAI.Gameplay
         // 逃避がこの秒数続いたら兆候として通知する（満点とは別の境目）
         private const float SignalSeconds = 1f;
 
-        // 交戦中に背を向けて離れ続ける理由は焦り以外に少ないため、信頼度を高めにする
+        // 裏付けの確信度は上の段（狙いと同じ失敗が不安で増え、反対の結果が見つかっていない：Fung et al., 2019）。
+        // 焦り方が逃げるだけの人もいるので、この指標1つで「焦り」に届く高さにする
         private const float DefaultWeight = 0.7f;
 
         [Tooltip(
@@ -49,8 +53,16 @@ namespace CreativeAI.Gameplay
         [Range(0f, 1f)]
         private float _backpedalFactor = 0.5f;
 
+        [Tooltip(
+            "敵の攻撃が終わってから、この秒数は離れても数えない。攻撃を避ける・次に備えて間合いを取るのは普通の動きのため"
+        )]
+        [SerializeField]
+        [Min(0f)]
+        private float _afterAttackGraceSeconds = 1.5f;
+
         private float _timer;
         private bool _isSignalActive;
+        private float _secondsSinceEnemyAttack = float.PositiveInfinity;
 
         public FlightSignal()
             : base(DefaultWeight) { }
@@ -86,7 +98,10 @@ namespace CreativeAI.Gameplay
                 return;
             }
 
-            float factor = context.IsInCombat ? EvaluateRetreatFactor(context) : 0f;
+            _secondsSinceEnemyAttack = context.IsEnemyAttacking
+                ? 0f
+                : _secondsSinceEnemyAttack + deltaTime;
+            float factor = context.IsInCombat && IsEnemyQuiet ? EvaluateRetreatFactor(context) : 0f;
             if (factor > 0f)
             {
                 // 満点で頭打ちにして、離れるのをやめた後に下がり切るまでの時間を一定にする
@@ -100,6 +115,9 @@ namespace CreativeAI.Gameplay
 
             UpdateActiveState(ref _isSignalActive, _timer >= SignalSeconds);
         }
+
+        // 敵が攻撃しておらず、攻撃が終わってからも少し経っている（攻撃を避けるための後退を除く）
+        private bool IsEnemyQuiet => _secondsSinceEnemyAttack >= _afterAttackGraceSeconds;
 
         /// <summary>今フレームの離れ方の重み（0 = 離れていない、1 = 背を向けて離れている）。</summary>
         private float EvaluateRetreatFactor(PanicContext context)

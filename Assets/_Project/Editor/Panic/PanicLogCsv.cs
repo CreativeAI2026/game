@@ -51,6 +51,9 @@ namespace CreativeAI.EditorTools
             return new PanicLogCsv(fileName, header, rows);
         }
 
+        /// <summary>この列があるか（列の増えた新しい形式かを見分ける）。</summary>
+        public bool HasColumn(string column) => _columnIndex.ContainsKey(column);
+
         public string Get(string[] row, string column)
         {
             return _columnIndex.TryGetValue(column, out int index) && index < row.Length

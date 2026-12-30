@@ -25,8 +25,11 @@ namespace CreativeAI.Gameplay
         /// <summary>HP が 0 になった瞬間に1回だけ通知する(操作停止は PlayerDeathHandler、ゲームオーバー進行は購読側)。</summary>
         public event Action Died;
 
-        /// <summary>ダメージを受けた瞬間に通知する(死亡時も含む)。</summary>
-        public event Action Damaged;
+        /// <summary>
+        /// ダメージを受けた瞬間に通知する(死亡時も含む)。
+        /// 引数は継続ダメージ(毒・掴みの電撃・拘束の締め付けなど、一定間隔で入る避けようのないダメージ)か。
+        /// </summary>
+        public event Action<bool> Damaged;
 
         /// <summary>装備品による補正合計(武器は含まない)。バフ表示などの読み取り用。</summary>
         public EquipmentBonus EquipmentBonus =>
@@ -198,13 +201,28 @@ namespace CreativeAI.Gameplay
             HpChanged?.Invoke(CurrentHp, maxHp);
         }
 
-        public void TakeDamage(float damage, bool isCritical, bool suppressFlinch = false)
+        // 敵の攻撃など IDamageable 経由のダメージは、継続ダメージではない
+        void IDamageable.TakeDamage(float damage, bool isCritical, bool suppressFlinch) =>
+            TakeDamage(damage, isCritical, suppressFlinch);
+
+        /// <param name="isDamageOverTime">
+        /// 毒・掴みの電撃・拘束の締め付けなど、一定間隔で入る継続ダメージなら true。
+        /// 継続ダメージは被弾後の無敵時間でも止めない。<see cref="Damaged"/> でもそのまま知らせる
+        /// (焦り度の「回避失敗」は避けようのない継続ダメージを数えないため)。
+        /// </param>
+        public void TakeDamage(
+            float damage,
+            bool isCritical,
+            bool suppressFlinch = false,
+            bool isDamageOverTime = false
+        )
         {
             if (IsDead || DebugInvincible)
                 return;
 
-            // 無敵は攻撃の連続被弾を防ぐためのもの。毒・拘束などの持続ダメージ(suppressFlinch)は止めない
-            if (!suppressFlinch && _invincible != null && _invincible.IsInvincible)
+            // 無敵は攻撃の連続被弾を防ぐためのもの。毒・掴み・拘束などの継続ダメージは止めない。
+            // 怯ませないだけの攻撃（はじき返しなど）は継続ダメージではないので、無敵中は止める
+            if (!isDamageOverTime && _invincible != null && _invincible.IsInvincible)
                 return;
 
             float finalDamage = DamageFormula.ApplyDefense(damage, CurrentDefense);
@@ -217,7 +235,7 @@ namespace CreativeAI.Gameplay
 
             CameraShakeManager.Shake(0.5f);
             // 画面演出(赤ビネット等)は UI 側がこのイベントを購読して行う(プレイヤーは UI を知らない)
-            Damaged?.Invoke();
+            Damaged?.Invoke(isDamageOverTime);
 
             if (CurrentHp <= 0f)
             {
@@ -264,6 +282,20 @@ namespace CreativeAI.Gameplay
             CurrentHp = Mathf.Min(CurrentHp + amount, CurrentMaxHp);
             HpChanged?.Invoke(CurrentHp, CurrentMaxHp);
             DevLog.Log($"プレイヤーは {amount} 回復した！ 残りHP: {CurrentHp}/{CurrentMaxHp}");
+        }
+
+        /// <summary>
+        /// ダメージを経ずに、その場で倒れる（時間切れの爆発など、被弾ではない理由で倒れる時に使う）。
+        /// 被弾ではないので Damaged は出さない（焦り度の被弾の指標などに数えられないように）。
+        /// </summary>
+        public void DieImmediately()
+        {
+            if (IsDead)
+                return;
+
+            CurrentHp = 0f;
+            HpChanged?.Invoke(CurrentHp, CurrentMaxHp);
+            Die();
         }
 
         private void Die()
