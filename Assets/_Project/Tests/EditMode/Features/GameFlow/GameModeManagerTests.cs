@@ -141,6 +141,43 @@ namespace CreativeAI.Tests.EditMode
         }
 
         [Test]
+        public void AfterBattle_LastsUntilNextBattle()
+        {
+            Assert.IsFalse(_gmm.IsAfterBattle, "まだ戦っていない");
+
+            _gmm.TryStartBattle();
+            Assert.IsFalse(_gmm.IsAfterBattle);
+
+            _gmm.EndBattle();
+            Assert.IsTrue(_gmm.IsAfterBattle);
+
+            _gmm.TryStartBattle();
+            Assert.IsFalse(_gmm.IsAfterBattle, "次の戦闘では攻撃が効く");
+        }
+
+        [Test]
+        public void AfterBattle_EndsWhenPursued()
+        {
+            _gmm.TryStartBattle();
+            _gmm.EndBattle();
+
+            _gmm.SetPursued(true);
+
+            Assert.IsFalse(_gmm.IsAfterBattle, "追ってくる敵の攻撃は効く");
+        }
+
+        [Test]
+        public void AfterBattle_DoesNotStartWhilePursued()
+        {
+            _gmm.SetPursued(true);
+            _gmm.TryStartBattle();
+
+            _gmm.EndBattle();
+
+            Assert.IsFalse(_gmm.IsAfterBattle, "追ってくる敵が残っている");
+        }
+
+        [Test]
         public void RequestsThatChangeNothing_DoNotNotify()
         {
             _gmm.TryOpenMenu();

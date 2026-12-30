@@ -51,6 +51,13 @@ namespace CreativeAI.Gameplay
         /// </summary>
         public bool IsPursued { get; private set; }
 
+        /// <summary>
+        /// 戦闘が終わってから、次に戦闘か追跡が始まるまでの間か。
+        /// 倒した敵の攻撃が残っていてもプレイヤーに効かないようにするために使う(<see cref="PlayerStatus"/>)。
+        /// 追ってくる敵は戦闘にせず襲ってくるので、「戦闘中でない」では代わりにならない。
+        /// </summary>
+        public bool IsAfterBattle { get; private set; }
+
         /// <summary>進行の状態かメニューの開閉が変わったら通知。購読側は読み直す。</summary>
         public event Action Changed;
 
@@ -77,7 +84,10 @@ namespace CreativeAI.Gameplay
                 return;
             IsPursued = pursued;
             if (pursued)
+            {
                 IsMenuOpen = false;
+                IsAfterBattle = false;
+            }
             Changed?.Invoke();
         }
 
@@ -117,6 +127,7 @@ namespace CreativeAI.Gameplay
                 return false;
             _modeAfterBattle = Mode;
             IsMenuOpen = false;
+            IsAfterBattle = false;
             Mode = GameMode.Battle;
             Changed?.Invoke();
             return true;
@@ -127,6 +138,8 @@ namespace CreativeAI.Gameplay
         {
             if (Mode != GameMode.Battle)
                 return;
+            // 追われている間に戦闘が終わったときは、追ってくる敵の攻撃を効かせたままにする
+            IsAfterBattle = !IsPursued;
             SetMode(_modeAfterBattle);
         }
 
