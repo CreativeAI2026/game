@@ -30,6 +30,7 @@ namespace CreativeAI.Gameplay
         // 生成元の ObjectPool。発射後や武器の切り替え後も、このプールへ返却する。
         private IObjectPool<ArrowProjectile> _pool;
         private float _lifetimeTimer;
+        private bool _isSticking = false;
 
         // 矢の部品は変わらないので、撃つ・刺さる・回収のたびに探し直さず Awake で1回だけ取る
         private Collider[] _colliders;
@@ -55,7 +56,7 @@ namespace CreativeAI.Gameplay
 
         private void Update()
         {
-            if (!IsFlying)
+            if (!IsFlying && !_isSticking)
             {
                 return;
             }
@@ -141,6 +142,8 @@ namespace CreativeAI.Gameplay
         public void StickAt(Vector3 impactPoint)
         {
             StopFlying();
+            _lifetimeTimer = 0f;
+            _isSticking = true;
 
             Quaternion stickRotation =
                 _flightDirection.sqrMagnitude > 0.0001f
@@ -175,6 +178,7 @@ namespace CreativeAI.Gameplay
         public void ResetForHold()
         {
             IsFlying = false;
+            _isSticking = false;
             Owner = null;
             _lifetimeTimer = 0f;
             transform.localScale = _initialScale;
@@ -207,6 +211,7 @@ namespace CreativeAI.Gameplay
         public void ReturnToPool()
         {
             IsFlying = false;
+            _isSticking = false;
             _pool.Release(this);
         }
 

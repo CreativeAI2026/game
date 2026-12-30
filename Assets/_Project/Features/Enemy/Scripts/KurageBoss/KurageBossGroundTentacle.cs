@@ -7,6 +7,7 @@ namespace CreativeAI.Gameplay
     /// <summary>
     /// クラゲボスの地面攻撃で、地面のポータルから突き出す触手1本。
     /// ポータルが開く(警告) → ズバッと突き出す → うねうね → (指示があれば)鞭のように薙ぎ払う → ポータルへ戻る → 消える、を自分で進める。
+    /// 途中でボスが倒れたら、そこで攻撃をやめてポータルへ戻る。
     /// 出したボスのプールで使い回すので、消える時は破棄せず <see cref="Begin"/> で渡された戻し先へ返す。
     ///
     /// プレハブの構成: このコンポーネント(地面の出現位置) / Pivot(根元。突き出し・引っ込みはこれを上下させる) / 触手モデル(ボス本体から Ctrl+D で取り出したもの)。
@@ -265,6 +266,12 @@ namespace CreativeAI.Gameplay
         private Phase _phase;
         private float _timer;
 
+        // 振り抜いた後・引っ込む動きを始めた時の状態。途中で攻撃をやめて移った時も、飛ばずにつながるようにする
+        private float _recoilStartTilt;
+        private float _recoilStartCurl;
+        private float _recoilStartTension;
+        private float _retractStartBuried;
+
         // ポータルへ戻り切った時に、出した側のプールへ返す
         private Action<KurageBossGroundTentacle> _onFinished;
 
@@ -345,6 +352,10 @@ namespace CreativeAI.Gameplay
                 return;
             }
 
+            // ボスは倒れてから消えるまで数秒残るので、消えるのを待たずに攻撃をやめる
+            if (_attacker.IsDead)
+                StopAttacking();
+
             // 拘束が始まる前に出していた触手でも、締めている間のプレイヤーには当てない
             if (_restraint.IsRestraining)
                 _hitbox.DisableHitbox();
@@ -420,9 +431,9 @@ namespace CreativeAI.Gameplay
                     // 振り抜いた勢いが残ったまま、力を入れて触手を巻き上げ、立たせる(寝たまま戻らない)
                     float settle = Mathf.SmoothStep(0f, 1f, _timer / _recoilDuration);
                     _followSpeed = _rootFollowSpeed;
-                    _targetTilt = Mathf.Lerp(_sweepRootTilt, _settleRootTilt, settle);
-                    _curl = Mathf.Lerp(1f, -_riseCoil, settle);
-                    _tension = Mathf.Lerp(_strikeTension, _retractTension, settle);
+                    _targetTilt = Mathf.Lerp(_recoilStartTilt, _settleRootTilt, settle);
+                    _curl = Mathf.Lerp(_recoilStartCurl, -_riseCoil, settle);
+                    _tension = Mathf.Lerp(_recoilStartTension, _retractTension, settle);
                     if (_timer >= _recoilDuration)
                         EnterPhase(Phase.Retract);
                     break;
@@ -430,7 +441,8 @@ namespace CreativeAI.Gameplay
                 case Phase.Retract:
                     float r = Mathf.Clamp01(_timer / _retractDuration);
                     // 紐で動かしている時は、加減速をつないで引き込む(急に引くと先端が跳ねる)
-                    SetBuried(_usingRope ? Mathf.SmoothStep(0f, 1f, r) : r * r);
+                    float retreat = _usingRope ? Mathf.SmoothStep(0f, 1f, r) : r * r;
+                    SetBuried(Mathf.Lerp(_retractStartBuried, 1f, retreat));
                     // 紐で動かしている時は、根元を真っすぐ立てながら穴へ引き込む
                     _targetTilt = Mathf.Lerp(_settleRootTilt, 0f, Mathf.SmoothStep(0f, 1f, r));
                     if (r >= 1f)
@@ -529,6 +541,43 @@ namespace CreativeAI.Gameplay
             _timer = 0f;
             if (phase == Phase.Thrust)
                 _wiggleDriver.ResetState();
+
+            if (phase == Phase.Recoil)
+            {
+                _recoilStartTilt = _targetTilt;
+                _recoilStartCurl = _curl;
+                _recoilStartTension = _tension;
+            }
+            else if (phase == Phase.Retract)
+            {
+                _retractStartBuried = -_pivot.localPosition.y / _chainLength;
+            }
+        }
+
+        /// <summary>攻撃をやめて、今の段階から自然につながる形でポータルへ戻り始める。もう戻り始めていれば何もしない。</summary>
+        private void StopAttacking()
+        {
+            _hitbox.DisableHitbox();
+            switch (_phase)
+            {
+                case Phase.PortalOpen:
+                    // まだ突き出していないので、開いた所からそのまま閉じる
+                    float open = Mathf.Clamp01(_timer / _portalOpenDuration);
+                    EnterPhase(Phase.PortalClose);
+                    _timer = (1f - open) * _portalOpenDuration;
+                    break;
+
+                case Phase.Thrust:
+                case Phase.Wiggle:
+                    EnterPhase(Phase.Retract);
+                    break;
+
+                // 倒れたまま沈むと地面にめり込むので、一度立たせてから戻す
+                case Phase.SweepWindup:
+                case Phase.Sweep:
+                    EnterPhase(Phase.Recoil);
+                    break;
+            }
         }
 
         /// <summary>触手の根元を出現位置へ、先端を真上へ向ける。</summary>

@@ -1162,7 +1162,7 @@ MonoBehaviour:
   scytheTrail: {fileID: 1846299777871820180}
   _movement:
     _walkSpeed: 3
-    _runSpeed: 12
+    _runSpeed: 16
     _strafeSpeed: 2
   _normalAttack:
     _range: 5
@@ -1177,11 +1177,11 @@ MonoBehaviour:
     _pullDistance: 0.6
     _pullDuration: 0.15
   _specialAttack:
-    _range: 15
+    _range: 20
     _chance: 0.1
     _cooldown: 8
     _wireHitRadius: 1
-    _aimDuration: 1.5
+    _aimDuration: 0.3
     _shootDuration: 0.3
   _engagement:
     _watchDistanceMin: 7

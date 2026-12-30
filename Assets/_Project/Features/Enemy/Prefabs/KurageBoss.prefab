@@ -9886,8 +9886,8 @@ MonoBehaviour:
   _hiddenBeforeHeadDuration: 0.25
   _formDuration: 0.3
   _formHeight: 6.5
-  _poiseDuration: 0.75
-  _lowerDuration: 0.3
+  _poiseDuration: 0.25
+  _lowerDuration: 0.25
   _restraintRadius: 1
   _restraintHeight: 3.2
   _chestHoverDuration: 0.6
@@ -9950,7 +9950,7 @@ MonoBehaviour:
   _stab:
     _chaseDuration: 2.5
     _chaseSpeed: 10
-    _windupDuration: 0.5
+    _windupDuration: 0.1
     _turnSpeed: 240
     _extendDuration: 0.1
     _retractDuration: 0.15

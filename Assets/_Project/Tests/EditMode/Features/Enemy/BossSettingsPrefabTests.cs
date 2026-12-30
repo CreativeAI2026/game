@@ -29,13 +29,13 @@ namespace CreativeAI.Tests.EditMode
         {
             var boss = LoadController<TutorialBossController>(prefabName);
 
-            Assert.AreEqual(12f, boss.Movement.RunSpeed);
+            Assert.AreEqual(16f, boss.Movement.RunSpeed);
             Assert.AreEqual(5f, boss.Engagement.AttackInterval);
             Assert.AreEqual(12f, boss.Engagement.WatchDistanceMax);
             Assert.AreEqual(5f, boss.NormalAttack.Range);
             Assert.AreEqual(10f, boss.NormalAttack2.HomingRotateSpeed);
             Assert.AreEqual(0.25f, boss.NormalAttack2.Chance);
-            Assert.AreEqual(15f, boss.SpecialAttack.Range);
+            Assert.AreEqual(20f, boss.SpecialAttack.Range);
             Assert.AreEqual(0.1f, boss.SpecialAttack.Chance);
             Assert.AreEqual(0.5f, boss.Grab.PullLateralOffset);
         }

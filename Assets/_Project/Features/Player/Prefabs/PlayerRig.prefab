@@ -24043,8 +24043,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5e70633377240a4ba34535d0875caac, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CreativeAI.Gameplay::CreativeAI.Gameplay.PlayerController
-  MoveSpeed: 5
-  SprintSpeed: 12
+  MoveSpeed: 10
+  SprintSpeed: 15
   AimMoveSpeed: 1.5
   RotationSmoothTime: 0.12
   AimRotationSmoothTime: 0.04

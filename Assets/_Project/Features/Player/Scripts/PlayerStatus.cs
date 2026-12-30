@@ -220,6 +220,10 @@ namespace CreativeAI.Gameplay
             if (IsDead || DebugInvincible)
                 return;
 
+            // 勝った後に、残った攻撃や毒で倒されないようにする(継続ダメージも止める)
+            if (SessionState.Current?.GameMode.IsAfterBattle ?? false)
+                return;
+
             // 無敵は攻撃の連続被弾を防ぐためのもの。毒・掴み・拘束などの継続ダメージは止めない。
             // 怯ませないだけの攻撃（はじき返しなど）は継続ダメージではないので、無敵中は止める
             if (!isDamageOverTime && _invincible != null && _invincible.IsInvincible)

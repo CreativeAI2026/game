@@ -203,6 +203,23 @@ namespace CreativeAI.Tests.EditMode
             Assert.IsFalse(_status.IsDead);
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TakeDamage_AfterBattle_TakesNoDamage(bool isDamageOverTime)
+        {
+            GameModeManager mode = _residents.Session().GameMode;
+            _status.RestoreHp(1000f);
+            mode.TryStartBattle();
+            mode.EndBattle();
+
+            _status.TakeDamage(400f, isCritical: false, isDamageOverTime: isDamageOverTime);
+            Assert.AreEqual(1000f, _status.CurrentHp, 1e-2f, "勝った後は効かない");
+
+            mode.TryStartBattle();
+            _status.TakeDamage(400f, isCritical: false, isDamageOverTime: isDamageOverTime);
+            Assert.AreEqual(800f, _status.CurrentHp, 1e-2f, "次の戦闘では効く");
+        }
+
         [Test]
         public void TakeDamage_GuaranteesAtLeastOneDamage()
         {

@@ -89,7 +89,8 @@ namespace CreativeAI.Gameplay
     /// <summary>
     /// パリィ成功（弾き返し）ステート。
     /// パリィモーション中に攻撃入力があれば、即座に反撃としてAttackステートへ遷移する。
-    /// 終わりはパリィクリップの ActionEnd イベントで決まる。
+    /// パリィクリップの RecoveryStart イベント以降は、移動か防御の押し直しで残りの硬直をキャンセルできる。
+    /// 何も入力しなければ、ActionEnd イベントまで再生して終わる。
     /// </summary>
     public class SwordStateParry : SwordState
     {
@@ -97,7 +98,12 @@ namespace CreativeAI.Gameplay
         private const float EnterParryTimeout = 1.0f;
 
         private AnimationStateWatch _parryWatch;
+        private bool _isRecoveryStarted;
         private bool _isActionEnded;
+
+        // パリィした時の防御ボタンを一度離したか。押しっぱなしのまま硬直をキャンセルすると弾いた動きがすぐ消えるので、
+        // 押し直した時だけキャンセルにする
+        private bool _isGuardReleased;
 
         public SwordStateParry(SwordController context)
             : base(context) { }
@@ -109,7 +115,15 @@ namespace CreativeAI.Gameplay
             sword.StartAnimatorAction(PlayerAnimatorParams.Parry);
 
             _parryWatch.Begin();
+            _isRecoveryStarted = false;
             _isActionEnded = false;
+            _isGuardReleased = !sword.Input.subAction;
+        }
+
+        public override void Exit()
+        {
+            // 合図を残すと、抜けた後に何も受けていないのにパリィの動きが出てしまう
+            sword.Animator.ResetTrigger(PlayerAnimatorParams.Parry);
         }
 
         public override void OnAnimationEvent(
@@ -117,10 +131,16 @@ namespace CreativeAI.Gameplay
             AnimatorStateInfo sourceState
         )
         {
+            // 連続でパリィした時は、消えていく前のパリィのイベントも届く。出し直した動きの終わりと取り違えないよう、移り変わりの間は無視する
             if (
-                type == WeaponAnimationEventType.ActionEnd
-                && sourceState.shortNameHash == PlayerAnimatorStates.Parry
+                sourceState.shortNameHash != PlayerAnimatorStates.Parry
+                || sword.Animator.IsInTransition(0)
             )
+                return;
+
+            if (type == WeaponAnimationEventType.RecoveryStart)
+                _isRecoveryStarted = true;
+            else if (type == WeaponAnimationEventType.ActionEnd)
                 _isActionEnded = true;
         }
 
@@ -134,14 +154,18 @@ namespace CreativeAI.Gameplay
                 return;
             }
 
-            if (_isActionEnded)
+            _isGuardReleased |= !sword.Input.subAction;
+
+            if (_isActionEnded || (_isRecoveryStarted && IsCancelRequested()))
             {
                 Finish();
                 return;
             }
 
+            // 前のパリィから防御などへ戻る途中でパリィした時、戻りきった所を「抜けた」と取り違えないよう、
+            // 抜けかけの間は入ったことにしない
             AnimationStateWatch.Progress progress = _parryWatch.Update(
-                sword.Animator.IsPlayingOrEntering(0, PlayerAnimatorStates.Parry),
+                sword.Animator.IsHeadingTo(0, PlayerAnimatorStates.Parry, out _),
                 EnterParryTimeout
             );
 
@@ -158,9 +182,14 @@ namespace CreativeAI.Gameplay
                 Debug.LogWarning(
                     $"[{sword.name}] Parry ステートへ遷移できませんでした。Animator の遷移設定を確認してください。"
                 );
-                sword.Animator.ResetTrigger(PlayerAnimatorParams.Parry);
                 Finish();
             }
+        }
+
+        // 残りの硬直をキャンセルする入力(防御の押し直しか、防御していない時の移動)があるか
+        private bool IsCancelRequested()
+        {
+            return sword.Input.subAction ? _isGuardReleased : sword.Input.move.sqrMagnitude > 0.01f;
         }
 
         private void Finish()

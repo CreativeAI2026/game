@@ -187,6 +187,13 @@ namespace CreativeAI.Gameplay
 
             CameraShakeManager.Shake(0.2f);
 
+            // パリィの動きの途中でも、防御で受けたと見て分かるよう構えに切り替える。
+            // 防御を離していればすぐ構えが解けて不自然になるので、押している時だけ
+            if (CurrentState is SwordStateParry && Input.subAction)
+            {
+                ChangeState(new SwordStateGuard(this));
+            }
+
             // この一撃までは防ぐが、メーターが尽きたら防御が割れて怯む。
             // 怯みの開始で武器は中立状態へ戻る(怯みの制限 → PlayerWeapons → ForceReset)
             if (GuardGauge.Absorb(damage, Time.time))

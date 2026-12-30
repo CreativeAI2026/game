@@ -29,9 +29,23 @@ namespace CreativeAI.Gameplay
         [SerializeField]
         private float _wireHitRadius = 1f;
 
-        [Tooltip("特殊攻撃の狙いフェーズの時間（秒）。")]
-        [SerializeField]
-        private float _aimDuration = 1.5f;
+        [Tooltip(
+            "構えてプレイヤーを狙っている時間（秒）。この前の振り上げと、この後の打ち出しの長さは変わらない。"
+        )]
+        [SerializeField, Min(0f)]
+        private float _aimDuration = 0.87f;
+
+        [Tooltip(
+            "モーションの中で、振り上げが終わって構えた時刻（秒）。クリップを差し替えたら合わせ直す。"
+        )]
+        [SerializeField, Min(0f)]
+        private float _clipAimStart = 0.833f;
+
+        [Tooltip(
+            "モーションの中で、構えを解いて打ち出し始める時刻（秒）。クリップを差し替えたら合わせ直す。"
+        )]
+        [SerializeField, Min(0f)]
+        private float _clipAimEnd = 1.7f;
 
         [Tooltip("特殊攻撃の射出フェーズの時間（秒）。")]
         [SerializeField]
@@ -49,10 +63,35 @@ namespace CreativeAI.Gameplay
         /// <summary>ワイヤー先端の当たり判定の半径（m）。</summary>
         public float WireHitRadius => _wireHitRadius;
 
-        /// <summary>狙いフェーズの時間（秒）。</summary>
+        /// <summary>構えてプレイヤーを狙っている時間（秒）。</summary>
         public float AimDuration => _aimDuration;
+
+        /// <summary>モーションの中で、振り上げが終わって構えた時刻（秒）。</summary>
+        public float ClipAimStart => _clipAimStart;
 
         /// <summary>射出フェーズの時間（秒）。</summary>
         public float ShootDuration => _shootDuration;
+
+        /// <summary>
+        /// モーションを deltaTime の間に進める量（秒）。
+        /// 構えて狙っている区間だけ、狙い時間の長さになるよう進み方を変える。ほぼ静止しているので、変えても早送りには見えない。
+        /// </summary>
+        /// <param name="clipTime">今のモーションの時刻（秒）</param>
+        /// <param name="deltaTime">進める時間（秒）</param>
+        public float ClipAdvance(float clipTime, float deltaTime)
+        {
+            float next = clipTime + deltaTime;
+            if (_clipAimEnd <= _clipAimStart || next <= _clipAimStart || clipTime >= _clipAimEnd)
+                return deltaTime;
+
+            // 1フレームの途中で構えに入る・構えを解く時も、はみ出した分は元の速さで進める
+            float from = Mathf.Max(clipTime, _clipAimStart);
+            float beforeAim = from - clipTime;
+            float aimTimeLeft = _aimDuration * (_clipAimEnd - from) / (_clipAimEnd - _clipAimStart);
+            float aimTime = deltaTime - beforeAim;
+            if (aimTime >= aimTimeLeft)
+                return _clipAimEnd - clipTime + (aimTime - aimTimeLeft);
+            return beforeAim + aimTime * (_clipAimEnd - _clipAimStart) / _aimDuration;
+        }
     }
 }

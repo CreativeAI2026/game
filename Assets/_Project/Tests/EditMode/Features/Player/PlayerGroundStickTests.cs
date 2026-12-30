@@ -11,8 +11,8 @@ namespace CreativeAI.Tests.EditMode
     public class PlayerGroundStickTests
     {
         // PlayerRig Prefab の値に合わせている
-        private const float SprintSpeed = 12f;
-        private const float MoveSpeed = 5f;
+        private const float SprintSpeed = 15f;
+        private const float MoveSpeed = 10f;
         private const float SlopeLimit = 45f;
 
         // Field_Area01 の階段の傾き
